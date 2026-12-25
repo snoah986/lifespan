@@ -1,4 +1,6 @@
 /** The phone the player actually owns: what it is, what it costs to run, how worn it is, and what is on it. */
+import { stripStories } from './HeadlineStrip';
+import { outletById } from '../../systems/fameLayer';
 import type { Game } from '../../engine/game';
 import { formatMoney } from '../../engine/money';
 import { formatDate, yearOfDay } from '../../engine/calendar';
@@ -20,11 +22,20 @@ export function PhonePage({ game, onChange, onPage = () => {} }: { game: Game; o
   const waiting = (s.social?.dms ?? []).filter((m) => !m.fromPlayer && s.publicLife?.dms[m.id]?.status === 'open').slice(-3).reverse();
   const things = belongings(game.sim);
   const smart = d.capabilities.includes('apps');
+  const pocket = d.kind === 'mobile' || d.kind === 'smartphone';
+  // Only what has really arrived: people waiting for an answer, the bill, and this month's headlines about you.
+  const alerts = !pocket ? [] : [
+    ...waiting.map((m) => ({ id: m.id, from: personName(s, m.npcId), text: smart ? m.text : 'One message' })),
+    ...(bill?.missed ? [{ id: 'bill', from: 'Your bill', text: `${count(bill.missed, 'month')} behind` }] : []),
+    ...(smart ? stripStories(game).slice(0, 2).map((x) => ({ id: x.id, from: outletById(game.sim, x.coverage[0]!.outletId)?.name ?? 'The papers', text: x.coverage[0]!.headline })) : []),
+  ];
+  const crack = !pocket || phone.condition >= 55 ? '' : phone.condition < 25 ? ' handset-crack-heavy' : ' handset-crack-light';
   return (
     <div className="phone-page">
       <div className="handset-wrap">
-        <div className={`handset handset-${d.kind}`} aria-label={d.name}>
+        <div className={`handset handset-${d.kind}${crack}`} aria-label={d.name}>
           <span className="handset-date">{formatDate(s.day, s.region)}</span>
+          {alerts.length > 0 && <ul className="handset-alerts" aria-label="Notifications">{alerts.map((x) => <li key={x.id}><b>{x.from}</b> {x.text}</li>)}</ul>}
           <strong>{d.name}</strong>
           {smart || d.capabilities.includes('internet') ? (
             accounts.length ? accounts.map((a) => <button key={a.platformId} data-nav type="button" onClick={() => onPage('social')}><b>{platformById(game.sim, a.platformId)?.name}</b><small>{a.status === 'dark' ? 'quiet' : following(a.followers)}</small></button>)

@@ -8,6 +8,7 @@ import { accountOn, badgeState, creatorPay, dmChoices, joinReason, mayWrite, mom
 import { cashText } from '../../systems/publicMoney';
 import { Group } from '../kit';
 import { count, Do, following, Note, personName, useAct, whoTheyAre } from './parts';
+import { playSfx } from '../../audio/audio';
 
 type Props = { game: Game; onChange: () => void; onPage?: (page: string) => void };
 
@@ -188,14 +189,28 @@ function Account({ game, app, account, act, locked }: { game: Game; app: Platfor
   const badge = badgeState(game.sim, account);
   const s = game.state;
   const paid = badge.how === 'paid';
+  const posts = account.posts.filter((p) => !p.deleted);
+  const likes = posts.reduce((n, p) => n + p.likes, 0);
+  const comments = posts.reduce((n, p) => n + p.comments.length, 0);
+  const reach = posts.reduce((n, p) => n + p.reach, 0);
   return (
     <>
+      <section className="fl-block">
+        <h3>Stats</h3>
+        <ul className="fl-list">
+          <li><b>Followers</b> {account.followers.toLocaleString('en-GB')}</li>
+          <li><b>Posts</b> {posts.length}</li>
+          <li><b>Likes</b> {likes.toLocaleString('en-GB')}</li>
+          <li><b>Comments</b> {comments.toLocaleString('en-GB')}</li>
+          <li><b>Reach</b> {reach.toLocaleString('en-GB')}</li>
+        </ul>
+      </section>
       <section className="fl-block">
         <h3>The badge</h3>
         <p>{badge.asks}</p>
         {badge.last && !account.verified && <p className={badge.last.status === 'refused' ? 'tone-bad' : 'meta'}>{badge.last.status === 'refused' ? `They said no on ${formatDate(badge.last.dueDay, s.region)}. ${badge.last.reason}` : badge.last.reason}</p>}
         {account.verified ? <p><b>You are verified.</b> {paid && <Do label="Stop paying for it" reason={locked} onClick={() => act('drop_badge', { platform: app.id })} />}</p>
-          : badge.how && badge.how !== 'invitation' && <Do label={paid ? 'Pay for a badge' : 'Send in the form'} reason={locked ?? badge.reason} onClick={() => act('apply_badge', { platform: app.id })} />}
+          : badge.how && badge.how !== 'invitation' && <Do label={paid ? 'Pay for a badge' : 'Send in the form'} reason={locked ?? badge.reason} onClick={() => { act('apply_badge', { platform: app.id }); if (account.verified) playSfx('unlock'); }} />}
       </section>
       {(account.earnings.units > 0n || creatorPay(game.sim, account)) && <p className="meta">{account.earnings.units > 0n ? `${app.name} has paid you ${cashText(game.sim, account.earnings)} so far.` : `${app.name} will start paying you a share of its adverts.`}</p>}
       <Group title="Leaving" collapsible>

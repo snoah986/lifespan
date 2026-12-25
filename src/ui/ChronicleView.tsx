@@ -162,7 +162,6 @@ function ChronicleFile({ game, navEnabled, onDone, onContinueAsHeir }: { game: G
               ))}
             </div>
           )}
-          <LegacyRecap state={state} />
         </section>
 
         <section id="part-timeline" className="chron-part">
@@ -300,6 +299,7 @@ function ChronicleFile({ game, navEnabled, onDone, onContinueAsHeir }: { game: G
           ) : (
             <p className="meta">No family records survived.</p>
           )}
+          <LegacyRecap state={state} />
           <h3>Chronicle score · {c.score.total.toLocaleString('en-GB')}</h3>
           <ul className="chron-score-list">
             {c.score.breakdown.map((b) => (

@@ -40,9 +40,9 @@ ipcMain.handle('saves:write', (_e, id: string, json: string) => {
 
 ipcMain.handle('saves:remove', (_e, id: string) => rmSync(savePath(id), { force: true }));
 
-ipcMain.handle('app:toggleFullscreen', (e) => {
+ipcMain.handle('app:toggleFullscreen', (e, on?: boolean) => {
   const win = BrowserWindow.fromWebContents(e.sender);
-  if (win) win.setFullScreen(!win.isFullScreen());
+  if (win) win.setFullScreen(on ?? !win.isFullScreen());
 });
 
 ipcMain.handle('app:quit', () => app.quit());

@@ -110,3 +110,15 @@
   .front-body, .handset-wrap { grid-template-columns: minmax(0, 1fr); }
   .fl-ways li, .fl-deal { flex-wrap: wrap; }
 }
+
+/* What the phone is telling you, and what has happened to its glass */
+.handset-alerts { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
+.handset-alerts li { padding: 0.35rem 0.5rem; border-radius: 0.5rem; background: rgba(127,127,127,0.22); font-size: 0.85rem; line-height: 1.3; }
+.handset-crack-light::before, .handset-crack-heavy::before { content: ''; position: absolute; inset: 0; border-radius: 1.8rem; pointer-events: none; background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.18) 42%, transparent 44%, transparent 60%, rgba(255,255,255,0.12) 62%, transparent 64%); }
+.handset-crack-heavy::before { background: linear-gradient(135deg, transparent 30%, rgba(255,255,255,0.3) 32%, transparent 34%, transparent 50%, rgba(255,255,255,0.22) 52%, transparent 54%, transparent 70%, rgba(255,255,255,0.16) 72%, transparent 74%); }
+.handset { position: relative; }
+
+/* Fame frame: subtle, grows with reach, off-switch via overlayOn */
+.frame.fame-frame-1 { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent); }
+.frame.fame-frame-2 { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent), 0 0 24px color-mix(in srgb, var(--accent) 8%, transparent); }
+.frame.fame-frame-3 { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent), 0 0 40px color-mix(in srgb, var(--accent) 14%, transparent); }
