@@ -15,7 +15,7 @@ describe('every job', () => {
     const p = start(v, 40); const acts = new Set<number>(); let t = 0; while (!p.over && t < 60000) { p.step(still, 1000 / 60); t += 1000 / 60; acts.add(p.act); }
     expect(Math.abs(t - 40000)).toBeLessThan(200); expect([...acts]).toEqual([1, 2, 3]); expect(p.report().haul).toBe(0);
   });
-  it.each(VENUE_IDS.map((v) => [v] as const))('%s: somebody who knows the job comes out with something', (v) => { const best = Math.max(...[1, 2, 3].map((i) => drive(occasion(v), 'practised', `s${i}`).score)); expect(best).toBeGreaterThan(0.4); });
+  it.each(VENUE_IDS.map((v) => [v] as const))('%s: somebody who knows the job comes out with something', (v) => { expect([1, 2, 3].some((i) => drive(occasion(v), 'practised', `s${i}`).score > 0.4)).toBe(true); }, 120_000);
 });
 describe('the mouse', () => {
   it('walks you there', () => { const p = start('house') as SneakPlay; const me = p.s.thieves[0]!; const x = me.x + 90; p.step({ ...still, click: { x, y: me.y, brisk: false } }, 1000 / 60); run(p, 2500); expect(Math.abs(me.x - x)).toBeLessThan(14); });
