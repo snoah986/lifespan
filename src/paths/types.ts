@@ -267,6 +267,8 @@ export function migratePaths(raw: unknown): PathsState {
         const sentenceDays = prison.sentenceDays ?? Math.max(30, (paths.crime.busyUntil ?? startDay) - startDay);
         const sentenceMonths = prison.sentenceMonths ?? Math.max(1, Math.round(sentenceDays / 30.4));
         paths.crime.prison = {
+          // Everything saved is kept; the lines below only fill in what an older save lacked.
+          ...prison,
           facilityCategory: prison.facilityCategory ?? (sentenceMonths >= 60 ? 'high_security' : sentenceMonths >= 18 ? 'regional' : 'local'),
           securityTier: prison.securityTier ?? (sentenceMonths >= 60 ? 4 : sentenceMonths >= 36 ? 3 : sentenceMonths >= 18 ? 2 : 1),
           sentenceMonths,
@@ -281,17 +283,6 @@ export function migratePaths(raw: unknown): PathsState {
           licenceMonths: prison.licenceMonths ?? Math.max(6, Math.min(24, Math.ceil(sentenceMonths / 3))),
           startDay,
           sentenceDays,
-          ...(prison.alliance ? { alliance: prison.alliance } : {}),
-          ...(prison.appealed !== undefined ? { appealed: prison.appealed } : {}),
-          ...(prison.paroleHeard !== undefined ? { paroleHeard: prison.paroleHeard } : {}),
-          ...(prison.paroleHearings !== undefined ? { paroleHearings: prison.paroleHearings } : {}),
-          ...(prison.lastParoleMonth !== undefined ? { lastParoleMonth: prison.lastParoleMonth } : {}),
-          ...(prison.lastTickMonth !== undefined ? { lastTickMonth: prison.lastTickMonth } : {}),
-          ...(prison.commissary ? { commissary: prison.commissary } : {}),
-          ...(prison.name ? { name: prison.name } : {}),
-          ...(prison.cellmateId ? { cellmateId: prison.cellmateId } : {}),
-          ...(prison.officerId ? { officerId: prison.officerId } : {}),
-          ...(prison.prisonJob ? { prisonJob: prison.prisonJob } : {}),
           educationCredits: prison.educationCredits ?? 0,
           certificates: prison.certificates ?? [],
           rehabPrograms: prison.rehabPrograms ?? [],

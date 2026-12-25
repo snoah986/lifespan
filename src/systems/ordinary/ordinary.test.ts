@@ -165,8 +165,7 @@ describe('whole lives', () => {
     const a = serialiseState(run('ord-same', 'london', 1950, true).state);
     const b = serialiseState(run('ord-same', 'london', 1950, false).state);
     expect(a).toBe(b);
-    // Every value the same; loading may write a block's fields in another order.
-    expect(JSON.parse(serialiseState(deserialiseState(a)))).toEqual(JSON.parse(a));
+    expect(serialiseState(deserialiseState(a))).toBe(a);
   }, 60_000);
   for (const [city, year] of [['new_york', 1962], ['berlin', 1948]] as const) it(`run in ${city}`, () => { expect(playerAge(run(`ord-${city}`, city, year, false).sim)).toBeGreaterThan(5); }, 60_000);
   it('say nothing to a small child', () => { const g = life('tot', 'london', 4); expect(ordinaryMonthly(g.sim)).toEqual([]); });
