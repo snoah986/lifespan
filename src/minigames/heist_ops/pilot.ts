@@ -32,9 +32,12 @@ export class Notes {
   }
 }
 
+/** Enough is enough: a wise head does not go back for the teapot. */
+const plenty = (s: Sneak): boolean => s.tally.banked + s.thieves.reduce((a, t) => a + t.value, 0) >= s.set.target * (s.durationMs > 65000 && s.ms > s.durationMs * 0.66 ? 0.8 : 1.02);
+
 export class Pilot {
   private readonly notes = new Notes();
-  goal: Goal | null = null;
+  goal: Goal | null = null; private wary = false;
   private stuckMs = 0; private lastMs = 0; private sulk = new Map<string, number>();
   private wait = 0;
 
@@ -63,6 +66,11 @@ export class Pilot {
     // Chased: out is out. They will not follow into the road.
     if (chased && !shop && !outside(s, t)) this.goal = this.home(s);
     if (!this.goal || !this.still(s, this.goal) || this.homeTime(s, t)) this.goal = this.homeTime(s, t) ? this.home(s) : this.choose(s, t);
+    // Being watched at one counter is a good reason to be interested in another.
+    if (shop && t.weight > 0) {
+      if (risk.some((w) => w.meter > 0.28)) { if (!this.wary && this.goal.is) this.sulk.set(this.goal.key, s.ms + 2600); this.wary = true; } else if (!s.watchers.some((w) => w.meter > 0.15)) this.wary = false;
+      if (this.wary) this.goal = this.home(s);
+    } else this.wary = false;
     const g = this.goal;
     this.gait(s, t, now, shop, g);
     const f = focusOf(s, t);
@@ -76,7 +84,8 @@ export class Pilot {
     if (!g.is && outside(s, t)) { if (s.plan.id === 'prison' && canGo(s) && f?.kind === 'go') n.raise(now, 'over', 'confirm', 900); return { warnings: n.list, desired: {} }; }
 
     const to = s.navYou.toward(t.x, t.y, g.x, g.y); const d = Math.hypot(to.x - t.x, to.y - t.y) || 1;
-    if (!shop && !chased) {
+    const m = mid(s.plan.exit); const late = left(s) < (s.navYou.walk(t.x, t.y, m.x, m.y) / (WALK * 0.7)) * 1000 + 6000;
+    if (!shop && !chased && !(late && g.key === 'home')) {
       if (risk.length && !outside(s, t)) return { warnings: n.list, desired: this.slip(s, t, risk) };
       // Look before stepping into somebody's light.
       const ahead = { x: t.x + ((to.x - t.x) / d) * Math.min(d, 66), y: t.y + ((to.y - t.y) / d) * Math.min(d, 66) };
@@ -99,7 +108,9 @@ export class Pilot {
   private home(s: Sneak): Goal { const m = mid(s.plan.exit); return { key: 'home', x: m.x, y: m.y, value: 0 }; }
   private homeTime(s: Sneak, t: Thief): boolean {
     const m = mid(s.plan.exit); const far = s.navYou.walk(t.x, t.y, m.x, m.y); if (far > 9000) return false; const need = (far / (s.set.mode === 'lift' ? 82 : WALK * 0.62)) * 1000 + 2600;
-    return t.weight >= 6 || t.bag.length >= 5 || left(s) < need || (this.goal?.key === 'home' && !outside(s, t));
+    if (plenty(s) && s.plan.id !== 'prison') return true;
+    if (s.thieves.length > 1 && left(s) < s.durationMs * 0.22) return true;
+    return t.weight >= 6 || t.bag.length >= (s.set.mode === 'lift' ? 6 : 5) || left(s) < need || (s.set.mode !== 'lift' && this.goal?.key === 'home' && !outside(s, t));
   }
   private still(s: Sneak, g: Goal): boolean { if (!g.is) return false; if (g.key === 'lever') return s.thieves.every((k) => k.lever < 0); if (g.key.startsWith('loot')) return s.piles[Number(g.key.slice(4))]!.left > 0; if (g.key.startsWith('door')) return s.doors[Number(g.key.slice(4))]!.locked; return g.key !== 'alarm' || s.fuse > 0; }
   private choose(s: Sneak, t: Thief): Goal {
@@ -109,7 +120,7 @@ export class Pilot {
       const there = s.navYou.walk(t.x, t.y, p.x, p.y); if (there > 9000) return;
       const back = s.navYou.walk(p.x, p.y, m.x, m.y); const ms = (there / 130 + extra) * 1000;
       const shut = home > 9000;
-      if (!shut && ms + (back / 105) * 1000 + 2500 > left(s)) return;
+      if (!shut && ms + (back / 105) * 1000 + (s.set.mode === 'lift' ? 1500 : 2500) > left(s)) return;
       const crowd = s.watchers.filter((w) => upright(w) && Math.hypot(w.x - p.x, w.y - p.y) < 190).length;
       const v = worth / (there / 130 + (shut ? 0 : back / 420) + extra + 0.7 + crowd * 2.2);
       if (v > bestV) { bestV = v; best = { key, x: p.x, y: p.y, is, value: worth }; }
@@ -140,7 +151,7 @@ export class Pilot {
   private crew(s: Sneak, t: Thief, now: number): Seen | null {
     const n = this.notes; const gate = s.plan.doors.find((d) => d.gate !== undefined); if (!gate) return null;
     const mate = s.thieves[1 - s.me]!; const lever = s.plan.levers[0]!; const m = mid(s.plan.exit);
-    const enough = left(s) > 9000 + (s.navYou.walk(lever.x, lever.y + 20, m.x, m.y) / 100) * 1000;
+    const enough = !plenty(s) && left(s) > Math.max(9000, s.durationMs * 0.2) + (s.navYou.walk(lever.x, lever.y + 20, m.x, m.y) / 100) * 1000;
     if (!enough) { if (t.lever >= 0) { n.raise(now, 'let go', 'confirm', 900); return { warnings: n.list, desired: {} }; } if (t.weight === 0 && outside(s, t) && !outside(s, mate)) { n.raise(now, 'swap', 'tab_prev', 1500); } return null; }
     if (t.lever >= 0 && mate.lever >= 0) { n.raise(now, 'let go', 'confirm', 900); return { warnings: n.list, desired: {} }; }
     if (s.fuse > 0) { if (t.lever >= 0) { n.raise(now, 'swap', 'tab_prev', 1200); return { warnings: n.list, desired: {} }; } return null; }

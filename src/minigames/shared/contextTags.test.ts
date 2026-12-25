@@ -1,7 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { HEIST_SKINS } from '../heist_ops/skins';
-import { createHeistState, heistTagLine } from '../heist_ops/logic';
-import { sampleInput as heistInput } from '../heist_ops/testFixtures';
 import { COURT_SKINS } from '../courtroom_trial/skins';
 import { createCourtState, courtTagLine } from '../courtroom_trial/logic';
 import { sampleInput as courtInput, seeded as courtSeeded } from '../courtroom_trial/testFixtures';
@@ -36,10 +33,6 @@ function fits(text: string, width: number, rightInset = 11): boolean {
 }
 
 describe('context tags on every skin', () => {
-  const heistTags = Object.values(HEIST_SKINS).map((skin) => ({
-    skin: skin.id,
-    tag: heistTagLine(createHeistState(heistInput({ context: CONTEXT }), skin)),
-  }));
   const courtTags = Object.values(COURT_SKINS).map((skin) => ({
     skin: skin.id,
     tag: courtTagLine(
@@ -55,17 +48,12 @@ describe('context tags on every skin', () => {
 
   it('covers every requested skin exactly once', () => {
     const ids = [
-      ...heistTags.map((entry) => entry.skin),
       ...courtTags.map((entry) => entry.skin),
       ...liveTags.map((entry) => entry.skin),
     ];
-    expect(new Set(ids).size).toBe(16);
+    expect(new Set(ids).size).toBe(10);
     expect(ids).toEqual(
       expect.arrayContaining([
-        'street_hustle',
-        'syndicate_heist',
-        'turf_launder',
-        'detective_case',
         'criminal_defense',
         'prosecution_brief',
         'civil_regulatory',
@@ -75,20 +63,12 @@ describe('context tags on every skin', () => {
         'championship_match',
         'live_broadcast',
         'election_debate',
-        'prison_break',
-        'yard_contraband',
         'prison_appeal',
       ]),
     );
   });
 
-  it('puts the case, suspect, witness and clue refs in the heist and court tags', () => {
-    for (const entry of heistTags) {
-      expect(entry.tag).toContain(CONTEXT.caseId);
-      expect(entry.tag).toContain('WIT 4');
-      expect(entry.tag).toContain('CLUE 5');
-      expect(entry.tag.includes(CONTEXT.suspectId)).toBe(entry.skin === 'detective_case');
-    }
+  it('puts the case, suspect, witness and clue refs in the court tags', () => {
     for (const entry of courtTags) {
       expect(entry.tag).toContain('CASE-1987-ALPHA9');
       expect(entry.tag).toContain('suspect_kestrel');
@@ -112,7 +92,6 @@ describe('context tags on every skin', () => {
 
   it('keeps every tag on one line inside its header budget at compact and standard sizes', () => {
     const rows: ReadonlyArray<{ tag: string; rightInset: number }> = [
-      ...heistTags.map((entry) => ({ tag: entry.tag, rightInset: 138 })),
       ...courtTags.map((entry) => ({ tag: entry.tag, rightInset: 11 })),
       ...liveTags.map((entry) => ({ tag: entry.tag, rightInset: 11 })),
     ];

@@ -40,7 +40,7 @@ export interface Report {
   readonly spoiled?: boolean;
   /** Did anything at all. */
   readonly tried: boolean;
-  readonly loot: number; readonly noise: number;
+  readonly noise: number;
   readonly spotted: boolean; readonly alarm: boolean; readonly hurt: boolean;
   readonly extra?: Readonly<Record<string, number>>;
 }
@@ -53,7 +53,7 @@ export function scoreOf(r: Report): number {
   return round3(clamp01(r.caught || r.spoiled ? Math.min(CAUGHT_CAP, score) : score));
 }
 export function metricsFrom(r: Report, job: JobConfig): Record<string, number> {
-  return { loot: Math.round(r.loot), noise: Math.round(Math.min(100, r.noise)), haul: round3(Math.min(2, r.haul)), unseen: round3(clamp01(r.unseen)), clean: r.clean ? 1 : 0, sessionSeconds: job.seconds, ...(r.extra ?? {}) };
+  return { loot: Math.round(clamp01(r.haul) * 1000), noise: Math.round(Math.min(100, r.noise)), haul: round3(Math.min(2, r.haul)), unseen: round3(clamp01(r.unseen)), clean: r.clean ? 1 : 0, sessionSeconds: job.seconds, ...(r.extra ?? {}) };
 }
 export function incidentsFrom(r: Report): string[] {
   return [...(r.alarm ? ['alarm_tripped'] : []), ...(r.spotted ? ['spotted_by_witness'] : []), ...(r.caught ? ['caught_inside'] : []), ...(r.hurt ? ['escape_injury'] : []), ...(r.clean && !r.spotted && !r.alarm && r.haul >= 0.8 ? ['clean_getaway'] : [])];
@@ -67,6 +67,6 @@ export function buildResult(input: MinigameInput, job: JobConfig, r: Report): Mi
   const score = scoreOf(r);
   return MinigameResultSchema.parse({
     sessionId: input.sessionId, archetype: input.archetype, score, grade: gradeForScore(score), completed: true, autoResolved: false, durationMs: job.seconds * 1000,
-    attributeGains: Object.fromEntries(job.venue.attributes.map((id, i) => [id, round3(Math.max(0.05, 0.18 - i * 0.04) + 0.28 * score)])), masteryGain: round3(0.18 + 0.42 * score), metrics: metricsFrom(r, job), incidents: incidentsFrom(r),
+    attributeGains: Object.fromEntries(job.venue.attributes.map((id, i) => [id, round3(Math.max(0.05, 0.18 - i * 0.04) + 0.28 * score)])), masteryGain: round3(0.18 + 0.42 * score), metrics: { ...metricsFrom(r, job), loot: worth(input, r.haul) }, incidents: incidentsFrom(r),
   });
 }

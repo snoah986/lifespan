@@ -9,7 +9,7 @@ export const SHOP: Plan = plan('shop', {
   ],
   runs: [shell({ x: 60, y: 90, w: 1480, h: 690 }, { bottom: [[140, 200, 'w'], [400, 200, 'w'], [730, 140, 'o'], [1000, 200, 'w'], [1260, 200, 'w']] }), down(520, 90, 300), down(1080, 90, 300)],
   props: [
-    put('rail', 120, 190, { tone: '#b0524a' }), put('rail', 260, 190, { tone: '#4a6a8a' }), put('rail', 120, 310, { tone: '#c9a24a' }), put('rail', 260, 310, { tone: '#5a7a52' }), put('mannequin', 440, 150), put('mannequin', 476, 176), put('screen', 380, 330, { w: 100 }), put('tills', 100, 470, { w: 170 }),
+    put('table', 520, 640, { w: 80, d: 40 }), put('table', 966, 640, { w: 80, d: 40 }), put('rail', 120, 190, { tone: '#b0524a' }), put('rail', 260, 190, { tone: '#4a6a8a' }), put('rail', 120, 310, { tone: '#c9a24a' }), put('rail', 260, 310, { tone: '#5a7a52' }), put('mannequin', 440, 150), put('mannequin', 476, 176), put('screen', 380, 330, { w: 100 }), put('tills', 100, 470, { w: 170 }),
     put('case', 640, 440), put('case', 740, 440), put('case', 840, 440), put('counter', 660, 540, { w: 110 }), put('counter', 830, 540, { w: 110 }), put('shelf', 560, 98, { w: 130 }), put('shelf', 730, 98, { w: 130 }), put('shelf', 900, 98, { w: 130 }), put('counter', 640, 200, { w: 320 }),
     put('shelf', 1110, 98, { w: 130 }), put('shelf', 1290, 98, { w: 130 }), put('table', 1140, 220), put('table', 1290, 220), put('table', 1140, 330), put('table', 1290, 330), put('tills', 1330, 470, { w: 170 }), put('mannequin', 1460, 210),
     put('shelf', 140, 620, { w: 150 }), put('shelf', 340, 620, { w: 150 }), put('shelf', 1080, 620, { w: 150 }), put('shelf', 1290, 620, { w: 150 }), put('plant', 690, 740), put('plant', 890, 740), put('lamppost', 500, 846), put('lamppost', 1120, 846), put('pram', 560, 800), put('bench', 1180, 800),
@@ -18,6 +18,7 @@ export const SHOP: Plan = plan('shop', {
   loot: [
     good('shirt', 166, 206, 40, 2, { count: 3 }), good('fur', 306, 206, 40, 4, { count: 2, weight: 2 }), good('shirt', 166, 326, 40, 2, { count: 3 }), good('shirt', 306, 326, 40, 2, { count: 3 }), good('watch', 680, 458, 42, 4, { count: 2 }), good('jewels', 780, 458, 42, 5, { pins: 2, count: 2 }), good('watch', 880, 458, 42, 4, { count: 2 }),
     good('scent', 700, 216, 42, 2, { count: 3 }), good('scent', 880, 216, 42, 2, { count: 3 }), good('shoes', 1186, 244, 34, 2, { count: 3 }), good('shoes', 1336, 244, 34, 2, { count: 2 }), good('records', 1186, 354, 34, 1, { count: 4 }), good('camera', 1336, 354, 34, 4, { count: 2 }), good('sweets', 214, 636, 40, 1, { count: 4 }), good('carton', 414, 636, 40, 2, { count: 3 }), good('wireless', 1154, 636, 40, 3, { count: 2, weight: 2 }), good('bottle', 1364, 636, 40, 2, { count: 3 }),
+    good('sweets', 560, 662, 34, 2, { count: 3 }), good('records', 1006, 662, 34, 2, { count: 3 }), // by the door, under the doorman’s nose
     good('silver', 1476, 224, 40, 0, { weight: 3, trophy: 'swan' }),
   ],
   cast: [

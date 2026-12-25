@@ -26,6 +26,8 @@ export class HeistGame implements MinigameHandle {
   private size: { width: number; height: number }; private canvasSize: CanvasSize;
   /** Seconds of play, endings included; stands still when paused. */
   private clock = 0; private endingMs = -1; private picture: EndPicture | null = null; private said: Said | null = null; private tip: { text: string; t: number; good?: boolean } | null = null; private pokeMs = 0; private hand = { x: 0, y: 0 }; private handMs = 0; private lastDown = -1;
+  /** Time that has passed outside while a freeze held the picture, ms. */
+  private borrowed = 0;
   private paused = false; private reported = false; private destroyed = false;
 
   constructor(private readonly host: HTMLElement, private readonly input: MinigameInput, private readonly callbacks: MinigameSessionCallbacks) {
@@ -51,8 +53,8 @@ export class HeistGame implements MinigameHandle {
   private frameUp(): void { this.camera.resize(this.size.width, this.size.height); this.camera.snap(this.middle, 450, Math.min(this.size.width / 1600, this.size.height / 900)); }
   /** Freezes may borrow a twentieth of the session and no more. */
   private pacedCamera(): { readonly timeScale: number; consumeFreeze(realMs: number): number } {
-    const camera = this.camera; const budget = this.job.seconds * 45; let borrowed = 0;
-    return { get timeScale() { return borrowed < budget ? camera.timeScale : 1; }, consumeFreeze(realMs) { if (borrowed >= budget) return realMs; const left = camera.consumeFreeze(realMs); borrowed += realMs - left * camera.timeScale; return left; } };
+    const camera = this.camera; const budget = this.job.seconds * 45; const spent = (): number => this.borrowed; const spend = (ms: number): void => { this.borrowed += ms; };
+    return { get timeScale() { return spent() < budget ? camera.timeScale : 1; }, consumeFreeze(realMs) { if (spent() >= budget) return realMs; const left = camera.consumeFreeze(realMs); spend(realMs - left * camera.timeScale); return left; } };
   }
 
   handleAction(action: MinigameAction, pressed = true): void {
@@ -64,7 +66,7 @@ export class HeistGame implements MinigameHandle {
   }
   handlePointer(pointer: MinigamePointer): void { if (!this.destroyed && !this.paused && !this.play.over) this.keys.setPointer(pointer, this.camera); }
   debugSnapshot(): MinigameDebugSnapshot & Pick<BotObservation, 'warnings' | 'desired'> {
-    const seen = this.play.observe(this.play.ms); const r = this.play.report();
+    const seen = this.play.observe(this.play.ms + this.borrowed); const r = this.play.report();
     return { score: scoreOf(r), metrics: metricsFrom(r, this.job), status: `${this.job.venue.id}: act ${this.play.act}`, warnings: seen.warnings, desired: seen.desired };
   }
 

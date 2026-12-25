@@ -19,7 +19,7 @@ export interface TailSim {
   readonly dark: readonly (readonly [number, number])[]; readonly nooks: readonly number[]; readonly litter: readonly (Pt & { r: number; kind: 'bin' | 'crate' | 'pram' })[];
   you: { x: number; y: number; vx: number; vy: number; dir: number; stride: number; creep: boolean; hide: number; paperMs: number; downMs: number; graceMs: number; trip: number };
   mark: { x: number; y: number; dir: number; stride: number; mood: MarkMood; t: number; next: number; fear: number; seed: number };
-  law: { x: number; y: number; dir: number; stride: number; on: boolean; meter: number; mode: 'stroll' | 'chase' | 'search'; t: number; spot: number; lost: number };
+  law: { x: number; y: number; dir: number; stride: number; on: boolean; meter: number; mode: 'stroll' | 'chase' | 'search'; t: number; spot: number; lost: number; seen: number };
   walkers: Walker2[]; crowdHot: number;
   /** 0 nothing, up to 1 for a purse taken without a scene. */
   got: number; alley: number; bins: Bins[]; robbedAt: number;
@@ -35,7 +35,7 @@ export function createTail(job: JobConfig, rng: RandomStream): TailSim {
     job, rng, ms: 0, durationMs: job.seconds * 1000, act: 1, over: false, width, cam: 800, alleys, from, door: from + run, dark: [[at(0.56), at(0.72)], [at(0.8), at(0.95)]], nooks, litter,
     you: { x: from - 330, y: 560, vx: 0, vy: 0, dir: 0, stride: 0, creep: false, hide: -1, paperMs: 0, downMs: 0, graceMs: 0, trip: 0 },
     mark: { x: from, y: 560, dir: 0, stride: 0, mood: 'walk', t: 0, next: 2600 + rng.next() * 1500, fear: 0, seed: 7 + Math.floor(rng.next() * 90) },
-    law: { x: from - 1000, y: 520, dir: 0, stride: 0, on: false, meter: 0, mode: 'stroll', t: 0, spot: 0, lost: 0 },
+    law: { x: from - 1000, y: 520, dir: 0, stride: 0, on: false, meter: 0, mode: 'stroll', t: 0, spot: 0, lost: 0, seen: -9999 },
     walkers: Array.from({ length: 5 + Math.floor(width / 1100) }, (_, i) => { const right = i % 2 === 0; return { x: 200 + rng.next() * (width - 400), y: 470 + rng.next() * 150, vx: 0, pace: 46 + rng.next() * 30, dir: right ? 0 : Math.PI, stride: rng.next() * 6, seed: 300 + i, hero: false }; }), crowdHot: 0,
     got: 0, alley: -1, bins: [], robbedAt: -1, tally: { sure: 0, huh: 0, grabs: 0, noise: 0, lost: 0, hurt: false, caught: false, safe: false }, events: [],
   };
@@ -53,7 +53,7 @@ function pickAlley(s: TailSim): void { const far = (a: number): number => Math.a
 /** The moment itself. It is over in a second, and it is not a small thing to the person it happens to. */
 function snatch(s: TailSim): void {
   const m = s.mark; const near = s.law.on && Math.abs(s.law.x - s.you.x) < 430; const quiet = inDark(s, m.x) && !near && m.fear < 0.6 && m.mood !== 'look';
-  s.got = quiet ? 1 : 0.55; m.mood = 'robbed'; m.t = 0; m.dir = Math.PI; s.robbedAt = s.ms; if (!quiet) { s.tally.sure++; emit(s, 'sure', m, { who: 0 }); }
+  s.got = quiet ? 1 : 0.55; m.mood = 'robbed'; m.t = 0; m.dir = Math.PI; s.robbedAt = s.ms; s.law.seen = s.ms; if (!quiet) { s.tally.sure++; emit(s, 'sure', m, { who: 0 }); }
   emit(s, 'take', m, { n: 4 }); emit(s, 'say', m, { who: 0, text: 'purse' }); s.tally.noise += 30;
   pickAlley(s);
   s.law.on = true; if (Math.abs(s.law.x - s.you.x) < 500 || s.law.x > s.you.x) s.law.x = s.you.x + 520; s.law.mode = 'chase'; s.law.t = 0; s.law.lost = 0;
@@ -116,7 +116,7 @@ function stepLaw(s: TailSim, ms: number): void {
   const b = s.bins[l.spot % Math.max(1, s.bins.length)]; if (!b) return;
   if (l.t < 1300) { l.dir = Math.atan2(b.y - l.y, b.x - l.x); return; }
   const d = to(b.x + 4, b.y + 44, 104); const here = Math.hypot(b.x - y.x, b.y - y.y) < 62; const seen = y.hide < 0 && Math.hypot(y.x - l.x, y.y - l.y) < 150 && Math.cos(Math.atan2(y.y - l.y, y.x - l.x) - l.dir) > 0.75;
-  if (d < 14 && here && free) { nab(s, l); l.t = 0; l.spot++; return; } if (seen && free) { l.mode = 'chase'; l.t = 0; l.lost = 0; s.tally.sure++; emit(s, 'sure', l, { who: 1 }); emit(s, 'say', l, { who: 1, text: 'oi' }); return; }
+  if (d < 14 && here && free) { nab(s, l); l.t = 0; l.spot++; return; } if (seen && free) { l.mode = 'chase'; l.t = 0; l.lost = 0; if (s.ms - l.seen > 7000) s.tally.sure++; l.seen = s.ms; emit(s, 'sure', l, { who: 1 }); emit(s, 'say', l, { who: 1, text: 'oi' }); return; }
   if (d < 14 && l.t > 2700) { l.t = 0; l.spot = (l.spot + 1 + Math.floor(s.rng.next() * 2)) % 3; emit(s, 'say', l, { who: 1, text: 'nothing' }); }
 }
 function stepStreet(s: TailSim, ms: number): void {
@@ -140,7 +140,7 @@ export class TailPlay implements Playing {
     if (this.go) { const g = this.go; const chase = g.use && s.mark.mood !== 'robbed' && s.mark.mood !== 'home' && Math.abs(g.x - s.mark.x) < 160; const tx = chase ? s.mark.x : g.x; const ty = chase ? s.mark.y : g.y; const dx = tx - s.you.x; const dy = ty - s.you.y; const d = Math.hypot(dx, dy); if (d < (g.use ? 40 : 9)) { if (g.use) i = { ...i, use: true }; this.go = null; } else i = { ...i, mx: dx / d, my: dy / d }; }
     stepTail(s, i, ms);
   }
-  report(): Report { const t = this.s.tally; return { haul: this.s.got, unseen: 1 - 0.24 * t.sure - 0.06 * t.huh - 0.16 * t.grabs, clean: this.s.over && t.safe, caught: t.caught, tried: this.s.got > 0, loot: this.s.got, noise: t.noise, spotted: t.sure > 0, alarm: false, hurt: t.hurt, extra: { items: this.s.got > 0 ? 1 : 0, grabbed: t.grabs, curious: t.huh, seen: t.sure, trophy: 0 } }; }
+  report(): Report { const t = this.s.tally; return { haul: this.s.got, unseen: 1 - 0.24 * t.sure - 0.06 * t.huh - 0.16 * t.grabs, clean: this.s.over && t.safe, caught: t.caught, tried: this.s.got > 0, noise: t.noise, spotted: t.sure > 0, alarm: false, hurt: t.hurt, extra: { items: this.s.got > 0 ? 1 : 0, grabbed: t.grabs, curious: t.huh, seen: t.sure, trophy: 0 } }; }
 
   observe(now: number): Seen {
     const s = this.s; const y = s.you; const m = s.mark; const l = s.law; const n = this.notes; const out = (d = {}): Seen => ({ warnings: n.list, desired: d }); if (s.over || y.downMs > 0) return out();
@@ -155,7 +155,7 @@ export class TailPlay implements Playing {
     }
     if (s.alley < 0) return out(steer(y, { x: 200, y: 560 }, 20));
     const danger = l.on && l.mode === 'search' ? l.spot % 3 : -1;
-    if (y.hide >= 100) { if (danger === y.hide - 100 && Math.hypot(l.x - y.x, l.y - y.y) < 190) n.raise(now, 'shift', 'confirm', 900); return out(); }
+    if (y.hide >= 100) { if (danger === y.hide - 100) n.raise(now, 'shift', 'confirm', 900); return out(); }
     if (y.hide >= 0) { n.raise(now, 'out', 'confirm', 900); return out(); }
     const pick = s.bins.filter((q) => q.i !== danger).sort((a, b) => Math.hypot(a.x - y.x, a.y - y.y) - Math.hypot(b.x - y.x, b.y - y.y) + (l.on && l.mode === 'search' ? (Math.hypot(b.x - l.x, b.y - l.y) - Math.hypot(a.x - l.x, a.y - l.y)) * 0.6 : 0))[0]!;
     if (Math.hypot(pick.x - y.x, pick.y - y.y) < 54) { n.raise(now, 'bin', 'confirm', 700); return out(); }

@@ -69,7 +69,7 @@ export function stepWatcher(s: Sneak, w: Watcher, ms: number): void {
     if (outside(s, t) && !t.weight && w.mode !== 'chase') continue;
     if (!inView(s, w, t)) continue;
     const c = cone(s, w); const d = Math.hypot(t.x - w.x, t.y - w.y);
-    const r = guilt(s, t) * (1.15 - 0.6 * (d / c.reach)) * (0.85 + 0.75 * hard) * (1 - 0.2 * s.set.nerve) * (kind === 'child' ? 0.8 : 1);
+    const r = guilt(s, t) * (1.15 - 0.6 * (d / c.reach)) * (0.85 + 0.75 * hard) * (s.set.mode === 'lift' ? 1 : 0.8) * (1 - 0.2 * s.set.nerve) * (kind === 'child' ? 0.8 : 1);
     if (r > rate) { rate = r; sees = t; }
   }
   if (sees && w.mode !== 'favour') {

@@ -60,10 +60,10 @@ export class SneakPlay implements Playing {
     return best;
   }
   report(): Report {
-    const t = this.s.tally; const haul = t.banked / this.job.target;
+    const t = this.s.tally; const haul = t.banked / this.job.target; const long = Math.max(0.5, Math.min(1, 75 / this.job.seconds)); // a long night has more looks in it
     return {
-      haul, unseen: 1 - 0.27 * t.sure - 0.05 * t.huh - 0.2 * (t.alarm ? 1 : 0) - 0.12 * t.grabs, clean: this.s.over && t.away, caught: t.caught, tried: t.items > 0,
-      loot: haul, noise: t.noise, spotted: t.sure > 0, alarm: t.alarm, hurt: t.hurt, extra: { items: t.items, trophy: t.trophy ? 1 : 0, grabbed: t.grabs, curious: t.huh, seen: t.sure },
+      haul, unseen: 1 - long * (0.27 * t.sure + 0.05 * t.huh + 0.12 * t.grabs) - 0.2 * (t.alarm ? 1 : 0), clean: this.s.over && t.away, caught: t.caught, tried: t.items > 0,
+      noise: t.noise, spotted: t.sure > 0, alarm: t.alarm, hurt: t.hurt, extra: { items: t.items, trophy: t.trophy ? 1 : 0, grabbed: t.grabs, curious: t.huh, seen: t.sure },
     };
   }
 }

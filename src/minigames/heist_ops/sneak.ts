@@ -35,7 +35,7 @@ export interface Thief {
 export interface Pile { def: Loot; x: number; y: number; left: number; open: boolean; drop?: Carried[] }
 export interface Ring { x: number; y: number; r: number; t: number; loud: boolean }
 export interface Swing { readonly def: Door; open: number; locked: boolean; hold: number }
-export interface Walker { x: number; y: number; dir: number; stride: number; leg: number; wait: number; gone: boolean }
+export interface Walker { x: number; y: number; dir: number; stride: number; leg: number; wait: number; gone: boolean ; via: Pt | null; viaMs: number }
 export interface Tally { banked: number; items: number; sure: number; huh: number; grabs: number; alarm: boolean; noise: number; hurt: boolean; trophy: string | null; away: boolean; caught: boolean; inside: boolean; pins: number; rattles: number; goods: GoodKind[] }
 export type Focus = { kind: 'loot'; i: number } | { kind: 'door'; i: number } | { kind: 'alarm' } | { kind: 'lever'; i: number } | { kind: 'hide'; i: number } | { kind: 'cart'; i: number } | { kind: 'dog'; i: number } | { kind: 'go' };
 export interface SneakInput { mx: number; my: number; use: boolean; alt: boolean; whistle: boolean; swap: boolean }
@@ -73,7 +73,7 @@ export function createSneak(set: SneakSetup, rng: RandomStream): Sneak {
     set, plan, rng, ms: 0, durationMs: set.seconds * 1000, act: 1, over: false, overMs: 0,
     thieves: set.mode === 'crew' ? [thief(plan.start), thief(plan.start, -34)] : [thief(plan.start)], me: 0,
     watchers: plan.cast.filter((c) => !c.from && !c.late).map((c, i) => newWatcher(c, c.route[0]!, i)),
-    crowd: plan.extras.map((e) => ({ x: e.x, y: e.y, dir: (e.look * Math.PI) / 180, stride: 0, leg: 0, wait: rng.next() * 1500, gone: false })),
+    crowd: plan.extras.map((e) => ({ x: e.x, y: e.y, dir: (e.look * Math.PI) / 180, stride: 0, leg: 0, wait: rng.next() * 1500, gone: false, via: null, viaMs: 0 })),
     piles: plan.loot.map((def) => ({ def, x: def.x, y: def.y, left: def.count, open: !def.pins })),
     doors: plan.doors.map((def) => ({ def, open: 0, locked: def.locked === true || def.gate !== undefined, hold: 0 })), rings: [],
     lamps: plan.lamps.map((l) => l.on), dark: !plan.lit, lock: null, treats: 2, favour: true, fuse: -1,
@@ -322,7 +322,7 @@ function stepCrowd(s: Sneak, ms: number): void {
     const e = s.plan.extras[i]!;
     if (e.pose !== 'stroll' || !e.route?.length || c.gone) return;
     if (c.wait > 0) { c.wait -= ms; return; }
-    const to = e.route[c.leg % e.route.length]!; const step = s.navAll.toward(c.x, c.y, to.x, to.y); const d = Math.hypot(step.x - c.x, step.y - c.y); const go = 62 * (ms / 1000);
+    const to = e.route[c.leg % e.route.length]!; if (!c.via || (c.viaMs -= ms) <= 0 || Math.hypot(c.via.x - c.x, c.via.y - c.y) < 3) { c.via = s.navAll.toward(c.x, c.y, to.x, to.y); c.viaMs = 240; } const step = c.via; const d = Math.hypot(step.x - c.x, step.y - c.y); const go = 62 * (ms / 1000);
     if (Math.hypot(to.x - c.x, to.y - c.y) < 8) { c.leg++; c.wait = 900 + ((e.seed * 37 + c.leg * 911) % 2600); return; }
     c.dir += turnTo(c.dir, Math.atan2(step.y - c.y, step.x - c.x)) * Math.min(1, ms / 120);
     c.x += ((step.x - c.x) / (d || 1)) * Math.min(d, go); c.y += ((step.y - c.y) / (d || 1)) * Math.min(d, go); c.stride += go * 0.07;
