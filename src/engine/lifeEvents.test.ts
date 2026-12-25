@@ -60,11 +60,12 @@ describe('life events: content and triggers', () => {
     }
   });
 
-  it('loads all 40 new crew and legacy events once each with callbacks in range', () => {
+  it('loads all 38 crew and legacy events once each with callbacks in range', () => {
     const crew = defs.filter((def) => def.id.startsWith('cm_'));
     const legacy = defs.filter((def) => def.id.startsWith('el_'));
     expect(crew).toHaveLength(20);
-    expect(legacy).toHaveLength(20);
+    // Two that invented a cold case were replaced by real ones (systems/echoes/coldCases.ts).
+    expect(legacy).toHaveLength(18);
     expect(new Set(defs.map((def) => def.id)).size).toBe(defs.length);
     for (const def of [...crew, ...legacy]) {
       expect(def.oncePerLife).toBe(true);
