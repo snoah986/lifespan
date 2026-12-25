@@ -22,7 +22,7 @@ export const linesFor = (place: PlaceId, id: CharacterId): Lines => ({ ...VOICE[
 
 export const HOUSE = {
   seller: ['My mother died in this room. Happily.', 'I can’t. I’ve measured for the new curtains.', 'It’s worth more than that to me.'], buyer: ['Is that wall meant to be wet?', 'It’s smaller than the photograph.', 'We did see a nicer one.'], answered: ['Well. When you put it like that.', 'Oh. I hadn’t seen it that way.'],
-  flaw: ['What’s that on the wall?'], stuck: ['Not a penny more! Not a penny less!'], came: ['Wait! Don’t go!'], twist: ['Hello? We’ve come about the house.'], eager: ['You’re awfully keen, aren’t you?'], hand: ['And that includes the shed?'], gone: ['We’ll leave it, thank you.'],
+  flaw: ['What’s that on the wall?'], stuck: ['Not a coin more! Not a coin less!'], came: ['Wait! Don’t go!'], twist: ['Hello? We’ve come about the house.'], eager: ['You’re awfully keen, aren’t you?'], hand: ['And that includes the shed?'], gone: ['We’ll leave it, thank you.'],
 };
 export const CLASS = {
   caught: ['Thank you, that’s quite far enough.', 'I’ll have that back at four.', 'And sit.'], joke: ['Why did the Romans build straight roads? No corners to hide round.', 'What’s black, white and read all over? Your report.'], ball: ['Well, I’ll just pop this back in the cupboard.'], nag: ['Settle down. Settle DOWN.', 'Now then. Now THEN.'], twist: { snow: ['SNOW!'], van: ['ICE CREAM!'], wasp: ['WASP!'] }, hand: ['Please may we have the ball?'], roar: ['…'], gone: ['Is it home time?'], start: ['Ten minutes’ peace. Then the ball. Do we have a bargain?'],
