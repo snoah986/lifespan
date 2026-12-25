@@ -359,6 +359,17 @@ describe('homes you let', () => {
     expect(p.mortgage.units).toBeLessThan(owed);
     expect(p.mortgage.units).toBeGreaterThan((owed * 80n) / 100n);
   });
+
+  it('stops a bankrupt player borrowing for a rental home but still permits a cash purchase', () => {
+    const g = life('bankrupt-buy-to-let', 2018);
+    ordOf(g.sim).bankruptcy = { day: g.state.day, until: g.state.day + 365, clear: g.state.day + 6 * 365 };
+    const listing = find(g, 'sale', 'one_bed');
+
+    expect(letQuote(g.sim, listing, 'btl').blockers.join(' ')).toMatch(/No lender will touch you/i);
+    expect(letQuote(g.sim, listing, 'mortgage').blockers.join(' ')).toMatch(/No lender will touch you/i);
+    expect(buyToLet(g.sim, listing.id, 'btl')).toMatchObject({ ok: false, message: expect.stringMatching(/No lender will touch you/i) });
+    expect(letQuote(g.sim, listing, 'cash').blockers.join(' ')).not.toMatch(/No lender will touch you/i);
+  });
 });
 
 describe('movePlayerHome, for other systems', () => {
