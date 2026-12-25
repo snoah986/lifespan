@@ -1,0 +1,2529 @@
+{
+  "kind": "sector_seeds",
+  "unemployment": [
+    {
+      "year": 1945,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ],
+      "rateBp": 300,
+      "confidence": "low"
+    },
+    {
+      "year": 1950,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ],
+      "rateBp": 250,
+      "confidence": "low"
+    },
+    {
+      "year": 1960,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ],
+      "rateBp": 180,
+      "confidence": "low"
+    },
+    {
+      "year": 1970,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ],
+      "rateBp": 210,
+      "confidence": "low"
+    },
+    {
+      "year": 1980,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ],
+      "rateBp": 300,
+      "confidence": "low"
+    },
+    {
+      "year": 1990,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ],
+      "rateBp": 500,
+      "confidence": "low"
+    },
+    {
+      "year": 2000,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ],
+      "rateBp": 400,
+      "confidence": "low"
+    },
+    {
+      "year": 2010,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ],
+      "rateBp": 700,
+      "confidence": "low"
+    },
+    {
+      "year": 2020,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ],
+      "rateBp": 600,
+      "confidence": "low"
+    },
+    {
+      "year": 2026,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ],
+      "rateBp": 500,
+      "confidence": "low"
+    }
+  ],
+  "city": "london",
+  "seeds": [
+    {
+      "outputBp": 10000,
+      "wageBp": 10000,
+      "sector": "manufacturing",
+      "confidence": "low",
+      "year": 1945,
+      "confidence0to100": 0,
+      "jobsShareBp": 1800,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10000,
+      "wageBp": 10000,
+      "sector": "retail",
+      "confidence": "low",
+      "year": 1945,
+      "confidence0to100": 0,
+      "jobsShareBp": 1200,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10000,
+      "wageBp": 10000,
+      "sector": "hospitality",
+      "confidence": "low",
+      "year": 1945,
+      "confidence0to100": 0,
+      "jobsShareBp": 600,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10000,
+      "wageBp": 10000,
+      "sector": "finance",
+      "confidence": "low",
+      "year": 1945,
+      "confidence0to100": 0,
+      "jobsShareBp": 400,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10000,
+      "wageBp": 10000,
+      "sector": "property",
+      "confidence": "low",
+      "year": 1945,
+      "confidence0to100": 0,
+      "jobsShareBp": 700,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10000,
+      "wageBp": 10000,
+      "sector": "construction",
+      "confidence": "low",
+      "year": 1945,
+      "confidence0to100": 0,
+      "jobsShareBp": 700,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10000,
+      "wageBp": 10000,
+      "sector": "transport",
+      "confidence": "low",
+      "year": 1945,
+      "confidence0to100": 0,
+      "jobsShareBp": 700,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10000,
+      "wageBp": 10000,
+      "sector": "media",
+      "confidence": "low",
+      "year": 1945,
+      "confidence0to100": 0,
+      "jobsShareBp": 200,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10000,
+      "wageBp": 10000,
+      "sector": "tech",
+      "confidence": "low",
+      "year": 1945,
+      "confidence0to100": 0,
+      "jobsShareBp": 50,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10000,
+      "wageBp": 10000,
+      "sector": "health",
+      "confidence": "low",
+      "year": 1945,
+      "confidence0to100": 0,
+      "jobsShareBp": 500,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10000,
+      "wageBp": 10000,
+      "sector": "public",
+      "confidence": "low",
+      "year": 1945,
+      "confidence0to100": 0,
+      "jobsShareBp": 1200,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10000,
+      "wageBp": 10000,
+      "sector": "defence",
+      "confidence": "low",
+      "year": 1945,
+      "confidence0to100": 0,
+      "jobsShareBp": 100,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10000,
+      "wageBp": 10000,
+      "sector": "energy",
+      "confidence": "low",
+      "year": 1945,
+      "confidence0to100": 0,
+      "jobsShareBp": 150,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10000,
+      "wageBp": 10000,
+      "sector": "agriculture",
+      "confidence": "low",
+      "year": 1945,
+      "confidence0to100": 0,
+      "jobsShareBp": 700,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10000,
+      "wageBp": 10000,
+      "sector": "informal",
+      "confidence": "low",
+      "year": 1945,
+      "confidence0to100": 0,
+      "jobsShareBp": 1000.0,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 9656,
+      "wageBp": 10081,
+      "sector": "manufacturing",
+      "confidence": "low",
+      "year": 1950,
+      "confidence0to100": 0,
+      "jobsShareBp": 1738,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 9925,
+      "wageBp": 10135,
+      "sector": "retail",
+      "confidence": "low",
+      "year": 1950,
+      "confidence0to100": 0,
+      "jobsShareBp": 1191,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10250,
+      "wageBp": 10200,
+      "sector": "hospitality",
+      "confidence": "low",
+      "year": 1950,
+      "confidence0to100": 0,
+      "jobsShareBp": 615,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10775,
+      "wageBp": 10305,
+      "sector": "finance",
+      "confidence": "low",
+      "year": 1950,
+      "confidence0to100": 0,
+      "jobsShareBp": 431,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10086,
+      "wageBp": 10167,
+      "sector": "property",
+      "confidence": "low",
+      "year": 1950,
+      "confidence0to100": 0,
+      "jobsShareBp": 706,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10086,
+      "wageBp": 10167,
+      "sector": "construction",
+      "confidence": "low",
+      "year": 1950,
+      "confidence0to100": 0,
+      "jobsShareBp": 706,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 9914,
+      "wageBp": 10133,
+      "sector": "transport",
+      "confidence": "low",
+      "year": 1950,
+      "confidence0to100": 0,
+      "jobsShareBp": 694,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10750,
+      "wageBp": 10300,
+      "sector": "media",
+      "confidence": "low",
+      "year": 1950,
+      "confidence0to100": 0,
+      "jobsShareBp": 215,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 16200,
+      "wageBp": 11390,
+      "sector": "tech",
+      "confidence": "low",
+      "year": 1950,
+      "confidence0to100": 0,
+      "jobsShareBp": 81,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10300,
+      "wageBp": 10210,
+      "sector": "health",
+      "confidence": "low",
+      "year": 1950,
+      "confidence0to100": 0,
+      "jobsShareBp": 515,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10025,
+      "wageBp": 10155,
+      "sector": "public",
+      "confidence": "low",
+      "year": 1950,
+      "confidence0to100": 0,
+      "jobsShareBp": 1203,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 9700,
+      "wageBp": 10090,
+      "sector": "defence",
+      "confidence": "low",
+      "year": 1950,
+      "confidence0to100": 0,
+      "jobsShareBp": 97,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 9667,
+      "wageBp": 10083,
+      "sector": "energy",
+      "confidence": "low",
+      "year": 1950,
+      "confidence0to100": 0,
+      "jobsShareBp": 145,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 9557,
+      "wageBp": 10061,
+      "sector": "agriculture",
+      "confidence": "low",
+      "year": 1950,
+      "confidence0to100": 0,
+      "jobsShareBp": 669,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 9940,
+      "wageBp": 10138,
+      "sector": "informal",
+      "confidence": "low",
+      "year": 1950,
+      "confidence0to100": 0,
+      "jobsShareBp": 994.0,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 8972,
+      "wageBp": 10244,
+      "sector": "manufacturing",
+      "confidence": "low",
+      "year": 1960,
+      "confidence0to100": 0,
+      "jobsShareBp": 1615,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 9767,
+      "wageBp": 10403,
+      "sector": "retail",
+      "confidence": "low",
+      "year": 1960,
+      "confidence0to100": 0,
+      "jobsShareBp": 1172,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10767,
+      "wageBp": 10603,
+      "sector": "hospitality",
+      "confidence": "low",
+      "year": 1960,
+      "confidence0to100": 0,
+      "jobsShareBp": 646,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 12325,
+      "wageBp": 10915,
+      "sector": "finance",
+      "confidence": "low",
+      "year": 1960,
+      "confidence0to100": 0,
+      "jobsShareBp": 493,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10271,
+      "wageBp": 10504,
+      "sector": "property",
+      "confidence": "low",
+      "year": 1960,
+      "confidence0to100": 0,
+      "jobsShareBp": 719,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10271,
+      "wageBp": 10504,
+      "sector": "construction",
+      "confidence": "low",
+      "year": 1960,
+      "confidence0to100": 0,
+      "jobsShareBp": 719,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 9729,
+      "wageBp": 10396,
+      "sector": "transport",
+      "confidence": "low",
+      "year": 1960,
+      "confidence0to100": 0,
+      "jobsShareBp": 681,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 12300,
+      "wageBp": 10910,
+      "sector": "media",
+      "confidence": "low",
+      "year": 1960,
+      "confidence0to100": 0,
+      "jobsShareBp": 246,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 28600,
+      "wageBp": 14170,
+      "sector": "tech",
+      "confidence": "low",
+      "year": 1960,
+      "confidence0to100": 0,
+      "jobsShareBp": 143,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10920,
+      "wageBp": 10634,
+      "sector": "health",
+      "confidence": "low",
+      "year": 1960,
+      "confidence0to100": 0,
+      "jobsShareBp": 546,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10075,
+      "wageBp": 10465,
+      "sector": "public",
+      "confidence": "low",
+      "year": 1960,
+      "confidence0to100": 0,
+      "jobsShareBp": 1209,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 9100,
+      "wageBp": 10270,
+      "sector": "defence",
+      "confidence": "low",
+      "year": 1960,
+      "confidence0to100": 0,
+      "jobsShareBp": 91,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 9000,
+      "wageBp": 10250,
+      "sector": "energy",
+      "confidence": "low",
+      "year": 1960,
+      "confidence0to100": 0,
+      "jobsShareBp": 135,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 8671,
+      "wageBp": 10184,
+      "sector": "agriculture",
+      "confidence": "low",
+      "year": 1960,
+      "confidence0to100": 0,
+      "jobsShareBp": 607,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 9780,
+      "wageBp": 10406,
+      "sector": "informal",
+      "confidence": "low",
+      "year": 1960,
+      "confidence0to100": 0,
+      "jobsShareBp": 978.0,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 8283,
+      "wageBp": 10407,
+      "sector": "manufacturing",
+      "confidence": "low",
+      "year": 1970,
+      "confidence0to100": 0,
+      "jobsShareBp": 1491,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 9617,
+      "wageBp": 10673,
+      "sector": "retail",
+      "confidence": "low",
+      "year": 1970,
+      "confidence0to100": 0,
+      "jobsShareBp": 1154,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 11283,
+      "wageBp": 11007,
+      "sector": "hospitality",
+      "confidence": "low",
+      "year": 1970,
+      "confidence0to100": 0,
+      "jobsShareBp": 677,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 13850,
+      "wageBp": 11520,
+      "sector": "finance",
+      "confidence": "low",
+      "year": 1970,
+      "confidence0to100": 0,
+      "jobsShareBp": 554,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10443,
+      "wageBp": 10839,
+      "sector": "property",
+      "confidence": "low",
+      "year": 1970,
+      "confidence0to100": 0,
+      "jobsShareBp": 731,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10443,
+      "wageBp": 10839,
+      "sector": "construction",
+      "confidence": "low",
+      "year": 1970,
+      "confidence0to100": 0,
+      "jobsShareBp": 731,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 9557,
+      "wageBp": 10661,
+      "sector": "transport",
+      "confidence": "low",
+      "year": 1970,
+      "confidence0to100": 0,
+      "jobsShareBp": 669,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 13850,
+      "wageBp": 11520,
+      "sector": "media",
+      "confidence": "low",
+      "year": 1970,
+      "confidence0to100": 0,
+      "jobsShareBp": 277,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 40800,
+      "wageBp": 16910,
+      "sector": "tech",
+      "confidence": "low",
+      "year": 1970,
+      "confidence0to100": 0,
+      "jobsShareBp": 204,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 11540,
+      "wageBp": 11058,
+      "sector": "health",
+      "confidence": "low",
+      "year": 1970,
+      "confidence0to100": 0,
+      "jobsShareBp": 577,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10125,
+      "wageBp": 10775,
+      "sector": "public",
+      "confidence": "low",
+      "year": 1970,
+      "confidence0to100": 0,
+      "jobsShareBp": 1215,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 8500,
+      "wageBp": 10450,
+      "sector": "defence",
+      "confidence": "low",
+      "year": 1970,
+      "confidence0to100": 0,
+      "jobsShareBp": 85,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 8333,
+      "wageBp": 10417,
+      "sector": "energy",
+      "confidence": "low",
+      "year": 1970,
+      "confidence0to100": 0,
+      "jobsShareBp": 125,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 7800,
+      "wageBp": 10310,
+      "sector": "agriculture",
+      "confidence": "low",
+      "year": 1970,
+      "confidence0to100": 0,
+      "jobsShareBp": 546,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 9640,
+      "wageBp": 10678,
+      "sector": "informal",
+      "confidence": "low",
+      "year": 1970,
+      "confidence0to100": 0,
+      "jobsShareBp": 964.0,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 7600,
+      "wageBp": 10570,
+      "sector": "manufacturing",
+      "confidence": "low",
+      "year": 1980,
+      "confidence0to100": 0,
+      "jobsShareBp": 1368,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 9458,
+      "wageBp": 10942,
+      "sector": "retail",
+      "confidence": "low",
+      "year": 1980,
+      "confidence0to100": 0,
+      "jobsShareBp": 1135,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 11800,
+      "wageBp": 11410,
+      "sector": "hospitality",
+      "confidence": "low",
+      "year": 1980,
+      "confidence0to100": 0,
+      "jobsShareBp": 708,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 15400,
+      "wageBp": 12130,
+      "sector": "finance",
+      "confidence": "low",
+      "year": 1980,
+      "confidence0to100": 0,
+      "jobsShareBp": 616,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10614,
+      "wageBp": 11173,
+      "sector": "property",
+      "confidence": "low",
+      "year": 1980,
+      "confidence0to100": 0,
+      "jobsShareBp": 743,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10614,
+      "wageBp": 11173,
+      "sector": "construction",
+      "confidence": "low",
+      "year": 1980,
+      "confidence0to100": 0,
+      "jobsShareBp": 743,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 9386,
+      "wageBp": 10927,
+      "sector": "transport",
+      "confidence": "low",
+      "year": 1980,
+      "confidence0to100": 0,
+      "jobsShareBp": 657,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 15400,
+      "wageBp": 12130,
+      "sector": "media",
+      "confidence": "low",
+      "year": 1980,
+      "confidence0to100": 0,
+      "jobsShareBp": 308,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 53200,
+      "wageBp": 19690,
+      "sector": "tech",
+      "confidence": "low",
+      "year": 1980,
+      "confidence0to100": 0,
+      "jobsShareBp": 266,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 12160,
+      "wageBp": 11482,
+      "sector": "health",
+      "confidence": "low",
+      "year": 1980,
+      "confidence0to100": 0,
+      "jobsShareBp": 608,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10183,
+      "wageBp": 11087,
+      "sector": "public",
+      "confidence": "low",
+      "year": 1980,
+      "confidence0to100": 0,
+      "jobsShareBp": 1222,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 7800,
+      "wageBp": 10610,
+      "sector": "defence",
+      "confidence": "low",
+      "year": 1980,
+      "confidence0to100": 0,
+      "jobsShareBp": 78,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 7667,
+      "wageBp": 10583,
+      "sector": "energy",
+      "confidence": "low",
+      "year": 1980,
+      "confidence0to100": 0,
+      "jobsShareBp": 115,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 6914,
+      "wageBp": 10433,
+      "sector": "agriculture",
+      "confidence": "low",
+      "year": 1980,
+      "confidence0to100": 0,
+      "jobsShareBp": 484,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 9490,
+      "wageBp": 10948,
+      "sector": "informal",
+      "confidence": "low",
+      "year": 1980,
+      "confidence0to100": 0,
+      "jobsShareBp": 949.0,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 6911,
+      "wageBp": 10732,
+      "sector": "manufacturing",
+      "confidence": "low",
+      "year": 1990,
+      "confidence0to100": 0,
+      "jobsShareBp": 1244,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 9308,
+      "wageBp": 11212,
+      "sector": "retail",
+      "confidence": "low",
+      "year": 1990,
+      "confidence0to100": 0,
+      "jobsShareBp": 1117,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 12317,
+      "wageBp": 11813,
+      "sector": "hospitality",
+      "confidence": "low",
+      "year": 1990,
+      "confidence0to100": 0,
+      "jobsShareBp": 739,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 16950,
+      "wageBp": 12740,
+      "sector": "finance",
+      "confidence": "low",
+      "year": 1990,
+      "confidence0to100": 0,
+      "jobsShareBp": 678,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10800,
+      "wageBp": 11510,
+      "sector": "property",
+      "confidence": "low",
+      "year": 1990,
+      "confidence0to100": 0,
+      "jobsShareBp": 756,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10800,
+      "wageBp": 11510,
+      "sector": "construction",
+      "confidence": "low",
+      "year": 1990,
+      "confidence0to100": 0,
+      "jobsShareBp": 756,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 9200,
+      "wageBp": 11190,
+      "sector": "transport",
+      "confidence": "low",
+      "year": 1990,
+      "confidence0to100": 0,
+      "jobsShareBp": 644,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 16950,
+      "wageBp": 12740,
+      "sector": "media",
+      "confidence": "low",
+      "year": 1990,
+      "confidence0to100": 0,
+      "jobsShareBp": 339,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 65600,
+      "wageBp": 22470,
+      "sector": "tech",
+      "confidence": "low",
+      "year": 1990,
+      "confidence0to100": 0,
+      "jobsShareBp": 328,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 12780,
+      "wageBp": 11906,
+      "sector": "health",
+      "confidence": "low",
+      "year": 1990,
+      "confidence0to100": 0,
+      "jobsShareBp": 639,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10233,
+      "wageBp": 11397,
+      "sector": "public",
+      "confidence": "low",
+      "year": 1990,
+      "confidence0to100": 0,
+      "jobsShareBp": 1228,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 7200,
+      "wageBp": 10790,
+      "sector": "defence",
+      "confidence": "low",
+      "year": 1990,
+      "confidence0to100": 0,
+      "jobsShareBp": 72,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 7067,
+      "wageBp": 10763,
+      "sector": "energy",
+      "confidence": "low",
+      "year": 1990,
+      "confidence0to100": 0,
+      "jobsShareBp": 106,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 6029,
+      "wageBp": 10556,
+      "sector": "agriculture",
+      "confidence": "low",
+      "year": 1990,
+      "confidence0to100": 0,
+      "jobsShareBp": 422,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 9320,
+      "wageBp": 11214,
+      "sector": "informal",
+      "confidence": "low",
+      "year": 1990,
+      "confidence0to100": 0,
+      "jobsShareBp": 932.0,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 6228,
+      "wageBp": 10896,
+      "sector": "manufacturing",
+      "confidence": "low",
+      "year": 2000,
+      "confidence0to100": 0,
+      "jobsShareBp": 1121,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 9150,
+      "wageBp": 11480,
+      "sector": "retail",
+      "confidence": "low",
+      "year": 2000,
+      "confidence0to100": 0,
+      "jobsShareBp": 1098,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 12833,
+      "wageBp": 12217,
+      "sector": "hospitality",
+      "confidence": "low",
+      "year": 2000,
+      "confidence0to100": 0,
+      "jobsShareBp": 770,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 18500,
+      "wageBp": 13350,
+      "sector": "finance",
+      "confidence": "low",
+      "year": 2000,
+      "confidence0to100": 0,
+      "jobsShareBp": 740,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10971,
+      "wageBp": 11844,
+      "sector": "property",
+      "confidence": "low",
+      "year": 2000,
+      "confidence0to100": 0,
+      "jobsShareBp": 768,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10971,
+      "wageBp": 11844,
+      "sector": "construction",
+      "confidence": "low",
+      "year": 2000,
+      "confidence0to100": 0,
+      "jobsShareBp": 768,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 9029,
+      "wageBp": 11456,
+      "sector": "transport",
+      "confidence": "low",
+      "year": 2000,
+      "confidence0to100": 0,
+      "jobsShareBp": 632,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 18500,
+      "wageBp": 13350,
+      "sector": "media",
+      "confidence": "low",
+      "year": 2000,
+      "confidence0to100": 0,
+      "jobsShareBp": 370,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 78000,
+      "wageBp": 25250,
+      "sector": "tech",
+      "confidence": "low",
+      "year": 2000,
+      "confidence0to100": 0,
+      "jobsShareBp": 390,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 13400,
+      "wageBp": 12330,
+      "sector": "health",
+      "confidence": "low",
+      "year": 2000,
+      "confidence0to100": 0,
+      "jobsShareBp": 670,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10283,
+      "wageBp": 11707,
+      "sector": "public",
+      "confidence": "low",
+      "year": 2000,
+      "confidence0to100": 0,
+      "jobsShareBp": 1234,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 6600,
+      "wageBp": 10970,
+      "sector": "defence",
+      "confidence": "low",
+      "year": 2000,
+      "confidence0to100": 0,
+      "jobsShareBp": 66,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 6400,
+      "wageBp": 10930,
+      "sector": "energy",
+      "confidence": "low",
+      "year": 2000,
+      "confidence0to100": 0,
+      "jobsShareBp": 96,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 5143,
+      "wageBp": 10679,
+      "sector": "agriculture",
+      "confidence": "low",
+      "year": 2000,
+      "confidence0to100": 0,
+      "jobsShareBp": 360,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 9170,
+      "wageBp": 11484,
+      "sector": "informal",
+      "confidence": "low",
+      "year": 2000,
+      "confidence0to100": 0,
+      "jobsShareBp": 917.0,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 5544,
+      "wageBp": 11059,
+      "sector": "manufacturing",
+      "confidence": "low",
+      "year": 2010,
+      "confidence0to100": 0,
+      "jobsShareBp": 998,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 9000,
+      "wageBp": 11750,
+      "sector": "retail",
+      "confidence": "low",
+      "year": 2010,
+      "confidence0to100": 0,
+      "jobsShareBp": 1080,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 13350,
+      "wageBp": 12620,
+      "sector": "hospitality",
+      "confidence": "low",
+      "year": 2010,
+      "confidence0to100": 0,
+      "jobsShareBp": 801,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 20025,
+      "wageBp": 13955,
+      "sector": "finance",
+      "confidence": "low",
+      "year": 2010,
+      "confidence0to100": 0,
+      "jobsShareBp": 801,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 11143,
+      "wageBp": 12179,
+      "sector": "property",
+      "confidence": "low",
+      "year": 2010,
+      "confidence0to100": 0,
+      "jobsShareBp": 780,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 11143,
+      "wageBp": 12179,
+      "sector": "construction",
+      "confidence": "low",
+      "year": 2010,
+      "confidence0to100": 0,
+      "jobsShareBp": 780,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 8857,
+      "wageBp": 11721,
+      "sector": "transport",
+      "confidence": "low",
+      "year": 2010,
+      "confidence0to100": 0,
+      "jobsShareBp": 620,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 20050,
+      "wageBp": 13960,
+      "sector": "media",
+      "confidence": "low",
+      "year": 2010,
+      "confidence0to100": 0,
+      "jobsShareBp": 401,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 90200,
+      "wageBp": 27990,
+      "sector": "tech",
+      "confidence": "low",
+      "year": 2010,
+      "confidence0to100": 0,
+      "jobsShareBp": 451,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 14020,
+      "wageBp": 12754,
+      "sector": "health",
+      "confidence": "low",
+      "year": 2010,
+      "confidence0to100": 0,
+      "jobsShareBp": 701,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10333,
+      "wageBp": 12017,
+      "sector": "public",
+      "confidence": "low",
+      "year": 2010,
+      "confidence0to100": 0,
+      "jobsShareBp": 1240,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 6000,
+      "wageBp": 11150,
+      "sector": "defence",
+      "confidence": "low",
+      "year": 2010,
+      "confidence0to100": 0,
+      "jobsShareBp": 60,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 5733,
+      "wageBp": 11097,
+      "sector": "energy",
+      "confidence": "low",
+      "year": 2010,
+      "confidence0to100": 0,
+      "jobsShareBp": 86,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 4271,
+      "wageBp": 10804,
+      "sector": "agriculture",
+      "confidence": "low",
+      "year": 2010,
+      "confidence0to100": 0,
+      "jobsShareBp": 299,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 9020,
+      "wageBp": 11754,
+      "sector": "informal",
+      "confidence": "low",
+      "year": 2010,
+      "confidence0to100": 0,
+      "jobsShareBp": 902.0,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 4856,
+      "wageBp": 11221,
+      "sector": "manufacturing",
+      "confidence": "low",
+      "year": 2020,
+      "confidence0to100": 0,
+      "jobsShareBp": 874,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 8842,
+      "wageBp": 12018,
+      "sector": "retail",
+      "confidence": "low",
+      "year": 2020,
+      "confidence0to100": 0,
+      "jobsShareBp": 1061,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 13850,
+      "wageBp": 13020,
+      "sector": "hospitality",
+      "confidence": "low",
+      "year": 2020,
+      "confidence0to100": 0,
+      "jobsShareBp": 831,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 21575,
+      "wageBp": 14565,
+      "sector": "finance",
+      "confidence": "low",
+      "year": 2020,
+      "confidence0to100": 0,
+      "jobsShareBp": 863,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 11329,
+      "wageBp": 12516,
+      "sector": "property",
+      "confidence": "low",
+      "year": 2020,
+      "confidence0to100": 0,
+      "jobsShareBp": 793,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 11329,
+      "wageBp": 12516,
+      "sector": "construction",
+      "confidence": "low",
+      "year": 2020,
+      "confidence0to100": 0,
+      "jobsShareBp": 793,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 8671,
+      "wageBp": 11984,
+      "sector": "transport",
+      "confidence": "low",
+      "year": 2020,
+      "confidence0to100": 0,
+      "jobsShareBp": 607,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 21550,
+      "wageBp": 14560,
+      "sector": "media",
+      "confidence": "low",
+      "year": 2020,
+      "confidence0to100": 0,
+      "jobsShareBp": 431,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 102600,
+      "wageBp": 30770,
+      "sector": "tech",
+      "confidence": "low",
+      "year": 2020,
+      "confidence0to100": 0,
+      "jobsShareBp": 513,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 14620,
+      "wageBp": 13174,
+      "sector": "health",
+      "confidence": "low",
+      "year": 2020,
+      "confidence0to100": 0,
+      "jobsShareBp": 731,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10383,
+      "wageBp": 12327,
+      "sector": "public",
+      "confidence": "low",
+      "year": 2020,
+      "confidence0to100": 0,
+      "jobsShareBp": 1246,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 5400,
+      "wageBp": 11330,
+      "sector": "defence",
+      "confidence": "low",
+      "year": 2020,
+      "confidence0to100": 0,
+      "jobsShareBp": 54,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 5067,
+      "wageBp": 11263,
+      "sector": "energy",
+      "confidence": "low",
+      "year": 2020,
+      "confidence0to100": 0,
+      "jobsShareBp": 76,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 3386,
+      "wageBp": 10927,
+      "sector": "agriculture",
+      "confidence": "low",
+      "year": 2020,
+      "confidence0to100": 0,
+      "jobsShareBp": 237,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 8900,
+      "wageBp": 12030,
+      "sector": "informal",
+      "confidence": "low",
+      "year": 2020,
+      "confidence0to100": 0,
+      "jobsShareBp": 890.0,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 4444,
+      "wageBp": 11319,
+      "sector": "manufacturing",
+      "confidence": "low",
+      "year": 2026,
+      "confidence0to100": 0,
+      "jobsShareBp": 800,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 8750,
+      "wageBp": 12180,
+      "sector": "retail",
+      "confidence": "low",
+      "year": 2026,
+      "confidence0to100": 0,
+      "jobsShareBp": 1050,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 14167,
+      "wageBp": 13263,
+      "sector": "hospitality",
+      "confidence": "low",
+      "year": 2026,
+      "confidence0to100": 0,
+      "jobsShareBp": 850,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 22500,
+      "wageBp": 14930,
+      "sector": "finance",
+      "confidence": "low",
+      "year": 2026,
+      "confidence0to100": 0,
+      "jobsShareBp": 900,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 11429,
+      "wageBp": 12716,
+      "sector": "property",
+      "confidence": "low",
+      "year": 2026,
+      "confidence0to100": 0,
+      "jobsShareBp": 800,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 11429,
+      "wageBp": 12716,
+      "sector": "construction",
+      "confidence": "low",
+      "year": 2026,
+      "confidence0to100": 0,
+      "jobsShareBp": 800,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 8571,
+      "wageBp": 12144,
+      "sector": "transport",
+      "confidence": "low",
+      "year": 2026,
+      "confidence0to100": 0,
+      "jobsShareBp": 600,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 22500,
+      "wageBp": 14930,
+      "sector": "media",
+      "confidence": "low",
+      "year": 2026,
+      "confidence0to100": 0,
+      "jobsShareBp": 450,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 110000,
+      "wageBp": 32430,
+      "sector": "tech",
+      "confidence": "low",
+      "year": 2026,
+      "confidence0to100": 0,
+      "jobsShareBp": 550,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 15000,
+      "wageBp": 13430,
+      "sector": "health",
+      "confidence": "low",
+      "year": 2026,
+      "confidence0to100": 0,
+      "jobsShareBp": 750,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 10417,
+      "wageBp": 12513,
+      "sector": "public",
+      "confidence": "low",
+      "year": 2026,
+      "confidence0to100": 0,
+      "jobsShareBp": 1250,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 5000,
+      "wageBp": 11430,
+      "sector": "defence",
+      "confidence": "low",
+      "year": 2026,
+      "confidence0to100": 0,
+      "jobsShareBp": 50,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 4667,
+      "wageBp": 11363,
+      "sector": "energy",
+      "confidence": "low",
+      "year": 2026,
+      "confidence0to100": 0,
+      "jobsShareBp": 70,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 2857,
+      "wageBp": 11001,
+      "sector": "agriculture",
+      "confidence": "low",
+      "year": 2026,
+      "confidence0to100": 0,
+      "jobsShareBp": 200,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    },
+    {
+      "outputBp": 8800,
+      "wageBp": 12190,
+      "sector": "informal",
+      "confidence": "low",
+      "year": 2026,
+      "confidence0to100": 0,
+      "jobsShareBp": 880.0,
+      "sources": [
+        {
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/census",
+          "title": "Census and labour-market series for England and Wales"
+        }
+      ]
+    }
+  ],
+  "id": "london_sector_seeds_1945_2026"
+}

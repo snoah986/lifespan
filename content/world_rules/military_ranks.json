@@ -1,0 +1,213 @@
+{
+  "kind": "military_ranks",
+  "id": "postwar_service_ladders",
+  "country": "UK",
+  "ladders": [
+    {
+      "id": "uk_army",
+      "branch": "army",
+      "from": 1945,
+      "to": 2026,
+      "ranks": [
+        {
+          "title": "Private",
+          "tier": 0,
+          "officer": false
+        },
+        {
+          "title": "Lance Corporal",
+          "tier": 1,
+          "officer": false
+        },
+        {
+          "title": "Sergeant",
+          "tier": 2,
+          "officer": false
+        },
+        {
+          "title": "Warrant Officer",
+          "tier": 3,
+          "officer": false
+        },
+        {
+          "title": "Major",
+          "tier": 4,
+          "officer": true
+        },
+        {
+          "title": "General",
+          "tier": 4,
+          "officer": true
+        },
+        {
+          "tier": 0,
+          "officer": true,
+          "title": "Second Lieutenant"
+        },
+        {
+          "tier": 1,
+          "officer": true,
+          "title": "Lieutenant"
+        },
+        {
+          "tier": 2,
+          "officer": true,
+          "title": "Captain"
+        },
+        {
+          "tier": 3,
+          "officer": true,
+          "title": "Major"
+        },
+        {
+          "tier": 4,
+          "officer": true,
+          "title": "Lieutenant General"
+        },
+        {
+          "tier": 4,
+          "officer": true,
+          "title": "General"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Ranks of the British Army",
+          "publisher": "British Army",
+          "url": "https://www.army.mod.uk/learn-and-explore/about-the-army/ranks/"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_navy",
+      "branch": "navy",
+      "from": 1945,
+      "to": 2026,
+      "ranks": [
+        {
+          "title": "Able Seaman",
+          "tier": 0,
+          "officer": false
+        },
+        {
+          "title": "Leading Rating",
+          "tier": 1,
+          "officer": false
+        },
+        {
+          "title": "Petty Officer",
+          "tier": 2,
+          "officer": false
+        },
+        {
+          "title": "Warrant Officer",
+          "tier": 3,
+          "officer": false
+        },
+        {
+          "title": "Commander",
+          "tier": 4,
+          "officer": true
+        },
+        {
+          "title": "Admiral",
+          "tier": 4,
+          "officer": true
+        }
+      ],
+      "sources": [
+        {
+          "title": "Royal Navy ranks",
+          "publisher": "Royal Navy",
+          "url": "https://www.royalnavy.mod.uk/careers/royal-navy-ranks"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_air_force",
+      "branch": "air_force",
+      "from": 1945,
+      "to": 2026,
+      "ranks": [
+        {
+          "title": "Aircraftman",
+          "tier": 0,
+          "officer": false
+        },
+        {
+          "title": "Corporal",
+          "tier": 1,
+          "officer": false
+        },
+        {
+          "title": "Sergeant",
+          "tier": 2,
+          "officer": false
+        },
+        {
+          "title": "Warrant Officer",
+          "tier": 3,
+          "officer": false
+        },
+        {
+          "title": "Wing Commander",
+          "tier": 4,
+          "officer": true
+        },
+        {
+          "title": "Air Chief Marshal",
+          "tier": 4,
+          "officer": true
+        }
+      ],
+      "sources": [
+        {
+          "title": "RAF ranks",
+          "publisher": "Royal Air Force",
+          "url": "https://www.raf.mod.uk/recruitment/roles/ranks/"
+        }
+      ],
+      "confidence": "high"
+    }
+  ],
+  "serviceRules": [
+    {
+      "id": "uk_national_service_callup",
+      "kind": "national_service",
+      "from": 1949,
+      "to": 1949,
+      "minAge": 17,
+      "maxAge": 21,
+      "months": 18,
+      "note": "Peacetime National Service began in 1949; the 1950 Act extended service to two years. Call-up ended in 1960 and the last men left in 1963.",
+      "sources": [
+        {
+          "title": "National Service",
+          "publisher": "UK Parliament",
+          "url": "https://www.parliament.uk/about/living-heritage/transformingsociety/private-lives/yourcountry/overview/nationalservice/"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_national_service_two_years",
+      "kind": "national_service",
+      "from": 1950,
+      "to": 1960,
+      "minAge": 17,
+      "maxAge": 21,
+      "months": 24,
+      "note": "Two years was the standard after 1950; deferred call-ups continued after 1960.",
+      "sources": [
+        {
+          "title": "National Service",
+          "publisher": "UK Parliament",
+          "url": "https://www.parliament.uk/about/living-heritage/transformingsociety/private-lives/yourcountry/overview/nationalservice/"
+        }
+      ],
+      "confidence": "high"
+    }
+  ]
+}

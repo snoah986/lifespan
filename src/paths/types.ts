@@ -97,6 +97,9 @@ export interface PathState {
   /** Mission count beyond deployments, and a cover identity at intelligence scale. */
   missions?: number;
   cover?: 'none' | 'civilian' | 'deep';
+  /** Saved field mission record; optional so older lives remain valid. */
+  missionLog?: IntelligenceMissionRecord[];
+  activeMissionId?: string;
 
   // Fame
   /** Public standing, 0–100. Separate from rank: a star can be loathed. */
@@ -195,6 +198,16 @@ export interface CrewMember {
   lieutenant?: boolean;
   /** People under this lieutenant. */
   squadSize?: number;
+}
+
+export interface IntelligenceMissionRecord {
+  id: string;
+  title: string;
+  method: string;
+  riskBp?: number;
+  startedDay: Day;
+  completedDay?: Day;
+  result: 'open' | 'success' | 'failed' | 'exposed';
 }
 
 export type PathsState = Record<PathId, PathState>;
@@ -356,7 +369,7 @@ export function rankTitle(id: PathId, path: PathState, region: Region): string {
       return FAME_RANKS[r]!;
     case 'military':
       // Nobody holds a commission until officer school is behind them.
-      if (path.busy === 'training') return byRegion(region, { uk: 'Officer Cadet', us: 'Officer Candidate', de: 'Officer Cadet' });
+      if (path.busy === 'training' && path.track === 'officer') return byRegion(region, { uk: 'Officer Cadet', us: 'Officer Candidate', de: 'Officer Cadet' });
       return (path.branch === 'navy' ? NAVY_RANKS : path.branch === 'air_force' ? AIR_RANKS : MILITARY_RANKS)[region][path.track ?? 'enlisted'][r]!;
     case 'intelligence':
       return INTELLIGENCE_RANKS[region][r]!;

@@ -475,6 +475,7 @@ describe('business, campaigns, and justice ledger', () => {
 
   it('stores a campaign plan and resolves a negotiated bill into policy modifiers and a headline', () => {
     const g = fresh('politics-ledger');
+    g.state.player.birthDay = g.state.day - 30 * 365;
     startCampaign(g.sim, { officeId: 'uk_councillor', district: 'Hackney', planks: ['housing'], funding: 'grassroots', groundGame: 80, media: 20 });
     g.state.politics = { ...g.state.politics, bills: g.state.politics?.bills ?? [], office: { officeId: 'uk_councillor', party: 'Labour', from: g.state.day } };
     const id = draftBill(g.sim, { title: 'Housing access', area: 'housing', direction: 'tenants', lobby: ['tenants'], discipline: 100 });

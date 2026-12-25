@@ -1,0 +1,222 @@
+{
+  "kind": "military_ranks",
+  "id": "german_postwar_service_ladders",
+  "country": "DE",
+  "ladders": [
+    {
+      "id": "bundeswehr_army",
+      "branch": "army",
+      "from": 1955,
+      "to": 2026,
+      "ranks": [
+        {
+          "title": "Soldat",
+          "tier": 0,
+          "officer": false
+        },
+        {
+          "title": "Gefreiter",
+          "tier": 1,
+          "officer": false
+        },
+        {
+          "title": "Feldwebel",
+          "tier": 2,
+          "officer": false
+        },
+        {
+          "title": "Oberstabsfeldwebel",
+          "tier": 3,
+          "officer": false
+        },
+        {
+          "title": "Major",
+          "tier": 4,
+          "officer": true
+        },
+        {
+          "title": "General",
+          "tier": 4,
+          "officer": true
+        },
+        {
+          "tier": 0,
+          "officer": true,
+          "title": "Leutnant"
+        },
+        {
+          "tier": 1,
+          "officer": true,
+          "title": "Oberleutnant"
+        },
+        {
+          "tier": 2,
+          "officer": true,
+          "title": "Hauptmann"
+        },
+        {
+          "tier": 3,
+          "officer": true,
+          "title": "Major"
+        },
+        {
+          "tier": 4,
+          "officer": true,
+          "title": "Generalleutnant"
+        },
+        {
+          "tier": 4,
+          "officer": true,
+          "title": "General"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Ranks in the Bundeswehr",
+          "publisher": "Bundeswehr",
+          "url": "https://www.bundeswehr.de/en/about-bundeswehr/terms-bundeswehr"
+        },
+        {
+          "title": "Establishment of the Bundeswehr",
+          "publisher": "Bundeswehr",
+          "url": "https://www.bundeswehr.de/en/about-bundeswehr/history/establishment-of-the-bundeswehr"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "bundeswehr_navy",
+      "branch": "navy",
+      "from": 1956,
+      "to": 2026,
+      "ranks": [
+        {
+          "title": "Matrose",
+          "tier": 0,
+          "officer": false
+        },
+        {
+          "title": "Obergefreiter",
+          "tier": 1,
+          "officer": false
+        },
+        {
+          "title": "Bootsmann",
+          "tier": 2,
+          "officer": false
+        },
+        {
+          "title": "Hauptbootsmann",
+          "tier": 3,
+          "officer": false
+        },
+        {
+          "title": "Korvettenkapitän",
+          "tier": 4,
+          "officer": true
+        },
+        {
+          "title": "Admiral",
+          "tier": 4,
+          "officer": true
+        }
+      ],
+      "sources": [
+        {
+          "title": "Ranks in the Bundeswehr",
+          "publisher": "Bundeswehr",
+          "url": "https://www.bundeswehr.de/en/about-bundeswehr/terms-bundeswehr"
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "bundeswehr_air_force",
+      "branch": "air_force",
+      "from": 1956,
+      "to": 2026,
+      "ranks": [
+        {
+          "title": "Flieger",
+          "tier": 0,
+          "officer": false
+        },
+        {
+          "title": "Hauptgefreiter",
+          "tier": 1,
+          "officer": false
+        },
+        {
+          "title": "Feldwebel",
+          "tier": 2,
+          "officer": false
+        },
+        {
+          "title": "Oberstabsfeldwebel",
+          "tier": 3,
+          "officer": false
+        },
+        {
+          "title": "Major",
+          "tier": 4,
+          "officer": true
+        },
+        {
+          "title": "General",
+          "tier": 4,
+          "officer": true
+        }
+      ],
+      "sources": [
+        {
+          "title": "Ranks in the Bundeswehr",
+          "publisher": "Bundeswehr",
+          "url": "https://www.bundeswehr.de/en/about-bundeswehr/terms-bundeswehr"
+        }
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "serviceRules": [
+    {
+      "id": "bundeswehr_conscription",
+      "kind": "conscription",
+      "from": 1956,
+      "to": 2011,
+      "minAge": 18,
+      "maxAge": 23,
+      "months": 15,
+      "note": "Conscription began with the Bundeswehr in 1956. The service term changed several times; this pack keeps a broad early-period length, while the present game does not model each adjustment.",
+      "sources": [
+        {
+          "title": "Ten years ago: Germany suspends conscription",
+          "publisher": "Bundeswehr",
+          "url": "https://www.bundeswehr.de/de/meldungen/vor-zehn-jahren-deutschland-setzt-wehrpflicht-aus-5202688"
+        },
+        {
+          "title": "Establishment of the Bundeswehr",
+          "publisher": "Bundeswehr",
+          "url": "https://www.bundeswehr.de/en/about-bundeswehr/history/establishment-of-the-bundeswehr"
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "bundeswehr_volunteers",
+      "kind": "volunteer",
+      "from": 2011,
+      "to": 2026,
+      "minAge": 17,
+      "maxAge": 40,
+      "note": "Compulsory service was suspended on 1 July 2011; the armed forces have operated on a volunteer basis since then.",
+      "sources": [
+        {
+          "title": "Ten years ago: Germany suspends conscription",
+          "publisher": "Bundeswehr",
+          "url": "https://www.bundeswehr.de/de/meldungen/vor-zehn-jahren-deutschland-setzt-wehrpflicht-aus-5202688"
+        }
+      ],
+      "confidence": "high"
+    }
+  ]
+}

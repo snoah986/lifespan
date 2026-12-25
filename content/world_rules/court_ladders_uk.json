@@ -1,0 +1,17 @@
+{
+  "kind": "court_ladders", "id": "uk_courts_postwar", "country": "UK",
+  "courts": [
+    { "id": "uk_magistrates", "level": "magistrates", "name": "Magistrates' Court", "from": 1945, "to": 2026, "judgeTitle": "Magistrate", "hearsYouth": true, "sources": [{ "title": "The courts and tribunals system", "publisher": "GOV.UK", "url": "https://www.gov.uk/courts" }], "confidence": "high" },
+    { "id": "uk_crown", "level": "crown", "name": "Crown Court", "from": 1972, "to": 2026, "judgeTitle": "Circuit Judge", "hearsYouth": false, "sources": [{ "title": "Courts Act 1971", "publisher": "UK Legislation", "url": "https://www.legislation.gov.uk/ukpga/1971/23/contents" }], "confidence": "high" },
+    { "id": "uk_high", "level": "high", "name": "High Court of Justice", "from": 1945, "to": 2026, "judgeTitle": "High Court Judge", "sources": [{ "title": "The courts and tribunals system", "publisher": "GOV.UK", "url": "https://www.gov.uk/courts" }], "confidence": "high" },
+    { "id": "uk_appeal", "level": "appeal", "name": "Court of Appeal", "from": 1945, "to": 2026, "judgeTitle": "Lord or Lady Justice of Appeal", "sources": [{ "title": "The courts and tribunals system", "publisher": "GOV.UK", "url": "https://www.gov.uk/courts" }], "confidence": "high" },
+    { "id": "uk_supreme", "level": "supreme", "name": "Supreme Court of the United Kingdom", "from": 2009, "to": 2026, "judgeTitle": "Justice of the Supreme Court", "sources": [{ "title": "About the UK Supreme Court", "publisher": "UK Supreme Court", "url": "https://www.supremecourt.uk/about-the-court" }], "confidence": "high" }
+  ],
+  "lawyerTitles": [
+    { "title": "Articled clerk", "step": 0, "from": 1945, "to": 1990, "sources": [{ "title": "Solicitors qualifying examination history", "publisher": "Solicitors Regulation Authority", "url": "https://www.sra.org.uk/become-solicitor/legal-practice-course-route/" }], "confidence": "medium" },
+    { "title": "Trainee solicitor", "step": 0, "from": 1991, "to": 2026, "sources": [{ "title": "Become a solicitor", "publisher": "Solicitors Regulation Authority", "url": "https://www.sra.org.uk/become-solicitor/" }], "confidence": "high" },
+    { "title": "Solicitor", "step": 1, "from": 1945, "to": 2026, "sources": [{ "title": "Become a solicitor", "publisher": "Solicitors Regulation Authority", "url": "https://www.sra.org.uk/become-solicitor/" }], "confidence": "high" },
+    { "title": "Barrister", "step": 2, "from": 1945, "to": 2026, "sources": [{ "title": "Training to be a barrister", "publisher": "The Bar Council", "url": "https://www.barcouncil.org.uk/becoming-a-barrister.html" }], "confidence": "high" },
+    { "title": "King's Counsel", "step": 3, "from": 1951, "to": 2026, "sources": [{ "title": "King's Counsel", "publisher": "The Bar Council", "url": "https://www.barcouncil.org.uk/becoming-a-barrister/king-s-counsel.html" }], "confidence": "medium" }
+  ]
+}
