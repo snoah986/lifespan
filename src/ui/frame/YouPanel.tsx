@@ -12,6 +12,7 @@ import { add, formatMoney, wholeMajor, type Money } from '../../engine/money';
 import { estateValue } from '../../engine/worth';
 import { ageOf, fullName, isAlive, weeklyWage } from '../../engine/sim';
 import { careerById } from '../../data/careers';
+import { feltMood } from '../../engine/stateWords';
 import { stageWord } from '../kit';
 import { nextMilestone } from '../Stage';
 import { Portrait, type PortraitSubject } from './Portrait';
@@ -96,7 +97,7 @@ export function YouPanel({ game, onProfile }: { game: Game; onProfile: () => voi
       )}
       <div className="you-stats">
         <StatWordView scale="health" value={p.health} label="Health" drill="health" />
-        <StatWordView scale="happiness" value={p.happiness} label="Mood" drill="happiness" />
+        <StatWordView scale="happiness" value={feltMood(p)} label="Mood" drill="happiness" />
         <StatWordView scale="stress" value={p.stress} label="Stress" drill="stress" />
         {access.showAttributes && (
           <>
