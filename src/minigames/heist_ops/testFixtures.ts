@@ -24,7 +24,7 @@ export function occasion(venue: VenueId, over: Partial<MinigameInput> = {}): Min
 // Playing with no screen at all: quick enough to try every place many times over.
 import { createBot, type Bot } from '../kit';
 import { createJob, scoreOf, type Report } from './logic';
-import { open } from './open';
+import { openPlay } from './open';
 import type { Playing } from './sims';
 
 export type Who = 'idle' | 'masher' | 'sensible' | 'practised' | 'confirm' | 'up' | 'down' | 'left' | 'right' | 'alt' | 'tab_next' | 'tab_prev';
@@ -34,7 +34,7 @@ export function player(who: Who, seed: string): Bot {
   return createBot('one_button', { seed, action: who } as never);
 }
 export function drive(input: MinigameInput, who: Who, seed: string, look?: (p: Playing) => void): { report: Report; score: number; play: Playing } {
-  const job = createJob(input); const play = open(job, seeded(seed)); const bot = player(who, seed); const held = new Set<string>(); let now = 0;
+  const job = createJob(input); const play = openPlay(job, seeded(seed)); const bot = player(who, seed); const held = new Set<string>(); let now = 0;
   while (!play.over && now < job.seconds * 2000) {
     const pressed = new Set<string>(); const released = new Set<string>();
     for (const m of bot.poll(now, play.observe(now))) { if (m.pressed && !held.has(m.action)) { held.add(m.action); pressed.add(m.action); } else if (!m.pressed) { held.delete(m.action); released.add(m.action); } }
