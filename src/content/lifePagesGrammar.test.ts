@@ -47,6 +47,19 @@ describe('life pages grammars (C-LP-01)', () => {
     expect(hasLate).toBe(true);
   });
 
+  it('has something to say in every country for every year the door can open', () => {
+    const opens = new Map(CAREERS.map((c) => [`door_offer_${c.id}`, c.years?.from ?? 1945]));
+    for (const [name, rule] of Object.entries(doors.rules)) {
+      if (!name.startsWith('door_offer_')) continue;
+      for (const region of ['uk', 'us'] as const) {
+        for (let year = opens.get(name) ?? 1945; year <= 2060; year++) {
+          const said = rule.some((v) => typeof v === 'string' || ((v.region ?? region) === region && (v.years?.from ?? 0) <= year && (v.years?.to ?? 9999) >= year));
+          expect(said, `${name} is silent in ${region} ${year}`).toBe(true);
+        }
+      }
+    }
+  });
+
   it('does not claim a career door before the career existed', () => {
     for (const c of CAREERS) {
       if (!c.years?.from) continue;

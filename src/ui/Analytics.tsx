@@ -3,19 +3,15 @@
  * People, the divergence timeline on World, and the legacy recap / hall of fame in the Chronicle. Visible quantities
  * only: no hidden trait is read here (AGENTS.md invariant 6).
  */
-import { yearOfDay } from '../engine/calendar';
-import { snapshotOf, type AnnalSnapshot } from '../engine/annals';
+import type { AnnalSnapshot } from '../engine/annals';
 import { formatMoney, toMajor, type Money } from '../engine/money';
 import type { GameState } from '../engine/state';
 import { PATH_IDS, PATH_LABELS, rankTitle } from '../paths/types';
 import { Gauge, LineChart } from './charts';
 
-/** Every recorded year plus today, oldest first. */
+/** Every recorded year, oldest first; the last one is the day they died, before the estate was shared out. */
 export function lifeSeries(state: GameState): AnnalSnapshot[] {
-  const annals = state.annals ?? [];
-  const age = Math.max(0, Math.floor((state.day - state.player.birthDay) / 365.25));
-  const now = snapshotOf(state, age);
-  return annals.at(-1)?.age === age ? [...annals.slice(0, -1), now] : [...annals, now];
+  return state.annals ?? [];
 }
 
 const sym = (s: GameState) => s.player.money.currency === 'USD' ? '$' : s.player.money.currency === 'DEM' ? 'DM' : '£';
@@ -58,8 +54,8 @@ export function LegacyRecap({ state }: { state: GameState }) {
     <section className="legacy-recap">
       <h2>Legacy</h2>
       <div className="stat-grid">
-        <Stat label="Peak estate" value={`${moneyText(state, series[peakIdx]!.estate)}${series[peakIdx] ? ` at ${series[peakIdx]!.age}` : ''}`} />
-        <Stat label="Left behind" value={moneyText(state, series.at(-1)!.estate)} />
+        {series[peakIdx] && <Stat label="Peak estate" value={`${moneyText(state, series[peakIdx].estate)} at ${series[peakIdx].age}`} />}
+        {series.length > 0 && <Stat label="Left behind" value={moneyText(state, series.at(-1)!.estate)} />}
         <Stat label="Lifetime happiness" value={`${happiness}/100`} />
         <Stat label="Who cared" value={mourners} />
         <Stat label="Who didn't" value={enemies} />

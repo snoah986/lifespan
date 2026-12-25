@@ -51,7 +51,7 @@
       "body": "The footage is thirty seconds long and shows everything. A number with no name wants money before it goes public.",
       "isWildcardShock": true,
       "stage": "adulthood",
-      "triggers": { "minAge": 21, "minFame": 2 },
+      "triggers": { "all": [{"path": "year", "op": ">=", "value": 2010}], "minAge": 21, "minFame": 2 },
       "choices": [
         {
           "id": "pay_them_off",
@@ -151,7 +151,7 @@
       "headline": "A base with no questions",
       "body": "A fixer sends a photograph of a marina, a price and a sentence: 'Your business travels well.' London is grey and expensive.",
       "stage": "adulthood",
-      "triggers": { "minAge": 25, "minCash": 20000, "cityHub": "LONDON" },
+      "triggers": { "all": [{"path": "year", "op": ">=", "value": 2002}], "minAge": 25, "minCash": 20000, "cityHub": "LONDON" },
       "choices": [
         {
           "id": "take_the_base",

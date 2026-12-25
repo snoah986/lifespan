@@ -85,7 +85,7 @@ function Will({ game, onChange }: { game: Game; onChange: () => void }) {
   return (
     <div className="will-editor">
       <Pills>
-        <Pill label="Estate" value={money(preview.estate)} tone="accent" />
+        <Pill label="Cash and homes to share out" value={money(preview.estate)} tone="accent" />
         <Pill label="Beneficiaries" value={String(preview.rows.length)} />
         <Pill label="Status" value={preview.signed ? 'Signed' : 'Draft'} tone={preview.signed ? 'good' : 'bad'} />
       </Pills>

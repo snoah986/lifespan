@@ -8,7 +8,7 @@
 import { roomFor } from './week';
 import { log } from '../engine/events';
 import { addMoney, clamp, playerAge, type Sim } from '../engine/sim';
-import { money, neg, type Money } from '../engine/money';
+import { formatMoney, money, neg, type Money } from '../engine/money';
 import type { GameState, VentureState } from '../engine/state';
 
 export const VENTURE_STAGES: Record<VentureState['stage'], string> = {
@@ -50,7 +50,7 @@ export function startVenture(sim: Sim, name: string, product: string, bootstrap:
   if (!spend(sim, 2)) return { ok: false, text: 'Incorporation, a laptop and three months of runway cost more than you have.' };
   s.venture = {
     active: true,
-    name: name.trim() || 'Untitled Labs',
+    name: name.trim() || `${s.player.surname} Systems`,
     product: product.trim() || 'a product nobody has asked for yet',
     stage: 'idea',
     users: 0,
@@ -130,9 +130,9 @@ export function raiseRound(sim: Sim, round: Exclude<FundingRound, 'buyout'>): { 
     v.stage = 'scale';
     v.regulatoryHeat = clamp(v.regulatoryHeat + 15, 0, 100);
     s.headlines ??= [];
-    s.headlines.push({ day: s.day, kind: 'divergence', title: `${v.name} lists`, text: 'The bell rings, the spreadsheets become a share price, and every decision is now public.' });
+    s.headlines.push({ day: s.day, kind: 'divergence', title: `${v.name} sells its first shares to the public`, text: `The company ${s.player.firstName} ${s.player.surname} started has a share price now, and strangers with opinions about it.` });
   }
-  log(sim, { kind: 'milestone', title: spec.label, text: `${v.name} raises ${spec.cashWeeks} weeks at ${v.equityPct}% founder equity.`, significance: 4, eventId: 'venture_raise' });
+  log(sim, { kind: 'milestone', title: spec.label, text: `${v.name} raises ${formatMoney(weeksMoney(sim, spec.cashWeeks), { date: s.day })}. You keep ${v.equityPct}% of it.`, significance: 4, eventId: 'venture_raise' });
   return { ok: true, text: `${spec.label} closed. You keep ${v.equityPct}% and the board keeps a vote.`, tags: [`Dilution −${spec.dilution}%`, `Cash +${spec.cashWeeks} weeks`, `Board ${v.boardControl}`] };
 }
 
@@ -147,7 +147,7 @@ export function acceptBuyout(sim: Sim): { ok: boolean; text: string; tags: strin
   addMoney(sim, weeksMoney(sim, offerWeeks));
   s.player.flags.push('sold_company');
   log(sim, { kind: 'milestone', title: 'Acquired', text: `${v.name} is sold. The earn-out is somebody else’s problem.`, significance: 5, eventId: 'venture_exit' });
-  return { ok: true, text: `You sign. The company is somebody else’s; the money is ${offerWeeks} weeks of average earnings.`, tags: [`Exit +${offerWeeks} weeks`] };
+  return { ok: true, text: `You sign. The company is somebody else’s; the ${formatMoney(weeksMoney(sim, offerWeeks), { date: s.day })} is yours.`, tags: [`Exit +${offerWeeks} weeks`] };
 }
 
 export function fightBoard(sim: Sim): { ok: boolean; text: string; tags: string[] } {

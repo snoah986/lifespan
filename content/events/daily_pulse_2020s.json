@@ -287,6 +287,11 @@
     {
       "id": "daily_phone_bill_creep",
       "category": "daily",
+      "when": {
+        "path": "player.phone.owned",
+        "op": "==",
+        "value": true
+      },
       "title": "Inflation-linked",
       "body": "Your phone bill has gone up again by \"CPI plus three point nine per cent\", a phrase nobody has ever said out loud.",
       "stages": [
@@ -347,9 +352,18 @@
         }
       ],
       "when": {
-        "path": "player.employed",
-        "op": "==",
-        "value": true
+        "all": [
+          {
+            "path": "player.employed",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.phone.smart",
+            "op": "==",
+            "value": true
+          }
+        ]
       }
     },
     {
@@ -380,9 +394,18 @@
         }
       ],
       "when": {
-        "path": "player.employed",
-        "op": "==",
-        "value": true
+        "all": [
+          {
+            "path": "player.employed",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.phone.smart",
+            "op": "==",
+            "value": true
+          }
+        ]
       }
     },
     {
@@ -476,9 +499,9 @@
         }
       ],
       "when": {
-        "path": "player.home.tenure",
+        "path": "player.home.privateTenant",
         "op": "==",
-        "value": "renting"
+        "value": true
       }
     },
     {
@@ -634,6 +657,11 @@
     {
       "id": "daily_screen_cracked",
       "category": "daily",
+      "when": {
+        "path": "player.phone.smart",
+        "op": "==",
+        "value": true
+      },
       "title": "Face down",
       "body": "The phone slips from your pocket and lands face down on the {{uk:pavement|us:sidewalk}} with a sound you feel in your teeth. A spider web now runs across the top corner. Everything still works. It just looks like you have been through something.",
       "stages": [
@@ -841,6 +869,11 @@
     {
       "id": "daily_post_mildly_viral",
       "category": "daily",
+      "when": {
+        "path": "player.social.active",
+        "op": "==",
+        "value": true
+      },
       "title": "Mildly viral",
       "body": "A throwaway post about {{a pigeon riding the escalator|your landlord's idea of a repair|a hand-written sign in a shop window}} gets a few thousand likes. Strangers quote it back to you. For about a day you are a minor public figure, and then it passes.",
       "stages": [
@@ -876,6 +909,11 @@
     {
       "id": "daily_group_chat_flood",
       "category": "daily",
+      "when": {
+        "path": "player.phone.smart",
+        "op": "==",
+        "value": true
+      },
       "title": "147 unread",
       "body": "The group chat has produced 147 messages while you were in a meeting: a holiday plan, a fallout, a reconciliation and a photo of someone's new dog. You send a thumbs-up to all of it.",
       "stages": [
@@ -935,9 +973,18 @@
         }
       ],
       "when": {
-        "path": "player.hasPartner",
-        "op": "==",
-        "value": true
+        "all": [
+          {
+            "path": "player.hasPartner",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.phone.smart",
+            "op": "==",
+            "value": true
+          }
+        ]
       },
       "roles": [
         {
@@ -949,6 +996,11 @@
     {
       "id": "daily_friend_voice_note",
       "category": "daily",
+      "when": {
+        "path": "player.phone.smart",
+        "op": "==",
+        "value": true
+      },
       "title": "A seven-minute voice note",
       "body": "{{role.friend.firstName}} sends a seven-minute voice note that opens \"okay so this will be quick\". It covers {{role.friend:his}} job, a date and a theory about the Romans. You listen to all of it on the bus, smiling like an idiot.",
       "stages": [
@@ -989,6 +1041,11 @@
     {
       "id": "daily_mother_text",
       "category": "daily",
+      "when": {
+        "path": "player.phone.owned",
+        "op": "==",
+        "value": true
+      },
       "title": "{{uk:Mum|us:Mom}} has discovered emoji",
       "body": "{{role.mother.firstName}} sends a message signed \"Love {{uk:Mum|us:Mom}}\" with an emoji you are fairly sure she does not understand. You decide not to explain it.",
       "stages": [
@@ -1061,6 +1118,11 @@
     {
       "id": "daily_teen_phone_confiscated",
       "category": "daily",
+      "when": {
+        "path": "player.phone.owned",
+        "op": "==",
+        "value": true
+      },
       "title": "Confiscated",
       "body": "Your phone goes off in {{maths|chemistry|form time}} and is taken to the office, where it will spend the afternoon in a drawer with forty others. The group chat goes on without you, which is the cruellest part.",
       "stages": [
@@ -1115,6 +1177,11 @@
     {
       "id": "daily_teen_group_drama",
       "category": "daily",
+      "when": {
+        "path": "player.phone.smart",
+        "op": "==",
+        "value": true
+      },
       "title": "Left on read",
       "body": "Somebody screenshots something from the group chat and sends it to somebody else. By lunchtime there are two group chats. You are in both and trust neither.",
       "stages": [
@@ -1166,9 +1233,18 @@
         }
       ],
       "when": {
-        "path": "player.football.active",
-        "op": "==",
-        "value": true
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.phone.owned",
+            "op": "==",
+            "value": true
+          }
+        ]
       }
     },
     {
@@ -1204,9 +1280,18 @@
         }
       ],
       "when": {
-        "path": "player.football.active",
-        "op": "==",
-        "value": true
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.phone.smart",
+            "op": "==",
+            "value": true
+          }
+        ]
       }
     },
     {
@@ -1704,6 +1789,11 @@
     {
       "id": "daily_d_pile_on",
       "category": "daily",
+      "when": {
+        "path": "player.social.active",
+        "op": "==",
+        "value": true
+      },
       "title": "The pile-on",
       "body": "A post of yours has been picked up by the wrong crowd. The replies have turned. Strangers are explaining you to each other.",
       "stages": [
@@ -2017,9 +2107,18 @@
         }
       ],
       "when": {
-        "path": "player.hasPartner",
-        "op": "==",
-        "value": true
+        "all": [
+          {
+            "path": "player.hasPartner",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.phone.owned",
+            "op": "==",
+            "value": true
+          }
+        ]
       },
       "roles": [
         {
@@ -2222,9 +2321,9 @@
         }
       ],
       "when": {
-        "path": "player.home.tenure",
+        "path": "player.home.privateTenant",
         "op": "==",
-        "value": "renting"
+        "value": true
       }
     },
     {
@@ -2328,6 +2427,11 @@
     {
       "id": "daily_d_doomscroll",
       "category": "daily",
+      "when": {
+        "path": "player.phone.smart",
+        "op": "==",
+        "value": true
+      },
       "title": "1.12 am",
       "body": "It is twelve minutes past one. You have been scrolling for an hour without taking in a single thing.",
       "stages": [
@@ -2433,6 +2537,11 @@
     {
       "id": "daily_d_cracked_phone",
       "category": "daily",
+      "when": {
+        "path": "player.phone.smart",
+        "op": "==",
+        "value": true
+      },
       "title": "The crack is spreading",
       "body": "The crack across your phone screen has grown a new branch overnight. It now bisects every message you read.",
       "stages": [
@@ -2526,6 +2635,11 @@
     {
       "id": "daily_d_weekend_away",
       "category": "daily",
+      "when": {
+        "path": "player.phone.smart",
+        "op": "==",
+        "value": true
+      },
       "title": "A cottage, apparently",
       "body": "The group chat has decided on a weekend away: a cottage, six people, \"only a few hundred each\". There is a poll.",
       "stages": [
@@ -2695,6 +2809,11 @@
     {
       "id": "daily_d_delivery_rider",
       "category": "daily",
+      "when": {
+        "path": "player.phone.smart",
+        "op": "==",
+        "value": true
+      },
       "title": "Wet through",
       "body": "The delivery rider at your door is soaked through, the bag dripping. The app asks if you would like to add a tip.",
       "stages": [

@@ -125,3 +125,56 @@ From the owner's 4½-minute gameplay recording, checked frame by frame. Root cau
 
 Not bugs: the Freebuff notification in the corner is the desktop app, not the game. The Profile traits shown are all
 visible traits; no hidden trait is displayed.
+
+## State of each bug, December 2026
+
+Checked against the running game, by test, script or screen.
+
+| Bug | State | How we know |
+|-----|-------|-------------|
+| 1 | Already fixed | `business.test.ts`: losses leave company cash, then debt, then the owner |
+| 2 | Fixed | Valuation follows profit and drifts down when there is none (`business.test.ts`) |
+| 3 | Fixed | The plan uses the real monthly accounts and sheds jobs until it is in profit |
+| 4 | Already fixed | `property.test.ts`, `home.test.ts`: 4–6% yields, one purchase a month |
+| 5 | Already fixed | `home.test.ts`, `housing.test.ts`: loans beyond the multiple refused |
+| 6, 56 | Already fixed | `choicePrices.test.ts`: priced choices close, and give the price in money |
+| 7, 52 | Fixed | One `worthOf` for every page, the yearly record and the Chronicle (`worth.test.ts`) |
+| 8 | No longer applies | The Accounts page is gone; Money and Home list the homes you let |
+| 9 | Fixed | Limit of half the company's worth, sensible sums, no paying out borrowed cash |
+| 10 | Fixed | Every action answers in a line that stays on screen; closed buttons say why |
+| 11, 13 | Already fixed | `playtestRanges.test.ts` now pins every scale through four lives |
+| 12 | No longer applies | The radar is gone; heat is held at 0–100 by the same test |
+| 14 | No longer applies | Those texts and the Finance page are gone |
+| 15 | Already fixed | `week.test.ts`: a week has only so many hours |
+| 16 | Fixed | The line under the name and the Career page say what you do without a payslip |
+| 17 | Already fixed | `paths.test.ts`: no commission with a conviction |
+| 18 | Fixed | Past 2026, in Berlin and in some trades any record meant 5%; a card's conviction could never be spent (`jobMarket.test.ts`) |
+| 19 | Already fixed | `paths.test.ts`: an empty folder is dismissed; only a guilty plea convicts without evidence |
+| 20, 21 | Already fixed | `pace.test.ts`; one post a day an app |
+| 22 | No longer applies | The Aye/No bars are gone |
+| 23 | Already fixed | Councillors move council motions |
+| 24 | No longer applies | No chart or stream figures are shown; music audiences are capped by rung |
+| 25, 45 | Already fixed | No crewless Lieutenant in 27 simulated lives; no crew, no injured crew |
+| 26 | Fixed | Mood reads lower under heavy strain on every page (`words.test.ts`) |
+| 27, 28 | Fixed | Cards need an account, a working smartphone or a landlord (`domainHooks.test.ts`) |
+| 29 | Already fixed | `phoneSocialShop.test.ts`: only phones on sale that year; old ones wear out |
+| 30, 31 | No longer applies | The text is gone; ranks follow branch, country and track |
+| 32 | Fixed | `quarter:` was gone; `expiry:` now reads as a sentence too |
+| 33 | No longer applies | Nothing unrelated sits under the name |
+| 34 | Fixed | The headline names the company and founder; no “Untitled Labs” |
+| 35 | Already fixed | No repeated knock-on in 27 simulated lives |
+| 36, 37 | Already fixed | Every page reads the same account; each reply can be answered |
+| 38 | Already fixed | `feedCards.test.ts` |
+| 39 | Fixed | Confidence has a ceiling in inflation, recession and crash (`playtestRanges.test.ts`) |
+| 40 | Fixed | The button says it stops early at a decision |
+| 41 | Already fixed | Partner heads “Your people” (seen on screen) |
+| 42 | Fixed | The year card counts the Feed's own list (`feedCards.test.ts`) |
+| 43 | No longer applies | The clashing totals are gone |
+| 44 | Partly fixed | Charged as robbery; the incident contract still files it under violence (owner's decision) |
+| 46, 48 | No longer applies | The backdrop and the board were rebuilt |
+| 47 | Already fixed | The wrong text is gone |
+| 49 | Fixed | Officer Cadet for forty-four weeks, then the commission (`paths.test.ts`) |
+| 50 | Not reproduced | Going on tour, a course and leaving were tried from the same page: none moves cash. The cause in the video is unknown |
+| 51 | Already fixed | Users, revenue and valuations all move over eight months |
+| 53, 54 | Already fixed | The company pays and must exist; the loan comes back |
+| 55 | Already fixed | “−£4k” |

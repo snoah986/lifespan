@@ -5,6 +5,7 @@ id: life_pages_doors
 description: Door-offer phrasing per career and era (notable and starter careers).
 rules:
   door_offer_footballer:
+    - { text: "A man in a good overcoat has watched you three Saturdays running. He wants a word about a trial with the club.", years: { to: 1979 }, region: us }
     - { text: "A scout has watched you play twice now. There is a trial at the club on Saturday, and a place on the list if your boots are clean.", years: { to: 1979 }, region: uk }
     - { text: "The district coach has put your name forward for a trial. The letter says boots and a change of kit; nothing about nerves.", years: { from: 1980, to: 1999 }, region: uk }
     - { text: "Someone from the academy has been standing by the touchline with a notebook. They want you at the training ground on Tuesday.", years: { from: 2000 }, region: uk }
@@ -16,6 +17,7 @@ rules:
     - { text: "An officer who knows your family has asked to see you. There is an opening at the training establishment, and a decision to make.", years: { from: 2000 } }
 
   door_offer_politician:
+    - { text: "The clubhouse has noticed you turn up. The district leader would like to talk about what you might do for the party, and it for you.", years: { to: 1979 }, region: us }
     - { text: "The ward secretary has heard you speak at the hall. They want your name on the list for the next selection meeting.", years: { to: 1979 }, region: uk }
     - { text: "A councillor has taken an interest in your local work. She thinks the party should hear you before the shortlist closes.", years: { from: 1980 }, region: uk }
     - { text: "The district chair has asked whether you would put your name forward. The primary is soon, and the seat is winnable.", years: { from: 1980 }, region: us }
@@ -46,7 +48,7 @@ rules:
 
   door_offer_finance:
     - { text: "A broker at the exchange has noticed your figures. There is a junior position going on the floor if you can start on Monday.", years: { to: 1979 } }
-    - { text: "A colleague has passed your name to the desk. The interview is in the City, and the bonus is the part nobody explains.", years: { from: 1980, to: 1999 } }
+    - { text: "A colleague has passed your name to the desk. The interview is in a building with its own flagpole, and the bonus is the part nobody explains.", years: { from: 1980, to: 1999 } }
     - { text: "A recruiter has flagged your profile. There is an analyst opening at the fund, and a first round later this week.", years: { from: 1960 } }
 
   door_offer_factory_worker:
@@ -55,6 +57,7 @@ rules:
     - { text: "The plant is hiring again. The ad says hands wanted for the line and training given to anyone who turns up on time.", region: us }
 
   door_offer_shop_assistant:
+    - { text: "The store on the avenue wants someone behind the counter. Honest, quick with change, and ready for Saturday.", years: { to: 1979 }, region: us }
     - { text: "The shopkeeper on the high street wants someone behind the counter. Honest, quick with change, and ready for Saturday.", years: { to: 1979 }, region: uk }
     - { text: "The manager at the shop has a card in the window. He wants someone who will not mind the early deliveries or the late till.", years: { from: 1980 } }
 
@@ -65,7 +68,7 @@ rules:
 
   door_offer_bus_driver:
     - { text: "The depot is short of conductors. You can start on the buses next week, with a uniform and a route to learn.", years: { to: 1979 } }
-    - { text: "London Transport has an opening for a driver. Training is given, and the early shift is yours if you want it.", years: { from: 1970 } }
+    - { text: "The bus garage has an opening for a driver. Training is given, and the early shift is yours if you want it.", years: { from: 1970 } }
 
   door_offer_nurse:
     - { text: "The hospital wants student nurses. The matron says the training is hard and the accommodation is cold, and asks if you are ready.", years: { to: 1979 } }
@@ -74,7 +77,7 @@ rules:
 
   door_offer_teacher:
     - { text: "The head teacher remembers your work and wants you back at the school. There is a class waiting for a proper teacher.", years: { to: 1979 } }
-    - { text: "The inner-London school has a vacancy it cannot fill. They will take a graduate with nerve and give you the hardest class.", years: { from: 1980 }, region: uk }
+    - { text: "The inner-city school has a vacancy it cannot fill. They will take a graduate with nerve and give you the hardest class.", years: { from: 1980 }, region: uk }
     - { text: "The district has a teaching opening. The principal wants someone who can hold a room and stay past the first year.", region: us }
 
   door_offer_doctor:
@@ -98,6 +101,7 @@ rules:
     - { text: "The newsroom has a vacancy for a reporter. The salary is poor and the stories are good; the editor wants to see you write.", years: { from: 1980 } }
 
   door_offer_producer:
+    - { text: "The film company needs a runner. Fetch, carry, learn: they want someone who can keep quiet when the red light is on.", years: { to: 1954 } }
     - { text: "The television company needs a runner. Fetch, carry, learn: they want someone who can keep their mouth shut while watching.", years: { from: 1955 } }
 
   door_offer_athlete:
@@ -105,6 +109,7 @@ rules:
     - { text: "The academy has offered you a place. There is a training schedule, a contract to sign and a long way still to go.", years: { from: 1980 } }
 
   door_offer_coach:
+    - { text: "The boys’ club wants somebody to take the juniors on a Tuesday. There is a whistle, a bag of kit and not much else.", years: { to: 1949 } }
     - { text: "The club's youth coach has asked whether you would help with the juniors. There is a badge course if you want to make it proper.", years: { from: 1950 } }
     - { text: "The academy is short of a coach for the younger age group. They want someone who can teach without shouting and turn up every week.", years: { from: 1980 } }
 

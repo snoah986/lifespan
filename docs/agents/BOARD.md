@@ -216,23 +216,23 @@ Owner approved the plan on 19 Dec 2026. Systems work is isolated on `codex/busin
 
 | ID | Area | Lane | Task | Status | Notes |
 |----|------|------|------|--------|-------|
-| CX-PV-01 | Business | Codex | Losses come out of company cash → debt → owner; valuation follows profit; Max Profit never a loss (items 1–3) | TODO | business.ts:543, :553 |
-| CX-PV-02 | Business | Codex | Borrowing in sensible amounts, one debt figure everywhere, no cash-out of borrowed money; every business button gives feedback (9, 10) | TODO | |
-| CX-PV-03 | Business | Codex | Inbox business notes as sentences, not `quarter:Name:` keys (32) | TODO | business.ts:551/694 |
-| CX-PV-04 | Phone/Social | Codex | One follower count; reply queue; post limit per week; era-correct device list (21, 29, 36, 37) | TODO | |
+| CX-PV-01 | Business | Codex | Losses come out of company cash → debt → owner; valuation follows profit; Max Profit never a loss (items 1–3) | DONE | checked bug by bug in docs/PLAYTEST_VIDEO_BUGS.md |
+| CX-PV-02 | Business | Codex | Borrowing in sensible amounts, one debt figure everywhere, no cash-out of borrowed money; every business button gives feedback (9, 10) | DONE | checked bug by bug in docs/PLAYTEST_VIDEO_BUGS.md |
+| CX-PV-03 | Business | Codex | Inbox business notes as sentences, not `quarter:Name:` keys (32) | DONE | checked bug by bug in docs/PLAYTEST_VIDEO_BUGS.md |
+| CX-PV-04 | Phone/Social | Codex | One follower count; reply queue; post limit per week; era-correct device list (21, 29, 36, 37) | DONE | checked bug by bug in docs/PLAYTEST_VIDEO_BUGS.md |
 | A-PV-01 | Property | A | Flat prices and rents from the same city figures as the typical home (4–6% yield); enforce 4.5× income; one purchase per month (4, 5) | DONE | claude/pensive-ptolemy-tp1kae (homeMarket.ts, property.ts) |
 | A-PV-02 | Careers | A | Time budget or exclusivity across notable careers; Career page counts notable careers as work (15, 16) | DONE | claude/pensive-ptolemy-tp1kae (week.ts (limited week)) |
 | A-PV-03 | Justice | A | Record blocks vetting; spent record no longer cuts job odds; no conviction without evidence or plea (17–19) | DONE | jobMarket.ts:135 |
 | A-PV-04 | Engine | A | Action limits per day/week for operations, posts and purchases; costly choices disabled when you can't pay (6, 20, 21) | DONE | claude/pensive-ptolemy-tp1kae (pace.ts; costly choices closed in events.ts) |
-| A-PV-05 | Stats | A | Clamp dirty money ≥ 0, heat radar ≥ 0, clout ≤ 100, compliance ≥ 0; stress/mood/health consistent; economy confidence vs inflation (11–13, 26, 39) | PARTIAL | claude/pensive-ptolemy-tp1kae: no out-of-range value in spot checks (Dec 2026); no test pins it |
-| A-PV-06 | Paths | A | Councillors vote motions not private member's bills; fame rung follows charts; crime rank implies crew; no duplicate knock-on effects (23–25, 35) | PARTIAL | claude/pensive-ptolemy-tp1kae: council motions, crews and limits done; fame rung against chart figures not rechecked |
-| B-PV-01 | UI | B | Bill board shows the real vote; one net worth everywhere incl. property and stakes; Accounts shows portfolio; Feed count matches (7, 8, 22, 38) | TODO | workspaces.tsx:166 |
-| B-PV-02 | UI | B | Headline under the player's name only when relevant; "A year on" says it stops at decisions (33, 40) | TODO | |
-| C-PV-01 | Content | C | Gate "The pile-on" on a social account and "The crack is spreading" on a smartphone; remove "Musketry" after 1900; fix "Untitled Labs" headline; currency signs in text (14, 27, 28, 30, 34) | TODO | |
-| A-PV-07 | Paths/Justice | A | Mugging is robbery; no injured crew without a crew; real reason text on disabled actions; officer training time; notable-career state ticks monthly; explain every cash change (44, 45, 47, 49–51) | PARTIAL | claude/pensive-ptolemy-tp1kae: robbery charged by name; incident contract still files it under violence (needs owner OK); officer training takes no game time |
-| B-PV-03 | UI | B | Partner in Your people; one people count; year summary matches Feed; Feed backdrop on return; officer board in words; "−£4k" format (41–43, 46, 48, 55) | TODO | |
-| C-PV-02 | Content | C | Four-day week hits the business and needs one; small-favour loan repaid or reworded; money-stated costs when no income (53, 54, 56) | TODO | |
-| C-PV-03 | Content | C | "Just a nudge!" (letting agent emails a PDF) fired in 1967; gate it to the email era | TODO | found taking README screenshots |
+| A-PV-05 | Stats | A | Clamp dirty money ≥ 0, heat radar ≥ 0, clout ≤ 100, compliance ≥ 0; stress/mood/health consistent; economy confidence vs inflation (11–13, 26, 39) | DONE | checked bug by bug in docs/PLAYTEST_VIDEO_BUGS.md |
+| A-PV-06 | Paths | A | Councillors vote motions not private member's bills; fame rung follows charts; crime rank implies crew; no duplicate knock-on effects (23–25, 35) | DONE | checked bug by bug in docs/PLAYTEST_VIDEO_BUGS.md |
+| B-PV-01 | UI | B | Bill board shows the real vote; one net worth everywhere incl. property and stakes; Accounts shows portfolio; Feed count matches (7, 8, 22, 38) | DONE | checked bug by bug in docs/PLAYTEST_VIDEO_BUGS.md |
+| B-PV-02 | UI | B | Headline under the player's name only when relevant; "A year on" says it stops at decisions (33, 40) | DONE | checked bug by bug in docs/PLAYTEST_VIDEO_BUGS.md |
+| C-PV-01 | Content | C | Gate "The pile-on" on a social account and "The crack is spreading" on a smartphone; remove "Musketry" after 1900; fix "Untitled Labs" headline; currency signs in text (14, 27, 28, 30, 34) | DONE | checked bug by bug in docs/PLAYTEST_VIDEO_BUGS.md |
+| A-PV-07 | Paths/Justice | A | Mugging is robbery; no injured crew without a crew; real reason text on disabled actions; officer training time; notable-career state ticks monthly; explain every cash change (44, 45, 47, 49–51) | PARTIAL | officer school now takes 44 weeks; the incident contract still files a mugging under violence (needs owner OK); bug 50 not reproduced |
+| B-PV-03 | UI | B | Partner in Your people; one people count; year summary matches Feed; Feed backdrop on return; officer board in words; "−£4k" format (41–43, 46, 48, 55) | DONE | checked bug by bug in docs/PLAYTEST_VIDEO_BUGS.md |
+| C-PV-02 | Content | C | Four-day week hits the business and needs one; small-favour loan repaid or reworded; money-stated costs when no income (53, 54, 56) | DONE | checked bug by bug in docs/PLAYTEST_VIDEO_BUGS.md |
+| C-PV-03 | Content | C | "Just a nudge!" (letting agent emails a PDF) fired in 1967; gate it to the email era | DONE | checked bug by bug in docs/PLAYTEST_VIDEO_BUGS.md |
 | CX-PV-05 | Business | Codex | Founder Console startup appears under Business and in net worth (52) | DONE | Business page only; the header and Accounts net worth are B-PV-01 |
 
 

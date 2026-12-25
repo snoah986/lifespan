@@ -17,6 +17,7 @@ const BUSY_LABEL: Record<NonNullable<PathState['busy']>, string> = {
   deployment: 'On deployment',
   assignment: 'On assignment',
   tour: 'On tour',
+  training: 'At officer school',
 };
 
 /** "Calm" … "Red hot": how a person would feel their exposure, without a number. */

@@ -225,6 +225,14 @@ export function foldRepeats(items: FeedItem[], big: (item: FeedItem) => boolean)
   return out;
 }
 
+export interface FeedYear { things: number; turning: number; people: number }
+
+/** A year in numbers, counted from the feed itself, so it always agrees with the feed beside it. */
+export function feedYear(items: readonly FeedItem[], year: number): FeedYear {
+  const of = items.filter((i) => ymdFromDay(i.day).year === year);
+  return { things: of.length, turning: of.filter((i) => i.kind === 'turning').length, people: new Set(of.flatMap((i) => i.npcIds ?? [])).size };
+}
+
 export interface FeedChain {
   /** Earlier things this came from, and later things that came of it. */
   from: Map<string, string[]>;

@@ -247,7 +247,7 @@ events:
       - id: cooperate
         label: "Cooperate fully"
         outcomes:
-          - text: "You hand over your phone and diary. The inquiry finds a junior official and the story ends there."
+          - text: "You hand over your diary and your telephone records. The inquiry finds a junior official and the story ends there."
             effects:
               - {type: life_stat, stat: stress, delta: 5}
               - {type: attribute, attribute: integrity, delta: 1}
