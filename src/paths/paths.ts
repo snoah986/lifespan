@@ -15,7 +15,7 @@ import { add, formatMoney, money, multiply, type Money } from '../engine/money';
 import { addMoney, clamp, playerAge, write, type Sim } from '../engine/sim';
 import type { AttributeId } from '../engine/attributes';
 import type { Card } from '../engine/state';
-import { joinBlocker, joinPath, leavePath, nudge, setRank } from './effects';
+import { fileConviction, joinBlocker, joinPath, leavePath, nudge, setRank } from './effects';
 import { breakAnchor as breakWorldAnchor } from '../engine/anchors';
 import { anchorDomain, crackdownActive } from '../engine/worldView';
 import { openCases, recordCrimeCase, setCaseStatus } from '../engine/justiceLedger';
@@ -1296,7 +1296,7 @@ export function resolvePathChoice(sim: Sim, card: Card, choiceId: string): strin
       }
       const c = p.paths.crime;
       c.convictions = (c.convictions ?? 0) + 1;
-      if (!p.flags.includes('criminal_record')) p.flags.push('criminal_record');
+      fileConviction(sim, 'refusing_induction');
       imprison(sim, sim.rng.events.int(12, 30));
       return 'The board does not believe you. A federal court convicts you of refusing induction. Prison, and a record that will follow you longer than the war does.';
     }
