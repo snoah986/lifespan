@@ -4,6 +4,7 @@
  * only: no hidden trait is read here (AGENTS.md invariant 6).
  */
 import type { AnnalSnapshot } from '../engine/annals';
+import { worthAtDeath } from '../engine/chronicle';
 import { formatMoney, toMajor, type Money } from '../engine/money';
 import type { GameState } from '../engine/state';
 import { PATH_IDS, PATH_LABELS, rankTitle } from '../paths/types';
@@ -55,7 +56,7 @@ export function LegacyRecap({ state }: { state: GameState }) {
       <h2>Legacy</h2>
       <div className="stat-grid">
         {series[peakIdx] && <Stat label="Peak estate" value={`${moneyText(state, series[peakIdx].estate)} at ${series[peakIdx].age}`} />}
-        {series.length > 0 && <Stat label="Left behind" value={moneyText(state, series.at(-1)!.estate)} />}
+        <Stat label="Left behind" value={moneyText(state, worthAtDeath(state))} />
         <Stat label="Lifetime happiness" value={`${happiness}/100`} />
         <Stat label="Who cared" value={mourners} />
         <Stat label="Who didn't" value={enemies} />

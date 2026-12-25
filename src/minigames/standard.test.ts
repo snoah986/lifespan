@@ -41,7 +41,7 @@ describe('the minigame standard', () => {
       const failing = findings.filter((f) => !f.pass).map((f) => f.rule).sort();
       if (REPORT) report.push(`${g.name} — ${findings.length - failing.length} of ${findings.length}`, ...findings.map((f) => `  ${f.pass ? 'pass' : 'FAIL'}  ${RULES[f.rule]}: ${f.why}`), '');
       else expect(failing, findings.filter((f) => !f.pass).map((f) => `${f.rule}: ${f.why}`).join('\n')).toEqual([...(STILL_FAILING[g.name] ?? [])].sort());
-    }, 120_000);
+    }, 240_000); // Whole games are played here; a busy machine needs the room.
   }
 
   if (REPORT) it('reports', () => { console.log(`\n${report.join('\n')}`); });

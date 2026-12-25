@@ -87,7 +87,7 @@ function byKind(log: LogEntry[], kinds: LogEntry['kind'][], min = 1): LogEntry[]
 }
 
 /** The record made on the day, before the estate was shared out; older saves only have the household figure. */
-function worthAtDeath(state: GameState): Money {
+export function worthAtDeath(state: GameState): Money {
   const last = state.annals?.at(-1);
   return last && last.day === state.player.deathDay ? last.estate : netWorth(state.player);
 }
