@@ -3,6 +3,7 @@
  * things stand, a row of facts in words (the number on hover) and, where people matter, their faces. Pure, so each
  * page's summary is tested headlessly. Only visible facts appear: no hidden traits (AGENTS.md invariant 6).
  */
+import { occupationLine } from '../../systems/week';
 import { placeOf } from '../../systems/homeState';
 import { cityName } from '../../world/countries';
 import { frontPageHeadline } from '../../engine/anchors';
@@ -128,8 +129,8 @@ export function pageHero(sim: Sim, page: PageId): PageHero | undefined {
       if (!job || !career)
         return {
           kicker: 'Work',
-          title: p.retired ? 'Retired' : 'Not working',
-          line: p.retired ? 'The work is done. The days are yours.' : age < 16 ? 'Work is a few years off yet.' : 'No job at the moment.',
+          title: p.retired ? 'Retired' : occupationLine(sim) ?? 'Not working',
+          line: p.retired ? 'The work is done. The days are yours.' : age < 16 ? 'Work is a few years off yet.' : occupationLine(sim) ? 'Nobody else’s payroll has you on it.' : 'No job at the moment.',
           facts: [money(s, 'In hand', p.money)],
           faces: colleagues.slice(0, 6).map((n) => n.id),
         };

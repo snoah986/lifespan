@@ -133,7 +133,7 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onCha
         <Pills>
           <Pill label="Cash" value={cashOf(game, s.player.money)} tone="good" />
           <Pill label="Net worth" value={signed(worth.total)} />
-          <Pill label="Businesses" value={owned.length} />
+          <Pill label="Businesses" value={owned.length + (startup ? 1 : 0)} />
           <Pill label="Investments" value={book.positions.length + options.length} />
         </Pills>
       </PanelHead>

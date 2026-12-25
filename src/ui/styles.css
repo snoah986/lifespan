@@ -1328,6 +1328,7 @@ details.group:not([open]) > summary {
 .plan-actions button { display: grid; gap: 0.12rem; text-align: left; padding: 0.55rem 0.65rem; }
 .plan-actions strong { font-size: 0.82rem; }
 .plan-actions small { color: var(--ink-dim); font-size: 0.68rem; font-weight: 400; }
+.plan-actions .primary:not(:disabled) small { color: inherit; }
 @media (max-width: 700px) { .plan-actions { grid-template-columns: 1fr; } }
 
 .plan-slider { display: grid; grid-template-columns: 1fr auto; gap: 0.2rem 0.7rem; align-items: center; color: var(--ink-dim); font-size: 0.78rem; }

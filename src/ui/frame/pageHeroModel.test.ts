@@ -4,6 +4,7 @@ import { createLifeState } from '../../engine/creation';
 import { Game } from '../../engine/game';
 import { HIDDEN_ATTRIBUTE_IDS, attributeLabel } from '../../engine/attributes';
 import { pageHero } from './pageHeroModel';
+import { occupationLine } from '../../systems/week';
 import { worthOf } from '../../engine/worth';
 import { formatMoney } from '../../engine/money';
 import type { PageId } from './sections';
@@ -48,6 +49,17 @@ describe('page headers', () => {
     const figure = formatMoney(worthOf(game.sim).total, { date: game.state.day });
     const hero = pageHero(game.sim, 'desk')!;
     expect([hero.title, hero.line, ...hero.facts.map((f) => f.value)].join(' | ')).toContain(figure);
+  });
+
+  it('names the work of somebody without a payslip (playtest bug 16)', () => {
+    const game = lived(12 * 30);
+    const s = game.state;
+    s.player.job = undefined;
+    s.player.retired = false;
+    s.venture = { active: true, name: 'Tiny Tools' } as never;
+    const own = occupationLine(game.sim)!;
+    expect(own).not.toBe('');
+    expect(pageHero(game.sim, 'career')!.title).toBe(own);
   });
 
   it('leaves the feed, the map and the paths to their own headers', () => {

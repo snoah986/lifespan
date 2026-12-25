@@ -11,6 +11,8 @@
  */
 import { closeStudio } from './studio';
 import { royalJobBlocker, worksForTheCrown } from './court';
+import { officeById } from '../paths/politicsOffices';
+import { rankTitle } from '../paths/types';
 import { careerById } from '../data/careers';
 import { TERM_DAYS } from '../engine/calendar';
 import { log } from '../engine/events';
@@ -112,6 +114,31 @@ export function commitments(sim: Sim): Commitment[] {
   if (firms > 0) add('business', firms === 1 ? 'Your business' : `Your ${firms} businesses`, Math.min(30, firms * START_HOURS.business));
 
   return out.sort((a, b) => b.hours - a.hours || a.id.localeCompare(b.id));
+}
+
+/** What a grown life without an ordinary job does with its days, for the line under the name (undefined = nothing). */
+export function occupationLine(sim: Sim): string | undefined {
+  const s = sim.state;
+  const p = s.player;
+  if (playerAge(sim) < 16) return undefined;
+  for (const c of commitments(sim)) {
+    switch (c.kind) {
+      case 'founder': return `Founder of ${c.label}`;
+      case 'business': return 'Running your own business';
+      case 'law': return 'In legal practice';
+      case 'military': return rankTitle('military', p.paths.military, s.region);
+      case 'intelligence': return rankTitle('intelligence', p.paths.intelligence, s.region);
+      case 'politics': { const office = officeById(s.politics?.office?.officeId); if (office) return office.title; break; }
+      case 'studio': return `Running ${c.label}`;
+      case 'fame': if (p.paths.fame.rank >= 1) return rankTitle('fame', p.paths.fame, s.region); break;
+      case 'sport': if (c.hours >= 40) return 'In professional sport'; break;
+      case 'football_post': return c.label;
+      case 'royalty': return 'Working for the Crown';
+      case 'hustle': return c.label;
+      default: break;
+    }
+  }
+  return undefined;
 }
 
 const CLUB_NAMES: Record<string, string> = {

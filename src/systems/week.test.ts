@@ -6,7 +6,8 @@ import { startJob } from './career';
 import { joinFootball } from './football';
 import { jobMarket } from './jobMarket';
 import { startLawCareer } from './law';
-import { roomFor, weekHours, weekTick } from './week';
+import { startVenture } from './venture';
+import { occupationLine, roomFor, weekHours, weekTick } from './week';
 import { workMenu } from '../ui/frame/workMenu';
 import { SECTIONS } from '../ui/frame/sections';
 
@@ -90,6 +91,17 @@ describe('Work & school menu', () => {
     const pages = ids(life(8));
     expect(pages).toEqual(['today', 'school', 'clubs']);
     expect(workMenu(life(8)).more.map((p) => p.id)).toEqual(['football', 'sport']);
+  });
+
+  it('says what somebody without a payslip does all day (playtest bug 16)', () => {
+    const g = life(30);
+    expect(occupationLine(g.sim)).toBeUndefined();
+    g.state.politics = { office: { officeId: 'uk_councillor', party: 'Labour', from: g.state.day } } as never;
+    expect(occupationLine(g.sim)).toMatch(/councillor/i);
+    g.state.player.money = { currency: 'GBP', units: 4_800_000_000n };
+    g.state.politics = undefined;
+    startVenture(g.sim, 'Tiny Tools', 'a calendar', false);
+    expect(occupationLine(g.sim)).toBe('Founder of Tiny Tools');
   });
 
   it('names an adult’s job, and links a career that lives in another section', () => {

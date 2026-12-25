@@ -7,7 +7,7 @@
 import { AIR_RANKS, NAVY_RANKS, type UniformBranch } from './serviceRules';
 import type { Day } from '../engine/calendar';
 import type { Money } from '../engine/money';
-import { type Region } from '../world/countries';
+import { byRegion, type Region } from '../world/countries';
 
 export const PATH_IDS = ['crime', 'fame', 'military', 'intelligence'] as const;
 export type PathId = (typeof PATH_IDS)[number];
@@ -356,7 +356,7 @@ export function rankTitle(id: PathId, path: PathState, region: Region): string {
       return FAME_RANKS[r]!;
     case 'military':
       // Nobody holds a commission until officer school is behind them.
-      if (path.busy === 'training') return region === 'us' ? 'Officer Candidate' : 'Officer Cadet';
+      if (path.busy === 'training') return byRegion(region, { uk: 'Officer Cadet', us: 'Officer Candidate', de: 'Officer Cadet' });
       return (path.branch === 'navy' ? NAVY_RANKS : path.branch === 'air_force' ? AIR_RANKS : MILITARY_RANKS)[region][path.track ?? 'enlisted'][r]!;
     case 'intelligence':
       return INTELLIGENCE_RANKS[region][r]!;
