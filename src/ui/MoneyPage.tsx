@@ -32,7 +32,7 @@ export function MoneyPage({ game, onChange, onPage }: { game: Game; onChange: ()
   const locked = game.blocked || s.ended ? 'Answer the card first.' : undefined;
   const owed = familyDebt(s);
   const car = assets.vehicle;
-  const act = (text: string, ok: boolean) => { if (ok) setNote(text); onChange(); };
+  const act = (text: string, ok: boolean, sound: 'moneyIn' | 'moneyOut') => { if (ok) { setNote(text); playSfx(sound); } onChange(); };
   const debts = [
     ...(assets.housing.mortgageBalance.units > 0n ? [{ id: 'home', label: 'Mortgage', amount: assets.housing.mortgageBalance, act: 'See your home', why: undefined, go: () => onPage('property') }] : []),
     ...(car && car.loanBalance.units > 0n ? [{ id: 'car', label: `Loan on the ${car.label.toLowerCase()}`, amount: car.loanBalance, act: 'See the car', why: undefined, go: () => onPage('shop') }] : []),
@@ -72,8 +72,8 @@ export function MoneyPage({ game, onChange, onPage }: { game: Game; onChange: ()
                 <li key={pot.id}>
                   <div><strong>{pot.label}</strong><p className="meta">{pot.about}</p></div>
                   <span className="money-sum">{m(has)}</span>
-                  <button data-nav type="button" disabled={Boolean(putWhy)} title={putWhy} onClick={() => { act(`${m(lump)} put away.`, contribute(sim, pot.id, lump)); playSfx('moneyOut'); }}>Put in {m(lump)}</button>
-                  <button data-nav type="button" disabled={Boolean(outWhy)} title={outWhy} onClick={() => { act(`${m(out)} taken out.`, withdraw(sim, pot.id, out)); playSfx('moneyIn'); }}>{has.units > 0n ? `Take out ${m(out)}` : 'Take out'}</button>
+                  <button data-nav type="button" disabled={Boolean(putWhy)} title={putWhy} onClick={() => { act(`${m(lump)} put away.`, contribute(sim, pot.id, lump), 'moneyOut'); }}>Put in {m(lump)}</button>
+                  <button data-nav type="button" disabled={Boolean(outWhy)} title={outWhy} onClick={() => { act(`${m(out)} taken out.`, withdraw(sim, pot.id, out), 'moneyIn'); }}>{has.units > 0n ? `Take out ${m(out)}` : 'Take out'}</button>
                 </li>
               );
             })}
