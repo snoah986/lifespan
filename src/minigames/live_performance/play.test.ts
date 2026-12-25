@@ -26,7 +26,7 @@ describe.each(PLACE_IDS)('%s', (place) => {
   });
   it('can be played with the mouse alone', () => {
     const input = occasion(place); const show = createShow(createConfig(input), seeded('mouse')); const scene = sceneFor({ show, config: createConfig(input), input }, createRng('mouse', 'minigame')); let missing = 0;
-    while (!show.over) { scene.step(1000 / 60); const c = show.warnings()[0]; let press: MinigameAction[] = []; if (c && show.ms - c.atMs > 200) { const found = new Set<MinigameAction>(); for (let x = 60; x < 1600; x += 90) for (let y = 40; y < 900; y += 60) found.add(scene.hit(x, y)); if (!found.has(c.action)) missing++; press = [c.action]; } const d = show.desired(); show.step(1000 / 60, press, (a) => d[a] === true); for (const e of show.events.splice(0)) scene.on?.(e); }
+    while (!show.over) { scene.step(1000 / 60); const w = show.warnings()[0]; const c = w ? { action: w.action!, atMs: w.atMs } : undefined; let press: MinigameAction[] = []; if (c && show.ms - c.atMs > 200) { const found = new Set<MinigameAction>(); for (let x = 60; x < 1600; x += 90) for (let y = 40; y < 900; y += 60) found.add(scene.hit(x, y)); if (!found.has(c.action)) missing++; press = [c.action]; } const d = show.desired(); show.step(1000 / 60, press, (a) => d[a] === true); for (const e of show.events.splice(0)) scene.on?.(e); }
     expect(missing).toBe(0);
   });
 });

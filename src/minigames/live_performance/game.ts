@@ -68,7 +68,7 @@ export class LivePerformanceGame implements MinigameHandle {
   /** The room you can hear: a murmur, a roar, or the hum of a fridge behind the bar. */
   private noise(ms: number): void {
     const s = this.show; const hush = s.rule === 'hush'; const want = hush ? 0.015 : clamp01(0.06 + s.lively * s.fullness * 0.55 + Math.max(0, s.jolt[1]!) * 0.35); const was = this.roar; this.roar += (want - this.roar) * Math.min(1, ms / (hush ? 90 : 320)); if (Math.abs(was - this.roar) > 0.0012) this.band.board.setCrowd(this.roar);
-    const mode = this.config.place.mode; this.talk -= ms; if (this.talk > 0) return; this.talk = 118; const v = s.spell('host') ? 0.8 : s.spell('rival') || s.spell('bait') ? 0.66 : s.spell('you') ? 1.25 : 0; if (v && mode !== 'gig') this.band.murmur(v * (0.85 + ((s.ms * 7) % 31) / 90)); if (s.spell('laugh')) this.band.laugh(0.5 + s.lively);
+    const mode = this.config.place.mode; this.talk -= ms; if (this.talk > 0) return; this.talk = 118; const v = s.spell('host') ? 0.8 : s.spell('rival') || s.spell('bait') ? 0.66 : s.spell('you') ? 1.25 : 0; if (v && mode !== 'gig') this.band.murmur(v * (0.85 + ((s.ms * 7) % 31) / 90)); if (s.spell('laugh') && s.fullness > 0.15) this.band.laugh(0.5 + s.lively);
   }
   private react(e: ShowEvent): void {
     const s = this.show; const b = this.band; const mode = this.config.place.mode; const fx = this.fx; const music = mode === 'gig' || mode === 'stream';
