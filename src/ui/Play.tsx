@@ -70,6 +70,7 @@ import { PageHero } from './frame/PageHero';
 import { Portrait } from './frame/Portrait';
 import { StatWordView, YouPanel, subjectOf } from './frame/YouPanel';
 import { AudioSettings } from '../audio/AudioSettings';
+import { toggleFullscreen } from './platform';
 import { playSfx, startMusicBed, stopMusicBed } from '../audio/audio';
 import { SECTIONS, sectionOf, visiblePages, visibleSections, quietPages, type PageId } from './frame/sections';
 import { statWord } from './frame/words';
@@ -105,6 +106,8 @@ const PAGE_LABEL: Record<PageId, string> = {
 export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => void; onQuit: () => void }) {
   const [, setTick] = useState(0);
   const [page, setPage] = useState<PageId>('feed');
+  const [fullscreen, setFullscreen] = useState<boolean>(() => { try { return localStorage.getItem('lifespan-fullscreen') === '1'; } catch { return false; } });
+  useEffect(() => { if (fullscreen) toggleFullscreen(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
   const [wideBusiness, setWideBusiness] = useState(false);
   const [jumpOpen, setJumpOpen] = useState(false);
   const [actionToast, setActionToast] = useState<string>();
@@ -139,10 +142,13 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   // "Later in life" and custody live under You; they are reachable from the rail's foot and the feed.
   const activePage: PageId = pages.has(page) ? page : imprisoned ? 'custody' : 'feed';
   const section = sectionOf(activePage);
+  const fameReach = s.fameLayer?.reach?.national ?? 0;
+  const fameFrame = s.fameLayer?.overlayOn && fameReach >= 25 ? (fameReach >= 75 ? 'fame-frame-3' : fameReach >= 50 ? 'fame-frame-2' : 'fame-frame-1') : '';
   const changePage = (next: PageId | string) => {
     const target = (pages.has(next as PageId) ? next : 'feed') as PageId;
     setWideBusiness(target === 'business');
     setPage(target);
+    playSfx('pageTurn');
     requestAnimationFrame(() => document.querySelector('.frame-page')?.scrollTo({ top: 0 }));
   };
   const card = game.currentCard;
@@ -190,6 +196,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   const startShift = () => {
     const begun = shiftModule && game.beginShift();
     if (!begun || !shiftModule) return;
+    playSfx('start');
     setShiftNote(undefined);
     setShift({ module: shiftModule, ...begun, kind: 'shift' });
   };
@@ -198,6 +205,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
       const begun = found && game.beginPathSession(actionId, found.archetype);
       if (!found || !begun) return;
       setShiftNote(undefined);
+      playSfx('start');
       setShift({ module: found.module, ...begun, kind: 'path' });
     });
   };
@@ -305,7 +313,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   const railOrder = sections.flatMap((sec) => sec.pages.map((p) => p.id));
   useNav(
     {
-      back: () => (wideBusiness ? setWideBusiness(false) : activePage !== 'feed' ? changePage('feed') : onQuit()),
+      back: () => { if (fullscreen && document.fullscreenElement) { toggleFullscreen(); setFullscreen(false); try { localStorage.setItem('lifespan-fullscreen','0'); } catch {} return; } return (wideBusiness ? setWideBusiness(false) : activePage !== 'feed' ? changePage('feed') : onQuit()); },
       timeAdvance: () => { if (!game.blocked && !card) advance('next'); },
       timeRepeat: () => { holdStep(); },
       bumper: (d) => {
@@ -430,7 +438,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'world' && <NewspaperPage key={yearOfDay(game.state.day)} game={game} />}
               {activePage === 'map' && <MapMode game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'desk' && <MoneyPage game={game} onChange={refresh} onPage={changePage} />}
-              {activePage === 'settings' && <Settings game={game} onChange={refresh} onQuit={onQuit} />}
+              {activePage === 'settings' && <Settings game={game} onChange={refresh} onQuit={onQuit} fullscreen={fullscreen} onFullscreen={(v) => { setFullscreen(v); try { localStorage.setItem('lifespan-fullscreen', v ? '1' : '0'); } catch {} toggleFullscreen(); }} />}
               {activePage === 'help' && <GlossaryPage />}
               {activePage === 'later' && <LaterInLife items={later} age={game.age} />}
     </>
@@ -438,7 +446,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
 
   return (
     <ProfilesProvider game={game} onOpenChange={setDrawerOpen}>
-    <div className={`frame sec-${section}${TAKEOVER_PAGES.has(activePage) ? ` takeover path-${activePage}` : ''}${wideBusiness && activePage === 'business' ? ' frame-wide' : ''}${card ? ' has-decision' : ''}`} data-section={section}>
+    <div className={`frame sec-${section}${TAKEOVER_PAGES.has(activePage) ? ` takeover path-${activePage}` : ''}${wideBusiness && activePage === 'business' ? ' frame-wide' : ''}${card ? ' has-decision' : ''} ${fameFrame}`} data-section={section}>
       <Rail
         sections={sections}
         page={activePage}
@@ -574,7 +582,7 @@ function relationWord(n: Npc): string {
 
 const INTERRUPT_LABELS = { danger: 'Danger and health', people: 'People (deaths, rivals)', money: 'Money and work', history: 'History and the news' } as const;
 
-function Settings({ game, onChange, onQuit }: { game: Game; onChange: () => void; onQuit: () => void }) {
+function Settings({ game, onChange, onQuit, fullscreen, onFullscreen }: { game: Game; onChange: () => void; onQuit: () => void; fullscreen: boolean; onFullscreen: (v: boolean) => void }) {
   const s = game.state;
   return (
     <div className="settings">
@@ -595,6 +603,16 @@ function Settings({ game, onChange, onQuit }: { game: Game; onChange: () => void
         </label>
       ))}
       <AudioSettings />
+      <label className="toggle">
+        <input data-nav type="checkbox" checked={fullscreen} onChange={(e) => onFullscreen(e.target.checked)} />
+        Full screen (Esc or F11 to leave)
+      </label>
+      {s.fameLayer && (
+        <label className="toggle">
+          <input data-nav type="checkbox" checked={s.fameLayer.overlayOn} onChange={(e) => { s.fameLayer!.overlayOn = e.target.checked; onChange(); }} />
+          Show the fame frame and headlines
+        </label>
+      )}
       <h3>Game</h3>
       <p className="meta">{s.mode === 'ironman' ? 'Ironman — saved after every move.' : 'Free save.'}</p>
       <button data-nav onClick={onQuit}>

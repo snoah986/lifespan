@@ -20,10 +20,24 @@ export function PhonePage({ game, onChange, onPage = () => {} }: { game: Game; o
   const waiting = (s.social?.dms ?? []).filter((m) => !m.fromPlayer && s.publicLife?.dms[m.id]?.status === 'open').slice(-3).reverse();
   const things = belongings(game.sim);
   const smart = d.capabilities.includes('apps');
+  const worn = phone.condition < 70;
+  const crackLevel = phone.condition < 35 ? 'heavy' : phone.condition < 70 ? 'light' : '';
+  const notifications = phone.notifications ?? [];
+  const lockTime = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   return (
     <div className="phone-page">
       <div className="handset-wrap">
-        <div className={`handset handset-${d.kind}`} aria-label={d.name}>
+        <div className={`handset handset-${d.kind} ${worn ? 'handset-worn' : ''} ${crackLevel ? `handset-crack-${crackLevel}` : ''}`} aria-label={d.name}>
+          <div className="handset-lock" aria-label="Lock screen">
+            <span className="handset-lock-time">{lockTime}</span>
+            <span className="handset-lock-date">{formatDate(s.day, s.region)}</span>
+            {notifications.length > 0 && (
+              <ul className="handset-notifications" aria-label="Notifications">
+                {notifications.slice(-5).reverse().map((n, i) => <li key={i}>{n}</li>)}
+              </ul>
+            )}
+            {notifications.length === 0 && <p className="handset-lock-empty">No new messages.</p>}
+          </div>
           <span className="handset-date">{formatDate(s.day, s.region)}</span>
           <strong>{d.name}</strong>
           {smart || d.capabilities.includes('internet') ? (

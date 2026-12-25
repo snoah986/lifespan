@@ -8,6 +8,7 @@ import { contribute, householdAccount, withdraw, withdrawBlocker } from '../syst
 import { portfolioView } from '../world/property';
 import type { PageId } from './frame/sections';
 import { Group, adultReason, cashOf, fundsReason } from './kit';
+import { playSfx } from '../audio/audio';
 import './money.css';
 
 const POTS = [
@@ -71,8 +72,8 @@ export function MoneyPage({ game, onChange, onPage }: { game: Game; onChange: ()
                 <li key={pot.id}>
                   <div><strong>{pot.label}</strong><p className="meta">{pot.about}</p></div>
                   <span className="money-sum">{m(has)}</span>
-                  <button data-nav type="button" disabled={Boolean(putWhy)} title={putWhy} onClick={() => act(`${m(lump)} put away.`, contribute(sim, pot.id, lump))}>Put in {m(lump)}</button>
-                  <button data-nav type="button" disabled={Boolean(outWhy)} title={outWhy} onClick={() => act(`${m(out)} taken out.`, withdraw(sim, pot.id, out))}>{has.units > 0n ? `Take out ${m(out)}` : 'Take out'}</button>
+                  <button data-nav type="button" disabled={Boolean(putWhy)} title={putWhy} onClick={() => { act(`${m(lump)} put away.`, contribute(sim, pot.id, lump)); playSfx('moneyOut'); }}>Put in {m(lump)}</button>
+                  <button data-nav type="button" disabled={Boolean(outWhy)} title={outWhy} onClick={() => { act(`${m(out)} taken out.`, withdraw(sim, pot.id, out)); playSfx('moneyIn'); }}>{has.units > 0n ? `Take out ${m(out)}` : 'Take out'}</button>
                 </li>
               );
             })}
