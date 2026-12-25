@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { heistHeaderColumns } from '../heist_ops/game';
 import { marketHeaderColumns } from '../market_terminal/game';
 import { fitChars, splitHudColumns, tagLine } from './hud';
 
@@ -38,15 +37,6 @@ describe('hud column budgets', () => {
       expect(market.contextLimit + 24).toBeLessThanOrEqual(market.rightStart + 0.01);
       expect(market.rightStart + market.valueLimit).toBeLessThanOrEqual(width - 24 + 0.01);
 
-      for (const cols of [
-        heistHeaderColumns(width),
-      ]) {
-        expect(EDGE + cols.leftLimit + GUTTER).toBeLessThanOrEqual(cols.rightStart + 0.01);
-        expect(cols.rightStart + cols.rightLimit).toBeLessThanOrEqual(width - cols.rightInset + 0.01);
-        // A full readout line must fit its budget at the compact font size.
-        expect(cols.rightLimit / CHAR_WIDTH).toBeGreaterThanOrEqual(6);
-        expect(cols.leftLimit / CHAR_WIDTH).toBeGreaterThanOrEqual(7);
-      }
     }
   });
 

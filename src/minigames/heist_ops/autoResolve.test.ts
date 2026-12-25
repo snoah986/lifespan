@@ -1,50 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { MinigameResultSchema, type MinigameInput } from '../types';
+import { AUTO_RESOLVE_SCORE_CAP, MinigameResultSchema } from '../types';
 import { autoResolve } from './autoResolve';
-import { sampleInput, seeded } from './testFixtures';
+import { VENUE_IDS, occasion, seeded } from './testFixtures';
 
-const SKINS = [
-  ['street_hustle_1970s', 'street_hustler'],
-  ['syndicate_heist_1980s', 'crew_leader'],
-  ['turf_launder_1990s', 'money_mover'],
-  ['detective_case_2010s', 'detective'],
-] as const;
-
-function input(id: string, jobId: string, overrides: Partial<MinigameInput> = {}): MinigameInput {
-  return sampleInput({ skin: { id, jobId, label: id, palette: '1980s' }, ...overrides });
-}
-
-describe('heist autoResolve', () => {
-  for (const [id, jobId] of SKINS) {
-    for (const intensity of ['minimal', 'standard', 'intense'] as const) {
-      for (const duration of [30, 90, 150]) {
-        it(`caps ${id}/${intensity}/${duration}s`, () => {
-          const result = autoResolve(input(id, jobId, { intensity, targetDurationSec: duration }), seeded(`${id}${intensity}${duration}`));
-          expect(MinigameResultSchema.safeParse(result).success).toBe(true);
-          expect(result.score).toBeLessThanOrEqual(0.7);
-          expect(result.autoResolved).toBe(true);
-          expect(result.completed).toBe(true);
-          expect(result.metrics.sessionSeconds).toBe(
-            Math.min(HEIST_MAX[id]!, Math.max(HEIST_MIN[id]!, duration)),
-          );
-          expect(result.durationMs).toBe(0);
-          expect(result.attributeGains).toEqual({});
-        });
-      }
-    }
-  }
-
-  it('is deterministic and stronger characters do no worse', () => {
-    const weak = input('detective_case_2010s', 'detective');
-    const strong: MinigameInput = {
-      ...weak,
-      attributes: { analytical: 90, memory: 90, empathy: 90, stressTolerance: 90 },
-    };
-    const one = autoResolve(weak, seeded('same'));
-    expect(one).toEqual(autoResolve(weak, seeded('same')));
-    expect(autoResolve(strong, seeded('same')).score).toBeGreaterThanOrEqual(one.score);
+describe('the job done off screen', () => {
+  it.each(VENUE_IDS.map((v) => [v] as const))('%s', (v) => {
+    const r = autoResolve(occasion(v), seeded(v)); expect(MinigameResultSchema.safeParse(r).success).toBe(true); expect(r.autoResolved).toBe(true); expect(r.attributeGains).toEqual({}); expect(r.score).toBeLessThanOrEqual(AUTO_RESOLVE_SCORE_CAP);
+    expect(autoResolve(occasion(v), seeded(v))).toEqual(r); expect(r.metrics).toHaveProperty('loot'); expect(r.metrics).toHaveProperty('noise');
+  });
+  it('rewards ability', () => {
+    const mean = (n: number): number => { let sum = 0; for (let i = 0; i < 40; i++) sum += autoResolve(occasion('house', { attributes: { coordination: n, analytical: n, courage: n } }), seeded(i)).score; return sum / 40; };
+    expect(mean(18)).toBeGreaterThan(mean(4) + 0.1);
   });
 });
-
-const HEIST_MIN: Record<string, number> = { street_hustle_1970s: 30, syndicate_heist_1980s: 90, turf_launder_1990s: 60, detective_case_2010s: 60 };
-const HEIST_MAX: Record<string, number> = { street_hustle_1970s: 45, syndicate_heist_1980s: 150, turf_launder_1990s: 90, detective_case_2010s: 120 };

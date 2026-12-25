@@ -1,349 +1,142 @@
-/** Heist Ops — top-down stealth canvas. */
-import type {
-  MinigameAction,
-  MinigameHandle,
-  MinigameInput,
-  MinigamePointer,
-  MinigameSessionCallbacks,
-} from '../types';
-import { resolveHeistSkin, type HeistSkin } from './skins';
-import { splitHudColumns } from '../shared/hud';
-import {
-  MAX_HEIST_STEP_MS,
-  buildHeistResult,
-  createHeistState,
-  executeHeistAction,
-  heistDesired,
-  heistScore,
-  heistWarnings,
-  releaseHeistAction,
-  setHeistKey,
-  summarizeHeist,
-  tickHeist,
-  type HeistState,
-} from './logic';
-import {
-  drawTopdownFloor,
-  drawTopdownPerson,
-  drawLightCone,
-  topdownPalette,
-} from '../kit/topdown';
-import { pickPalette } from '../kit/palette';
+/**
+ * The Break-In — the shell: canvas, clock, buttons, pointer, sound and the last picture. What happens is in the sims and
+ * the drawing in the shows. The host sends every key, stick and click; there are no listeners here.
+ */
+import type { MinigameAction, MinigameDebugSnapshot, MinigameHandle, MinigameInput, MinigamePointer, MinigameSessionCallbacks } from '../types';
+import { BeatClock, Camera, FixedLoop, Fx, InputState, SoundBoard, cityKey, clamp01, drawKeyCap, fitCanvas, measureHost, prefersReducedMotion, resetContext, type BotObservation, type CanvasSize, type CityKey, type KitSound } from '../kit';
+import { drawEnding, type EndPicture } from './ending';
+import { lineFor } from './lines';
+import { buildResult, createJob, metricsFrom, scoreOf, type JobConfig } from './logic';
+import { open, type Show } from './open';
+import { SAY_MS, type Said, type View } from './scene';
+import type { Playing } from './sims';
+import type { SneakEvent } from './sneak';
 
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, Number.isFinite(value) ? value : min));
-}
+export const ENDING_HOLD_MS = 1500;
+const HINT_MS = 6200; const TIP_MS = 3000;
+const NOISE: Partial<Record<SneakEvent['type'], readonly [KitSound, number, number]>> = {
+  creak: ['boo', 0.5, 2], take: ['pop', 0.6, 1.2], bank: ['coin', 1, 1], huh: ['strings', 0.6, 1.2], sure: ['sting', 1, 1], lost: ['pop', 0.4, 0.6], grabbed: ['hit', 1, 0.8], wake: ['sting', 0.6, 0.7], pin: ['click', 1, 1.5], rattle: ['hit', 0.7, 1.9], open: ['bell', 0.8, 1.5], whistle: ['whistle', 0.7, 1.1], door: ['thud', 0.25, 1.6],
+  hide: ['swish', 0.6, 0.7], unhide: ['swish', 0.5, 1], twist: ['sting', 0.8, 0.7], awake: ['bell', 1, 0.7], bark: ['hit', 0.8, 0.6], treat: ['pop', 0.9, 0.9], scream: ['whistle', 1, 2], bell: ['bell', 1, 1.1], cut: ['click', 1, 0.7], favour: ['pop', 0.6, 0.7], swap: ['swish', 0.6, 1.4], lever: ['thud', 0.8, 0.8], away: ['engine', 0.9, 1], last: ['whistle', 0.7, 1.4], santa: ['bell', 0.8, 2],
+};
 
-interface Rect { x: number; y: number; w: number; h: number; }
+export class HeistGame implements MinigameHandle {
+  private readonly job: JobConfig; private readonly play: Playing; private readonly show: Show; private readonly city: CityKey;
+  private readonly canvas: HTMLCanvasElement; private readonly ctx: CanvasRenderingContext2D | null;
+  private readonly keys = new InputState(); private readonly camera: Camera; private readonly sound = new SoundBoard(); private readonly fx: Fx; private readonly beat = new BeatClock(76); private readonly loop: FixedLoop; private readonly calm: boolean;
+  private size: { width: number; height: number }; private canvasSize: CanvasSize;
+  /** Seconds of play, endings included; stands still when paused. */
+  private clock = 0; private endingMs = -1; private picture: EndPicture | null = null; private said: Said | null = null; private tip: { text: string; t: number; good?: boolean } | null = null; private pokeMs = 0; private hand = { x: 0, y: 0 }; private handMs = 0; private lastDown = -1;
+  /** Time that has passed outside while a freeze held the picture, ms. */
+  private borrowed = 0;
+  private paused = false; private reported = false; private destroyed = false;
 
-export function heistHeaderColumns(width: number) {
-  return splitHudColumns(width);
-}
-
-export interface HeistLayout {
-  width: number; height: number; margin: number;
-  header: Rect; map: Rect; side: Rect; footer: Rect;
-  actions: Rect[]; crewSlots: Rect[];
-  pauseButton: Rect; speedButton: Rect;
-  fonts: { tiny: number; small: number; body: number; heading: number; title: number };
-}
-
-export function computeHeistLayout(width: number, height: number): HeistLayout {
-  const w = Math.max(360, Number.isFinite(width) ? width : 1280);
-  const h = Math.max(280, Number.isFinite(height) ? height : 720);
-  const margin = clamp(w * 0.018, 9, 28);
-  const gap = clamp(w * 0.012, 7, 16);
-  const headerH = clamp(h * 0.105, 48, 104);
-  const footerH = clamp(h * 0.12, 54, 104);
-  const header: Rect = { x: margin, y: margin, w: w - margin * 2, h: headerH };
-  const footer: Rect = { x: margin, y: h - footerH - margin, w: w - margin * 2, h: footerH };
-  const bodyTop = header.y + header.h + gap;
-  const bodyH = Math.max(90, footer.y - bodyTop - gap);
-  const mapW = w < 760 ? w * 0.62 : w * 0.68;
-  const map: Rect = { x: margin, y: bodyTop, w: mapW, h: bodyH };
-  const side: Rect = { x: map.x + map.w + gap, y: bodyTop, w: w - margin - (map.x + map.w + gap), h: bodyH };
-  const actionGap = gap * 0.55;
-  const actionW = (footer.w - actionGap * 6) / 5;
-  const actions: Rect[] = [];
-  for (let index = 0; index < 5; index++) {
-    actions.push({ x: footer.x + actionGap + index * (actionW + actionGap), y: footer.y + 8, w: actionW, h: footer.h - 16 });
+  constructor(private readonly host: HTMLElement, private readonly input: MinigameInput, private readonly callbacks: MinigameSessionCallbacks) {
+    this.job = createJob(input); this.city = cityKey(input.city); this.calm = prefersReducedMotion();
+    this.canvas = document.createElement('canvas'); this.canvas.dataset.minigame = 'heist_ops'; this.canvas.setAttribute('aria-label', 'A job'); host.appendChild(this.canvas); this.ctx = this.canvas.getContext('2d');
+    const opened = open(this.job, callbacks.rng, this.city); this.play = opened.play; this.show = opened.show;
+    this.camera = new Camera({ width: 1280, height: 720, reducedMotion: this.calm });
+    this.fx = new Fx({ seed: input.sessionId.length * 31 + input.year, max: 260, reducedMotion: this.calm, bounds: { x: 0, y: 0, w: this.show.width, h: 900 } });
+    this.size = measureHost(host); this.canvasSize = fitCanvas(this.canvas, this.size.width, this.size.height); this.frameUp();
+    this.loop = new FixedLoop({ maxFrameSec: 0.1, time: this.pacedCamera(), onStep: this.onStep, onDraw: () => this.draw(), onPauseChange: (on) => { this.paused = on; if (on) this.sound.pause(); else this.sound.resume(); } });
   }
-  const crewSlots: Rect[] = [];
-  for (let index = 0; index < 4; index++) {
-    crewSlots.push({ x: side.x + 10, y: side.y + 10 + index * 24, w: side.w - 20, h: 20 });
-  }
-  return {
-    width: w, height: h, margin, header, map, side, footer, actions, crewSlots,
-    pauseButton: { x: header.x + header.w - 126, y: header.y + 8, w: 55, h: header.h - 16 },
-    speedButton: { x: header.x + header.w - 65, y: header.y + 8, w: 55, h: header.h - 16 },
-    fonts: {
-      tiny: Math.max(7, h * 0.0135),
-      small: Math.max(8, h * 0.017),
-      body: Math.max(10, h * 0.021),
-      heading: Math.max(13, h * 0.027),
-      title: Math.max(17, h * 0.038),
-    },
-  };
-}
-
-export function nodeRect(layout: HeistLayout, node: { x: number; y: number }): { x: number; y: number; w: number; h: number } {
-  const width = Math.max(12, layout.map.w * 0.06);
-  const height = Math.max(12, layout.map.h * 0.06);
-  return {
-    x: layout.map.x + node.x * layout.map.w - width / 2,
-    y: layout.map.y + node.y * layout.map.h - height / 2,
-    w: width,
-    h: height,
-  };
-}
-
-function inside(rect: { x: number; y: number; w: number; h: number }, x: number, y: number): boolean {
-  return x >= rect.x && x <= rect.x + rect.w && y >= rect.y && y <= rect.y + rect.h;
-}
-
-export class HeistOpsGame implements MinigameHandle {
-  private readonly host: HTMLElement;
-  private readonly input: MinigameInput;
-  private readonly callbacks: MinigameSessionCallbacks;
-  private readonly skin: HeistSkin;
-  private readonly state: HeistState;
-  private readonly canvas: HTMLCanvasElement;
-  private readonly ctx: CanvasRenderingContext2D | null;
-  private readonly startedAt: number;
-  private layout: HeistLayout;
-  private raf = 0;
-  private lastFrame = 0;
-  private paused = false;
-  private reported = false;
-  private destroyed = false;
-  private actionPulse = 0;
-  private pulseLife = 0;
-  private size = { width: 0, height: 0 };
-  private readonly topPalette = topdownPalette(pickPalette(1960, 'london'));
-
-  constructor(host: HTMLElement, input: MinigameInput, callbacks: MinigameSessionCallbacks) {
-    this.host = host;
-    this.input = input;
-    this.callbacks = callbacks;
-    this.skin = resolveHeistSkin(input);
-    this.state = createHeistState(input, this.skin);
-    this.startedAt = performance.now();
-    this.canvas = document.createElement('canvas');
-    this.canvas.dataset.minigame = 'heist_ops';
-    this.canvas.style.display = 'block';
-    this.canvas.style.width = '100%';
-    this.canvas.style.height = '100%';
-    this.canvas.style.touchAction = 'none';
-    this.canvas.setAttribute('aria-label', `${this.skin.venue}: ${this.skin.role}`);
-    host.appendChild(this.canvas);
-    this.ctx = this.canvas.getContext('2d');
-    const measured = this.measure();
-    this.size = measured;
-    this.layout = computeHeistLayout(measured.width, measured.height);
-    this.applyCanvasSize();
-    if (!this.ctx) this.showFailure();
-  }
-
-  start(): void {
-    if (this.destroyed) return;
-    this.lastFrame = performance.now();
-    this.raf = requestAnimationFrame(this.tick);
-  }
-  pause(): void { this.paused = true; }
-  resume(): void { this.paused = false; this.lastFrame = performance.now(); }
+  start(): void { if (!this.destroyed) { this.sound.setCrowd(this.show.hubbub); this.loop.start(); } }
+  pause(): void { this.loop.setPaused(true); }
+  resume(): void { this.loop.setPaused(false); }
   resize(width?: number, height?: number): void {
     if (this.destroyed) return;
-    const measured = width !== undefined && height !== undefined && width > 0 && height > 0
-      ? { width: Math.round(width), height: Math.round(height) }
-      : this.measure();
-    if (measured.width === this.size.width && measured.height === this.size.height) return;
-    this.size = measured;
-    this.layout = computeHeistLayout(measured.width, measured.height);
-    this.applyCanvasSize();
+    const next = width && height && width > 0 && height > 0 ? { width: Math.max(320, Math.round(width)), height: Math.max(240, Math.round(height)) } : measureHost(this.host);
+    if (next.width === this.size.width && next.height === this.size.height) return;
+    this.size = next; this.canvasSize = fitCanvas(this.canvas, next.width, next.height); this.frameUp(); this.draw();
   }
-  debugSnapshot(): { score: number; metrics: Record<string, number>; status: string; warnings: ReturnType<typeof heistWarnings>; desired: ReturnType<typeof heistDesired> } {
-    const summary = summarizeHeist(this.state);
-    return { score: summary.score, metrics: summary.metrics, status: this.state.status, warnings: heistWarnings(this.state), desired: heistDesired(this.state) };
+  destroy(): void { if (this.destroyed) return; this.destroyed = true; this.loop.destroy(); this.sound.dispose(); this.canvas.remove?.(); }
+  private get middle(): number { return this.endingMs >= 0 ? 800 : this.show.centre(); }
+  private frameUp(): void { this.camera.resize(this.size.width, this.size.height); this.camera.snap(this.middle, 450, Math.min(this.size.width / 1600, this.size.height / 900)); }
+  /** Freezes may borrow a twentieth of the session and no more. */
+  private pacedCamera(): { readonly timeScale: number; consumeFreeze(realMs: number): number } {
+    const camera = this.camera; const budget = this.job.seconds * 45; const spent = (): number => this.borrowed; const spend = (ms: number): void => { this.borrowed += ms; };
+    return { get timeScale() { return spent() < budget ? camera.timeScale : 1; }, consumeFreeze(realMs) { if (spent() >= budget) return realMs; const left = camera.consumeFreeze(realMs); spend(realMs - left * camera.timeScale); return left; } };
   }
-  destroy(): void {
-    if (this.destroyed) return;
-    this.destroyed = true;
-    cancelAnimationFrame(this.raf);
-    if (this.canvas.parentNode) this.canvas.parentNode.removeChild(this.canvas);
-  }
+
   handleAction(action: MinigameAction, pressed = true): void {
     if (this.destroyed) return;
-    if (action === 'pause') {
-      if (pressed) { this.paused = !this.paused; this.lastFrame = performance.now(); }
-      return;
-    }
-    if (this.paused || this.state.finished) return;
-    if (pressed) {
-      this.actionPulse += 1;
-      this.pulseLife = 550;
-      if (action === 'up' || action === 'down' || action === 'left' || action === 'right' || action === 'alt' || action === 'back') {
-        setHeistKey(this.state, action, true);
-      }
-      executeHeistAction(this.state, action, this.callbacks.rng);
-    } else {
-      releaseHeistAction(this.state, action);
-      setHeistKey(this.state, action, false);
-    }
+    if (action === 'pause') { if (pressed) this.loop.togglePaused(); return; }
+    if (this.paused) { if (pressed && (action === 'confirm' || action === 'back')) this.loop.setPaused(false); return; }
+    if (this.play.over) return;
+    if (pressed) { this.keys.press(action); this.pokeMs = 170; } else this.keys.release(action);
   }
-  handlePointer(pointer: MinigamePointer): void {
-    if (this.destroyed) return;
-    if (pointer.kind === 'down' && inside(this.layout.pauseButton, pointer.x, pointer.y)) {
-      this.paused = !this.paused;
-      this.lastFrame = performance.now();
-      return;
-    }
-    if (this.paused || this.state.finished) return;
-    if (pointer.kind === 'down' && inside(this.layout.map, pointer.x, pointer.y)) {
-      const nx = (pointer.x - this.layout.map.x) / this.layout.map.w;
-      const ny = (pointer.y - this.layout.map.y) / this.layout.map.h;
-      this.state.player.targetX = Math.max(0.05, Math.min(0.95, nx));
-      this.state.player.targetY = Math.max(0.08, Math.min(0.92, ny));
-    }
+  handlePointer(pointer: MinigamePointer): void { if (!this.destroyed && !this.paused && !this.play.over) this.keys.setPointer(pointer, this.camera); }
+  debugSnapshot(): MinigameDebugSnapshot & Pick<BotObservation, 'warnings' | 'desired'> {
+    const seen = this.play.observe(this.play.ms + this.borrowed); const r = this.play.report();
+    return { score: scoreOf(r), metrics: metricsFrom(r, this.job), status: `${this.job.venue.id}: act ${this.play.act}`, warnings: seen.warnings, desired: seen.desired };
   }
-  private measure(): { width: number; height: number } {
-    const width = this.host.clientWidth || this.host.getBoundingClientRect?.().width || 960;
-    const height = this.host.clientHeight || this.host.getBoundingClientRect?.().height || 540;
-    return { width: Math.max(360, Math.round(width)), height: Math.max(280, Math.round(height)) };
-  }
-  private applyCanvasSize(): void {
-    const dpr = Math.min(3, Math.max(1, globalThis.devicePixelRatio || 1));
-    this.canvas.width = Math.max(1, Math.round(this.size.width * dpr));
-    this.canvas.height = Math.max(1, Math.round(this.size.height * dpr));
-    this.canvas.style.width = '100%';
-    this.canvas.style.height = '100%';
-    this.ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  private readonly tick = (now: number): void => {
-    const dt = Math.min(250, Math.max(0, now - this.lastFrame));
-    this.lastFrame = now;
-    if (!this.paused) {
-      if (!this.state.finished) {
-        let remaining = dt;
-        while (remaining > 0 && !this.state.finished) {
-          const step = Math.min(MAX_HEIST_STEP_MS, remaining);
-          tickHeist(this.state, step);
-          remaining -= step;
-        }
-      } else {
-        this.state.elapsedMs = Math.min(this.state.config.sessionSeconds * 1000, this.state.elapsedMs + dt);
-      }
-      this.pulseLife = Math.max(0, this.pulseLife - dt);
-      this.callbacks.onProgress?.(Math.min(1, this.state.elapsedMs / (this.state.config.sessionSeconds * 1000)));
-      if (this.state.finished && this.state.elapsedMs >= this.state.config.sessionSeconds * 1000) this.finish();
-    }
-    this.draw();
-    if (!this.destroyed) this.raf = requestAnimationFrame(this.tick);
+
+  private readonly onStep = (dt: number): void => {
+    const ms = dt * 1000; if (this.reported) return;
+    this.clock += dt; this.camera.update(dt); this.fx.update(dt); this.pokeMs = Math.max(0, this.pokeMs - ms);
+    if (this.said) { const t = this.said.t + ms; this.said = t >= SAY_MS ? null : { ...this.said, t }; }
+    if (this.tip) { this.tip.t += ms; if (this.tip.t >= TIP_MS) this.tip = null; }
+    if (this.endingMs >= 0) { this.endingMs += ms; if (this.endingMs >= ENDING_HOLD_MS) this.finish(); return; }
+    const k = this.keys; k.update(ms); const v = k.moveVector(); const at = k.pointer; let mouse: 'none' | 'walk' | 'brisk' = 'none';
+    if (Math.hypot(at.x - this.hand.x, at.y - this.hand.y) > 1) { this.hand = { x: at.x, y: at.y }; this.handMs = 2500; } else this.handMs = at.down ? 2500 : Math.max(0, this.handMs - ms);
+    if (at.justDown) { this.pokeMs = 170; mouse = this.clock - this.lastDown < 0.32 ? 'brisk' : 'walk'; this.lastDown = this.clock; }
+    this.play.step({ mx: v.x, my: v.y, use: k.wasPressed('confirm'), alt: k.wasPressed('alt'), whistle: k.wasPressed('tab_next'), swap: k.wasPressed('tab_prev'), done: k.wasReleased('confirm'), ...(mouse === 'none' ? {} : { click: { x: at.x, y: at.y, brisk: mouse === 'brisk' } }), ...(this.handMs > 0 ? { hover: { x: at.x, y: at.y } } : {}) }, ms);
+    for (const e of this.play.take()) this.react(e);
+    this.sound.setStrings(this.show.strain() > 0.55); this.pulse(dt);
+    this.callbacks.onProgress?.(clamp01((this.play.ms / this.play.durationMs) * 0.96));
+    if (this.show.centre() !== this.camera.x) this.camera.snap(this.show.centre(), 450, this.camera.zoom);
+    if (this.play.over) { this.endingMs = 0; this.picture = this.show.picture(this.input.year, this.play.report()); this.said = null; this.tip = null; this.sound.setStrings(false); this.sound.play(this.picture.kind === 'caught' ? 'thud' : this.picture.kind === 'away' ? 'sting' : 'bell', { volume: 1, pitch: this.picture.kind === 'thin' ? 0.6 : 1 }); this.camera.snap(800, 450, this.camera.zoom); }
   };
-  private finish(): void {
-    if (this.reported) return;
-    this.reported = true;
-    this.paused = true;
-    this.callbacks.onFinish(buildHeistResult(this.state, this.input, performance.now() - this.startedAt, false));
+  /** A heartbeat, quicker the closer they are. */
+  private pulse(dt: number): void { const strain = this.show.strain(); this.beat.bpm = 58 + strain * 86; const b = this.beat.update(dt); if (b.onBeat) { this.sound.play('thud', { volume: 0.1 + strain * 0.3, pitch: b.count % 2 ? 0.5 : 0.42 }); if (this.play.act === 3) this.sound.play('tick', { volume: 0.2, pitch: 1.2 }); } }
+
+  /** Everything that happens is seen and heard. */
+  private react(e: SneakEvent): void {
+    const { x, y } = e; const fx = this.fx; const c = this.camera;
+    if (e.type === 'say') { this.said = { text: lineFor(e.text!, this.show.kindOf(e.who), this.city, Math.round(this.play.ms) + (e.who ?? 0) * 17), who: e.who ?? -1, x, y, t: 0 }; return; }
+    if (e.type === 'step') { this.sound.play('step', { volume: e.n ? 0.32 : 0.09, pitch: 0.9 + ((x + y) % 7) / 30 }); if (e.n) fx.dust(x, y, { count: 2, size: 5 }); return; }
+    const n = NOISE[e.type]; if (n) this.sound.play(n[0], { volume: n[1], pitch: n[2] });
+    switch (e.type) {
+      case 'creak': c.shake(5, 160); break;
+      case 'take': fx.sparks(x, y - 40, { count: 5 + Math.min(12, (e.n ?? 0) * 2), color: '#ffe07a' }); c.freeze(26); break;
+      case 'bank': fx.confetti(x, y - 70, { count: 10 + Math.min(20, e.n ?? 0) }); fx.ring(x, y - 40, { color: '#ffe07a', size: 26 }); c.freeze(40); break;
+      case 'sure': c.shake(9, 240); c.freeze(70); break;
+      case 'grabbed': c.shake(14, 320); c.freeze(90); fx.dust(x, y, { count: 16, size: 10 }); break;
+      case 'santa': c.freeze(110); fx.ring(x, y - 60, { color: '#fff3d6', size: 20 }); break;
+      case 'pin': case 'open': case 'cut': fx.sparks(x, y - 70, { count: 8, color: '#bfffa8' }); break;
+      case 'rattle': c.shake(6, 160); break;
+      case 'bell': c.shake(8, 400); if (this.play.act < 3) this.tip = { text: 'Alarm!', t: 0 }; break;
+      case 'awake': c.shake(6, 300); this.tip = { text: this.show.waking, t: 0 }; break;
+      case 'twist': this.tip = { text: this.job.venue.twist, t: 0 }; c.shake(4, 240); break;
+      case 'last': this.tip = { text: 'Time to go!', t: 0, good: true }; break;
+      case 'hide': case 'unhide': fx.dust(x, y, { count: 5 }); break;
+      default: break;
+    }
   }
-  private showFailure(): void {
-    const message = document.createElement('div');
-    message.textContent = 'Heist Ops: no 2D context.';
-    this.host.appendChild(message);
-  }
-  private normToScreen(nx: number, ny: number): { x: number; y: number } {
-    return { x: this.layout.map.x + nx * this.layout.map.w, y: this.layout.map.y + ny * this.layout.map.h };
-  }
+  private finish(): void { if (this.reported) return; this.reported = true; this.sound.setCrowd(0); this.callbacks.onProgress?.(1); this.callbacks.onFinish(buildResult(this.input, this.job, this.play.report())); }
+
   private draw(): void {
-    const ctx = this.ctx;
-    if (!ctx) return;
-    const { width: w, height: h } = this.size;
-    const p = this.skin.palette;
-    const tp = this.topPalette;
-    ctx.save();
-    ctx.fillStyle = p.bg;
-    ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = p.panel;
-    ctx.fillRect(this.layout.header.x, this.layout.header.y, this.layout.header.w, this.layout.header.h);
-    ctx.fillStyle = p.text;
-    ctx.font = `800 ${this.layout.fonts.small}px Arial, sans-serif`;
-    ctx.textAlign = 'left';
-    ctx.fillText(this.skin.venue, this.layout.header.x + 8, this.layout.header.y + this.layout.fonts.small + 4);
-    ctx.font = `700 ${this.layout.fonts.tiny}px monospace`;
-    ctx.fillText(`T-${Math.max(0, Math.ceil((this.state.config.sessionSeconds * 1000 - this.state.elapsedMs) / 1000))}s  NOISE ${Math.round(this.state.noise)}`, this.layout.header.x + 8, this.layout.header.y + this.layout.fonts.heading + 8);
-    ctx.fillStyle = tp.floor;
-    ctx.fillRect(this.layout.map.x, this.layout.map.y, this.layout.map.w, this.layout.map.h);
-    drawTopdownFloor(ctx, this.layout.map.x, this.layout.map.y, this.layout.map.w, this.layout.map.h, tp, 48);
-    ctx.strokeStyle = tp.wall;
-    ctx.lineWidth = 4;
-    ctx.strokeRect(this.layout.map.x, this.layout.map.y, this.layout.map.w, this.layout.map.h);
-    for (const guard of this.state.guards) {
-      const sp = this.normToScreen(guard.x, guard.y);
-      drawLightCone(ctx, { x: sp.x, y: sp.y, facing: guard.facing, range: guard.coneRange * this.layout.map.w, halfAngle: guard.coneHalf, color: 'rgba(255,220,120,0.22)' } as any);
-    }
-    for (const loot of this.state.loot) {
-      const sp = this.normToScreen(loot.x, loot.y);
-      ctx.save();
-      ctx.translate(sp.x, sp.y);
-      ctx.rotate(Math.PI / 4);
-      ctx.fillStyle = loot.taken ? '#555' : '#f2c14e';
-      ctx.fillRect(-8, -8, 16, 16);
-      ctx.restore();
-    }
-    const ex = this.normToScreen(this.state.exit.x, this.state.exit.y);
-    ctx.fillStyle = '#6fbd7f';
-    ctx.fillRect(ex.x - 12, ex.y - 16, 24, 32);
-    ctx.fillStyle = '#111';
-    ctx.font = `700 ${this.layout.fonts.tiny}px Arial, sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.fillText('EXIT', ex.x, ex.y + 4);
-    for (const guard of this.state.guards) {
-      const sp = this.normToScreen(guard.x, guard.y);
-      drawTopdownPerson(ctx, { x: sp.x, y: sp.y, facing: guard.facing, radius: 10, alert: guard.alert, lookSeed: guard.id.charCodeAt(0), year: this.input.year });
-    }
-    const pp = this.normToScreen(this.state.player.x, this.state.player.y);
-    drawTopdownPerson(ctx, { x: pp.x, y: pp.y, facing: this.state.player.facing, radius: 11, lookSeed: 7, year: this.input.year });
-    if (this.pulseLife > 0) {
-      ctx.strokeStyle = p.accent;
-      ctx.lineWidth = 2;
-      for (let i = 0; i < 8; i++) {
-        ctx.beginPath();
-        ctx.arc(pp.x, pp.y, 13 + i * 4 + (this.actionPulse % 5), 0, Math.PI * 2);
-        ctx.stroke();
-      }
-    }
-    ctx.fillStyle = p.accent;
-    const drift = (this.state.elapsedMs / 1000) % 1;
-    for (let i = 0; i < 14; i++) {
-      const x = this.layout.map.x + 12 + ((i * 31 + drift * 38) % Math.max(40, this.layout.map.w - 24));
-      ctx.beginPath();
-      ctx.arc(x, this.layout.map.y + 10 + (i % 3) * 5, 1.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.fillStyle = p.panel;
-    ctx.fillRect(this.layout.side.x, this.layout.side.y, this.layout.side.w, this.layout.side.h);
-    ctx.fillStyle = p.text;
-    ctx.font = `700 ${this.layout.fonts.small}px Arial, sans-serif`;
-    ctx.textAlign = 'left';
-    ctx.fillText(`Loot ${this.state.lootTaken}/${this.state.lootTarget}`, this.layout.side.x + 8, this.layout.side.y + 18);
-    ctx.fillText(`Noise ${Math.round(this.state.noise)}`, this.layout.side.x + 8, this.layout.side.y + 36);
-    ctx.fillText(this.state.status, this.layout.side.x + 8, this.layout.side.y + 58);
-    const labels = ['MOVE', 'INTERACT', 'CREEP', 'HOLD', 'WHISTLE'];
-    for (let i = 0; i < this.layout.actions.length; i++) {
-      ctx.fillStyle = p.panel;
-      ctx.fillRect(this.layout.actions[i]!.x, this.layout.actions[i]!.y, this.layout.actions[i]!.w, this.layout.actions[i]!.h);
-      ctx.fillStyle = p.text;
-      ctx.font = `700 ${this.layout.fonts.tiny}px Arial, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.fillText(labels[i]!, this.layout.actions[i]!.x + this.layout.actions[i]!.w / 2, this.layout.actions[i]!.y + this.layout.actions[i]!.h / 2 + 3);
-    }
-    if (this.state.finished) {
-      ctx.fillStyle = 'rgba(0,0,0,0.72)';
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = this.state.reason === 'success' ? '#6fbd7f' : '#d0574c';
-      ctx.font = `900 ${this.layout.fonts.title}px Arial, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.fillText(this.state.reason === 'success' ? 'CLEAN' : this.state.reason === 'busted' ? 'CAUGHT' : 'TIME', w / 2, h * 0.45);
-    }
-    ctx.restore();
+    const ctx = this.ctx; if (!ctx || this.destroyed) return; resetContext(ctx, this.canvasSize, true);
+    const z = this.camera.zoom; const hw = this.size.width / 2 / z + 14; const hh = this.size.height / 2 / z + 14; const m = this.middle; const view: View = { x0: m - hw, x1: m + hw, y0: 450 - hh, y1: 450 + hh };
+    ctx.save(); this.camera.applyTransform(ctx);
+    if (this.picture) drawEnding(ctx, this.picture, this.clock, this.endingMs / 1000, view);
+    else { this.show.draw(ctx, this.clock, { view, said: this.said, calm: this.calm, poke: this.pokeMs / 170, year: this.input.year }, () => this.fx.draw(ctx)); this.dial(ctx, view); this.hint(ctx, view); this.tipCard(ctx, view); }
+    if (this.paused) this.pauseCard(ctx, view); ctx.restore();
   }
+  /** How much of the night is left. */
+  private dial(ctx: CanvasRenderingContext2D, v: View): void {
+    const x = v.x0 + 62; const y = v.y0 + 62; const u = clamp01(this.play.ms / this.play.durationMs); const late = u > 0.87; ctx.save(); ctx.fillStyle = 'rgba(12,12,22,0.78)'; ctx.beginPath(); ctx.arc(x, y, 34, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = late ? '#ff7a4a' : '#ffe2a0'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(x, y, 27, -Math.PI / 2 + u * Math.PI * 2, Math.PI * 1.5); ctx.stroke(); ctx.strokeStyle = '#fff3d6'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(-Math.PI / 2 + u * Math.PI * 2) * 17, y + Math.sin(-Math.PI / 2 + u * Math.PI * 2) * 17); ctx.stroke(); ctx.restore();
+  }
+  /** What the job is and which buttons do it, for the first few seconds. */
+  private hint(ctx: CanvasRenderingContext2D, v: View): void {
+    const a = Math.min(1, this.play.ms / 250, (HINT_MS - this.play.ms) / 500); if (a <= 0) return;
+    const caps = this.show.caps; const mid = (v.x0 + v.x1) / 2; const w = 800; const x = mid - w / 2; const y = v.y1 - 118;
+    ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(14,14,26,0.9)'; ctx.fillRect(x, y, w, 88); ctx.fillStyle = '#ffd45e'; ctx.fillRect(x, y, w, 5); ctx.fillStyle = '#fff3d6'; ctx.font = '700 27px Georgia, "Times New Roman", serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(this.job.venue.hint, mid, y + 28, w - 30);
+    ctx.font = '600 21px Arial, sans-serif'; let cx = mid + 17; for (const [key, what] of caps) cx -= (ctx.measureText(what).width + 43 + Math.max(29, key.length * 13 + 14)) / 2;
+    for (const [key, what] of caps) { const kw = drawKeyCap(ctx, key, cx, y + 49, 29); ctx.font = '600 21px Arial, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#e8d9b8'; ctx.fillText(what, cx + kw + 9, y + 65); cx += kw + ctx.measureText(what).width + 34; } ctx.restore();
+  }
+  private tipCard(ctx: CanvasRenderingContext2D, v: View): void {
+    if (!this.tip) return; const t = this.tip.t; const drop = Math.min(1, t / 160) * Math.min(1, (TIP_MS - t) / 200); const mid = (v.x0 + v.x1) / 2;
+    ctx.save(); ctx.font = '700 36px Georgia, "Times New Roman", serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const w = Math.max(260, this.tip.text.length * 19 + 70); const y = v.y0 - 60 + 84 * drop; ctx.fillStyle = this.tip.good ? '#2f7a4a' : '#b5302a'; ctx.fillRect(mid - w / 2, y, w, 64); ctx.fillStyle = '#ffffff'; ctx.fillRect(mid - w / 2, y, w, 5); ctx.fillText(this.tip.text, mid, y + 35, w - 24); ctx.restore();
+  }
+  private pauseCard(ctx: CanvasRenderingContext2D, v: View): void { const mid = (v.x0 + v.x1) / 2; ctx.save(); ctx.fillStyle = 'rgba(8,8,16,0.64)'; ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0); ctx.fillStyle = '#fff3d6'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '700 84px Georgia, "Times New Roman", serif'; ctx.fillText('Hold your breath', mid, 420); ctx.font = '600 30px Arial, sans-serif'; ctx.fillText('Paused', mid, 496); ctx.restore(); }
 }

@@ -71,6 +71,7 @@ Fit and fun are each the average of their five. **Under 7 on either goes back wi
 | Trial | **13 of 13** | Rebuilt: hold up the thing that breaks the lie | – |
 | Negotiation | **13 of 13** | Rebuilt: five rooms, one thing on the table, and silence as a move | – |
 | Performance | **13 of 13** | Rebuilt: seven kinds of show, and the crowd is the score | – |
+| Break-in | **13 of 13** | Rebuilt: 19 places, and what people can see and hear is drawn on the floor | – |
 | Swipe moment | 11 | The picture is still until you swipe; no warnings for the test players | §13a |
 | Track and field | 10 | Nothing moves; being quicker scores worse | §8b |
 | Team play | 10 | The same stand-in as track and field | §8c |
@@ -79,10 +80,9 @@ Fit and fun are each the average of their five. **Under 7 on either goes back wi
 | Packing | 8 | Mashing scores 0.40; 105 words | §13c |
 | Diagnosis | 8 | 164 words: it is a form | §12 |
 | Trading | 6 | Doing nothing scores 0.60 | §13 |
-| Break-in | 5 | Some jobs run past twice their time; mashing scores 0.64 | §6 |
 
 ## 5. Order to rebuild in
 
-Most played and most broken first (Driving, Serving, Interview room, Trial, Negotiation and Performance are done): Break-in, Trading,
+Most played and most broken first (Driving, Serving, Interview room, Trial, Negotiation, Performance and Break-in are done): Trading,
 Diagnosis, Track and field, Team play, Factory line, Packing, Fuse board, Swipe moment. One game to a branch, `feat/redo-<game>`, each from
 the latest `main`.
