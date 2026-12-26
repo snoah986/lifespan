@@ -105,12 +105,29 @@ export function fuelStationReason(sim: Sim, station: FuelStationVisit): string |
   const street = (sim.state.citylife as unknown as { realStreet?: { district: string; x: number; z: number } } | undefined)?.realStreet;
   const currentDistrict = street?.district ?? sim.state.player.neighbourhood;
   if (station.district !== currentDistrict) return 'You need to be at the station to fill up.';
+  if (station.position && !street) return 'Go outside and reach the pumps before filling up.';
   if (station.position && street && Math.hypot(street.x - station.position.x, street.z - station.position.z) > 24) return 'Drive up to the pumps before filling up.';
   const year = yearOfDay(sim.state.day);
   if (station.openFromYear !== undefined && year < station.openFromYear) return 'That station is not open yet.';
   if (station.closedAfterYear !== undefined && year > station.closedAfterYear) return 'That station has closed.';
   return undefined;
 }
+
+/** Why the car cannot be filled at the nearest garage (undefined = go ahead). */
+export function fillUpReason(sim: Sim): string | undefined {
+  const vehicle = ownedVehicle(sim);
+  if (!vehicle) return 'You do not have a car.';
+  if (fuelPermille(vehicle) >= FULL_TANK_PERMILLE) return carModel(vehicle.kind).electric ? 'It is fully charged.' : 'The tank is full.';
+  return sim.state.player.money.units < fuelFillCost(sim, vehicle).units ? 'You cannot afford a full one.' : undefined;
+}
+/** The garage round the corner, for anybody not driving to a pump themselves. A car can never be stuck empty for good. */
+export const fillUp = (sim: Sim): string => resolveAction(sim, { system: 'life', kind: 'fuel_nearest', actor: { type: 'player' }, origin: 'player_choice', stream: 'world', inputs: {} }).outcome?.text ?? '';
+registerActionHandler('life', 'fuel_nearest', (sim) => {
+  const why = fillUpReason(sim); if (why) return { ok: false, outcome: 'refused', text: why };
+  const vehicle = ownedVehicle(sim)!; const cost = fuelFillCost(sim, vehicle); const electric = carModel(vehicle.kind).electric;
+  addMoney(sim, { ...cost, units: -cost.units }); vehicle.fuelPermille = FULL_TANK_PERMILLE;
+  return { ok: true, outcome: 'filled', text: `${electric ? 'Charged' : 'Filled'} for ${formatMoney(cost, { date: sim.state.day })}.` };
+});
 
 /** One-tap fill at the map's current fuel-station POI. The map only calls this after the player reaches its pump. */
 export function refuelAtStation(sim: Sim, station: FuelStationVisit): string {

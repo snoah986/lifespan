@@ -8,6 +8,8 @@ import { strollBrief, wearOf } from '../../systems/city/brief';
 import { causesOpen, deedsFor, dropCause, goodIn, mine, startCause, threatHere, workFor } from '../../systems/city/causes';
 import { HAUNT_KINDS, hauntHere, isHaunt, isRegular, setHabit, visit, visitReason, visitWords } from '../../systems/city/haunts';
 import { chooseWay, finishJourney, journeyBrief, journeyTo, latenessOf, playedThisMonth, wayToWork, workDistrict } from '../../systems/city/journey';
+import { carModel } from '../../data/cars';
+import { fillUp, fillUpReason, fuelFillCost, fuelPermille, ownedVehicle } from '../../systems/vehicles';
 import { GoOutside } from './GoOutside';
 import { cityView } from '../../systems/city/state';
 import { districtPlan, placeIn } from '../../world/places';
@@ -34,6 +36,7 @@ export function OutPage({ game, onChange, onPage }: { game: Game; onChange: () =
   const where = workDistrict(s);
   const way = wayToWork(sim);
   const late = latenessOf(s);
+  const car = ownedVehicle(sim);
   const tell = (t: string) => { setNote(t); onChange(); };
 
   const done = (r: SceneResult) => { const was = scene!; setScene(undefined); tell(finishJourney(sim, was.brief, r)); };
@@ -52,12 +55,12 @@ export function OutPage({ game, onChange, onPage }: { game: Game; onChange: () =
       {s.player.job && way && where && (
         <Group title="Getting to work" meta={where === here ? 'Round the corner' : where}>
           <p className="out-lead">
-            {careerById(s.player.job.careerId)?.titles[s.player.job.level]} in {where}. You {way.mode === 'walk' ? 'walk' : way.mode === 'car' ? 'drive' : way.mode === 'bicycle' ? 'cycle' : `take the ${way.mode}`}, about {way.minutes} minutes each way. {way.risk}
+            {careerById(s.player.job.careerId)?.titles[s.player.job.level]} in {where}. Pick a way in and go.
             {late.count > 0 && ` ${late.suspended ? 'You have been suspended for lateness once. There will not be a second time.' : late.warned ? 'You have had a written warning about the time.' : late.count === 1 ? 'You have been late once lately, and it was noticed.' : 'You have been late more than once lately, and it was noticed.'}`}
           </p>
           <div className="out-doors">
-            <Action primary label={way.mode === 'car' ? 'Drive in this morning' : way.mode === 'bicycle' ? 'Cycle in this morning' : way.mode === 'walk' ? 'Walk in this morning' : `Run for the ${way.mode}`} hint="Play it. Arrive on time and it counts for you; arrive late and it does not." {...(playedThisMonth(s) ? { reason: 'You have made that journey this month.' } : {})} onClick={() => { const b = journeyBrief(sim, weather); if (b) { setNote(undefined); setScene({ brief: b, title: 'Getting to work' }); } }} />
-            {journeyTo(sim, where).filter((o) => o.mode !== way.mode).map((o) => <Action key={o.mode} label={`Go by ${o.mode === 'walk' ? 'foot' : o.mode} instead`} hint={`${o.minutes} minutes, ${o.fare.units > 0n ? `${cashOf(game, o.fare)} each way` : 'free'}. ${o.risk}`} {...(o.reason ? { reason: o.reason } : {})} onClick={() => tell(chooseWay(sim, o.mode))} />)}
+            {car && fuelPermille(car) < 600 && <Action label={carModel(car.kind).electric ? 'Charge the car' : 'Fill the car up'} hint={`${Math.round(fuelPermille(car) / 10)}% left. ${cashOf(game, fuelFillCost(sim, car))} for a full one.`} {...(fillUpReason(sim) ? { reason: fillUpReason(sim)! } : {})} onClick={() => tell(fillUp(sim))} />}
+            {journeyTo(sim, where).map((o) => <Action key={o.mode} primary={o.mode === way.mode} label={`${o.label} · about ${o.minutes} min`} hint={`${o.fare.units > 0n ? `${cashOf(game, o.fare)} each way` : 'Free'}. ${o.risk} Arrive on time and it counts for you; arrive late and it does not.`} {...(playedThisMonth(s) ? { reason: 'You have already made this month’s journey.' } : o.reason ? { reason: o.reason } : {})} onClick={() => { chooseWay(sim, o.mode); const b = journeyBrief(sim, weather); if (b) { setNote(undefined); setScene({ brief: b, title: 'Getting to work' }); } }} />)}
           </div>
         </Group>
       )}
