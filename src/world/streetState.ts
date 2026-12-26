@@ -11,7 +11,7 @@
  */
 import type { Day } from '../engine/calendar';
 import type { Money } from '../engine/money';
-import type { City } from './historyTypes';
+import type { City, CityCode } from './historyTypes';
 
 export interface StreetPerson {
   id: string;
@@ -86,6 +86,75 @@ export interface MusicExitState {
   outDay?: Day;
 }
 
+/** A local dispute that can outlast school and grow into a crew rivalry. */
+export interface PostcodeFeud {
+  id: string;
+  startedDay: Day;
+  lastIncidentDay?: Day;
+  homeArea: string;
+  rivalArea: string;
+  peerIds: string[];
+  status: 'tension' | 'feud' | 'cooling' | 'ended';
+  intensity: number;
+  playerStance: 'none' | 'staying_out' | 'mediating' | 'involved';
+  rideoutCount: number;
+  incidentIds: string[];
+}
+
+/** A joined group outing. This records the result and any evidence even on a save before a court case is filed. */
+export interface RideoutRecord {
+  id: string;
+  feudId: string;
+  day: Day;
+  joined: boolean;
+  sloppy: boolean;
+  incidentId?: string;
+  chatId?: string;
+  outcome: 'stood_back' | 'cooled_down' | 'no_incident' | 'incident_reported';
+}
+
+export type StreetChatAction = 'invite' | 'accept' | 'leave' | 'call_for_help' | 'keep_distance' | 'decline' | 'cool_down';
+
+/** Short, saved group-chat beats. The text never contains routes, weapons or instructions. */
+export interface StreetChatMessage {
+  id: string;
+  day: Day;
+  speakerId: string;
+  action: StreetChatAction;
+  text: string;
+}
+
+export interface StreetGroupChat {
+  id: string;
+  feudId: string;
+  createdDay: Day;
+  memberIds: string[];
+  messages: StreetChatMessage[];
+  closedDay?: Day;
+}
+
+/** One saved check per phone search; a chat alone is never proof of an offence. */
+export interface StreetPhoneSearch {
+  id: string;
+  day: Day;
+  holderId: string;
+  deviceId: string;
+  result: 'not_read' | 'read_no_relevant_chat' | 'messages_read';
+  chatIds: string[];
+}
+
+/** Lasting harm and the early recovery window after a serious street injury. */
+export interface LastingStreetInjury {
+  id: string;
+  kind: 'limited_breathing' | 'ongoing_pain' | 'stoma';
+  day: Day;
+  /** Days when work and sport are medically off limits, even if the wound looks closed. */
+  recoveryUntilDay: Day;
+  /** Kept as a plain reminder, never shown as a diagnosis score. */
+  followUp: 'due' | 'kept' | 'missed';
+  lastCheckDay?: Day;
+}
+
 export interface StreetState {
   city: City;
   /** Calendar year the areas and crews were last brought up to. */
@@ -133,9 +202,16 @@ export interface StreetState {
   last: Record<string, Day>;
   /** 0–100: how careful the player has learned to be about where they walk. Shown in words only. */
   wary: number;
+  /** Optional for saves made before postcode feuds were modelled. */
+  postcodeFeuds?: PostcodeFeud[];
+  rideouts?: RideoutRecord[];
+  groupChats?: StreetGroupChat[];
+  phoneSearches?: StreetPhoneSearch[];
+  /** Optional so older street saves have no migration requirement. */
+  lastingInjuries?: LastingStreetInjury[];
 }
 
-export const districtKey = (city: City, district: string): string => `${city}:${district}`;
+export const districtKey = (city: CityCode, district: string): string => `${city}:${district}`;
 
 export function newStreetState(city: City, year: number, month: number): StreetState {
   return {

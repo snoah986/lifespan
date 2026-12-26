@@ -5,32 +5,40 @@
  * Every roll comes from the `events` stream (gameplay) except flavour picks (`text`). Hidden traits steer some rolls
  * but are never named in any card text (AGENTS.md invariant 6).
  */
+import { capital, ruling, statuteOf } from '../systems/statutes';
+import { canBeCalledUp } from '../systems/lawmaking';
 import { womensCorps } from './serviceRules';
 import { roomFor } from '../systems/week';
+import { scheduleMissionStory } from '../systems/workStories';
 import { dayFromIso, ymdFromDay, yearOfDay, yearsBetween, type Day } from '../engine/calendar';
 import { log, systemCard } from '../engine/events';
 import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { add, formatMoney, money, multiply, type Money } from '../engine/money';
-import { addMoney, clamp, playerAge, write, type Sim } from '../engine/sim';
+import { addMoney, clamp, newId, playerAge, write, type Sim } from '../engine/sim';
 import type { AttributeId } from '../engine/attributes';
 import type { Card } from '../engine/state';
-import { joinBlocker, joinPath, leavePath, nudge, setRank } from './effects';
+import { fileConviction, joinBlocker, joinPath, leavePath, nudge, setRank } from './effects';
 import { breakAnchor as breakWorldAnchor } from '../engine/anchors';
 import { anchorDomain, crackdownActive } from '../engine/worldView';
 import { openCases, recordCrimeCase, setCaseStatus } from '../engine/justiceLedger';
 import { addFine } from '../systems/fines';
-import { offenceName } from '../systems/youthJustice';
+import { crimeOnFile, facingCase, offenceName } from '../systems/youthJustice';
 import { pathEducationBoost } from '../engine/pipelines';
 import { fameDeepActions, payFameIncome, resolveFameChoice, scandalShield, tickFameDepth } from './fame';
 import { launderingRate } from './crimeScale';
 import { arrestCard, arrestShield, crimeDeepActions, informOn, releaseOnLicence, resolveArrest, resolveParole, resolveScoreCall, startPrison, tickCrimeDepth, tickPrison, trialCard, trialModifiers } from './crime';
 import { CLEARANCE_LABELS, MAX_RANK, PATH_LABELS, rankTitle, type PathId, type PathState } from './types';
-import { byRegion, cityName, type Region } from '../world/countries';
+import { byCountry, byRegion, cityName, type Region } from '../world/countries';
 import { registerActionHandler, resolveAction } from '../engine/actions';
-import { evidenceFromClues, fileIncident, incidentKindForCrime } from '../systems/investigation';
-import { acquittalOdds, besideYou, canCharge, closeIncidents, confiscationShare, evidenceAgainst, lawfulSentence, noteQuestioned, triedAsYouth, youthCourt, youthDisposal } from '../systems/localJustice';
+import { logVerdict, threadsOf, tie } from '../systems/echoes/thread';
+import { crimeOfIncident, evidenceFromClues, evidenceStrength, fileIncident, incidentKindForCrime } from '../systems/investigation';
+import { acquittalOdds, besideYou, canCharge, closeIncidents, confiscationShare, evidenceAgainst, hearingDay, lawfulSentence, noteQuestioned, triedAsYouth, youthCourt, youthDisposal } from '../systems/localJustice';
 import { climbBlocker, firstJobHint, firstJobLabel, firstJobScene } from './street';
 import { resolveStreetCard, streetLifeActions, tickStreetLife } from './streetLife';
+import { resolvePostcodeFeudChoice, searchSeizedStreetPhone, tickPostcodeFeuds } from './postcodeFeuds';
+import { activeSanctionsAt, militaryServiceRuleAt, spySettingsAt, warAnchorAt } from '../world/worldPacks';
+import { streetInjuryStopsWork } from '../systems/injuries';
+import type { SceneResult } from '../contracts/city';
 
 /** One player-initiated action per path per month. */
 export const ACTION_COOLDOWN_DAYS = 28;
@@ -53,6 +61,22 @@ export interface PathActionView {
 export const awe = (sim: Sim): Money => sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
 export const cash = (sim: Sim, m: Money): string => formatMoney(m, { date: sim.state.day });
 export const paths = (sim: Sim) => sim.state.player.paths;
+
+const COLD_WAR_ENDS = dayFromIso('1991-12-26');
+
+/** Where a dated assignment sends you: somewhere to be, not the title of the file. */
+function missionPlace(countries: readonly string[], day: Day): string {
+  const places: Record<string, string> = { DEU: day < dayFromIso('1990-10-03') ? 'East Berlin' : 'Hamburg', AUT: 'Vienna', IRN: 'Tehran', AFG: 'Kabul' };
+  return places[countries[0] ?? ''] ?? 'a city you are not to name';
+}
+
+/** Field work is only available to serving intelligence staff; callers can show this reason directly. */
+export function spyMissionAccess(sim: Sim): { allowed: boolean; reason?: string } {
+  const service = paths(sim).intelligence;
+  if (!service.active) return { allowed: false, reason: 'Only serving intelligence staff can take a mission briefing.' };
+  if (service.busy === 'assignment') return { allowed: false, reason: 'Finish the current field assignment before taking another.' };
+  return { allowed: true };
+}
 
 /** Express an amount in the player's own currency (it differs from the local one after emigrating). */
 export function own(sim: Sim, m: Money): Money {
@@ -539,7 +563,7 @@ const ACTIONS: ActionDef[] = [
     label: (sim) => (byRegion(sim.state.region, { uk: 'Join up', us: 'Enlist', de: 'Sign up with the Bundeswehr' })),
     hint: 'Sign on in the ranks. Pay, board, discipline — and wherever they send you.',
     show: notActive('military'),
-    blocker: (sim) => joinBlocker(sim, 'military', 'enlisted') ?? roomFor(sim, 'military', { replaces: 'job' }),
+    blocker: (sim) => streetInjuryStopsWork(sim) ? 'A serious injury keeps you out of training and posting until you recover.' : joinBlocker(sim, 'military', 'enlisted') ?? roomFor(sim, 'military', { replaces: 'job' }),
     run: (sim) => enlist(sim, 'enlisted'),
   },
   {
@@ -548,7 +572,7 @@ const ACTIONS: ActionDef[] = [
     label: () => 'Apply for a commission',
     hint: 'Officer training, then a platoon of your own. Wants qualifications and a clean record.',
     show: notActive('military'),
-    blocker: (sim) => joinBlocker(sim, 'military', 'officer') ?? roomFor(sim, 'military', { replaces: 'job' }),
+    blocker: (sim) => streetInjuryStopsWork(sim) ? 'A serious injury keeps you out of training and posting until you recover.' : joinBlocker(sim, 'military', 'officer') ?? roomFor(sim, 'military', { replaces: 'job' }),
     run: (sim, perf) => {
       const odds = 0.55 + skill(sim, ['intelligence', 'assertiveness', 'fitness', 'publicSpeaking']) * 0.3 + pathEducationBoost(sim, 'military').bonus;
       if (!roll(sim, odds, perf)) {
@@ -564,6 +588,7 @@ const ACTIONS: ActionDef[] = [
     label: () => 'Volunteer for an overseas posting',
     hint: 'Six months away. The fastest road to promotion, and in wartime the most dangerous.',
     show: active('military'),
+    blocker: (sim) => streetInjuryStopsWork(sim) ? 'A serious injury keeps you out of training and posting until you recover.' : (paths(sim).military.busy === 'training' ? 'Finish basic training before taking a posting.' : undefined),
     run: (sim, perf) => [deploy(sim, 'volunteered for', perf)],
   },
   {
@@ -572,6 +597,7 @@ const ACTIONS: ActionDef[] = [
     label: () => 'Go on a course',
     hint: 'Signals, leadership, a weapons course. Steady progress towards promotion.',
     show: active('military'),
+    blocker: (sim) => streetInjuryStopsWork(sim) ? 'A serious injury keeps you out of training and posting until you recover.' : (paths(sim).military.busy === 'training' ? 'Finish basic training before taking a course.' : undefined),
     run: (sim, perf) => {
       const m = paths(sim).military;
       const p = sim.state.player;
@@ -588,7 +614,7 @@ const ACTIONS: ActionDef[] = [
     label: () => 'Leave the service',
     hint: 'Hand in your kit. Twelve years or more earns a service pension.',
     show: active('military'),
-    blocker: (sim) => (paths(sim).military.conscript ? 'Conscripts serve their full term.' : undefined),
+    blocker: (sim) => paths(sim).military.busy === 'training' ? 'Finish training before leaving.' : paths(sim).military.conscript ? 'Conscripts serve their full term.' : undefined,
     run: (sim) => [dischargeMilitary(sim, 'leave')],
   },
 
@@ -644,17 +670,32 @@ const ACTIONS: ActionDef[] = [
     label: () => 'Take a field assignment',
     hint: 'Three months under cover. Success builds a career; exposure ends one.',
     show: active('intelligence'),
+    blocker: (sim) => spyMissionAccess(sim).reason,
     run: (sim, perf) => {
       const s = sim.state;
       const i = paths(sim).intelligence;
+      const settings = spySettingsAt(sim.content.spySettings, s.country, yearOfDay(s.day)).filter((setting) => {
+        // The world's own wars count, unless this life has prevented them.
+        if (setting.trigger.warId && (s.warHistory?.anchors[setting.trigger.warId] === 'prevented' || !warAnchorAt(sim.content.warAnchors, setting.trigger.warId, s.country, yearOfDay(s.day)))) return false;
+        if (setting.trigger.sanctionsId && !activeSanctionsAt(sim.content.sanctionsRegimes, yearOfDay(s.day)).some((regime) => regime.id === setting.trigger.sanctionsId)) return false;
+        if (setting.trigger.tension === 'cold_war' && s.day >= COLD_WAR_ENDS) return false;
+        return true;
+      });
+      // About half the work comes from the big events of the day; the rest is anywhere.
+      const setting = settings.length && sim.rng.text.chance(0.5) ? sim.rng.text.pick(settings) : undefined;
+      const method = setting?.lawful.method ?? 'Meet a vetted contact through an official channel and bring back what can be checked.';
+      const missionId = newId(sim, 'mission_');
+      (i.missionLog ??= []).push({ id: missionId, title: setting?.title ?? 'A field assignment', method, riskBp: setting?.lawful.risk, startedDay: s.day, result: 'open' });
+      i.activeMissionId = missionId;
       i.operations++;
       i.busy = 'assignment';
       i.busyUntil = s.day + 91;
       nudge(i, { heat: heatOf(15, perf) });
       i.prepared = perf?.score;
-      const place = sim.rng.text.pick(s.day < dayFromIso('1991-12-26') ? ['East Berlin', 'Vienna', 'Helsinki', 'Prague', 'a trade delegation in Moscow', 'a hotel in Beirut'] : ['Istanbul', 'Vienna', 'a conference in Geneva', 'Islamabad', 'a port city you are not to name', 'Kyiv']);
+      scheduleMissionStory(sim, 'intelligence', 91);
+      const place = setting ? missionPlace(setting.countries, s.day) : sim.rng.text.pick(s.day < COLD_WAR_ENDS ? ['East Berlin', 'Vienna', 'Helsinki', 'Prague', 'a trade delegation in Moscow', 'a hotel in Beirut'] : ['Istanbul', 'Vienna', 'a conference in Geneva', 'Islamabad', 'a port city you are not to name', 'Kyiv']);
       i.theatre = place;
-      return [card(sim, 'path_intelligence', 'An assignment', `A new name, a cover job, a flight to ${place}. You are to meet someone, listen, and come home. You are not to be noticed.`)];
+      return [card(sim, 'path_intelligence', 'An assignment', `${setting ? `The file is called “${setting.title}”. ` : ''}A new name, a cover job, a ticket to ${place}. The instructions fit on one card: “${method}” You will be gone about three months, and you are not to be noticed.`)];
     },
   },
   {
@@ -680,17 +721,24 @@ const ACTIONS: ActionDef[] = [
   },
 ];
 
+/** Recruit training takes twelve weeks; officer school takes forty-four, from first parade to last. */
+const BASIC_TRAINING_DAYS = 12 * 7;
+const OFFICER_SCHOOL_DAYS = 44 * 7;
+
 function enlist(sim: Sim, track: 'enlisted' | 'officer'): Card[] {
   const s = sim.state;
   joinPath(sim, 'military', track);
   const m = paths(sim).military;
   const title = rankTitle('military', m, s.region);
-  letter(sim, byRegion(s.region, { uk: m.branch === 'navy' ? 'Royal Navy Careers Office' : m.branch === 'air_force' ? 'RAF Careers Office' : 'Army Careers Office', us: 'Recruiting Station', de: yearOfDay(s.day) < 2013 ? 'Kreiswehrersatzamt' : 'Bundeswehr careers centre (Karrierecenter)' }), track === 'officer' ? 'Officer training' : 'Joining instructions', `Report for basic training on the date shown. You will join as ${title}. Bring this letter, and very little else.`);
+  const school = byRegion(s.region, { uk: m.branch === 'navy' ? 'Dartmouth' : m.branch === 'air_force' ? 'Cranwell' : 'Sandhurst', us: 'officer candidate school', de: m.branch === 'navy' ? 'the Naval School at Mürwik' : m.branch === 'air_force' ? 'the Air Force Officer School' : 'the Army Officer School' });
+  m.busy = 'training';
+  m.busyUntil = s.day + (track === 'officer' ? OFFICER_SCHOOL_DAYS : BASIC_TRAINING_DAYS);
+  letter(sim, byRegion(s.region, { uk: m.branch === 'navy' ? 'Royal Navy Careers Office' : m.branch === 'air_force' ? 'RAF Careers Office' : 'Army Careers Office', us: 'Recruiting Station', de: yearOfDay(s.day) < 2013 ? 'Kreiswehrersatzamt' : 'Bundeswehr careers centre (Karrierecenter)' }), track === 'officer' ? 'Officer training' : 'Joining instructions', `Report for basic training on the date shown. ${track === 'officer' ? `On passing the course you will be commissioned as ${title}` : `You will join as ${title}`}. Bring this letter, and very little else.`);
   const body =
     track === 'officer'
-      ? `You pass selection and go to ${byRegion(s.region, { uk: m.branch === 'navy' ? 'Dartmouth' : m.branch === 'air_force' ? 'Cranwell' : 'Sandhurst', us: 'officer candidate school', de: m.branch === 'navy' ? 'the Naval School at Mürwik' : m.branch === 'air_force' ? 'the Air Force Officer School' : 'the Army Officer School' })}: forty-four weeks of drill, map-reading and being shouted at in a better accent. You come out as ${title}.`
-      : `A haircut, a uniform that fits nowhere, and a corporal who learns your name for all the wrong reasons. Basic training is miserable and then, unexpectedly, it isn't. You are ${title} now.`;
-  return [card(sim, 'path_military', track === 'officer' ? 'Commissioned' : 'Joined up', body, { significance: 4 })];
+      ? `You pass selection and go to ${school}: forty-four weeks of drill, map-reading and being shouted at in a better accent. If you pass, you will be ${title}.`
+      : `A haircut, a uniform that fits nowhere, and twelve weeks learning the trade. The posting comes after basic training; for now, the kitbag is yours.`;
+  return [card(sim, 'path_military', track === 'officer' ? 'Selected for a commission' : 'Basic training begins', body, { significance: 4 })];
 }
 
 function deploy(sim: Sim, how: string, perf?: PathPerformance): Card {
@@ -704,6 +752,7 @@ function deploy(sim: Sim, how: string, perf?: PathPerformance): Card {
   m.heat = t.risk === 'war' ? 70 : t.risk === 'insurgency' ? 40 : 10;
   m.theatre = t.name;
   m.prepared = perf?.score;
+  scheduleMissionStory(sim, 'military', 182);
   const tone =
     t.risk === 'war'
       ? 'There is a war on there. Nobody says so in the briefing, which is how you know.'
@@ -770,7 +819,7 @@ export function listPathActions(sim: Sim): PathActionView[] {
     let reason: string | undefined;
     if (s.ended) reason = 'This life is over.';
     else if (inPrison(sim) && !a.inPrison) reason = `In prison until ${yearOfDay(paths(sim).crime.busyUntil ?? s.day)}.`;
-    else if (path.busy && path.active && !(a.inPrison && path.busy === 'prison')) reason = BUSY_TEXT[path.busy];
+    else if (path.busy && path.active && !(a.inPrison && path.busy === 'prison')) reason = path.busy === 'training' && path.track === 'officer' ? 'At officer school until the course is done.' : BUSY_TEXT[path.busy];
     else if (!a.free && path.lastActionDay !== undefined && s.day - path.lastActionDay < ACTION_COOLDOWN_DAYS) reason = 'Already acted on this path this month.';
     else reason = a.blocker?.(sim);
     // Entry moves say what in the player's schooling helps (pipelines.ts).
@@ -787,6 +836,7 @@ const BUSY_TEXT: Record<NonNullable<PathState['busy']>, string> = {
   deployment: 'Away on deployment.',
   assignment: 'Away on assignment.',
   tour: 'On tour.',
+  training: 'In basic training until it is done.',
 };
 
 /** The path an action belongs to (undefined for an unknown id). */
@@ -872,6 +922,7 @@ function monthlyPathsNow(sim: Sim): Card[] {
     if (c) cards.push(c);
   };
   push(tickStreetLife(sim));
+  push(tickPostcodeFeuds(sim));
   if (inPrison(sim)) {
     push(tickCrime(sim));
     return cards;
@@ -919,16 +970,19 @@ function tickCrime(sim: Sim): Card | undefined {
   }
   const licenceCard = tickLicence(sim);
   if (licenceCard) return licenceCard;
+  // Whoever runs the country is not arrested in it. The files stay where they are, and so does the heat.
+  const above = ruling(s);
+  if (!above && hearingDay(sim)) return arrest(sim);
   if (c.heat <= 0 && !c.active) return undefined;
   // A crackdown in this city (a new underworld power: anchors.ts) keeps the police interested for longer.
   const cooling = (crackdownActive(s) ? 0.5 : 1) * (arrestShield(sim) < 1 ? 1.5 : 1);
-  nudge(c, { heat: (c.active ? -2 : -4) * cooling });
+  if (!above) nudge(c, { heat: (c.active ? -2 : -4) * cooling });
   // Arrest: the police catch up with recent work; old heat can still catch up after going straight.
   const pressure = c.heat / 100;
   const arrestChance = (c.active ? pressure * pressure * 0.3 : c.heat >= 30 ? pressure * pressure * 0.1 : 0) * arrestShield(sim);
   const upkeep = c.active ? tickCrimeDepth(sim) : undefined;
   if (upkeep) return upkeep;
-  if (arrestChance > 0 && sim.rng.events.chance(arrestChance)) return arrest(sim);
+  if (!above && arrestChance > 0 && sim.rng.events.chance(arrestChance)) return arrest(sim);
   if (drifted(sim, 'crime')) return undefined;
   if (c.active && c.rank >= 2) {
     // A cut from the organisation's regular business.
@@ -956,6 +1010,8 @@ function drifted(sim: Sim, id: 'crime' | 'fame'): boolean {
 export function arrest(sim: Sim): Card {
   const s = sim.state;
   const c = paths(sim).crime;
+  // A search is its own saved action. Only a working phone with this person's group chat is checked, once per arrest.
+  searchSeizedStreetPhone(sim, s.player.id, `street_phone_search_${s.day}_${(c.arrests ?? 0) + 1}`);
   const basis = evidenceAgainst(sim);
   c.arrests = (c.arrests ?? 0) + 1;
   s.player.stress = clamp(s.player.stress + (canCharge(basis) ? 15 : 5), 0, 100);
@@ -965,7 +1021,10 @@ export function arrest(sim: Sim): Card {
     noteQuestioned(sim);
     return card(sim, 'path_questioned', 'Helping with enquiries', 'Eleven hours in a room with a clock that has stopped. They know roughly what you do and can prove none of it, and both sides of the table are aware of that. You are let go before breakfast, without your shoelaces.', { significance: 2, interrupt: 'danger' });
   }
-  const linkedCase = basis.item;
+  // Some things reach the police without anybody having opened a case file. Open it now, so the charge has a name.
+  let linkedCase = basis.item;
+  const worst = [...basis.incidents].sort((a, b) => evidenceStrength(b) - evidenceStrength(a))[0];
+  if (!linkedCase && worst) { linkedCase = recordCrimeCase(sim, { crimeType: crimeOfIncident(worst), perpetratorIds: [s.player.id], witnessIds: worst.witnessIds }); linkedCase.year = yearOfDay(worst.day); }
   if (linkedCase) setCaseStatus(sim, linkedCase.caseId, 'charged');
   const kind = incidentKindForCrime(linkedCase?.crimeType ?? '');
   const openIncident = basis.incidents.find((item) => !item.caseId && item.kind === kind) ?? basis.incidents.find((item) => !item.caseId);
@@ -994,7 +1053,10 @@ export function arrest(sim: Sim): Card {
   const beside = besideYou(sim);
   letter(sim, byRegion(s.region, { uk: yearOfDay(s.day) < 1986 ? 'Metropolitan Police solicitors' : 'Crown Prosecution Service', us: 'Office of the District Attorney', de: 'Staatsanwaltschaft Berlin' }), 'Notice of charge', `You have been charged with ${offence} and will appear before the ${court}.${beside ? ` There will be ${beside} with you.` : ' You are entitled to legal representation.'}`);
   // Two steps (crime.ts): choose a lawyer, then how to plead.
-  return arrestCard(sim);
+  const charge = arrestCard(sim);
+  const now = evidenceAgainst(sim);
+  tie(sim, charge.title, threadsOf({ item: facingCase(sim), incidents: now.incidents }));
+  return charge;
 }
 
 function tickFame(sim: Sim): Card | undefined {
@@ -1060,6 +1122,18 @@ function tickMilitary(sim: Sim): Card[] {
       }),
     ];
   }
+  // A serious injury pauses training, active duty and routine advancement until the saved recovery window ends.
+  if (streetInjuryStopsWork(sim)) return [];
+  if (m.busy === 'training') {
+    if ((m.busyUntil ?? 0) > s.day) return [];
+    m.busy = undefined;
+    m.busyUntil = undefined;
+    m.rankSince = s.day;
+    const title = rankTitle('military', m, s.region);
+    return m.track === 'officer'
+      ? [card(sim, 'path_military', 'Commissioned', `The course ends with a parade in uncomfortable shoes. You went in as somebody who followed instructions and come out as ${title}, giving them.`, { significance: 4 })]
+      : [card(sim, 'path_military', 'First posting', `Basic training is over. Your first unit takes you as ${title}; the rest is learned one early morning at a time.`, { significance: 3 })];
+  }
   if (m.busy === 'deployment') {
     const war = m.heat >= 60;
     const drilled = m.prepared === undefined ? 1 : 1.3 - m.prepared * 0.6;
@@ -1106,17 +1180,24 @@ function tickIntelligence(sim: Sim): Card[] {
     if ((i.busyUntil ?? 0) > s.day) return [];
     i.busy = undefined;
     i.busyUntil = undefined;
-    const odds = 0.58 + skill(sim, ['intelligence', 'stressTolerance', 'languageAptitude', 'manipulation']) * 0.25 - i.heat / 200 + (i.prepared === undefined ? 0 : (i.prepared - 0.5) * 0.6);
+    const mission = i.missionLog?.find((entry) => entry.id === i.activeMissionId);
+    const methodRisk = (mission?.riskBp ?? 0) / 10_000;
+    const odds = 0.58 + skill(sim, ['intelligence', 'stressTolerance', 'languageAptitude', 'manipulation']) * 0.25 - i.heat / 200 - methodRisk * 0.12 + (i.prepared === undefined ? 0 : (i.prepared - 0.5) * 0.6);
     i.prepared = undefined;
     if (sim.rng.events.chance(odds)) {
+      if (mission) { mission.result = 'success'; mission.completedDay = s.day; }
+      i.activeMissionId = undefined;
       i.successes++;
       nudge(i, { standing: sim.rng.events.int(25, 40) });
       if (i.rank >= 3) breakAnchor(sim, `intel_operation_${yearOfDay(s.day)}`, `An operation in ${yearOfDay(s.day)} turns out differently from the one in the history books — in ways the papers will never report.`);
       return [card(sim, 'path_intelligence', 'Back from the field', 'The meeting happens; the material is good; nobody follows you to the airport. A report goes up the building with a codeword on it and, somewhere you will never be told about, a decision is made differently.', { significance: 3 })];
     }
     i.setbacks++;
+    const exposed = i.heat >= 80 || sim.rng.events.chance(i.heat / 250 + methodRisk * 0.2);
+    if (mission) { mission.result = exposed ? 'exposed' : 'failed'; mission.completedDay = s.day; }
+    i.activeMissionId = undefined;
     nudge(i, { heat: 20 });
-    if (i.heat >= 80 || sim.rng.events.chance(i.heat / 250)) {
+    if (exposed) {
       i.burned = true;
       return [leaveIntelligence(sim, 'burned')];
     }
@@ -1157,14 +1238,35 @@ export function yearlyPaths(sim: Sim): Card[] {
     }
   }
   if (p.paths.intelligence.active && age >= 60) cards.push(leaveIntelligence(sim, 'age'));
-  if (m.active || inPrison(sim) || p.sex !== 'male' || p.flags.includes('called_up')) return cards;
-  // UK National Service: men called up at 18; the last call-ups went out in 1960.
-  if (s.country === 'UK' && age === 18 && year >= 1945 && year <= 1960) {
+  const lawCalls = canBeCalledUp(sim);
+  if (lawCalls && !m.active && !inPrison(sim) && !p.flags.includes('called_up')) {
+    p.flags.push('called_up');
+    cards.push(
+      systemCard(sim, 'path_call_up', {
+        title: 'You are called up',
+        body: `A brown envelope. The law calls up every young ${lawCalls === 'men' ? 'man' : 'person'} at eighteen, and today that is you. Eighteen months in uniform, starting soon.`,
+        choices: [
+          { id: 'report', label: 'Report for duty', hint: 'Eighteen months, then home, or stay on.' },
+          { id: 'defer', label: 'Ask for a deferment', hint: 'Students are usually let off. Other people sometimes are.' },
+        ],
+        category: 'path',
+        interrupt: 'danger',
+      }),
+    );
+    return cards;
+  }
+  if (m.active || inPrison(sim) || p.sex !== 'male' || p.flags.includes('called_up') || statuteOf(s, 'service') !== 'as_is') return cards;
+  const serviceRule = militaryServiceRuleAt(sim.content.militaryRanks, s.country, year);
+  const callupAge = serviceRule !== undefined && age >= serviceRule.minAge && age <= (serviceRule.maxAge ?? serviceRule.minAge);
+  const isUK = byCountry(s.country, { UK: true, US: false, DE: false });
+  const isUS = byCountry(s.country, { UK: false, US: true, DE: false });
+  const isDE = byCountry(s.country, { UK: false, US: false, DE: true });
+  if (isUK && serviceRule?.kind === 'national_service' && age === 18) {
     p.flags.push('called_up');
     cards.push(
       systemCard(sim, 'path_call_up', {
         title: 'National Service',
-        body: write(sim, 'A brown envelope: you are required to register for National Service and present yourself for a medical. Two years in uniform, starting soon.'),
+        body: write(sim, `A brown envelope: you are required to register for National Service and present yourself for a medical. About ${serviceRule.months ?? 24} months in uniform, starting soon.`),
         choices: [
           { id: 'report', label: 'Report for duty', hint: 'Two years, then home — or stay on.' },
           { id: 'defer', label: 'Ask for a deferment', hint: 'Students and apprentices are sometimes let off. Sometimes.' },
@@ -1174,13 +1276,13 @@ export function yearlyPaths(sim: Sim): Card[] {
       }),
     );
   }
-  // US draft during the Vietnam years: students were deferred; the lottery picked others.
-  if (s.country === 'US' && age >= 18 && age <= 25 && year >= 1965 && year <= 1972 && p.education.stage !== 'university' && sim.rng.events.chance(0.12)) {
+  // The draft ran from 1948, but took far fewer men outside the Vietnam years. The last were inducted in 1972.
+  if (isUS && serviceRule?.kind === 'draft' && callupAge && year <= 1972 && p.education.stage !== 'university' && sim.rng.events.chance(year >= 1965 ? 0.12 : 0.03)) {
     p.flags.push('called_up');
     cards.push(
       systemCard(sim, 'path_draft', {
         title: 'Induction notice',
-        body: write(sim, '"Greetings." The letter from the Selective Service System orders you to report for induction into the armed forces. Vietnam is on the news every night.'),
+        body: write(sim, `"Greetings." The letter from the Selective Service System orders you to report for induction into the armed forces. ${year >= 1965 ? 'Vietnam is on the news every night.' : 'The country is at peace, more or less, and wants you anyway.'}`),
         choices: [
           { id: 'report', label: 'Report for induction', hint: 'Two years in the Army, very probably including a tour.' },
           { id: 'object', label: 'Apply as a conscientious objector', hint: 'Alternative service if they believe you. Prison if they do not.' },
@@ -1194,13 +1296,13 @@ export function yearlyPaths(sim: Sim): Card[] {
   // reunification (3 Oct 1990; about 50,000 West Germans moved there to escape the draft). Afterwards Berliners were
   // called up like other Germans until call-ups were suspended on 1 July 2011. Many in a cohort never served — about a
   // quarter of men born in 1982 did military service — so the call-up chance is modelled. Objectors did civilian service
-  // (Zivildienst) instead; service lengths fell to nine and later six months (9 months used here, modelled).
-  if (s.country === 'DE' && age === 18 && s.day >= dayFromIso('1990-10-03') && s.day < dayFromIso('2011-07-01') && sim.rng.events.chance(0.45)) {
+  // (Zivildienst) instead; the length of service in each year comes from the dated rules.
+  if (isDE && serviceRule?.kind === 'conscription' && age === serviceRule.minAge && s.day >= dayFromIso('1990-10-03') && s.day < dayFromIso('2011-07-01') && sim.rng.events.chance(0.45)) {
     p.flags.push('called_up');
     cards.push(
       systemCard(sim, 'path_wehrdienst', {
         title: 'Call-up papers',
-        body: write(sim, 'A letter from the Kreiswehrersatzamt: after your medical you are fit for service and are called up for basic military service with the Bundeswehr. Until the Wall came down, nobody in West Berlin got this letter.'),
+        body: write(sim, `A letter from the Kreiswehrersatzamt: after your medical you are fit for service, and called up to the Bundeswehr for ${serviceRule.months ?? 9} months. Until the Wall came down, nobody in West Berlin got this letter.`),
         choices: [
           { id: 'report', label: 'Report to the barracks', hint: 'Basic military service, then home.' },
           { id: 'refuse', label: 'Refuse to bear arms', hint: 'A written objection, then civilian service in a hospital or care home.' },
@@ -1213,28 +1315,40 @@ export function yearlyPaths(sim: Sim): Card[] {
   return cards;
 }
 
-function conscript(sim: Sim, days = 730): string {
+function conscript(sim: Sim, days?: number): string {
   const s = sim.state;
   const p = s.player;
+  const rule = militaryServiceRuleAt(sim.content.militaryRanks, s.country, yearOfDay(s.day));
+  const termDays = days ?? Math.round((rule?.months ?? 24) * 365.25 / 12);
   if (!joinPath(sim, 'military', 'enlisted')) {
     p.flags.push('unfit_for_service');
     return 'The medical officer listens to your chest, frowns, and stamps your papers: unfit for service. You go home with a strange mixture of relief and shame.';
   }
   const m = p.paths.military;
   m.conscript = true;
-  m.serviceUntil = s.day + days;
+  m.serviceUntil = s.day + termDays;
+  m.busy = 'training';
+  m.busyUntil = s.day + BASIC_TRAINING_DAYS;
   letter(sim, byRegion(s.region, { uk: 'Ministry of Labour and National Service', us: 'Selective Service System', de: 'Kreiswehrersatzamt' }), 'Enlistment notice', 'You are to report to the training depot on the date shown, with this notice and a travel warrant.');
-  return write(sim, `A haircut, a number, a kitbag. For the next ${days >= 700 ? 'two years' : `${Math.round(days / 30)} months`} you are ${rankTitle('military', m, s.region)} ${p.surname}, and your time belongs to someone else.`);
+  return write(sim, `A haircut, a number, a kitbag. Basic training comes first; then about ${Math.round(termDays / 30)} months in uniform. Your time belongs to someone else.`);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Choice cards
 
-export function resolvePathChoice(sim: Sim, card: Card, choiceId: string): string {
-  const street = resolveStreetCard(sim, card, choiceId);
+export function resolvePathChoice(sim: Sim, card: Card, choiceId: string, scene?: SceneResult): string {
+  const postcode = resolvePostcodeFeudChoice(sim, card, choiceId);
+  if (postcode !== undefined) return postcode;
+  const street = resolveStreetCard(sim, card, choiceId, scene);
   if (street !== undefined) return street;
   switch (card.eventId) {
     case 'path_arrest': {
+      const { crime } = sim.state.player.paths;
+      if (!crime.active && crime.joinedDay === undefined && !facingCase(sim) && !crimeOnFile(sim)) {
+        // A card from an older save with nothing behind it.
+        crime.charge = undefined;
+        return 'Somebody reads the file, and then reads it again. There is nothing in it. They drive you home, and nobody can tell your family what it was about.';
+      }
       const text = resolveArrest(sim, choiceId);
       // Keep the arrest, trial and later vetting tied to one case file, even on older saves where the
       // original crime did not create one. A charge can exist without proof; a conviction cannot.
@@ -1265,7 +1379,7 @@ export function resolvePathChoice(sim: Sim, card: Card, choiceId: string): strin
         sim.state.player.flags.push('deferred_service');
         return 'The tribunal accepts that your studies are of national importance, or at least that you are of no great importance to the Army. Deferred.';
       }
-      return (choiceId === 'defer' ? 'Deferment refused. ' : '') + conscript(sim);
+      return (choiceId === 'defer' ? 'Deferment refused. ' : '') + conscript(sim, canBeCalledUp(sim) ? 548 : undefined);
     }
     case 'path_draft': {
       if (choiceId === 'report') return conscript(sim);
@@ -1276,14 +1390,17 @@ export function resolvePathChoice(sim: Sim, card: Card, choiceId: string): strin
       }
       const c = p.paths.crime;
       c.convictions = (c.convictions ?? 0) + 1;
-      if (!p.flags.includes('criminal_record')) p.flags.push('criminal_record');
+      fileConviction(sim, 'refusing_induction');
       imprison(sim, sim.rng.events.int(12, 30));
       return 'The board does not believe you. A federal court convicts you of refusing induction. Prison, and a record that will follow you longer than the war does.';
     }
     case 'path_wehrdienst': {
-      if (choiceId === 'report') return conscript(sim, 270);
+      if (choiceId === 'report') {
+        const rule = militaryServiceRuleAt(sim.content.militaryRanks, sim.state.country, yearOfDay(sim.state.day));
+        return conscript(sim, Math.round((rule?.months ?? 9) * 365.25 / 12));
+      }
       sim.state.player.flags.push('conscientious_objector', 'zivildienst');
-      return 'You write down why you will not carry a weapon and post it to the Federal Office for Civilian Service. The answer is a placement: nine months on a hospital ward, emptying bedpans and learning the names of the people who will not leave. It is not nothing.';
+      return 'You write down why you will not carry a weapon and post it to the Federal Office for Civilian Service. The answer is a placement: the best part of a year on a hospital ward, emptying bedpans and learning the names of the people who will not leave. It is not nothing.';
     }
     case 'path_reengage': {
       if (choiceId === 'stay') return 'You sign. Somewhere a clerk files the form, and the next few years are spoken for.';
@@ -1382,14 +1499,14 @@ function resolveTrial(sim: Sim, choiceId: string): string {
     if (!acquitted) months = months * 1.8 + 6;
     note = acquitted ? 'The key witness develops a sudden and total loss of memory. The case collapses.' : 'The witness talks — to the police, about you, and about the visit. The judge adds a sentence for interfering with the course of justice.';
   }
-  return concludeTrial(sim, months, acquitted, note);
+  return concludeTrial(sim, months, acquitted, note, undefined, choiceId !== 'plead_guilty' && choiceId !== 'deal');
 }
 
 /**
  * A trial played as a courtroom_trial session (engine/bridges.ts): the module's verdict and sentence multiplier
  * replace the plea roll. Same sentencing rules as the card: lawyer, record and rank still shape the base term.
  */
-export function resolveTrialSession(sim: Sim, outcome: { verdict: 'acquitted' | 'convicted' | 'settled'; sentenceMultiplier: number }, evidenceAvailable = true): string {
+export function resolveTrialSession(sim: Sim, outcome: { verdict: 'acquitted' | 'convicted' | 'settled'; sentenceMultiplier: number }, evidenceAvailable = true, caseId?: string): string {
   const c = paths(sim).crime;
   const severity = c.charge ?? c.heat;
   c.charge = undefined;
@@ -1401,41 +1518,53 @@ export function resolveTrialSession(sim: Sim, outcome: { verdict: 'acquitted' | 
     const note = evidence
       ? 'You hold the room. The prosecution case comes apart one exhibit at a time, and the jury is out for less than an hour.'
       : 'The charge has no evidence or witness behind it. The judge throws the case out.';
-    return concludeTrial(sim, months, true, note);
+    return concludeTrial(sim, months, true, note, caseId);
   }
   const mult = clamp(outcome.sentenceMultiplier, 0.25, 2.5);
   if (outcome.verdict === 'settled') {
     months *= 0.66 * Math.min(1, mult + 0.2);
-    return concludeTrial(sim, months, false, 'Halfway through, counsel come back from the corridor with an offer. You take the plea, and the judge takes it into account.');
+    return concludeTrial(sim, months, false, 'Halfway through, counsel come back from the corridor with an offer. You take the plea, and the judge takes it into account.', caseId);
   }
   months *= Math.max(1, mult);
-  return concludeTrial(sim, months, false, 'You do what you can from the dock. The jury is out for a day and a half, and comes back with the word you were dreading.');
+  return concludeTrial(sim, months, false, 'You do what you can from the dock. The jury is out for a day and a half, and comes back with the word you were dreading.', caseId, true);
 }
 
-function concludeTrial(sim: Sim, baseMonths: number, acquitted: boolean, baseNote: string): string {
+function concludeTrial(sim: Sim, baseMonths: number, acquitted: boolean, baseNote: string, caseId?: string, fought = false): string {
+  // Read before the verdict closes the file.
+  const threads = threadsOf({ item: facingCase(sim, caseId), incidents: evidenceAgainst(sim).incidents });
+  const offence = offenceName(sim, caseId);
+  const text = passSentence(sim, baseMonths, acquitted, baseNote, caseId, fought);
+  logVerdict(sim, { offence, guilty: !acquitted, text, threads });
+  return text;
+}
+
+function passSentence(sim: Sim, baseMonths: number, acquitted: boolean, baseNote: string, caseId?: string, fought = false): string {
   const s = sim.state;
   const p = s.player;
   const c = p.paths.crime;
   const youth = triedAsYouth(sim);
-  const offence = offenceName(sim);
+  const offence = offenceName(sim, caseId);
   const basis = evidenceAgainst(sim);
   const law = lawfulSentence(sim, baseMonths, basis.item?.crimeType ?? '', youth);
   const months = law.months;
   const note = acquitted ? baseNote : [baseNote, ...law.notes].join(' ');
+  // Fight a killing charge under the player's own death penalty and lose, and the next card is the last but one.
+  const condemned = !acquitted && fought && !youth && capital(s, basis.item?.crimeType ?? '', playerAge(sim));
+  if (condemned) (s.ruler ??= { since: s.day, nextDay: s.day, seen: {}, taken: 0 }).condemned = { day: s.day, offence };
   if (!acquitted && basis.item?.crimeType === 'knife_possession') (sim.state.streets!.knife ??= { carrying: false, convictions: [], victims: [] }).convictions.push(s.day);
+  // The file they were tried on is the one that closes, not simply the oldest with their name on it.
+  const linkedCase = facingCase(sim, caseId);
   if (acquitted) {
-    closeIncidents(sim, basis);
-    const linkedCase = openCases(sim).find((item) => item.perpetratorIds.includes(p.id));
+    closeIncidents(sim, basis, linkedCase);
     if (linkedCase) setCaseStatus(sim, linkedCase.caseId, 'acquitted');
     nudge(c, { heat: -10 });
     p.stress = clamp(p.stress - 10, 0, 100);
     return `${note} You walk out of court a free ${p.sex === 'female' ? 'woman' : 'man'}, with the distinct impression that the detectives will be back.`;
   }
-  const linkedCase = openCases(sim).find((item) => item.perpetratorIds.includes(p.id));
   const convictedCase = linkedCase ? setCaseStatus(sim, linkedCase.caseId, 'convicted', { sentenceYears: Math.max(0, Math.ceil(months / 12)), recordIds: [`record_${linkedCase.caseId}`] }) : undefined;
   if (convictedCase) convictedCase.youth = youth;
   else c.convictions = (c.convictions ?? 0) + 1;
-  closeIncidents(sim, basis);
+  closeIncidents(sim, basis, linkedCase);
   if (!p.flags.includes('criminal_record')) p.flags.push('criminal_record');
   const seized = c.stash && c.stash.units > 0n ? c.stash : undefined;
   c.stash = money(p.money.currency, 0n);

@@ -1,257 +1,173 @@
 /**
- * Route Optimiser — job skins.
+ * The Run — who is driving, what, and why.
  *
- * One street grid and fuel budget, four workplaces: cab rank, parcel courier, emergency dispatch
- * and freight depot. Skins change the wording, stops and colours, never the routing rules.
+ * Nine jobs share the streets and the handling. What changes is the vehicle under you, who is sitting behind you, what
+ * going well looks like, and who is trying to spoil it. Nothing here is shown as a label: words are only ever spoken.
  */
 import type { VisibleAttributeId } from '../../engine/attributes';
 import type { MinigameInput } from '../types';
+import type { VehicleId } from './vehicle';
 
-export type RouteSkinId = 'taxi' | 'courier' | 'emergency' | 'freight' | 'school_sports' | 'getaway';
+export type RunMode = 'bus' | 'delivery' | 'getaway' | 'quiet';
+export type RouteSkinId =
+  | 'bus' | 'taxi' | 'courier' | 'emergency' | 'freight' | 'school_sports' | 'tour' | 'getaway' | 'smuggling';
 
-export interface RoutePalette {
-  readonly bg: string;
-  readonly bgDeep: string;
-  readonly panel: string;
-  readonly road: string;
-  readonly roadEdge: string;
-  readonly node: string;
-  readonly ink: string;
-  readonly text: string;
-  readonly dim: string;
-  readonly accent: string;
-  readonly accentSoft: string;
-  readonly good: string;
-  readonly warn: string;
-  readonly bad: string;
-  readonly line: string;
-}
+/** What a stop is for: it decides who is waiting there and what happens when the doors open. */
+export type StopKind = 'shelter' | 'hail' | 'setdown' | 'doorstep' | 'patient' | 'hospital' | 'yard' | 'school' | 'venue' | 'gate' | 'mate' | 'backdoor' | 'lockup' | 'quay';
 
 export interface RouteSkin {
   readonly id: RouteSkinId;
-  readonly venue: string;
-  readonly vehicle: string;
-  readonly jobNoun: string;
-  readonly jobNounPlural: string;
-  readonly pickupLabel: string;
-  readonly dropLabel: string;
-  readonly urgentLabel: string;
-  readonly endLabel: string;
-  readonly depotLabel: string;
-  readonly stopNames: readonly string[];
+  readonly mode: RunMode;
+  readonly vehicle: VehicleId;
+  readonly night: boolean;
   readonly attributes: readonly VisibleAttributeId[];
-  readonly palette: RoutePalette;
+  /** Stops along the way, in turn, and the one it all ends at. */
+  readonly stops: readonly StopKind[];
+  readonly finish: StopKind;
+  /** The one line shown in the first six seconds. */
+  readonly brief: string;
+  readonly say: {
+    readonly served: readonly string[];
+    readonly late: readonly string[];
+    readonly jolt: readonly string[];
+    readonly last: string;
+    readonly won: string;
+    readonly soso: string;
+    readonly lost: string;
+  };
 }
 
-const TAXI: RouteSkin = {
-  id: 'taxi',
-  venue: 'CAB RANK · RADIO DESPATCH',
-  vehicle: 'cab',
-  jobNoun: 'fare',
-  jobNounPlural: 'fares',
-  pickupLabel: 'PICK UP',
-  dropLabel: 'SET DOWN',
-  urgentLabel: 'URGENT',
-  endLabel: 'End shift',
-  depotLabel: 'RANK',
-  stopNames: ['King’s Cross', 'Soho', 'the Barbican', 'Camden Town', 'the Haymarket', 'Bermondsey', 'Islington', 'the Waterloo arches'],
-  attributes: ['coordination', 'stressTolerance', 'charisma'],
-  palette: {
-    bg: '#241f18',
-    bgDeep: '#171310',
-    panel: '#332b21',
-    road: '#4c453a',
-    roadEdge: '#6c6252',
-    node: '#d9cdb6',
-    ink: '#171310',
-    text: '#f1e9da',
-    dim: '#b3a48d',
-    accent: '#e0a63a',
-    accentSoft: '#f3d08a',
-    good: '#6fbd7f',
-    warn: '#e0b44a',
-    bad: '#d0574c',
-    line: '#5a4f40',
-  },
-};
-
-const COURIER: RouteSkin = {
-  id: 'courier',
-  venue: 'COURIER HUB · PARCEL RUN',
-  vehicle: 'van',
-  jobNoun: 'parcel',
-  jobNounPlural: 'parcels',
-  pickupLabel: 'COLLECT',
-  dropLabel: 'DELIVER',
-  urgentLabel: 'EXPRESS',
-  endLabel: 'End run',
-  depotLabel: 'HUB',
-  stopNames: ['the sorting office', 'Peckham', 'a print works', 'the market', 'a solicitor’s office', 'Deptford', 'the trading estate', 'a corner shop'],
-  attributes: ['coordination', 'memory', 'stressTolerance'],
-  palette: {
-    bg: '#1e252b',
-    bgDeep: '#141a1e',
-    panel: '#2b353d',
-    road: '#414d56',
-    roadEdge: '#5e6d78',
-    node: '#d8e2e8',
-    ink: '#141a1e',
-    text: '#eaf1f5',
-    dim: '#9fb0bb',
-    accent: '#4f9fd4',
-    accentSoft: '#8fc7ea',
-    good: '#57b37a',
-    warn: '#d6a93e',
-    bad: '#cf5648',
-    line: '#46545f',
-  },
-};
-
-const EMERGENCY: RouteSkin = {
-  id: 'emergency',
-  venue: 'AMBULANCE CONTROL · PRIORITY RUN',
-  vehicle: 'ambulance',
-  jobNoun: 'call',
-  jobNounPlural: 'calls',
-  pickupLabel: 'PATIENT',
-  dropLabel: 'HOSPITAL',
-  urgentLabel: 'CODE RED',
-  endLabel: 'Hand over',
-  depotLabel: 'STATION',
-  stopNames: ['a back street', 'the works canteen', 'a terrace row', 'the sports ground', 'a bakery', 'the riverside', 'a school', 'the bus depot'],
-  attributes: ['coordination', 'stressTolerance', 'empathy'],
-  palette: {
-    bg: '#241d1d',
-    bgDeep: '#171111',
-    panel: '#342727',
-    road: '#4a3b3b',
-    roadEdge: '#685252',
-    node: '#e3d5d2',
-    ink: '#171111',
-    text: '#f4e9e7',
-    dim: '#b8a3a0',
-    accent: '#d5483f',
-    accentSoft: '#ec8d84',
-    good: '#5fb27a',
-    warn: '#d9a33d',
-    bad: '#c03028',
-    line: '#5b4746',
-  },
-};
-
-const FREIGHT: RouteSkin = {
-  id: 'freight',
-  venue: 'FREIGHT YARD · LOAD BOARD',
-  vehicle: 'lorry',
-  jobNoun: 'load',
-  jobNounPlural: 'loads',
-  pickupLabel: 'COLLECT',
-  dropLabel: 'TIP',
-  urgentLabel: 'HOT LOAD',
-  endLabel: 'Clock off',
-  depotLabel: 'YARD',
-  stopNames: ['the bonded warehouse', 'the docks', 'a builder’s merchant', 'the brewery', 'the retail park', 'a farm supply depot', 'the rail head', 'a cold store'],
-  attributes: ['coordination', 'analytical', 'stressTolerance'],
-  palette: {
-    bg: '#1e2421',
-    bgDeep: '#141917',
-    panel: '#2b342f',
-    road: '#3f4b44',
-    roadEdge: '#59685f',
-    node: '#d9e2db',
-    ink: '#141917',
-    text: '#ecf2ee',
-    dim: '#a2b0a8',
-    accent: '#c58a34',
-    accentSoft: '#e5bc78',
-    good: '#5aa874',
-    warn: '#cf9f3b',
-    bad: '#c05243',
-    line: '#44524a',
-  },
-};
-
-
-const SCHOOL_SPORTS: RouteSkin = {
-  id: 'school_sports',
-  venue: 'CAMPUS PITCH · MATCH DESK',
-  vehicle: 'team bus',
-  jobNoun: 'play',
-  jobNounPlural: 'plays',
-  pickupLabel: 'SET PIECE',
-  dropLabel: 'DRILL',
-  urgentLabel: 'MATCH DAY',
-  endLabel: 'Final whistle',
-  depotLabel: 'PAVILION',
-  stopNames: ['the north pitch', 'the sports hall', 'the running track', 'the away stand', 'the physio room', 'the varsity field', 'the changing rooms', 'the scoreboard'],
-  attributes: ['coordination', 'stamina', 'stressTolerance'],
-  palette: {
-    bg: '#1d2a22',
-    bgDeep: '#121b16',
-    panel: '#2a3d31',
-    road: '#41604b',
-    roadEdge: '#5c7d63',
-    node: '#dce8d8',
-    ink: '#111a14',
-    text: '#eff5e9',
-    dim: '#a7bca9',
-    accent: '#d4b14a',
-    accentSoft: '#efd58c',
-    good: '#5fbd75',
-    warn: '#d9b34a',
-    bad: '#cf5648',
-    line: '#46654f',
-  },
-};
-
-const GETAWAY: RouteSkin = {
-  id: 'getaway',
-  venue: 'DOCKS · 03:40',
-  vehicle: 'getaway van',
-  jobNoun: 'score',
-  jobNounPlural: 'scores',
-  pickupLabel: 'LOAD',
-  dropLabel: 'STASH',
-  urgentLabel: 'HEAT',
-  endLabel: 'Kill the lights',
-  depotLabel: 'SAFEHOUSE',
-  stopNames: ['the container yard', 'a lock-up', 'the back alley', 'the fence’s shop', 'the marina', 'a disused depot', 'the scrapyard', 'the underpass'],
-  attributes: ['coordination', 'stressTolerance', 'analytical'],
-  palette: {
-    bg: '#1d1b20',
-    bgDeep: '#111014',
-    panel: '#2b272f',
-    road: '#3d3945',
-    roadEdge: '#5a5264',
-    node: '#d8d1dd',
-    ink: '#100e12',
-    text: '#eee9f1',
-    dim: '#a99fb0',
-    accent: '#c98338',
-    accentSoft: '#e7b77a',
-    good: '#67a873',
-    warn: '#d3a13f',
-    bad: '#c84d48',
-    line: '#4d4554',
-  },
-};
-
 export const ROUTE_SKINS: Readonly<Record<RouteSkinId, RouteSkin>> = {
-  taxi: TAXI,
-  courier: COURIER,
-  emergency: EMERGENCY,
-  freight: FREIGHT,
-  school_sports: SCHOOL_SPORTS,
-  getaway: GETAWAY,
+  bus: {
+    id: 'bus', mode: 'bus', vehicle: 'bus', night: false,
+    attributes: ['coordination', 'stressTolerance', 'charisma'],
+    stops: ['shelter'], finish: 'shelter',
+    brief: 'Get them there on time, and on their feet',
+    say: {
+      served: ['Room upstairs!', 'Hold very tight, please', 'Move along inside'],
+      late: ['We’ve been here since Tuesday', 'Three come at once, they said'],
+      jolt: ['My shopping!', 'I had a seat a moment ago', 'That was my good hat'],
+      last: 'Last stop. Beat him to it!', won: 'Three cheers for the driver!', soso: 'Well. We got here.', lost: 'I’ll walk, thank you',
+    },
+  },
+  taxi: {
+    id: 'taxi', mode: 'delivery', vehicle: 'cab', night: false,
+    attributes: ['coordination', 'stressTolerance', 'charisma'],
+    stops: ['hail', 'setdown'], finish: 'setdown',
+    brief: 'Quick, but don’t spill the passenger',
+    say: {
+      served: ['Follow that tram. Joking', 'Keep the change', 'I know a short cut. So do you, I see'],
+      late: ['I could have walked it', 'I’ll take the next one'],
+      jolt: ['Is this your first day?', 'My tea!', 'Both sides of the road, is it?'],
+      last: 'My wedding. Ten minutes ago!', won: 'You’re a miracle. Come in for cake!', soso: 'She said yes. Just about.', lost: 'She’s marrying the best man',
+    },
+  },
+  courier: {
+    id: 'courier', mode: 'delivery', vehicle: 'van', night: false,
+    attributes: ['coordination', 'memory', 'stressTolerance'],
+    stops: ['doorstep'], finish: 'doorstep',
+    brief: 'Every parcel to its door, in one piece',
+    say: {
+      served: ['Sign here. Lovely', 'It’s ticking? It’s a clock', 'Careful, that’s my aunt'],
+      late: ['Try next door, they said', 'It was a birthday present'],
+      jolt: ['That one said FRAGILE', 'It rattles now', 'Was that the china?'],
+      last: 'One left. And it’s the cake', won: 'Not a crumb out of place!', soso: 'It’s a flat cake now', lost: 'Is it meant to be soup?',
+    },
+  },
+  emergency: {
+    id: 'emergency', mode: 'delivery', vehicle: 'ambulance', night: false,
+    attributes: ['coordination', 'stressTolerance', 'empathy'],
+    stops: ['patient', 'hospital'], finish: 'hospital',
+    brief: 'Fast there. Gently back',
+    say: {
+      served: ['You’re doing fine, love', 'Mind the step', 'Doors! Go!'],
+      late: ['Where have they got to?', 'She rang an hour ago'],
+      jolt: ['Easy! Easy!', 'Mind the drip!', 'He felt that one'],
+      last: 'She’s having it. Now!', won: 'It’s a girl! Both well!', soso: 'We made it. Someone sit down', lost: 'Born in the back, then',
+    },
+  },
+  freight: {
+    id: 'freight', mode: 'delivery', vehicle: 'lorry', night: false,
+    attributes: ['coordination', 'analytical', 'stressTolerance'],
+    stops: ['yard'], finish: 'yard',
+    brief: 'Mind the trailer. It has its own ideas',
+    say: {
+      served: ['Back a bit. Bit more. Whoa', 'Sign for twelve barrels', 'Tea’s in the hut'],
+      late: ['The gate shuts at five', 'Gaffer’s been out twice'],
+      jolt: ['There goes a barrel', 'That’s coming out of someone’s wages', 'Oi! Your load!'],
+      last: 'The ship won’t wait. Go on!', won: 'All aboard, not one lost!', soso: 'Most of it’s here', lost: 'That’s your ship. Waving',
+    },
+  },
+  school_sports: {
+    id: 'school_sports', mode: 'bus', vehicle: 'team_bus', night: false,
+    attributes: ['coordination', 'stamina', 'stressTolerance'],
+    stops: ['school'], finish: 'school',
+    brief: 'Collect the team. Keep their breakfasts down',
+    say: {
+      served: ['Boots, everyone? Boots?', 'Sir, he’s in my seat', 'We’re the best! We’re the best!'],
+      late: ['Has he forgotten us?', 'Miss kick-off, will we?'],
+      jolt: ['Sir, I feel sick', 'Who’s got the bucket?', 'Do that again, sir!'],
+      last: 'Kick-off in one minute, sir!', won: 'We’re here! Come on, you lot!', soso: 'Second half, then', lost: 'They’ve given it to the other lot',
+    },
+  },
+  tour: {
+    id: 'tour', mode: 'delivery', vehicle: 'tour_van', night: true,
+    attributes: ['stamina', 'charisma', 'analytical'],
+    stops: ['venue'], finish: 'venue',
+    brief: 'The band, the van, and every date on the tour',
+    say: {
+      served: ['Thank you, and good night!', 'Load out! Drums first', 'Who’s got the bassist?'],
+      late: ['They’ve put the support on again', 'The crowd’s singing it themselves'],
+      jolt: ['My good guitar!', 'The drummer’s on the floor', 'That was a cymbal'],
+      last: 'The big one. They’re on their feet!', won: 'Listen to that. That’s for you!', soso: 'We’ll skip the first song', lost: 'They’ve all gone home',
+    },
+  },
+  getaway: {
+    id: 'getaway', mode: 'getaway', vehicle: 'car', night: true,
+    attributes: ['coordination', 'stressTolerance', 'analytical'],
+    stops: ['mate', 'gate'], finish: 'lockup',
+    brief: 'Corners and alleys. Get out of their sight',
+    say: {
+      served: ['Drive! Drive!', 'I’m in. Why aren’t we moving?', 'Left! The other left!'],
+      late: ['He left without me', 'I’ll get the bus, then'],
+      jolt: ['My knees!', 'You learned this where?', 'I want my mum'],
+      last: 'The lock-up. Before they see it!', won: 'Lights off. Not a word', soso: 'They saw the door shut', lost: 'Evening, all',
+    },
+  },
+  smuggling: {
+    id: 'smuggling', mode: 'quiet', vehicle: 'dark_van', night: true,
+    attributes: ['analytical', 'networking', 'stressTolerance'],
+    stops: ['quay', 'backdoor'], finish: 'lockup',
+    brief: 'Drive like a saint. Slow past the lamps',
+    say: {
+      served: ['Never seen you before', 'That’s heavier than last week', 'Mind the paint'],
+      late: ['He’ll have been nicked', 'Lights off. Go home'],
+      jolt: ['Quietly!', 'It clinked. Did you hear it clink?', 'Why are you whistling?'],
+      last: 'Nearly home. Don’t hurry', won: 'What van? What night?', soso: 'They took down the number', lost: 'What’s in the back, sir?',
+    },
+  },
 };
 
-/** Skin id/job id → the shift this session is set at. Unknown runs fall back to a cab rank. */
-export function resolveRouteSkin(input: MinigameInput): RouteSkin {
-  const key = `${input.skin.id} ${input.skin.jobId}`.toLowerCase();
-  if (/school|sports?_day|varsity|coach|athlete|pe_teacher|match/.test(key)) return SCHOOL_SPORTS;
-  if (/getaway|smuggl|heist|crime|gang|robbery|escape|wheelman/.test(key)) return GETAWAY;
-  if (/freight|haul|lorry|truck|logistic|warehouse|shipping|cargo/.test(key)) return FREIGHT;
-  if (/ambulance|paramedic|emergency|fire|dispatch|control/.test(key)) return EMERGENCY;
-  if (/courier|parcel|post|messenger|delivery|errand/.test(key)) return COURIER;
-  return TAXI;
+const QUIET = /smuggl|supply|contraband|bootleg|crime_join|op_deal|launder|quiet/;
+const CRIME = /getaway|heist|crime|gang|robbery|escape|wheelman|theft|burglar|path_crime/;
+
+/** Path action first, then sport, then job, then the words in the skin id (docs/MINIGAME_REBUILDS.md §2). */
+export function resolveRouteSkin(input: Pick<MinigameInput, 'skin' | 'params'>): RouteSkin {
+  const asText = (v: unknown): string => (typeof v === 'string' ? v.toLowerCase() : '');
+  for (const key of [asText(input.params?.pathAction), asText(input.params?.sportId), input.skin.jobId.toLowerCase(), input.skin.id.toLowerCase()]) {
+    if (!key) continue;
+    if (/tour|roadie|band_van|gig/.test(key)) return ROUTE_SKINS.tour;
+    if (QUIET.test(key)) return ROUTE_SKINS.smuggling;
+    // "path_crime" says only that it is crime; the skin id knows which sort.
+    if (key === 'path_crime' && QUIET.test(input.skin.id)) return ROUTE_SKINS.smuggling;
+    if (CRIME.test(key)) return ROUTE_SKINS.getaway;
+    if (/prison/.test(key)) return ROUTE_SKINS.getaway;
+    if (/ambulance|paramedic|emergency|fire_|medic/.test(key)) return ROUTE_SKINS.emergency;
+    if (/school|sports?_|varsity|coach|athlete|pe_teacher|team_bus|football|cricket|rugby/.test(key)) return ROUTE_SKINS.school_sports;
+    if (/freight|haul|lorry|truck|logistic|warehouse|shipping|cargo|docker/.test(key)) return ROUTE_SKINS.freight;
+    if (/courier|parcel|post|messenger|delivery|errand|van_driver|milk/.test(key)) return ROUTE_SKINS.courier;
+    if (/taxi|cab|chauffeur|minicab/.test(key)) return ROUTE_SKINS.taxi;
+    if (/bus|coach_driver|tram|conductor/.test(key)) return ROUTE_SKINS.bus;
+  }
+  return ROUTE_SKINS.taxi;
 }

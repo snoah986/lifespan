@@ -24,6 +24,7 @@ import {
   measureHost,
   prefersReducedMotion,
   resetContext,
+  type BotWarning,
   type CanvasSize,
 } from '../kit';
 import {
@@ -106,7 +107,7 @@ export class AthleticMatchGame implements MinigameHandle {
 
     this.loop = new FixedLoop({
       maxFrameSec: MAX_FRAME_SEC,
-      time: this.camera,
+      time: this.pacedCamera(),
       onStep: this.onStep,
       onDraw: this.onDraw,
       onPauseChange: (isPaused) => {
@@ -150,14 +151,34 @@ export class AthleticMatchGame implements MinigameHandle {
   }
 
   /** Live read-only view for the shared debug harness. */
-  debugSnapshot(): MinigameDebugSnapshot {
+  /**
+   * Freezes and slow motion are borrowed from the clock on the wall. They may borrow a twentieth of the session; after
+   * that the match runs at full speed, so a hard fight does not last a quarter longer than it said it would.
+   */
+  private pacedCamera(): { readonly timeScale: number; consumeFreeze(realMs: number): number } {
+    const camera = this.camera;
+    const budget = this.durationMs * 0.05;
+    let borrowed = 0;
+    return {
+      get timeScale() { return borrowed < budget ? camera.timeScale : 1; },
+      consumeFreeze(realMs) {
+        const left = camera.consumeFreeze(realMs);
+        if (borrowed >= budget) return realMs;
+        borrowed += realMs - left * camera.timeScale;
+        return left;
+      },
+    };
+  }
+
+  debugSnapshot(): MinigameDebugSnapshot & { readonly warnings?: readonly BotWarning[] } {
     const res = this.scene.debug
       ? this.scene.debug(this.state, this.context)
       : this.scene.result(this.state, this.context);
     const metrics = sanitizeMetrics(res.metrics);
     if (Object.keys(metrics).length === 0) metrics.form = this.context.form;
     const status = 'status' in res && typeof res.status === 'string' ? res.status : this.context.sportId;
-    return { score: clamp01(res.score), metrics, status };
+    // The standard's test players read the warnings; see docs/MINIGAME_STANDARD.md.
+    return { score: clamp01(res.score), metrics, status, ...(this.scene.warnings ? { warnings: this.scene.warnings(this.state) } : {}) };
   }
 
   destroy(): void {

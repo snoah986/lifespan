@@ -188,8 +188,8 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
   {
     archetype: 'swipe_moment',
     moduleId: 'swipe_moment',
-    name: 'Swipe Moment',
-    blurb: 'One chance in a big match: draw the shot, the pass or the free kick, and watch them react.',
+    name: 'Goal Rush',
+    blurb: 'Pick an open gap, then shoot when the marker reaches green.',
     pointer: true,
     attributes: { coordination: 13, stressTolerance: 13 },
     skins: skins([
@@ -259,6 +259,22 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'mill_maintenance_1980s', jobId: 'maintenance_electrician', label: 'Maintenance electrician', palette: '1980s' },
       { id: 'site_electrician_2000s', jobId: 'site_electrician', label: 'Site electrician', palette: '2000s' },
       { id: 'server_floor_2020s', jobId: 'data_centre_engineer', label: 'Data centre engineer', palette: '2020s' },
+    ]),
+  },
+  {
+    archetype: 'precision_timing',
+    moduleId: 'precision_timing',
+    name: 'Steady Hands',
+    blurb: 'Three jobs for a steady hand: a saw on a pencil line, a haircut, and a splinter in a paw.',
+    pointer: true,
+    attributes: { ...COMMON_ATTRIBUTES, coordination: 13 },
+    skins: skins([
+      { id: 'carpenter_1950s', jobId: 'carpenter', label: 'Carpenter', palette: '1950s' },
+      { id: 'carpenter_2020s', jobId: 'carpenter', label: 'Carpenter', palette: '2020s' },
+      { id: 'hairdresser_1950s', jobId: 'hairdresser', label: 'Hairdresser', palette: '1950s' },
+      { id: 'hairdresser_2020s', jobId: 'hairdresser', label: 'Hairdresser', palette: '2020s' },
+      { id: 'vet_1950s', jobId: 'vet', label: 'Vet', palette: '1950s' },
+      { id: 'vet_2020s', jobId: 'vet', label: 'Vet', palette: '2020s' },
     ]),
   },
 ];

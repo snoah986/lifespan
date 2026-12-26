@@ -8,6 +8,7 @@
  *
  * Pure. Monthly checks draw from day-seeded streams (ventures.ts); the player's own moves use the `events` stream.
  */
+import { streetTrade } from '../systems/statutes';
 import { log, systemCard } from '../engine/events';
 import { add, multiply, neg, zero, type Money } from '../engine/money';
 import { minimumAge } from '../engine/ageRules';
@@ -211,7 +212,7 @@ export function syndicateMove(sim: Sim, id: SyndicateMove['id']): string {
 export function syndicateGross(sim: Sim, syn: SyndicateState): Money {
   const routeYield = ROUTES.reduce((sum, r) => sum + ((syn.routes[r.id] ?? 0) / 100) * r.yield, 0);
   const warDrag = syn.rivalWar ? 1 - syn.rivalWar.intensity / 250 : 1;
-  return weeks(sim, (syn.turf / 100) * routeYield * 40 * (1 + syn.lieutenants.length * 0.12) * warDrag);
+  return weeks(sim, (syn.turf / 100) * routeYield * 40 * (1 + syn.lieutenants.length * 0.12) * warDrag * streetTrade(sim.state));
 }
 
 /** Chance of a raid card this month: heat and customs together, plus every informant inside. 0 while one is fresh. */

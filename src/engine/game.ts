@@ -6,6 +6,19 @@
  * teenagers, a week for adults, a season in old age). Each step runs, in order: death check → birthdays (ageing, NPC
  * yearly tick, school, retirement) → history → follow-ups → work + money → random content events → karma → job search.
  */
+import { bigJobMonthly } from '../systems/bigJobs';
+import { seatsMonthly } from '../systems/seats';
+import { lawsYearly } from '../systems/lawmaking';
+import { RULER_CARD, resolveRuler, rulerMonthly } from '../systems/rulerEvents';
+import { REALM_CARD, realmMonthly, resolveRealm } from '../systems/realm';
+import '../systems/fronts';
+import { isPastCard, pastMonthly, resolvePast } from '../systems/echoes';
+import { threaded } from '../systems/echoes/thread';
+import { takeDeaths } from '../systems/ordinary/lives';
+import { ORDINARY_CARD, ordinaryMonthly, resolveOrdinary } from '../systems/ordinary';
+import type { MenuEntry, Step } from '../systems/interact/types';
+import { DEED_CARD, deedBlocker, doDeed, othersAct, resolveDeedCard } from '../systems/interact/deeds';
+import { cityMonthly } from '../systems/city';
 import { LEAVE_ACTION, canDrop, dropCommitment, setJobIntensity, weekTick, weekView, type Commitment, type WeekView } from '../systems/week';
 import { abandonCampaign, resignOffice } from '../paths/politics';
 import { yearOfDay, ymdFromDay, isoFromDay, dayFromIso, type Day } from './calendar';
@@ -15,8 +28,10 @@ import { deserialiseState, playerGeneration, serialiseState, type Card, type Gam
 import type { Intensity, MinigameInput } from '../minigames/types';
 import type { LoadedContent } from '../content/loader';
 import { tryReappearance } from '../npc/reappearance';
-import { ageHealth, pickCause, stepMortality, tickNpcsYearly } from '../systems/health';
+import { ageHealth, annualMortality, tickNpcsYearly, withinStep } from '../systems/health';
+import { fateOf, kinYear } from '../npc/heredity';
 import { leavingSchoolCheck, onBirthdayEducation, resolveEducationChoice } from '../systems/education';
+import { takeHardShift as resolveHardShiftAction, hardShiftReady, settleStory } from '../systems/workStories';
 import { abandonShift, beginShift, canLookForWork, cancelShift, jobSearchCard, monthlyWork, recordShift, retire, retirementAge, startJob, type MinigameRunner } from '../systems/career';
 import { careerById } from '../data/careers';
 import { createRng, type RandomStream } from './rng';
@@ -32,8 +47,10 @@ import { RepetitionMemory } from '../writing/render';
 import { Economy } from '../world/economy';
 import { tickMigration } from '../world/migration';
 import type { HistoricalEvent } from '../world/historyTypes';
-import { holderOn } from '../world/offices';
 import { mediaHooksBetween } from '../world/historicalRuntime';
+import { recordLife, recordWorld } from '../world/record';
+import { leaderAt, resolveFuture, tickFuture } from '../world/future';
+import { echoFromBefore, resolveWorldEcho } from '../world/worldEchoes';
 import { actionPath, listPathActions, resolvePathChoice, runPathAction, tickPaths, yearlyPaths, type PathActionView, type PathPerformance } from '../paths/paths';
 import { tickPolitics } from '../paths/politics';
 import { runDueActions } from './actions';
@@ -76,6 +93,7 @@ import { ensureWill as ensureWillOf, settleEstate as settleEstateOf } from '../s
 import { habitFromChoice, tickVices } from '../systems/vices';
 import { meetTeacher, teacherNotices } from '../systems/schoolLife';
 import { careTick } from '../systems/doctor';
+import { resolveHealthConditionChoice, tickHealthConditions } from '../systems/healthConditions';
 import { tickFines } from '../systems/fines';
 import { tickHousing } from '../systems/housing';
 import { settleHome } from '../systems/homeState';
@@ -90,6 +108,7 @@ import { tickManager } from '../systems/footballManager';
 import { migrateFootball } from '../systems/footballMigration';
 import { footballPage, footballView, type FootballPageView, type FootballView } from '../systems/footballView';
 import { availableSports, sportAction, sportCareerView, startSport, tickSport, type SportCareerAction, type SportId } from '../systems/sportCareer';
+import { SPORT_MOVE_CARDS, askToMove, resolveSportMove, tickMoves } from '../systems/sportMoves';
 import { publicMonthly } from '../systems/publicMonth';
 import { FAME_CARD_PREFIX, resolveFameCard } from '../systems/pressLayer';
 import { DEPTH_CARDS, birthdayDepth, monthlyDepth, resolveDepthChoice } from './depth';
@@ -97,7 +116,7 @@ import { withTags } from './choiceTags';
 import { sealLegacy, transferHeir } from '../systems/memoir';
 import { sealAncestorFolder } from '../systems/ancestorFolder';
 import { routineYouthChoice, turningPoint } from './earlyLife';
-import { lifeEventCandidates, pendingCallbacks, pickLifeEvent, presentLifeEvent, resolveLifeEventChoice, tickDelayedCallbacks, type DelayedCallbackInstance, type LifeEventDefinition } from './lifeEvents';
+import { choiceBlocker, lifeEventCandidates, pendingCallbacks, pickLifeEvent, presentLifeEvent, resolveLifeEventChoice, tickDelayedCallbacks, type DelayedCallbackInstance, type LifeEventDefinition } from './lifeEvents';
 import { cityProfile, countryProfile } from '../world/countries';
 import { MONTH, pace } from './pace';
 
@@ -125,6 +144,7 @@ const MAX_STEPS = 2000;
 const JOB_SEARCH_EVERY_DAYS = 91;
 const KARMA_CHECKS_PER_YEAR = 0.6;
 const BEREAVEMENT_RELATIONS = new Set(['mother', 'father', 'sibling', 'child']);
+
 
 function monthIndex(d: Day): number {
   const { year, month } = ymdFromDay(d);
@@ -279,6 +299,22 @@ export class Game {
     if (!card) return;
     if (card.choices.length > 0 && !card.outcome) throw new Error('this card needs a choice');
     this.state.queue.shift();
+    this.recheckCard();
+  }
+
+  /** What the last card cost may have closed a choice on the next one. A card with nothing left to choose is let go. */
+  private recheckCard(): void {
+    for (let card = this.currentCard; card?.lifeEventId && !card.outcome && card.choices.length; card = this.currentCard) {
+      const def = this.lifeEventDefs().find((entry) => entry.id === card!.lifeEventId);
+      if (!def) return;
+      for (const choice of card.choices) {
+        const real = def.choices?.find((entry) => entry.id === choice.id);
+        const why = real && choiceBlocker(this.sim, real);
+        if (why) Object.assign(choice, { disabled: true, hint: why });
+      }
+      if (card.choices.some((choice) => !choice.disabled)) return;
+      this.state.queue.shift();
+    }
   }
 
   /** Answer the current card. Returns the outcome text; the card stays on screen until acknowledged. */
@@ -287,10 +323,23 @@ export class Game {
     if (!card) throw new Error('no card to answer');
     if (card.outcome) throw new Error('card already answered');
     if (!card.choices.some((c) => c.id === choiceId)) throw new Error(`"${choiceId}" is not a choice on this card`);
-    const text = card.source === 'system' ? this.resolveSystemChoice(card, choiceId) : resolveContentChoice(this.sim, card, choiceId);
+    const told = threaded(this.sim, () => (card.source === 'system' ? this.resolveSystemChoice(card, choiceId) : resolveContentChoice(this.sim, card, choiceId)));
+    const text = [told, card.source === 'system' ? '' : settleStory(this.sim, card.eventId)].filter(Boolean).join(' ');
     if (card.source !== 'system') habitFromChoice(this.sim, card.eventId, choiceId);
     card.outcome = { choiceId, text };
     return text;
+  }
+
+  /** Is there a difficult day to be had at a job with no minigame of its own? */
+  get hardShiftReady(): boolean {
+    return !this.state.ended && !this.blocked && !inPrison(this.sim) && hardShiftReady(this.sim);
+  }
+
+  /** Take charge at a job with no minigame: raises a story card with real choices. */
+  takeHardShift(): boolean {
+    const card = this.hardShiftReady ? resolveHardShiftAction(this.sim) : undefined;
+    if (card) this.state.queue.unshift(card);
+    return Boolean(card);
   }
 
   /** The minigame archetype for the player's job (the UI checks whether a module exists for it). */
@@ -389,6 +438,13 @@ export class Game {
     if (this.state.ended || this.blocked || inPrison(this.sim)) return undefined;
     return sportAction(this.sim, action, arg);
   }
+  /** Ask for a move, a trade, a new gym or a new promoter (systems/sportMoves.ts). */
+  askSportMove(): string | undefined {
+    if (this.state.ended || this.blocked || inPrison(this.sim) || !this.state.sport) return undefined;
+    const { text, card } = askToMove(this.sim);
+    if (card) this.push(card);
+    return text;
+  }
 
   /** Starts a skippable athletic_match key moment using visible body stats only. */
   beginSportMatch(): { input: MinigameInput; rng: RandomStream } | undefined {
@@ -451,9 +507,9 @@ export class Game {
   }
 
   /** Apply for a vacancy (one a month). Returns the outcome line, or undefined if it can't be made now. */
-  applyForJob(careerId: string, level: 0 | 1 | 2): string | undefined {
+  applyForJob(careerId: string, level: 0 | 1 | 2, workplace?: string): string | undefined {
     if (this.state.ended || this.blocked || inPrison(this.sim)) return undefined;
-    return applyForJob(this.sim, careerId, level);
+    return applyForJob(this.sim, careerId, level, workplace);
   }
 
   /** University / college applications, while the window is open or offers are waiting. */
@@ -473,6 +529,33 @@ export class Game {
     const done = closeApplications(this.sim);
     if (done) this.push(...tickApplications(this.sim));
     return done;
+  }
+
+  /** Everything on the school and career menus that can also be asked for in words (systems/interact). */
+  menuEntries(): MenuEntry[] {
+    return [
+      ...this.schoolActions().filter((a) => !a.options?.length).map((a) => ({ id: `school:${a.id}`, label: a.label, hint: a.hint, source: 'school' as const, ...(a.available ? {} : { reason: a.reason ?? 'Not now.' }) })),
+      ...this.pathActions().filter((a) => a.available || a.group === undefined).map((a) => ({ id: `path:${a.id}`, label: a.label, hint: a.hint, source: 'path' as const, ...(a.available ? {} : { reason: a.reason ?? 'Not now.' }) })),
+    ];
+  }
+
+  /** Do one step of a plan, or put it in the diary. The same rules as every menu. */
+  act(step: Step): { ok: boolean; text: string } {
+    if (this.state.ended || this.blocked) return { ok: false, text: 'Answer the card first.' };
+    if (step.deed === 'menu') {
+      const [source, ...rest] = (step.what ?? '').split(':');
+      const id = rest.join(':');
+      const entry = this.menuEntries().find((e) => e.id === step.what);
+      if (!entry || entry.reason) return { ok: false, text: entry?.reason ?? 'That is not on offer now.' };
+      const text = source === 'school' ? this.takeSchoolAction(id) : this.takePathAction(id) ? this.state.log.at(-1)?.text : undefined;
+      return { ok: text !== undefined, text: text ?? 'That is not on offer now.' };
+    }
+    const why = deedBlocker(this.sim, step);
+    // Something for later is checked on the day; only what can never work is refused now.
+    if (why && !step.days) return { ok: false, text: why };
+    const done = doDeed(this.sim, step);
+    if (done.queued) return { ok: true, text: 'It is in the diary.' };
+    return { ok: done.outcome?.ok ?? false, text: done.outcome?.text ?? '' };
   }
 
   pathActions(): PathActionView[] {
@@ -540,7 +623,7 @@ export class Game {
   }
 
   private finishPathAction(id: string, perf: PathPerformance | undefined, archetype: string | undefined): boolean {
-    const cards = runPathAction(this.sim, id, perf);
+    const cards = threaded(this.sim, () => runPathAction(this.sim, id, perf));
     if (cards.length === 0) return false;
     if (perf && archetype) {
       const score = clamp(perf.score, 0, 1);
@@ -692,6 +775,7 @@ export class Game {
     let breezed = 0;
     while (steps < MAX_STEPS) {
       this.step();
+      this.recheckCard();
       steps++;
       if (this.state.ended) return { steps, stoppedBy: 'death' };
       if (mode === 'step') return { steps, stoppedBy: this.state.queue.length ? 'card' : 'target' };
@@ -766,6 +850,7 @@ export class Game {
     this.push(...tickDelayedCallbacks(sim));
     this.push(...tickProperties(sim));
     tickVices(sim);
+    this.push(...tickHealthConditions(sim));
     careTick(sim);
     meetTeacher(sim);
     tickNpcMemory(sim);
@@ -780,8 +865,9 @@ export class Game {
 
     // 1. Death
     const year = yearOfDay(to);
-    if (sim.rng.health.chance(stepMortality(p, year, ageBefore, stepDays)) || s.streets?.fatal) {
-      this.die(s.streets?.fatal ?? pickCause(sim.rng.health, ageBefore, year));
+    const fate = fateOf(sim, p.id, annualMortality(p, year, ageBefore), ageBefore, year);
+    if (sim.rng.health.chance(withinStep(fate.q, stepDays)) || s.streets?.fatal) {
+      this.die(s.streets?.fatal ?? sim.rng.health.weighted(fate.causes));
       return;
     }
 
@@ -813,10 +899,14 @@ export class Game {
       migrateLegacyVentureToBusiness(sim);
       tickBusinesses(sim, monthIndex(from) + m + 1);
       for (const message of tickSport(sim, monthIndex(from) + m + 1)) log(sim, { kind: 'milestone', title: 'Your sport career changed', text: message, significance: 2 });
+      const offer = tickMoves(sim);
+      if (offer) this.push(offer);
       monthlyRipples(sim);
       tickIncidentInvestigations(sim);
       lawMonthly(sim);
       benchMonthly(sim);
+      bigJobMonthly(sim);
+      seatsMonthly(sim);
       warTick(sim);
       economyTick(sim);
       partnerMonthly(sim);
@@ -833,6 +923,13 @@ export class Game {
       this.push(...monthlyPower(sim));
       this.push(...publicMonthly(sim));
       this.push(...tickFines(sim));
+      this.push(...ordinaryMonthly(sim));
+      this.mourn(takeDeaths(sim));
+      this.push(...cityMonthly(sim));
+      this.push(...othersAct(sim));
+      this.push(...pastMonthly(sim));
+      this.push(...rulerMonthly(sim));
+      this.push(...realmMonthly(sim));
       if (!inPrison(sim)) this.push(...tickDailyPulse(sim, monthIndex(from) + m + 1));
       this.lifeEventMonthly(monthIndex(from) + m + 1);
     }
@@ -909,15 +1006,9 @@ export class Game {
     const neighbourhoodStress = Math.round(neighbourhoodProfile(s.city, p.neighbourhood, yearOfDay(s.day), s.activeLaws, cityEconomyOf(sim), areaNow(sim, p.neighbourhood)).crimeExposureBp / 1700);
     if (unrestStress + neighbourhoodStress !== 0) p.stress = clamp(p.stress + unrestStress + neighbourhoodStress, 0, 100);
 
-    for (const id of tickNpcsYearly(sim)) {
-      const npc = s.npcs[id]!;
-      if ((npc.relation && BEREAVEMENT_RELATIONS.has(npc.relation)) || npc.bond === 'spouse' || npc.bond === 'partner') {
-        this.push(this.bereavement(npc));
-      } else if (npc.relation === 'grandparent' || npc.bond === 'friend' || npc.relationship >= 40) {
-        log(sim, { kind: 'system', title: `${npc.firstName} ${npc.surname} died`, text: `${npc.firstName} died ${npc.deathCause}, aged ${ageOf(npc, s.day)}.`, significance: 3, npcIds: [id] });
-        p.happiness = clamp(p.happiness - 5, 0, 100);
-      }
-    }
+    const died = tickNpcsYearly(sim);
+    kinYear(sim, p, age);
+    this.mourn(died);
     for (const member of s.legacy) {
       const relative = s.npcs[member.id];
       if (relative?.deathDay !== undefined) member.deathDay = relative.deathDay;
@@ -983,6 +1074,7 @@ export class Game {
     this.push(...onBirthdayEducation(sim));
     recordEducationChange(sim, eduBefore);
     onEducationTransition(sim, eduBefore);
+    lawsYearly(sim);
     this.push(...yearlyPaths(sim));
     this.push(...footballBirthday(sim));
     tickPolitics(sim);
@@ -990,6 +1082,8 @@ export class Game {
     authoritarianTick(sim);
     tickMacro(sim);
     royalTick(sim);
+    recordWorld(sim);
+    this.push(...tickFuture(sim), ...echoFromBefore(sim));
     const policyHealth = Math.round(s.policyModifiers.healthBp / 2000);
     const policyStress = Math.round(s.policyModifiers.welfareBp / 2500);
     if (policyHealth !== 0) p.health = clamp(p.health + policyHealth, 0, 100);
@@ -999,6 +1093,22 @@ export class Game {
     else if (!p.job && !p.retired && age >= retirementAge(sim)) p.retired = true;
     ensureWillOf(sim, 'age');
     recordAnnal(sim, age);
+  }
+
+  /** Somebody died: a card for the closest, a line in the story for the rest. */
+  private mourn(died: readonly string[]): void {
+    const { sim } = this;
+    const s = sim.state;
+    const p = s.player;
+    for (const id of died) {
+      const npc = s.npcs[id]!;
+      if ((npc.relation && BEREAVEMENT_RELATIONS.has(npc.relation)) || npc.bond === 'spouse' || npc.bond === 'partner') {
+        this.push(this.bereavement(npc));
+      } else if (npc.relation === 'grandparent' || npc.bond === 'friend' || npc.relationship >= 40) {
+        log(sim, { kind: 'system', title: `${npc.firstName} ${npc.surname} died`, text: `${npc.firstName} died ${npc.deathCause}, aged ${ageOf(npc, s.day)}.`, significance: 3, npcIds: [id] });
+        p.happiness = clamp(p.happiness - 5, 0, 100);
+      }
+    }
   }
 
   private bereavement(npc: Npc): Card {
@@ -1058,7 +1168,7 @@ export class Game {
       const id = `media_hook_${hook.id}`;
       if (s.firedHistory.includes(id)) continue;
       s.firedHistory.push(id);
-      log(sim, { kind: 'history', title: hook.title, text: hook.note ?? `The media landscape shifts: ${hook.title.toLowerCase()}.`, eventId: id, significance: 2 });
+      log(sim, { kind: 'history', title: hook.title, text: hook.note ?? `The media landscape shifts: ${hook.title}.`, eventId: id, significance: 2 });
     }
   }
 
@@ -1073,7 +1183,7 @@ export class Game {
     for (const leader of [countryProfile(this.state.country).leader, ...(cityLeader ? [cityLeader] : [])]) {
       if (playerOffice?.office === leader.office && playerOffice.from <= at) offices.push(`${playerName} (${playerOffice.party}) is ${leader.title}`);
       else {
-        const holder = holderOn(this.sim.content.offices, leader.office, h.date);
+        const holder = leaderAt(this.sim, leader.office, at);
         if (holder) offices.push(`${holder.name} (${holder.party}) is ${leader.title}`);
       }
     }
@@ -1120,6 +1230,7 @@ export class Game {
     this.settleEstate();
     transferHeir(sim);
     sealAncestorFolder(s);
+    recordLife(sim);
     const founder = s.legacy.find((member) => member.id === p.id);
     if (founder) founder.deathDay = s.day;
     s.queue = [
@@ -1137,6 +1248,14 @@ export class Game {
 
   private resolveSystemChoice(card: Card, choiceId: string): string {
     const sim = this.sim;
+    if (card.eventId.startsWith(DEED_CARD)) {
+      const r = resolveDeedCard(sim, card, choiceId);
+      if (r.cards) this.push(...r.cards);
+      return r.text;
+    }
+    if (card.eventId.startsWith('future_')) return resolveFuture(sim, card, choiceId) ?? '';
+    if (card.eventId.startsWith('worldecho_')) return resolveWorldEcho(sim, card, choiceId) ?? '';
+    if (card.eventId.startsWith('health_condition_')) return resolveHealthConditionChoice(sim, card, choiceId) ?? '';
     if (card.eventId === 'life_event') {
       const def = card.lifeEventId ? this.lifeEventDefs().find((entry) => entry.id === card.lifeEventId) : undefined;
       if (!def) throw new Error(`unknown life event for card ${card.id}`);
@@ -1165,6 +1284,24 @@ export class Game {
           this.push(...football.cards);
           return football.text;
         }
+        if (SPORT_MOVE_CARDS.has(card.eventId)) {
+          const move = resolveSportMove(sim, card, choiceId);
+          this.push(...move.cards);
+          return move.text;
+        }
+        if (card.eventId.startsWith(ORDINARY_CARD)) {
+          const told = resolveOrdinary(sim, card, choiceId);
+          if (told.now) this.state.queue.splice(1, 0, ...(told.cards ?? []));
+          else this.push(...(told.cards ?? []));
+          return told.text;
+        }
+        if (isPastCard(card)) {
+          const told = resolvePast(sim, card, choiceId);
+          this.push(...(told.cards ?? []));
+          return told.text;
+        }
+        if (card.eventId.startsWith(RULER_CARD)) return resolveRuler(sim, card, choiceId);
+        if (card.eventId.startsWith(REALM_CARD)) return resolveRealm(sim, card, choiceId);
         if (card.eventId.startsWith(FAME_CARD_PREFIX)) return resolveFameCard(sim, card, choiceId);
         if (DEPTH_CARDS.has(card.eventId)) return resolveDepthChoice(sim, card, choiceId);
         if (POWER_CARDS.has(card.eventId)) return resolvePowerChoice(sim, card, choiceId);

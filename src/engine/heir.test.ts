@@ -41,8 +41,11 @@ describe('generation handover', () => {
 
     state.partner = { living: 'together', finances: 'joint', prenup: false, strain: 40 };
 
+    state.workLife = { jobs: [{ careerId: 'nurse', startedDay: 0 }] };
+
     const next = continueAsHeir(state, child.id);
     expect(next.partner).toBeUndefined();
+    expect(next.workLife).toBeUndefined();
     expect(next.player.id).toBe(child.id);
     expect(next.player.firstName).toBe('Casey');
     expect(next.player.money).toEqual(pounds(1100));

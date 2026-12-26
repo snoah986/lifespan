@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { loadContentDir } from '../content/loader';
 import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
-import { holdOdds, nextVoteDay, tickPolitics } from './politics';
+import { holdOdds, twoTerms, nextVoteDay, tickPolitics } from './politics';
 
 const content = loadContentDir('content');
 function councillor(seed: string): Game {
@@ -51,5 +51,22 @@ describe('terms of office', () => {
     const g = councillor('appointed');
     g.state.politics!.office!.officeId = 'uk_minister';
     expect(nextVoteDay(g.state)).toBeUndefined();
+  });
+
+  it('lets nobody be president of the United States three times, unless they have set the constitution aside', () => {
+    let two = 0;
+    for (let i = 0; i < 16; i++) {
+      const g = Game.start(createLifeState(`potus${i}`, { year: 1960, city: 'new_york' }, content), content);
+      g.state.queue = [];
+      g.state.day += 45 * 366;
+      g.state.politics = { bills: [], office: { officeId: 'us_president', party: 'Independent', from: g.state.day }, terms: [{ officeId: 'us_president', party: 'Independent', from: g.state.day }], standing: { credibility: 90, approval: 95, party: 95, scandal: 0, rivals: 0 } };
+      const from = g.state.day;
+      while (g.state.politics!.office) { g.state.day += 365; g.state.politics!.standing!.approval = 95; tickPolitics(g.sim); expect(g.state.day - from).toBeLessThan(9.5 * 366); }
+      if (g.state.day - from > 7 * 365) { two++; expect(twoTerms(g.state, 'us_president')).toMatch(/twice/); }
+      expect(twoTerms(g.state, 'us_senator')).toBeUndefined();
+      g.state.politics!.regime = {} as never;
+      expect(twoTerms(g.state, 'us_president')).toBeUndefined();
+    }
+    expect(two).toBeGreaterThan(8);
   });
 });

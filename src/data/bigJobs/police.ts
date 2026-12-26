@@ -1,0 +1,63 @@
+import type { BigJob } from './types';
+
+export const POLICE: BigJob = {
+  id: 'police_officer',
+  titles: {
+    UK: ['Probationary constable', 'Constable', 'Detective constable', 'Sergeant', 'Inspector', 'Superintendent', 'Commissioner'],
+    US: ['Probationary officer', 'Patrol officer', 'Detective', 'Sergeant', 'Captain', 'Deputy chief', 'Commissioner'],
+    DE: ['Polizeimeister in training', 'Polizeimeister', 'Kriminalkommissar', 'Hauptkommissar', 'Polizeirat', 'Polizeidirektor', 'Polizeipräsident'],
+  },
+  work: [
+    'You walk behind somebody older, and hold the tape.', 'Your own streets: lost children, loud neighbours, Saturday nights.', 'No uniform. You ask people the same thing four times.',
+    'Eight officers, and whatever they did last night.', 'A station. Everything that goes wrong in it is yours.', 'Half the city, and the ear of people who want arrests by Friday.', 'All of them. The mayor rings you at home.',
+  ],
+  pay: [1, 1, 1.2, 1, 1.3, 1.8, 2.6],
+  knack: ['assertiveness', 'empathy'],
+  fall: 'Another officer is caught, and is offered a shorter sentence for your name.',
+  matters: [
+    { id: 'boy', from: 0, to: 1, who: 'schoolchild', ages: [12, 15], title: 'A pie', body: 'A shopkeeper is holding {full} by the collar. It is one pie, and it is still hot. {n} has no socks on. It is February.', ways: [
+      { id: 'home', label: 'Take {him} home', hint: 'And see what home is.', odds: 0.75, good: { text: 'There is no food in the house, and a baby. You make some calls and stay until somebody comes. {n} remembers your number for years.', name: 3, liking: 35, happy: 4 }, bad: { text: 'Nobody answers the door. {n} says {he} will wait on the step. You leave {him} there, and think about it.', stress: 5, liking: 10 } },
+      { id: 'book', label: 'Write {him} up', hint: 'It is theft. There is a form.', good: { text: 'The form takes longer than the pie. The sergeant says well done, not looking up.', name: 1, liking: -30, grudge: 15 } },
+      { id: 'pay', label: 'Pay for the pie', hint: 'And say something frightening.', good: { text: 'You say something frightening. {n} says, with {his} mouth full, that you are not very good at it.', liking: 25, happy: 5 } },
+    ] },
+    { id: 'partner', from: 0, to: 3, who: 'police officer', ages: [28, 50], title: 'In the back of the van', body: '{full} is well liked, has two children, and has just hit a man who had handcuffs on. The man will say so. {n} will say that he fell. Then somebody will ask you.', ways: [
+      { id: 'truth', label: 'Say what you saw', hint: 'You will eat your lunch alone.', good: { text: '{n} is suspended. Somebody puts a dead fish in your locker. A year later a young officer you have never met tells you that she joined because of it.', name: -3, liking: -60, grudge: 40, stress: 12, mods: { unrestBp: -15 } } },
+      { id: 'fell', label: 'He fell', hint: 'Everybody falls in that van.', good: { text: 'Two words. {n} squeezes your shoulder on the stairs. The man looks at you, at the hearing, only once.', name: 3, liking: 25, favour: 25, dirt: 18, stress: 5 } },
+      { id: 'saw', label: 'You did not see', hint: 'You were looking at the road.', good: { text: 'You were looking at the road, from the back of the van, where there is no window. They write it down.', dirt: 6, liking: 5, stress: 4 } },
+    ] },
+    { id: 'confess', from: 2, to: 4, who: 'suspect', ages: [19, 40], title: 'He will sign it', body: '{full} has been in the room for eleven hours, and will sign anything now. The town wants somebody for this one. {his} story has been the same all day, apart from the parts you gave {him}.', ways: [
+      { id: 'sign', label: 'Let {him} sign', hint: 'Everybody goes home.', odds: 0.4, good: { text: '{n} did it, as it turns out. You had not been sure, and you were going to let it go through anyway.', name: 7, dirt: 5 }, bad: { text: '{n} gets nine years. In the fourth of them somebody else gets drunk and tells a barmaid where he put the shoes.', name: 5, dirt: 30, grudge: 50, liking: -60, stress: 6 } },
+      { id: 'stop', label: 'Stop, and give {him} something to eat', hint: 'You will have to start again tomorrow.', odds: 0.6, good: { text: 'In the morning you ask a different question to a different man, and he sits down before you have finished it.', name: 9, liking: 15 }, bad: { text: 'You start again. You are still starting again in the summer, and the parents have stopped ringing.', name: -4, stress: 7 } },
+      { id: 'lawyer', label: 'Get {him} a lawyer', hint: 'Which you should have done at the first hour.', good: { text: 'The lawyer is twenty-six and furious. {n} is out by midnight. It costs you the case and it lets you sleep.', name: -3, liking: 30, stress: -3 } },
+    ] },
+    { id: 'door', from: 1, to: 3, who: 'neighbour', ages: [24, 48], sex: 'female', title: 'The third time this month', body: 'The same flat, the third time this month. {full} opens the door four inches and says that everything is fine. There is plaster dust in {his} hair. Behind {him} somebody turns the television up.', ways: [
+      { id: 'in', label: 'Go in anyway', hint: 'You would need to have heard something. You could have heard something.', odds: 0.7, good: { text: 'You heard something. He goes quietly, in the end, in his socks. {n} is standing in the kitchen with both hands flat on the table, to keep it still.', name: 5, liking: 30, favour: 15 }, bad: { text: 'He is a big man and there is a small hall. You are off for three weeks, and he is home in one.', stress: 10, happy: -5, liking: 5 } },
+      { id: 'card', label: 'Give {him} a number, and go', hint: 'Written on something small.', odds: 0.55, good: { text: 'You write it on a bus ticket. In June {n} rings it, from the bus station, with two bags.', name: 2, liking: 25 }, bad: { text: 'He finds the bus ticket.', stress: 14, happy: -10 } },
+      { id: 'note', label: 'Write down that all was well', hint: '{He} said so.', good: { text: 'All was well. The fourth time, it is somebody else’s shift.', stress: 5, dirt: 4 } },
+    ] },
+    { id: 'raid', from: 3, to: 5, who: 'informer', ages: [25, 55], title: 'A tip', body: '{full} says there are guns in a flat on the fourth floor, and that they are leaving tonight. {n} has been right twice and wrong once. The once was somebody’s grandmother.', ways: [
+      { id: 'go', label: 'Go through the door', hint: 'With everybody you have.', odds: 0.6, good: { text: 'Under a cot, in a towel: nine of them. The baby sleeps through all of it. The mayor would like a photograph.', name: 9, mods: { policeHeatBp: 20 }, news: 'good' }, bad: { text: 'It is a dressmaker, and her mother, and forty dresses. You pay for the door. You could not pay for the rest of it.', name: -9, stress: 8, mods: { unrestBp: 40 }, news: 'bad' } },
+      { id: 'watch', label: 'Watch the building', hint: 'You may lose them.', odds: 0.5, good: { text: 'At two a man comes out with a pram and no baby. You follow the pram. It leads to a great many people.', name: 10 }, bad: { text: 'You watch the front. There is a back.', name: -3 } },
+      { id: 'ask', label: 'Knock, and ask', hint: 'On your own, in a coat.', odds: 0.35, good: { text: 'The man who opens it looks at you for some time and then starts to cry. He had been wanting to give them to somebody.', name: 7, happy: 5 }, bad: { text: 'He is very polite. By the time you are down the stairs, so are the guns.', name: -4 } },
+    ] },
+    { id: 'march', from: 4, to: 6, who: 'organiser', ages: [22, 50], title: 'Forty thousand people', body: '{full} is bringing forty thousand people through the middle of the city on Saturday. They are angry about you, mostly. The minister would prefer that they were not there.', ways: [
+      { id: 'let', label: 'Walk it with them', hint: 'No helmets.', odds: 0.7, good: { text: 'It rains. One window goes. {n} shakes your hand for the cameras and tells you, smiling, exactly what is still wrong.', name: 6, liking: 25, mods: { unrestBp: -80 }, news: 'good' }, bad: { text: 'It is fine until five. By nine there are eleven shops on fire, and a picture of you, at three, smiling.', name: -9, mods: { unrestBp: 60 }, news: 'bad' } },
+      { id: 'horse', label: 'Horses', hint: 'It will be over by four.', good: { text: 'It is over by four. The picture is of a woman under a horse, holding a shopping bag. It is on walls for thirty years.', name: -2, liking: -50, grudge: 35, mods: { unrestBp: 90, policeHeatBp: 60 }, news: 'bad' } },
+      { id: 'ban', label: 'Ban it', hint: 'They will come anyway, or they will not.', odds: 0.4, good: { text: 'They do not come. It is very quiet on Saturday. It is not a good quiet.', name: 1, mods: { unrestBp: 50 } }, bad: { text: 'They come. Now there are sixty thousand, and it is against the law, and all of them know it.', name: -6, mods: { unrestBp: 110 } } },
+    ] },
+    { id: 'son', from: 5, to: 6, who: 'minister', ages: [45, 64], title: 'A telephone call', body: '{full} is very high up, and rings you at home, and asks after your family by name. Then: {his} son hit somebody with a car last night, and drove on. The somebody is in hospital. It is with one of your officers.', ways: [
+      { id: 'law', label: 'Say you will treat it like any other', hint: 'And then do.', good: { text: 'The son gets two years. {n} never raises {his} voice with you, then or afterwards. Your budget is looked at very carefully that spring.', name: 8, liking: -50, grudge: 45, mods: { unrestBp: -30 } } },
+      { id: 'lose', label: 'Lose the file', hint: '{n} would owe you a great deal.', good: { text: 'It is a very small file. {n} sends a case of wine, with no card. The somebody learns to walk again, by a wall, in a corridor.', favour: 60, liking: 30, dirt: 32, stress: 8 } },
+      { id: 'keep', label: 'Do nothing, and keep a copy', hint: 'Some things are worth more in a drawer.', good: { text: 'You say that you will see what you can do. You see. You put it in a drawer at home, and lock it, and for a long time nobody is ever rude to you.', favour: 30, dirt: 20, name: 2 } },
+    ] },
+  ],
+  powers: [
+    { id: 'solve', group: 'climb', from: 2, days: 90, real: 'solve', label: 'Open a crime from around here that was never solved', hint: 'A real one. If there is anybody to find, you may find them.', good: { text: '' } },
+    { id: 'exam', group: 'climb', from: 1, days: 365, label: 'Study for the next exam', hint: 'Evenings, for months. They notice who sits it.', odds: 0.65, good: { text: 'You come fourth. The three above you do not have your feet.', name: 7, stress: 5 }, bad: { text: 'You know all of it, and then there is a question about horses.', stress: 7 } },
+    { id: 'walk', group: 'country', from: 3, days: 730, label: 'Put officers back on foot', hint: 'The streets are calmer. Fewer arrests, and somebody upstairs counts arrests.', good: { text: 'They complain about their knees. By spring they know the names of dogs, and people tell them things over walls.', name: 3, mods: { unrestBp: -90, policeHeatBp: -120 } } },
+    { id: 'sweep', group: 'country', from: 4, days: 730, label: 'Stop and search everybody', hint: 'You will find a good many knives. Mostly in the pockets of the same sort of boy, because that is whom they will stop.', good: { text: 'The figures are excellent. A bishop, a nurse and a member of parliament are among those stopped, and all three are the same colour.', name: 3, mods: { policeHeatBp: 350, unrestBp: 130 }, news: 'bad' } },
+    { id: 'clean', group: 'country', from: 5, days: 1460, label: 'Clear out the crooked ones', hint: 'Sixty officers go. Their friends stay, and remember you.', odds: 0.65, good: { text: 'Sixty lockers. It takes two years and somebody to start your car for you in the mornings. People begin, a little, to ring the police again.', name: 12, stress: 10, mods: { unrestBp: -150 }, news: 'good' }, bad: { text: 'The witnesses change their minds, one at a time, in the order they were on your list.', name: -7, stress: 12 } },
+    { id: 'bury', group: 'quiet', from: 1, days: 180, real: 'bury', label: 'Lose your own file', hint: 'Whatever the police have on you goes missing. Somebody has to carry it out of the building.', good: { text: '' } },
+    { id: 'pay', group: 'quiet', from: 1, days: 60, label: 'Take money to look the other way', hint: 'Two weeks’ pay in a newspaper. It will not be the last newspaper.', odds: 0.88, good: { text: 'It is folded into the racing page. You read the racing page first, out of habit.', cash: 2, dirt: 15, stress: 4 }, bad: { text: 'It is folded into the racing page, and somebody across the road is taking a photograph of a pigeon, or of you.', cash: 2, dirt: 30, heat: 10, stress: 9 } },
+  ],
+};

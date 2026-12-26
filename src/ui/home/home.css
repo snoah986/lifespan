@@ -50,8 +50,8 @@
 .deal-col { display: grid; gap: 0.8rem; align-content: start; }
 
 .listing-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 27rem), 1fr)); gap: 0.9rem; }
-.listing-card { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1rem; padding: 0.9rem 1rem; background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); }
-.facade { width: 100%; max-width: 7.5rem; align-self: start; background: #161c29; border-radius: 0.5rem; }
+.listing-card { display: grid; grid-template-columns: 10.5rem minmax(0, 1fr); gap: 1.1rem; padding: 0.9rem 1rem; background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); }
+.facade { width: 100%; max-width: 10.5rem; align-self: start; background: #161c29; border-radius: 0.5rem; }
 .listing-body { display: grid; align-content: start; gap: 0.15rem; min-width: 0; }
 .listing-body > strong, .let-card h3 { font-family: var(--serif); font-size: 1.2rem; font-weight: 550; margin: 0; }
 .listing-area { color: var(--accent); font-size: 0.9rem; }
@@ -92,3 +92,18 @@
 .abroad { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1.5rem; }
 .abroad h3 { margin: 0; font: 500 1.3rem var(--serif); }
 .abroad p { margin: 0.3rem 0 0.7rem; }
+
+.let-basket { position: sticky; top: 0; z-index: 2; padding: 0.8rem 1rem; margin-bottom: 0.8rem; border: 1px solid var(--accent-line); border-radius: 10px; background: var(--bg-raised, var(--bg)); }
+.let-offer { width: 100%; }
+.auction-live { display: grid; gap: 0.4rem; }
+.auction-bid { margin: 0; font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.auction-room { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin: 0.2rem 0; padding: 0; }
+.auction-room .out { color: var(--ink-dim); text-decoration: line-through; }
+.keepsakes { grid-column: 1 / -1; }
+.keepsakes article + article { margin-top: 1.4rem; }
+.keepsakes h4 { margin: 0; font-size: 1.05rem; }
+.keepsakes article > p { margin: 0.2rem 0 0.6rem; max-width: 64ch; }
+.leave-to select { margin-left: 0.3rem; }
+.keepsakes .deal-row { margin-bottom: 0.9rem; }
+.ledger ol { list-style: none; margin: 0.5rem 0 0; padding: 0 0 0 0.9rem; border-left: 2px solid var(--line); display: grid; gap: 0.3rem; }
+.ledger .meta { display: inline-block; min-width: 3.2rem; }

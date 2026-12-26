@@ -2,6 +2,8 @@
  * The simulation context passed between engine modules: state + content + economy + live RNG streams, plus small
  * helpers for people, ages, data-path resolution and text rendering.
  */
+import { payShare } from '../data/pay';
+import { wageFloor } from '../systems/statutes';
 import { ATTRIBUTES, type AttributeId } from './attributes';
 import { addYears, ymdFromDay, yearOfDay, yearsBetween, type Day } from './calendar';
 import { evalCondition, type ConditionScope } from './conditions';
@@ -9,6 +11,7 @@ import type { Condition } from './conditionTypes';
 import { add, compare, money, multiply, scale, type Money } from './money';
 import { createRng, RNG_STREAMS, type RngSet, type RngStreamName, type RandomStream } from './rng';
 import type { GameState, Npc, Person, Player, Pronouns, Sex } from './state';
+import { jobTitle, rungPay } from '../data/bigJobs';
 import { careerById } from '../data/careers';
 import { pathField } from '../paths/types';
 import { worldField } from './worldView';
@@ -108,6 +111,7 @@ export function createPerson(sim: Pick<Sim, 'state'>, rng: RandomStream, opts: N
     health: rollStat(rng, 85, 10, 40, 100),
     happiness: rollStat(rng, 60, 15, 10, 100),
     stress: rollStat(rng, 25, 10, 0, 100),
+    ...(opts.parents?.length ? { parentIds: opts.parents.map((p) => p.id) } : {}),
   };
 }
 
@@ -175,10 +179,19 @@ export function weeklyWage(sim: Sim): Money {
   const job = sim.state.player.job;
   const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
   if (!job) return money(awe.currency, 0n);
-  const career = careerById(job.careerId);
-  const mult = career ? career.wage[job.level] : 1;
-  const base = money(awe.currency, BigInt(Math.round(Number(awe.units) * mult * (1 + (job.raise ?? 0)))));
-  const paid = scale(base, BigInt(10_000 + sim.state.policyModifiers.wageBp + macroState(sim.state).wageBp), 10_000n);
+  const pay = payFor(sim, job.careerId, job.level, job.raise);
+  const rung = rungPay(sim.state);
+  return rung === 1 ? pay : multiply(pay, rung);
+}
+
+/** What a job pays the player a week, today, here. The advert and the pay packet are both this. */
+export function payFor(sim: Sim, careerId: string, level: 0 | 1 | 2, raise = 0): Money {
+  const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
+  const mult = payShare(careerId, level, { country: sim.state.country, city: sim.state.city, year: yearOfDay(sim.state.day) });
+  const base = money(awe.currency, BigInt(Math.round(Number(awe.units) * mult * (1 + raise))));
+  // A lowest wage the player made law lifts the bottom rungs to it.
+  const least = multiply(awe, wageFloor(sim.state));
+  const paid = scale(least.units > base.units ? least : base, BigInt(10_000 + sim.state.policyModifiers.wageBp + macroState(sim.state).wageBp), 10_000n);
   return multiply(paid, youthWageMultiplier(playerAge(sim)));
 }
 
@@ -246,7 +259,7 @@ function playerField(sim: Sim, parts: string[]): unknown {
       return p.job?.careerId ?? 'none';
     case 'jobTitle': {
       const c = p.job && careerById(p.job.careerId);
-      return c && p.job ? c.titles[p.job.level] : 'unemployed';
+      return c && p.job ? jobTitle(sim.state) : 'unemployed';
     }
     case 'jobLevel':
       return p.job?.level ?? -1;
@@ -271,6 +284,14 @@ function playerField(sim: Sim, parts: string[]): unknown {
       const o = p.office;
       if (!o) return undefined;
       return sub === 'office' ? o.office : sub === 'party' ? o.party : sub === 'from' ? o.from : undefined;
+    }
+    case 'phone': {
+      // The phone in the player's pocket: none, one that calls, or one with a touchscreen and apps.
+      const own = sim.state.phone;
+      const device = own && own.condition > 0 ? sim.content.devices.flatMap((d) => d.devices).find((d) => d.id === own.deviceId) : undefined;
+      if (sub === 'owned') return device !== undefined && device.kind !== 'landline';
+      if (sub === 'smart') return device?.capabilities.includes('apps') ?? false;
+      return undefined;
     }
     case 'paths':
       return pathField(p.paths, sub, parts[2]);

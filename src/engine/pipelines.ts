@@ -32,7 +32,7 @@ export interface CareerDoor {
 const GOOD_HONOURS = /First|Upper second|summa|magna|sehr gut|^gut /;
 
 /** Jobs that vet applicants and will not take anyone with a conviction. */
-export const RECORD_BARRED = new Set(['lawyer', 'doctor', 'teacher', 'nurse', 'analyst']);
+export const RECORD_BARRED = new Set(['lawyer', 'doctor', 'teacher', 'nurse', 'analyst', 'police_officer', 'prison_officer', 'social_worker', 'midwife', 'pharmacist', 'dentist', 'care_worker', 'accountant', 'airline_pilot']);
 
 function bestSport(sc: SchoolLife | undefined): { id: string; level: number } | undefined {
   if (!sc) return undefined;

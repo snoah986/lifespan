@@ -1,9 +1,9 @@
 /**
- * Route Optimiser — module entry point.
+ * The Run (driving) — module entry point.
  *
- * Implements MinigameModule<HTMLElement> with id "route_optimiser": a street-grid shift where the
- * player collects and tips jobs while watching fuel, one-ways and the clock. The host owns the
- * lifecycle; every input arrives through `handleAction` / `handlePointer`.
+ * Implements MinigameModule<HTMLElement> with id "route_optimiser": The Run, a drive
+ * through a living city as a bus, cab, van, ambulance, lorry, team bus or getaway car. The host owns the lifecycle;
+ * every input arrives through `handleAction` / `handlePointer`.
  */
 import type {
   MinigameHandle,

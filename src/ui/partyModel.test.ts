@@ -11,12 +11,12 @@ import { politicsOf } from '../paths/politics';
 import {
   attemptPartyCoup,
   contestPartyElection,
-  extendAuthoritarianControl,
   foundParty,
   growParty,
   partyOf,
 } from '../systems/politicsParty';
 import { PoliticsPanel } from './PoliticsPanel';
+import { RulePanel } from './RulePanel';
 import { PartyPanel } from './PartyPanel';
 import {
   armyLoyaltyWord,
@@ -158,23 +158,21 @@ describe('party and ruler screen model (B-WS-06)', () => {
     const ruler = rulerView(runner.sim)!;
     expect(ruler.pressures.map((item) => item.id)).toEqual(['unrest', 'eliteSplit', 'armyLoyalty', 'economy', 'foreignPressure']);
     expect(ruler.pressures.every((item) => item.word.length > 2)).toBe(true);
-    expect(ruler.controls.map((control) => control.id)).toEqual(['decrees', 'press', 'courts', 'police']);
     expect(ruler.riskWord).toBe(riskWord(ruler.risk));
     expect(ruler.sinceYear).toBeDefined();
 
-    const rulerHtml = renderToStaticMarkup(createElement(PartyPanel, { game: runner, onChange: () => {} }));
-    expect(rulerHtml).toContain('Ruler’s pressures');
-    expect(rulerHtml).toContain('Risk of overthrow');
-    expect(rulerHtml).toContain('Street unrest');
-    expect(rulerHtml).toContain('Army loyalty');
-    expect(rulerHtml).toContain('Foreign pressure');
-    expect(rulerHtml).toContain('Rule by decree');
-    expect(rulerHtml).toContain('Tighten the press');
+    const rulerHtml = renderToStaticMarkup(createElement(PoliticsPanel, { game: runner, onChange: () => {}, onBridge: () => {}, onAutoBridge: () => {} }));
+    expect(rulerHtml).toContain('Your rule');
+    expect(rulerHtml).toContain('Your country');
+    expect(rulerHtml).toContain('In the bank');
+    const holdHtml = renderToStaticMarkup(createElement(RulePanel, { game: runner, onDone: () => {}, onLaws: () => {} }));
+    expect(holdHtml).toContain('Risk of being overthrown');
+    expect(holdHtml).toContain('Street unrest');
+    expect(holdHtml).toContain('Army loyalty');
+    expect(holdHtml).toContain('Open the law book');
+    expect(rulerHtml).not.toContain('Two roads to power');
+    expect(rulerHtml).not.toContain('Getting elected');
     expect(rulerHtml).not.toContain('unrestBp');
-    expect(rulerHtml).not.toContain('elite_split');
-
-    expect(extendAuthoritarianControl(runner.sim, 'press').outcome?.ok).toBe(true);
-    expect(rulerView(runner.sim)!.controls.find((control) => control.id === 'press')!.value).toBe(20);
   });
 });
 

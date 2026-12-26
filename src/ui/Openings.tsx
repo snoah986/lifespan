@@ -25,6 +25,12 @@ function oddsTone(odds: number): 'good' | 'warn' | 'bad' | 'neutral' {
   return odds >= 0.5 ? 'good' : odds >= 0.3 ? 'warn' : odds > 0 ? 'bad' : 'neutral';
 }
 
+function shiftTime(minute: number): string {
+  const hour = Math.floor(minute / 60).toString().padStart(2, '0');
+  const mins = (minute % 60).toString().padStart(2, '0');
+  return `${hour}:${mins}`;
+}
+
 /** Only what stands in the way is worth reading. */
 function Requirements({ reqs: all }: { reqs: Req[] }) {
   const reqs = all.filter((r) => !r.met);
@@ -42,7 +48,7 @@ function Requirements({ reqs: all }: { reqs: Req[] }) {
   );
 }
 
-function Opening({ title, sub, odds, reqs, button, reason, onApply, status }: { title: string; sub?: string; odds: number; reqs: Req[]; button: string; reason?: string; onApply?: () => void; status?: { text: string; tone: 'good' | 'bad' | 'neutral' } }) {
+function Opening({ title, sub, location, commute, odds, reqs, button, reason, onApply, status }: { title: string; sub?: string; location?: string; commute?: string; odds: number; reqs: Req[]; button: string; reason?: string; onApply?: () => void; status?: { text: string; tone: 'good' | 'bad' | 'neutral' } }) {
   return (
     <li className={`opening${odds === 0 && !status ? ' opening-closed' : ''}`}>
       <div className="opening-head">
@@ -56,6 +62,8 @@ function Opening({ title, sub, odds, reqs, button, reason, onApply, status }: { 
           <Pill label="Chances" value={odds > 0 ? oddsWord(odds) : 'Closed'} tone={oddsTone(odds)} />
         )}
       </div>
+      {location && <p className="opening-location"><strong>Workplace:</strong> {location}</p>}
+      {commute && <p className="opening-commute"><strong>From home:</strong> {commute}</p>}
       <Requirements reqs={reqs} />
       {onApply && (
         <button data-nav type="button" className="opening-apply" disabled={Boolean(reason)} title={reason} onClick={onApply}>
@@ -78,8 +86,8 @@ export function JobMarket({ game, onChange }: { game: Game; onChange: () => void
   const open = vacancies.filter((v) => v.eligible);
   const shown = showAll ? vacancies : open.length ? open : vacancies.slice(0, 4);
   const gate = market.closedReason ?? (game.blocked ? 'Answer the card first' : market.waitDays > 0 ? `Next application in ${market.waitDays} day${market.waitDays === 1 ? '' : 's'}` : undefined);
-  const apply = (careerId: string, level: 0 | 1 | 2) => {
-    const text = game.applyForJob(careerId, level);
+  const apply = (careerId: string, level: 0 | 1 | 2, workplace: string) => {
+    const text = game.applyForJob(careerId, level, workplace);
     if (text) {
       setNote(text);
       onChange();
@@ -94,14 +102,16 @@ export function JobMarket({ game, onChange }: { game: Game; onChange: () => void
       <ul className="openings">
         {shown.map((v) => (
           <Opening
-            key={v.career.id}
+            key={v.listingId}
             title={v.title}
-            sub={`${formatMoney(v.pay, { date: s.day })} a week · ${v.career.advert}`}
+            sub={`${formatMoney(v.pay, { date: s.day })} a week${v.localToHome ? ' · near home' : ''} · ${v.career.advert}`}
+            location={`${v.workplace} · about ${v.distanceKm.toFixed(1)} km away · shift starts ${shiftTime(v.shiftStartMinute)}`}
+            commute={v.commuteOptions.filter((o) => !o.reason).map((o) => `${o.label} ${o.minutes} min${o.fare.units > 0n ? ` · ${formatMoney(o.fare, { date: s.day })} each way` : ''}`).join(' · ')}
             odds={v.odds}
             reqs={v.requirements}
             button="Apply"
             reason={v.current ? 'Your current job' : v.odds === 0 ? 'Requirements not met' : gate}
-            onApply={() => apply(v.career.id, v.level)}
+            onApply={() => apply(v.career.id, v.level, v.workplace)}
           />
         ))}
       </ul>

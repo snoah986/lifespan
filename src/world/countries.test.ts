@@ -2,23 +2,30 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { SOCIAL_CLASSES } from '../data/london';
-import { CITY_PROFILES, COUNTRY_PROFILES, cityOfHub, countryOfCity, currencyOfEventHub, homeCityOf, lawAppliesIn } from './countries';
+import { CITY_PROFILES, COUNTRY_PROFILES, PLAYABLE_CITIES, PLAYABLE_COUNTRIES, cityOfHub, countryOfCity, currencyOfEventHub, homeCityOf, lawAppliesIn } from './countries';
 import { CITIES, COUNTRIES, JURISDICTIONS } from './historyTypes';
 
 describe('country registry', () => {
   it('has a profile for every country and city, and they point at each other', () => {
-    for (const code of COUNTRIES) {
+    for (const code of PLAYABLE_COUNTRIES) {
       const c = COUNTRY_PROFILES[code];
       expect(c.code).toBe(code);
       expect(countryOfCity(c.homeCity)).toBe(code);
     }
-    for (const id of CITIES) {
+    for (const id of PLAYABLE_CITIES) {
       const city = CITY_PROFILES[id];
       expect(city.id).toBe(id);
       expect(COUNTRIES).toContain(city.country);
       expect(cityOfHub(city.hub)).toBe(id);
       expect(currencyOfEventHub(city.eventHub)).toBe(COUNTRY_PROFILES[city.country].currency);
     }
+  });
+
+  it('recognises planned country codes without exposing an incomplete world to play', () => {
+    expect(COUNTRIES).toContain('FR');
+    expect(CITIES).toContain('paris');
+    expect(COUNTRY_PROFILES).not.toHaveProperty('FR');
+    expect(CITY_PROFILES).not.toHaveProperty('paris');
   });
 
   it('gives every city real neighbourhoods for every class, with no duplicates', () => {

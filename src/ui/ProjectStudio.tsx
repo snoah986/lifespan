@@ -1,101 +1,74 @@
 /**
- * Project & release studio: plan the next creative release (format, deal, rights, rollout, spend) before taking a
- * creative action on the Career tab. Writes `state.creativeProject` exactly as before; layout and gating only.
+ * Plan the next record, film, tour or book: who is on it, whose deal, where it comes out and what goes on promoting it.
+ * The offers and the rules are in paths/fame.ts; the plan is used by the next piece of work.
  */
 import { useState } from 'react';
 import type { Game } from '../engine/game';
+import { formatMoney, multiply } from '../engine/money';
+import { creativeCollaborators, creativeDealOffers, creativeFormats, musicReleasePlatforms, resolveCreativeProjectPlan, type CreativeDealId, type CreativeProjectInput } from '../paths/fame';
 import { Action, Field, Group } from './kit';
 
-const FORMATS = ['single', 'mixtape', 'album', 'tour', 'film', 'TV series', 'creator drop', 'book'];
+const ROLLOUTS = [['underground', 'Quietly, to people who care'], ['mainstream', 'Everywhere at once'], ['beef', 'By picking a fight'], ['message', 'With something to say']] as const;
+const words = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 
 export function ProjectStudio({ game, onChange }: { game: Game; onChange: () => void }) {
-  const [format, setFormat] = useState('single');
-  const [genre, setGenre] = useState('pop');
-  const [collaborator, setCollaborator] = useState('');
-  const [rollout, setRollout] = useState('underground');
-  const [deal, setDeal] = useState('independent');
-  const [rights, setRights] = useState('retain');
-  const [audience, setAudience] = useState('core fans');
-  const [pr, setPr] = useState('protect');
-  const [marketing, setMarketing] = useState('0');
+  const { sim } = game;
+  const formats = creativeFormats(sim);
+  const [format, setFormat] = useState(formats[0] ?? '');
+  const [genre, setGenre] = useState('');
+  const [who, setWho] = useState('');
+  const [rollout, setRollout] = useState<CreativeProjectInput['rollout']>('underground');
+  const [deal, setDeal] = useState<CreativeDealId>('independent');
+  const [platform, setPlatform] = useState('');
+  const [pr, setPr] = useState<CreativeProjectInput['pr']>('protect');
+  const [weeks, setWeeks] = useState(0);
+  const [said, setSaid] = useState('');
   const p = game.state.creativeProject;
-  const fame = game.state.player.paths.fame;
-  const creative = fame.active || (fame.works?.length ?? 0) > 0;
-  if (!creative) {
+  const music = game.state.player.paths.fame.lane === 'music';
+  if (!formats.length) return null;
+  const money = (m: Parameters<typeof formatMoney>[0]) => formatMoney(m, { date: game.state.day });
+  if (p) {
     return (
-      <Group title="Project & release studio" meta="Public careers" tone="locked" collapsible>
-        <p className="meta">Plan records, films, tours and books here once you have a public career. Start one from Other lives on the Career tab.</p>
+      <Group title="Your next release" meta={words(p.format)}>
+        <p>{[p.genre, p.collaborator && `with ${p.collaborator}`, p.platform && `out on ${p.platform}`].filter(Boolean).join(', ')}. {p.mastersOwner === 'label' ? 'The label owns the recording' : 'You own it'}{p.royaltyShareBp !== undefined && p.royaltyShareBp < 10_000 ? ` and you get ${p.royaltyShareBp / 100}% of what it earns.` : '.'}</p>
+        <p className="note">Make it from the moves on this page. The plan is used by the next thing you put out.</p>
       </Group>
     );
   }
+  const people = creativeCollaborators(sim);
+  const platforms = music ? musicReleasePlatforms(sim) : [];
+  const offers = creativeDealOffers(sim);
+  const week = sim.economy.averageWeeklyEarnings(game.state.country, game.state.day);
   return (
-    <Group title="Project & release studio" meta={p ? `Queued: ${p.format}` : 'Nothing queued'} collapsible open={!p}>
-      <p className="note">Plan a release before taking a creative action on the Career tab. Deal, rights, rollout and spend shape the next work.</p>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          game.state.creativeProject = { format, genre, collaborator, rollout, deal, rights, marketing: Math.max(0, Math.min(100, Number(marketing) || 0)), audience, pr };
-          onChange();
-        }}
-      >
+    <Group title="Plan your next release" collapsible open>
+      <form onSubmit={(e) => {
+        e.preventDefault();
+        setSaid(resolveCreativeProjectPlan(sim, { format, genre, ...(who ? { collaboratorId: who } : {}), rollout, deal, ...(platform ? { platform } : {}), marketingWeeks: weeks, audience: '', pr }));
+        onChange();
+      }}>
         <div className="fields">
-          <Field label="Format">
-            <select data-nav value={format} onChange={(e) => setFormat(e.target.value)}>
-              {FORMATS.map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Genre or tone">
-            <input data-nav value={genre} onChange={(e) => setGenre(e.target.value)} maxLength={40} />
-          </Field>
-          <Field label="Collaborator" wide>
-            <input data-nav value={collaborator} onChange={(e) => setCollaborator(e.target.value)} placeholder="Producer, director or co-star" maxLength={60} />
-          </Field>
-          <Field label="Rollout">
-            <select data-nav value={rollout} onChange={(e) => setRollout(e.target.value)}>
-              {['underground', 'mainstream', 'beef', 'message'].map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Deal">
-            <select data-nav value={deal} onChange={(e) => setDeal(e.target.value)}>
-              {['independent', 'label', 'studio', 'agency'].map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Rights">
-            <select data-nav value={rights} onChange={(e) => setRights(e.target.value)}>
-              <option value="retain">Keep masters / IP</option>
-              <option value="cash">Trade rights for cash and reach</option>
-            </select>
-          </Field>
-          <Field label="Marketing (weeks' pay)">
-            <input data-nav type="number" min="0" max="100" value={marketing} onChange={(e) => setMarketing(e.target.value)} />
-          </Field>
-          <Field label="Target audience">
-            <input data-nav value={audience} onChange={(e) => setAudience(e.target.value)} maxLength={40} />
-          </Field>
-          <Field label="PR stance">
-            <select data-nav value={pr} onChange={(e) => setPr(e.target.value)}>
-              <option value="protect">Protect reputation</option>
-              <option value="provocative">Take the heat</option>
-            </select>
-          </Field>
+          <Field label="What you are making"><select data-nav value={format} onChange={(e) => setFormat(e.target.value)}>{formats.map((x) => <option key={x} value={x}>{words(x)}</option>)}</select></Field>
+          <Field label="What it sounds or feels like"><input data-nav value={genre} onChange={(e) => setGenre(e.target.value)} maxLength={40} placeholder="Your own sound" /></Field>
+          <Field label="Who is on it with you"><select data-nav value={who} onChange={(e) => setWho(e.target.value)}><option value="">Just you</option>{people.map((x) => <option key={x.id} value={x.id}>{x.name}, {x.role.toLowerCase()}</option>)}</select></Field>
+          {music && <Field label="Where it comes out"><select data-nav value={platform} onChange={(e) => setPlatform(e.target.value)}><option value="">Wherever will take it</option>{platforms.map((x) => <option key={x} value={x}>{words(x)}</option>)}</select></Field>}
+          <Field label="How it arrives"><select data-nav value={rollout} onChange={(e) => setRollout(e.target.value as typeof rollout)}>{ROLLOUTS.map(([id, l]) => <option key={id} value={id}>{l}</option>)}</select></Field>
+          <Field label="With the papers"><select data-nav value={pr} onChange={(e) => setPr(e.target.value as typeof pr)}><option value="protect">Be careful what you say</option><option value="provocative">Say it anyway</option></select></Field>
+          <Field label={`Spend on promotion: ${weeks ? money(multiply(week, weeks)) : 'nothing'}`} wide><input data-nav type="range" min={0} max={20} value={weeks} onChange={(e) => setWeeks(Number(e.target.value))} /></Field>
         </div>
-        <Action submit label="Save the studio plan" hint="Used by your next creative release." />
-      </form>
-      {p && (
-        <div className="chips">
-          {[p.format, p.genre, p.rollout, p.deal, p.rights === 'retain' ? 'keeps rights' : 'sold rights', p.audience].filter(Boolean).map((x, i) => (
-            <span className="chip" key={`${x}-${i}`}>
-              {x}
-            </span>
+        <fieldset className="deal-cards">
+          <legend>Whose money</legend>
+          {offers.map((o) => (
+            <label key={o.id} className={deal === o.id ? 'on' : ''}>
+              <input data-nav type="radio" name="deal" checked={deal === o.id} onChange={() => setDeal(o.id)} />
+              <strong>{o.label}</strong>
+              <span>{o.cashNow.units > 0n ? `${money(o.cashNow)} now` : 'Nothing now'}. You keep {o.royaltyPercent}%.</span>
+              <small>{o.plain}</small>
+            </label>
           ))}
-        </div>
-      )}
+        </fieldset>
+        <Action submit label="Agree the plan" />
+      </form>
+      {said && <p className="note" role="status">{said}</p>}
     </Group>
   );
 }

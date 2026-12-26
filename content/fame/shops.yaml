@@ -22,5 +22,9 @@ shops:
   - { id: ber_floh, name: The Sunday flea market, kind: second_hand, cities: [berlin], from: 1950, itemKinds: [bike, music, book, watch, jewellery, clothing], priceBp: 6000 }
   - { id: ber_spaeti, name: Späti Zwölf, kind: corner_shop, cities: [berlin], from: 1990, itemKinds: [food, gift, phone], priceBp: 11500 }
   - { id: ber_technik, name: Technik Adler, kind: electronics, cities: [berlin], from: 1970, itemKinds: [phone, computer, game, music, watch], priceBp: 10000 }
+  - { id: ldn_broadwalk, name: The Broadwalk shopping centre, kind: department, cities: [london], from: 1976, itemKinds: [clothing, shoes, watch, jewellery, gift, music, book, game, computer, phone], priceBp: 10500 }
+  - { id: nyc_galleria, name: Kingsgate Mall, kind: department, cities: [new_york], from: 1973, itemKinds: [clothing, shoes, watch, jewellery, gift, music, book, game, computer, phone], priceBp: 10000 }
+  - { id: ber_passage, name: Linden-Passage, kind: department, cities: [berlin], from: 1995, itemKinds: [clothing, shoes, watch, jewellery, gift, music, book, game, computer, phone], priceBp: 10500 }
+  - { id: resold, name: Secondhand Sam, kind: online, cities: [london, new_york, berlin], from: 2003, itemKinds: [clothing, shoes, game, music, book, bike, watch, computer], priceBp: 6500 }
   - { id: telephone_office, name: The telephone office, kind: high_street, cities: [london, new_york, berlin], from: 1945, to: 1999, itemKinds: [phone], priceBp: 10000 }
   - { id: riverbend, name: Riverbend Online, kind: online, cities: [london, new_york, berlin], from: 1999, itemKinds: [phone, computer, game, music, watch, book, clothing, shoes, gift, bike], priceBp: 9000 }

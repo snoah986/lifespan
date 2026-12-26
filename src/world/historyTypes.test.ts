@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EconomicsPackSchema, HistoricalDateSchema, HistoricalEventSchema, MoneyAmountSchema } from './historyTypes';
+import { CityCodeSchema, CountryCodeSchema, EconomicsPackSchema, HistoricalDateSchema, HistoricalEventSchema, MoneyAmountSchema } from './historyTypes';
 
 const source = [{ title: 'Test dataset', publisher: 'Test' }];
 
@@ -16,6 +16,20 @@ describe('history schemas', () => {
     expect(MoneyAmountSchema.safeParse({ amount: 30, unit: 'old_pence', year: 1971, date: '1971-02-14' }).success).toBe(true);
     expect(MoneyAmountSchema.safeParse({ amount: 30, unit: 'old_pence', year: 1971, date: '1971-02-15' }).success).toBe(false);
     expect(MoneyAmountSchema.safeParse({ amount: 2.5, unit: 'cents', year: 1990 }).success).toBe(false);
+  });
+
+  it('accepts planned country codes in sourced packs and enforces their dated money units', () => {
+    expect(CountryCodeSchema.parse('FR')).toBe('FR');
+    expect(CityCodeSchema.parse('paris')).toBe('paris');
+    const base = {
+      kind: 'economics', id: 'fr_pretend_series', country: 'FR', city: 'paris', metric: 'average_weekly_earnings',
+      unit: 'franc_centime', points: [{ year: 1965, value: 100, sources: source }],
+    };
+    expect(EconomicsPackSchema.safeParse(base).success).toBe(true);
+    expect(EconomicsPackSchema.safeParse({ ...base, points: [{ year: 1955, value: 100, unit: 'franc_centime', sources: source }] }).success).toBe(false);
+    expect(MoneyAmountSchema.safeParse({ amount: 100, unit: 'cruzeiro_old_centavo', year: 1950 }).success).toBe(true);
+    expect(MoneyAmountSchema.safeParse({ amount: 100, unit: 'cruzeiro_old_centavo', year: 1970 }).success).toBe(false);
+    expect(MoneyAmountSchema.safeParse({ amount: 100, unit: 'cruzeiro_whole', year: 1985 }).success).toBe(true);
   });
 
   it('requires a source on every historical event', () => {

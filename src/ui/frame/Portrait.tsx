@@ -17,6 +17,7 @@ export interface PortraitSubject {
   /** Shared by a family so relatives resemble each other. */
   familyKey?: string;
   dead?: boolean;
+  looks?: { ink?: readonly string[]; dyed?: string; pierced?: boolean };
 }
 
 export function Portrait({ who, size = 64, className, onClick, ring }: { who: PortraitSubject; size?: number; className?: string; onClick?: () => void; ring?: string }) {

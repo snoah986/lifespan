@@ -78,6 +78,16 @@ export interface PhoneContract {
   missed: number;
 }
 
+export type RumourAngle = 'money' | 'work' | 'private_life';
+export interface RumourPlot {
+  id: string;
+  targetNpcId: string;
+  startedDay: Day;
+  resolvesDay: Day;
+  angle: RumourAngle;
+  status: 'pending' | 'published' | 'traced' | 'fizzled';
+}
+
 export interface PublicLifeState {
   peak: Record<FameArea, number>;
   stories: PublicStory[];
@@ -98,6 +108,8 @@ export interface PublicLifeState {
   };
   /** First day more than one neighbourhood knew the name. */
   knownDay?: Day;
+  /** When the last phone was stolen, cut off or died: nobody replaces one the same afternoon. */
+  phoneGone?: Day;
   applications: VerificationApplication[];
   deals: PublicDeal[];
   dms: Record<string, DmThread>;
@@ -108,4 +120,6 @@ export interface PublicLifeState {
   last: Record<string, Day>;
   /** Everything ever earned from deals and creator funds. */
   earned?: Money;
+  /** Unsupported stories paid for by the character. These are explicitly rumours, never stored as facts. */
+  rumourPlots?: RumourPlot[];
 }

@@ -47,7 +47,7 @@ export function chronicleCast(s: GameState): { npc: Npc; relation: string; weigh
       const weight = (family ? 400 : 0) + Math.abs(npc.relationship) + (npc.nemesis ? 150 : 0) + (memories.get(npc.id) ?? 0) * 4;
       return { npc, relation: relationLabel(npc), weight, family };
     })
-    .sort((a, b) => b.weight - a.weight || a.npc.id.localeCompare(b.npc.id));
+    .sort((a, b) => Number(b.family) - Number(a.family) || b.weight - a.weight || a.npc.id.localeCompare(b.npc.id));
 }
 
 export interface LifeLine {
