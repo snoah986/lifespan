@@ -1,7 +1,7 @@
-/** Swipe Moment — module entry point (id and archetype "swipe_moment"). */
+/** Goal Rush — football's one-chance minigame. Keep the registered id and archetype stable. */
 import type { MinigameHandle, MinigameInput, MinigameModule, MinigameSessionCallbacks } from '../types';
 import { autoResolve } from './autoResolve';
-import { SwipeMomentGame } from './game';
+import { GoalRushGame } from './goalRushGame';
 
 export const SWIPE_MOMENT_ID = 'swipe_moment';
 
@@ -10,7 +10,7 @@ const swipeMoment: MinigameModule<HTMLElement> = {
   archetype: 'swipe_moment',
   autoResolve,
   mount(host: HTMLElement, input: MinigameInput, callbacks: MinigameSessionCallbacks): MinigameHandle {
-    const game = new SwipeMomentGame(host, input, callbacks);
+    const game = new GoalRushGame(host, input, callbacks);
     game.start();
     return game;
   },

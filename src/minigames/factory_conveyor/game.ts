@@ -5,8 +5,8 @@
  * `destroy()` can free all of it. Input arrives only through `handleAction` / `handlePointer`.
  */
 import { Application, Container, Graphics, Text, Ticker } from 'pixi.js';
+import type { BotWarning } from '../kit/bot';
 import type {
-  BotWarning,
   MinigameAction,
   MinigameHandle,
   MinigameInput,
@@ -886,7 +886,7 @@ export class FactoryConveyorGame implements MinigameHandle {
     const keyPad = 9 * scale;
     const keyW = Math.min(this.layout.width * 0.92, Math.max(keyText.text.length * fonts.tiny * 0.58, keyText.width) + keyPad * 2);
     const keyH = Math.max(24, fonts.tiny * 2.2);
-    keyText.position.set(sign.x + sign.w / 2, sign.y + sign.h + keyH * 0.75);
+    keyText.position.set(Math.max(sign.x + sign.w / 2, sign.x + keyW / 2), sign.y + sign.h + keyH * 0.75);
     if (keyText.width > keyW - keyPad * 2) keyText.scale.set((keyW - keyPad * 2) / keyText.width);
     const keyPlate = new Graphics();
     keyPlate
@@ -1259,8 +1259,10 @@ export class FactoryConveyorGame implements MinigameHandle {
       anchor: 0.5,
       letterSpacing: 1,
     });
+    // Never let a long word start off the edge of the screen.
+    const half = Math.max(text.width, text.text.length * this.layout.fonts.small * 0.7) / 2;
     text.position.set(
-      this.layout.belt.x + this.layout.belt.w * Math.max(0.04, judgement.progress),
+      Math.min(this.layout.width - half - 8, Math.max(half + 8, this.layout.belt.x + this.layout.belt.w * judgement.progress)),
       this.layout.belt.y - this.layout.belt.h * 0.35,
     );
     this.fxLayer.addChild(text);

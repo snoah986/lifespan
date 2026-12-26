@@ -500,16 +500,18 @@ meaning as in the current `logic.ts`. `returnPct` feeds real money: keep it betw
 
 ---
 
-## 13a. The Chance — swipe moments (`swipe_moment`)
+## 13a. Goal Rush — football moments (`swipe_moment`)
 
-The idea is right and stays: one chance in a live match, drawn with one swipe. What it lacks is life.
+The old freehand swipe and charge controls were too hard to read and control. Keep the one-chance match interruption, but make
+the decision clear: pick a gap, then shoot when the moving marker reaches the green timing window.
 
-**Change:** the keeper shifts and bounces, the wall jumps, the crowd rises, rain falls, the taker breathes. Two seconds of
-this before you may swipe, so you can read which way the keeper leans. Curl is the bend in your swipe; power is its speed.
-**On keys:** hold a direction to aim, hold `confirm` to fill power, let go to strike, tap left or right in flight to bend it.
-**Something pushes back:** the keeper learns. Go the same way three times in a career and he is already moving.
-**Fair:** the lean is always a true tell, but short. Random swipes stay under 0.35.
-**Must still report:** everything in the current `logic.ts`. **Moment to nail:** the half second of silence before the net moves.
+**On keys or pad:** left, up and right pick the gap; `confirm` takes the shot. **On mouse or touch:** click a gap, then click
+the timing bar when the moving marker reaches green. The keeper starts in the middle and commits to one side, a defender
+closes another, and the gap they leave is never labelled: you read it. Skill widens the timing window. A pass or cross uses the same quick controls and reports whether a teammate reaches it.
+
+**Fair:** a late or missed chance produces a low result; pressing one button or mashing does not make a strong chance.
+**Must still report:** `accuracy`, `power`, `outcome` and `ratingDelta` for the football resolver. The visible game remains
+the `swipe_moment` registered module so old saves and the football bridge keep working.
 
 ## 13b. The Line — factory (`factory_conveyor`)
 

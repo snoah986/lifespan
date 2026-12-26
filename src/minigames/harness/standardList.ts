@@ -7,7 +7,7 @@ export const GAMES_UNDER_TEST: readonly GameUnderTest[] = [
   { name: 'Boxing', module: 'athletic_match', skins: ['boxing_ring_1960s', 'boxing_night_2020s'], params: { sportId: 'boxing' } },
   { name: 'Track and field', module: 'athletic_match', skins: ['sprint_track_1950s', 'field_event_1970s', 'distance_race_1980s', 'sprint_meet_2000s'], params: { sportId: 'athletics' } },
   { name: 'Team play', module: 'athletic_match', skins: ['sprint_track_1950s', 'sprint_meet_2000s'], params: { sportId: 'basketball' } },
-  { name: 'Swipe moment', module: 'swipe_moment', moment: true },
+  { name: 'Goal Rush', module: 'swipe_moment', moment: true },
   { name: 'Factory line', module: 'factory_conveyor' },
   { name: 'Packing', module: 'placement_puzzle' },
   { name: 'Fuse board', module: 'node_logic' },
@@ -20,13 +20,16 @@ export const GAMES_UNDER_TEST: readonly GameUnderTest[] = [
   { name: 'Performance', module: 'live_performance' },
   { name: 'Interview room', module: 'interrogation_vetting' },
   { name: 'Diagnosis', module: 'diagnostic_puzzle' },
+  { name: 'Carpenter', module: 'precision_timing', skins: ['carpenter_1950s', 'carpenter_2020s'] },
+  { name: 'Hairdresser', module: 'precision_timing', skins: ['hairdresser_1950s', 'hairdresser_2020s'] },
+  { name: 'Vet', module: 'precision_timing', skins: ['vet_1950s', 'vet_2020s'] },
 ];
 
 export const STILL_FAILING: Readonly<Record<string, readonly Rule[]>> = {
   'Boxing': [],
   'Track and field': ['alive', 'answers', 'skill'],
   'Team play': ['alive', 'answers', 'skill'],
-  'Swipe moment': ['alive', 'skill'],
+  'Goal Rush': [],
   'Factory line': [],
   'Packing': ['alive', 'answers', 'not_mashing', 'skill', 'few_words'],
   'Fuse board': ['alive', 'skill', 'few_words'],
@@ -39,4 +42,7 @@ export const STILL_FAILING: Readonly<Record<string, readonly Rule[]>> = {
   'Performance': [],
   'Interview room': [],
   'Diagnosis': ['alive', 'answers', 'skill', 'length', 'few_words'],
+  'Carpenter': [],
+  'Hairdresser': [],
+  'Vet': [],
 };

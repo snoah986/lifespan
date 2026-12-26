@@ -1,4 +1,4 @@
-/** Swipe Moment — looks. A page out of a matchday programme: paper, ink, and two printed kits. */
+/** Goal Rush — period colours for the pitch, kits, keeper and crowd. */
 import type { MinigameInput } from '../types';
 
 export interface SwipeSkin {
