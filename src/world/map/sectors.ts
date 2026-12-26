@@ -5,6 +5,7 @@
 import { byCity } from '../countries';
 import type { City } from '../historyTypes';
 import { toMetres } from './chunk';
+import { COORDS } from '../places';
 
 export type SectorId = 'west' | 'north' | 'east' | 'central' | 'inner_south' | 'outer_south';
 export interface Sector { id: SectorId; name: string; districts: readonly string[] }
@@ -38,7 +39,7 @@ export const BARRIERS: readonly Barrier[] = [
 ];
 
 /** The circles of London that have been baked, and the sector each is in. A spot belongs to whichever middle is nearest. */
-export const STREETS: readonly { sector: SectorId; at: readonly [number, number]; reach: number; name: string; district?: string }[] = [
+const EXISTING_PATCHES: readonly { sector: SectorId; at: readonly [number, number]; reach: number; name: string; district?: string }[] = [
   { sector: 'west', at: [51.5545, -0.283], reach: 1000, name: 'Wembley', district: 'Wembley' },
   { sector: 'west', at: [51.5355, -0.293], reach: 1100, name: 'Hanger Lane' },
   { sector: 'west', at: [51.561, -0.254], reach: 1100, name: 'Neasden' },
@@ -46,6 +47,15 @@ export const STREETS: readonly { sector: SectorId; at: readonly [number, number]
   { sector: 'north', at: [51.587, -0.201], reach: 1100, name: 'Henlys Corner' },
   { sector: 'north', at: [51.6, -0.19], reach: 1000, name: 'Finchley', district: 'Finchley' },
 ];
+const COVERED: ReadonlySet<string> = new Set(EXISTING_PATCHES.flatMap((p) => p.district ? [p.district] : []));
+/** The playable patch for each named district follows the same coordinates as its life and home data. */
+const DISTRICT_PATCHES = Object.entries(COORDS.london)
+  .filter(([district]) => !COVERED.has(district))
+  .flatMap(([district, at]): { sector: SectorId; at: readonly [number, number]; reach: number; name: string; district: string }[] => {
+    const sector = sectorOf(district);
+    return sector ? [{ sector, at, reach: district === 'Chelsea' ? 300 : 800, name: district, district }] : [];
+  });
+export const STREETS: readonly { sector: SectorId; at: readonly [number, number]; reach: number; name: string; district?: string }[] = [...EXISTING_PATCHES, ...DISTRICT_PATCHES];
 const MID = STREETS.map((s) => ({ ...s, ...toMetres('london', s.at[0], s.at[1]) }));
 /** The baked patch a spot falls in, and nothing where no streets have been baked. */
 export function patchAt(x: number, z: number): (typeof MID)[number] | undefined {

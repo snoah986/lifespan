@@ -1,9 +1,12 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { neighbourhoodsOf } from '../countries';
-import { toMetres, type MapSquare } from './chunk';
+import { PLACE_KINDS } from '../../contracts/city';
+import { COORDS, districtPlan } from '../places';
+import { toMetres, squareAt, squareKey, type MapSquare } from './chunk';
 import { netOf, route } from './net';
-import { BARRIERS, SECTORS, SECTOR_IDS, isOpen, middleOf, patchAt, sectorOf, wayThrough } from './sectors';
+import { LONDON_DISTRICT_ROAD_NAMES } from './londonRoadNames';
+import { BARRIERS, SECTORS, SECTOR_IDS, STREETS, hasStreets, isOpen, middleOf, patchAt, sectorOf, wayThrough } from './sectors';
 
 const dir = 'src/world/map/london/';
 const squares = readdirSync(dir).map((f) => JSON.parse(readFileSync(dir + f, 'utf8')) as MapSquare);
@@ -13,6 +16,52 @@ describe('London in six sectors', () => {
     const all = Object.values(neighbourhoodsOf('london', 2020)).flat();
     for (const d of all) expect(SECTOR_IDS.filter((s) => SECTORS[s].districts.includes(d)), d).toHaveLength(1);
     expect(SECTOR_IDS.flatMap((s) => SECTORS[s].districts)).toHaveLength(all.length);
+  });
+  it('has a named, reachable street patch for all thirty London districts', () => {
+    const all = Object.values(neighbourhoodsOf('london', 2020)).flat();
+    expect(STREETS.filter((p) => p.district).map((p) => p.district).sort()).toEqual([...all].sort());
+    for (const district of all) {
+      const at = COORDS.london[district]!;
+      const m = toMetres('london', at[0], at[1]);
+      expect(hasStreets('london', district), district).toBe(true);
+      expect(patchAt(m.x, m.z)?.district, district).toBe(district);
+      const plan = districtPlan('london', district);
+      expect(plan.roads.every((r) => LONDON_DISTRICT_ROAD_NAMES[district]!.includes(r.name)), `${district} uses local OSM street names`).toBe(true);
+      expect(plan.places.map((p) => p.kind).sort(), district).toEqual([...PLACE_KINDS].sort());
+      expect(new Set(plan.places.map((p) => p.id)).size, district).toBe(plan.places.length);
+      for (const place of plan.places) {
+        expect(place.name.trim(), `${district} ${place.kind}`).not.toBe('');
+        const closest = Math.min(...plan.roads.map((r) => r.along === 'x'
+          ? Math.abs(r.z - place.door.z)
+          : Math.abs(r.x - place.door.x)));
+        expect(closest, `${district} ${place.kind} door has pavement access`).toBeLessThan(12);
+      }
+      expect(districtPlan('london', district)).toEqual(plan);
+    }
+  });
+  it('has real OSM road data around the home centre of every district', () => {
+    const all = Object.values(neighbourhoodsOf('london', 2020)).flat();
+    const byKey = new Map(squares.map((s) => [squareKey(s.x, s.z), s]));
+    for (const district of all) {
+      const at = COORDS.london[district]!;
+      const m = toMetres('london', at[0], at[1]);
+      const [x, z] = squareAt(m.x, m.z);
+      const local = [] as MapSquare[];
+      for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
+        const square = byKey.get(squareKey(x + dx, z + dz));
+        if (square) local.push(square);
+      }
+      expect(local.some((s) => s.roads.length > 0), district).toBe(true);
+      const names = new Set(local.flatMap((s) => s.roads.map((r) => r.n).filter((n): n is string => Boolean(n?.trim()))));
+      expect(names.size, `${district} named streets`).toBeGreaterThanOrEqual(3);
+      const net = netOf(local);
+      expect(net.nodes.length, `${district} street network nodes`).toBeGreaterThan(20);
+      const start = net.nearest(m.x, m.z);
+      expect(start, `${district} home is near a real street`).toBeDefined();
+      const seen = new Set<number>([start!.a]); const queue = [start!.a];
+      while (queue.length) for (const edge of net.nodes[queue.shift()!]!.out) if (!seen.has(edge.to)) { seen.add(edge.to); queue.push(edge.to); }
+      expect(seen.size, `${district} main street connection`).toBeGreaterThan(20);
+    }
   });
   it('can get from anywhere to anywhere through its barriers', () => {
     const all = Object.values(neighbourhoodsOf('london', 2020)).flat();
