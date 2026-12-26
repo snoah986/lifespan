@@ -9,6 +9,7 @@ import { LEVEL_EXPERIENCE_YEARS, assessVacancy, jobMarket } from './jobMarket';
 import { applyPathEffect } from '../paths/effects';
 import { monthlyWork, routineShiftScore, startJob } from './career';
 import { payFor } from '../engine/sim';
+import { journeyTo, workDistrict } from './city/journey';
 
 const content = loadContentDir('content');
 
@@ -29,6 +30,32 @@ describe('job market', () => {
     const game = worker('jm-historical-pay', 22, 0, {}, 1955);
     const expected = payFor(game.sim, 'factory_worker', 0);
     expect(vacancy(game, 'factory_worker', 0).pay).toEqual(expected);
+  });
+
+  it('shows a job location and transport times that match the workplace after hiring', () => {
+    const game = worker('jm-commute-preview', 24, 0, {}, 2025);
+    const listed = vacancy(game, 'shop_assistant', 0);
+    expect(listed.workplace).toBeTruthy();
+    expect(listed.distanceKm).toBeGreaterThan(0);
+    expect(listed.commuteOptions).toEqual(journeyTo(game.sim, listed.workplace));
+    expect(listed.commuteOptions.map((option) => option.mode)).toContain('walk');
+    expect(listed.commuteOptions.find((option) => option.mode === 'car')?.reason).toBe('You do not have a car.');
+
+    startJob(game.sim, 'shop_assistant', 0);
+    expect(workDistrict(game.state)).toBe(listed.workplace);
+    expect(journeyTo(game.sim, workDistrict(game.state)!)).toEqual(listed.commuteOptions);
+  });
+
+  it('offers more everyday jobs with age and qualification gates', () => {
+    const young = worker('jm-everyday-young', 15, 0, {}, 2025);
+    const adult = worker('jm-everyday-adult', 25, 0, {}, 2025);
+    const youngIds = new Set(jobMarket(young.sim).vacancies.filter((v) => v.eligible).map((v) => v.career.id));
+    const adultIds = new Set(jobMarket(adult.sim).vacancies.filter((v) => v.eligible).map((v) => v.career.id));
+    expect(youngIds).toContain('cleaner');
+    expect(youngIds).not.toContain('care_worker');
+    for (const id of ['cleaner', 'care_worker', 'cook', 'warehouse_worker', 'construction_worker', 'postal_worker']) {
+      expect(adultIds.has(id), `${id} should be within reach for an adult with no qualifications`).toBe(true);
+    }
   });
 
   it('lists vacancies with qualification, route, experience, skills, record check, pay and odds', () => {

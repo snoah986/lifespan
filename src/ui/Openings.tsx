@@ -42,7 +42,7 @@ function Requirements({ reqs: all }: { reqs: Req[] }) {
   );
 }
 
-function Opening({ title, sub, odds, reqs, button, reason, onApply, status }: { title: string; sub?: string; odds: number; reqs: Req[]; button: string; reason?: string; onApply?: () => void; status?: { text: string; tone: 'good' | 'bad' | 'neutral' } }) {
+function Opening({ title, sub, location, commute, odds, reqs, button, reason, onApply, status }: { title: string; sub?: string; location?: string; commute?: string; odds: number; reqs: Req[]; button: string; reason?: string; onApply?: () => void; status?: { text: string; tone: 'good' | 'bad' | 'neutral' } }) {
   return (
     <li className={`opening${odds === 0 && !status ? ' opening-closed' : ''}`}>
       <div className="opening-head">
@@ -56,6 +56,8 @@ function Opening({ title, sub, odds, reqs, button, reason, onApply, status }: { 
           <Pill label="Chances" value={odds > 0 ? oddsWord(odds) : 'Closed'} tone={oddsTone(odds)} />
         )}
       </div>
+      {location && <p className="opening-location"><strong>Workplace:</strong> {location}</p>}
+      {commute && <p className="opening-commute"><strong>From home:</strong> {commute}</p>}
       <Requirements reqs={reqs} />
       {onApply && (
         <button data-nav type="button" className="opening-apply" disabled={Boolean(reason)} title={reason} onClick={onApply}>
@@ -97,6 +99,8 @@ export function JobMarket({ game, onChange }: { game: Game; onChange: () => void
             key={v.career.id}
             title={v.title}
             sub={`${formatMoney(v.pay, { date: s.day })} a week · ${v.career.advert}`}
+            location={`${v.workplace} · about ${v.distanceKm.toFixed(1)} km away`}
+            commute={v.commuteOptions.filter((o) => !o.reason).map((o) => `${o.label} ${o.minutes} min${o.fare.units > 0n ? ` · ${formatMoney(o.fare, { date: s.day })} each way` : ''}`).join(' · ')}
             odds={v.odds}
             reqs={v.requirements}
             button="Apply"

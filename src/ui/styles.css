@@ -1694,6 +1694,19 @@ details.group:not([open]) > summary {
   overflow-wrap: anywhere;
 }
 
+.opening-location,
+.opening-commute {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.opening-location strong,
+.opening-commute strong {
+  color: var(--text);
+}
+
 .req-list {
   list-style: none;
   margin: 0;
