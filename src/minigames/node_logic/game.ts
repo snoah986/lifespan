@@ -12,6 +12,7 @@ import type {
   MinigamePointer,
   MinigameSessionCallbacks,
 } from '../types';
+import type { BotWarning } from '../kit/bot';
 import { resolveNodeSkin, type NodeSkin } from './skins';
 import {
   BOARD_SOLVED_PAUSE_MS,
@@ -24,6 +25,7 @@ import {
   computeScore,
   createNodeConfig,
   createNodeState,
+  cursorNeighbour,
   metricsFrom,
   moveCursor,
   summarize,
@@ -187,6 +189,10 @@ export class NodeLogicGame implements MinigameHandle {
   private destroyed = false;
   private flash: Flash | null = null;
   private shake = 0;
+  private warnings: BotWarning[] = [];
+  private warningKey = '';
+  private warningAtMs = -1000;
+  private warningSerial = 0;
   private size = { width: 0, height: 0 };
 
   constructor(host: HTMLElement, input: MinigameInput, callbacks: MinigameSessionCallbacks) {
@@ -244,9 +250,9 @@ export class NodeLogicGame implements MinigameHandle {
   }
 
   /** Live read-only view for the shared debug harness. */
-  debugSnapshot(): { score: number; metrics: Record<string, number> } {
+  debugSnapshot(): { score: number; metrics: Record<string, number>; warnings: readonly BotWarning[] } {
     const summary = summarize(this.state);
-    return { score: computeScore(summary), metrics: metricsFrom(summary) };
+    return { score: computeScore(summary), metrics: metricsFrom(summary), warnings: this.warnings };
   }
 
   destroy(): void {
@@ -290,7 +296,10 @@ export class NodeLogicGame implements MinigameHandle {
         this.activate(this.state.cursor);
         break;
       case 'alt':
-        if (clearBoard(this.state)) this.setFlash('Board cleared', this.skin.palette.warn);
+        this.testSelectedLink();
+        break;
+      case 'back':
+        if (clearBoard(this.state)) this.setFlash('BOARD CLEAR', this.skin.palette.warn);
         break;
       default:
         break;
@@ -330,6 +339,7 @@ export class NodeLogicGame implements MinigameHandle {
 
     if (!this.paused && !this.state.finished) {
       advanceNode(this.state, dt, this.callbacks.rng);
+      this.updateWarnings();
       this.callbacks.onProgress?.(clamp(this.state.elapsedMs / (this.state.config.sessionSeconds * 1000), 0, 1));
       if (this.state.finished) this.finish();
     }
@@ -348,17 +358,88 @@ export class NodeLogicGame implements MinigameHandle {
     const outcome = toggleLink(this.state, linkId);
     const p = this.skin.palette;
     if (outcome.kind === 'on' && outcome.solved) {
-      this.setFlash(`BOARD ${this.state.board.index} DONE`, p.good);
+      this.setFlash('LIGHTS ON', p.good);
     } else if (outcome.kind === 'on') {
-      this.setFlash(outcome.message, p.accentSoft);
+      this.setFlash('WIRE ON', p.accentSoft);
     } else if (outcome.kind === 'off') {
-      this.setFlash(outcome.message, p.dim);
+      this.setFlash('WIRE OFF', p.dim);
     } else if (outcome.kind === 'overload') {
-      this.setFlash(outcome.message, p.bad);
+      this.setFlash('TRIP', p.bad);
       this.shake = 160;
     } else if (outcome.kind === 'loop') {
-      this.setFlash(outcome.message, p.warn);
+      this.setFlash('LOOP', p.warn);
     }
+  }
+
+  /** Probe a switch without changing the circuit or counting it as a failed attempt. */
+  private testSelectedLink(): void {
+    const link = this.state.board.links[this.state.cursor];
+    if (!link) return;
+    const p = this.skin.palette;
+    if (this.state.on[link.id]) {
+      const amps = this.analysis.current[link.id] ?? 0;
+      this.setFlash(this.analysis.powered[link.id] ? `LIVE ${amps}A` : 'NO FEED', p.warn);
+      return;
+    }
+    const probe: NodeState = {
+      ...this.state,
+      on: this.state.on.slice(),
+      stats: { ...this.state.stats, boardTimes: this.state.stats.boardTimes.slice() },
+    };
+    const result = toggleLink(probe, link.id);
+    if (result.kind === 'on') this.setFlash('SAFE', p.good);
+    else if (result.kind === 'overload') this.setFlash(`TRIP ${result.current}/${result.rating}A`, p.bad);
+    else if (result.kind === 'loop') this.setFlash('LOOP', p.warn);
+  }
+
+  /** First unpowered wire from the known safe route; the glow is also the visual test hint. */
+  private safeTarget(): number | null {
+    if (this.state.solvedAtMs !== null || this.state.finished) return null;
+    return this.state.board.solution.find((id) => !this.state.on[id]) ?? null;
+  }
+
+  private directionTo(linkId: number): MinigameAction | null {
+    if (this.state.cursor === linkId) return 'confirm';
+    const directions: CursorDirection[] = ['up', 'down', 'left', 'right'];
+    const queue: Array<{ id: number; first: CursorDirection | null }> = [{ id: this.state.cursor, first: null }];
+    const seen = new Set<number>([this.state.cursor]);
+    for (let head = 0; head < queue.length; head += 1) {
+      const current = queue[head];
+      if (!current) continue;
+      for (const direction of directions) {
+        const next = cursorNeighbour(this.state.board, current.id, direction);
+        if (next === current.id || seen.has(next)) continue;
+        const first = current.first ?? direction;
+        if (next === linkId) return first;
+        seen.add(next);
+        queue.push({ id: next, first });
+      }
+    }
+    return null;
+  }
+
+  private updateWarnings(): void {
+    const target = this.safeTarget();
+    if (target === null) {
+      this.warningKey = '';
+      return;
+    }
+    const action = this.directionTo(target);
+    if (!action) return;
+    const key = `${this.state.board.index}:${target}:${this.state.cursor}:${action}`;
+    if (this.warningKey === key && this.state.elapsedMs - this.warningAtMs < 700) return;
+    this.warningKey = key;
+    this.warningAtMs = this.state.elapsedMs;
+    const alternatives: MinigameAction[] = action === 'confirm'
+      ? ['left', 'right', 'alt']
+      : ['up', 'down', 'left', 'right', 'confirm'].filter((candidate) => candidate !== action) as MinigameAction[];
+    this.warnings.push({
+      id: `fuse-${++this.warningSerial}`,
+      atMs: this.state.elapsedMs,
+      action,
+      alternatives,
+    });
+    if (this.warnings.length > 80) this.warnings.splice(0, this.warnings.length - 80);
   }
 
   private setFlash(text: string, color: string): void {
@@ -452,12 +533,7 @@ export class NodeLogicGame implements MinigameHandle {
     });
 
     const baseB = baseA + fonts.body + 6 * ui;
-    this.text(ctx, NODE_INSTRUCTION, header.x, baseB, {
-      font: `700 ${fonts.body}px Arial, sans-serif`,
-      color: p.text,
-      maxWidth: header.w * 0.68,
-    });
-    this.text(ctx, `BOARD ${board.index} · ${this.state.fedLoads}/${board.loads.length} FED`, header.x + header.w, baseB, {
+    this.text(ctx, `LIGHTS ${this.state.fedLoads}/${board.loads.length}`, header.x + header.w, baseB, {
       font: `700 ${fonts.small}px Arial, sans-serif`,
       color: p.accent,
       align: 'right',
@@ -473,14 +549,8 @@ export class NodeLogicGame implements MinigameHandle {
         maxWidth: header.w * 0.7,
       });
       ctx.restore();
-    } else {
-      const onCount = this.state.on.filter(Boolean).length;
-      this.text(ctx, `WIRES ON ${onCount} · OVERLOADS ${this.state.stats.overloads}`, header.x, baseC, {
-        font: `700 ${fonts.small}px Arial, sans-serif`,
-        color: p.dim,
-      });
     }
-    this.text(ctx, `${Math.ceil(remaining)}s left`, header.x + header.w, baseC, {
+    this.text(ctx, `${Math.ceil(remaining)}s`, header.x + header.w, baseC, {
       font: `700 ${fonts.small}px "Courier New", monospace`,
       color: remaining <= 10 ? p.bad : p.dim,
       align: 'right',
@@ -525,6 +595,7 @@ export class NodeLogicGame implements MinigameHandle {
       const link = board.links[id];
       if (link) this.drawWire(ctx, link, id === this.state.cursor, id === hovered);
     }
+    this.drawTestTrace(ctx);
 
     // Junctions, loads and the mains feed.
     const loadAt = new Map<number, { demand: number; nameIndex: number }>();
@@ -563,14 +634,15 @@ export class NodeLogicGame implements MinigameHandle {
     const isOn = this.state.on[link.id] === true;
     const powered = this.analysis.powered[link.id] === true;
     const amps = this.analysis.current[link.id] ?? 0;
+    const isSafeTarget = this.safeTarget() === link.id;
     const thick = clamp(3.5 + link.rating * 0.17, 4, 10) * ui;
 
     ctx.save();
     ctx.lineCap = 'round';
-    if (selected || hovered) {
-      ctx.globalAlpha = selected ? 0.4 : 0.2;
-      ctx.strokeStyle = p.accentSoft;
-      ctx.lineWidth = thick + 12 * ui;
+    if (selected || hovered || isSafeTarget) {
+      ctx.globalAlpha = isSafeTarget ? 0.25 : selected ? 0.4 : 0.2;
+      ctx.strokeStyle = isSafeTarget ? p.good : p.accentSoft;
+      ctx.lineWidth = thick + (isSafeTarget ? 17 : 12) * ui;
       ctx.beginPath();
       ctx.moveTo(x1, y1);
       ctx.lineTo(x2, y2);
@@ -597,28 +669,64 @@ export class NodeLogicGame implements MinigameHandle {
     ctx.setLineDash([]);
     ctx.globalAlpha = 1;
 
-    const label = isOn ? (powered ? `${amps}/${link.rating} A` : 'no feed') : `${link.rating} A`;
-    const font = `700 ${fonts.small}px Arial, sans-serif`;
-    ctx.font = font;
-    const textW = ctx.measureText(label).width || label.length * fonts.small * 0.58;
-    const midX = (x1 + x2) / 2;
-    const midY = (y1 + y2) / 2;
-    const padX = 4 * ui;
-    const pillW = textW + padX * 2;
-    const pillH = fonts.small * 1.28;
-    roundRectPath(ctx, midX - pillW / 2, midY - pillH / 2, pillW, pillH, pillH * 0.28);
-    ctx.fillStyle = p.panel;
-    ctx.fill();
-    if (selected) {
-      ctx.strokeStyle = p.accent;
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
+    if (selected || hovered || isSafeTarget) {
+      const label = isOn ? (powered ? `${amps}/${link.rating}` : 'OFF') : `${link.rating}`;
+      const font = `700 ${fonts.small}px Arial, sans-serif`;
+      ctx.font = font;
+      const textW = ctx.measureText(label).width || label.length * fonts.small * 0.58;
+      const midX = (x1 + x2) / 2;
+      const midY = (y1 + y2) / 2;
+      const padX = 4 * ui;
+      const pillW = textW + padX * 2;
+      const pillH = fonts.small * 1.28;
+      roundRectPath(ctx, midX - pillW / 2, midY - pillH / 2, pillW, pillH, pillH * 0.28);
+      ctx.fillStyle = p.panel;
+      ctx.fill();
+      if (selected || isSafeTarget) {
+        ctx.strokeStyle = isSafeTarget ? p.good : p.accent;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      }
+      this.text(ctx, label, midX, midY + fonts.small * 0.34, {
+        font,
+        color: isOn && powered ? p.text : p.dim,
+        align: 'center',
+      });
     }
-    this.text(ctx, label, midX, midY + fonts.small * 0.34, {
-      font,
-      color: isOn && powered ? p.text : p.dim,
-      align: 'center',
-    });
+    ctx.restore();
+  }
+
+  /** The tester's trace crawls along the dark wiring before a hand reaches for the switch. */
+  private drawTestTrace(ctx: CanvasRenderingContext2D): void {
+    const links = this.state.board.links;
+    if (links.length === 0) return;
+    const { nodeX, nodeY, ui } = this.layout;
+    const count = Math.min(18, links.length);
+    const phase = this.state.elapsedMs * 0.00046;
+    ctx.save();
+    for (let i = 0; i < count; i += 1) {
+      const linkIndex = Math.floor((i * links.length) / count);
+      const link = links[linkIndex];
+      if (!link) continue;
+      const progress = (phase + i / count) % 1;
+      const x1 = nodeX[link.a] ?? 0;
+      const y1 = nodeY[link.a] ?? 0;
+      const x2 = nodeX[link.b] ?? 0;
+      const y2 = nodeY[link.b] ?? 0;
+      const x = x1 + (x2 - x1) * progress;
+      const y = y1 + (y2 - y1) * progress;
+      const live = this.analysis.powered[link.id] === true;
+      const radius = clamp(4 * ui, 2.5, 10);
+      ctx.globalAlpha = 0.8;
+      ctx.fillStyle = live ? this.skin.palette.accent : this.skin.palette.accentSoft;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.3;
+      ctx.beginPath();
+      ctx.arc(x, y, radius * 1.9, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
 
@@ -672,7 +780,14 @@ export class NodeLogicGame implements MinigameHandle {
       align: 'center',
       maxWidth: w - 10 * ui,
     });
-    this.text(ctx, `${demand} A · ${fed ? 'FED' : 'OFF'}`, cx, cy + h * 0.3, {
+    const lampPulse = fed ? 0.6 + 0.4 * Math.sin(this.state.elapsedMs * 0.008 + nameIndex) : 0.18 + 0.1 * Math.sin(this.state.elapsedMs * 0.004 + nameIndex);
+    ctx.globalAlpha = lampPulse;
+    ctx.fillStyle = fed ? p.good : p.warn;
+    ctx.beginPath();
+    ctx.arc(cx + w * 0.38, cy - h * 0.15, Math.max(3 * ui, h * 0.08), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    this.text(ctx, `${demand}A`, cx, cy + h * 0.3, {
       font: `700 ${fonts.tiny}px "Courier New", monospace`,
       color: fed ? p.good : p.dim,
       align: 'center',
@@ -684,7 +799,6 @@ export class NodeLogicGame implements MinigameHandle {
   private drawPanel(ctx: CanvasRenderingContext2D): void {
     const p = this.skin.palette;
     const { panelRect: panel, fonts, ui } = this.layout;
-    const board = this.state.board;
 
     ctx.save();
     roundRectPath(ctx, panel.x, panel.y, panel.w, panel.h, 12 * ui);
@@ -699,95 +813,54 @@ export class NodeLogicGame implements MinigameHandle {
     const x = panel.x + pad;
     const right = panel.x + panel.w - pad;
     const innerW = panel.w - pad * 2;
-
-    let y = panel.y + pad + fonts.small;
-    this.text(ctx, 'LOADS', x, y, { font: `800 ${fonts.small}px Arial, sans-serif`, color: p.dim });
-
-    const rowH = fonts.small * 1.75;
-    const dotR = Math.max(4, fonts.small * 0.26);
-    y += fonts.small * 0.45;
-    board.loads.forEach((load, index) => {
-      const fed = this.analysis.fedNode[load.node] === true;
-      const cy = y + rowH * 0.5;
-      const name = this.skin.loadNames[load.nameIndex % this.skin.loadNames.length] ?? `Load ${index + 1}`;
-      ctx.beginPath();
-      ctx.arc(x + dotR, cy, dotR, 0, Math.PI * 2);
-      ctx.fillStyle = fed ? p.good : p.line;
-      ctx.fill();
-      this.text(ctx, name, x + dotR * 2 + 8 * ui, cy + fonts.small * 0.34, {
-        font: `700 ${fonts.small}px Arial, sans-serif`,
-        color: fed ? p.text : p.dim,
-        maxWidth: innerW - 130 * ui,
-      });
-      this.text(ctx, `${load.demand} A · ${fed ? 'FED' : 'OFF'}`, right, cy + fonts.small * 0.34, {
-        font: `700 ${fonts.small}px "Courier New", monospace`,
-        color: fed ? p.good : p.dim,
-        align: 'right',
-      });
-      y += rowH;
-    });
-
-    y += fonts.small * 0.25;
+    const progress = this.state.board.loads.length > 0
+      ? this.state.fedLoads / this.state.board.loads.length
+      : 0;
+    const centerX = panel.x + panel.w / 2;
+    const centerY = panel.y + panel.h * 0.32;
+    const radius = clamp(Math.min(panel.w, panel.h) * 0.24, 38, 150);
     ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(right, y);
-    ctx.strokeStyle = p.line;
-    ctx.lineWidth = 1.5;
+    ctx.arc(centerX, centerY, radius, -Math.PI / 2, Math.PI * 1.5);
+    ctx.strokeStyle = p.cardAlt;
+    ctx.lineWidth = Math.max(8 * ui, fonts.body * 0.55);
     ctx.stroke();
-
-    y += fonts.small * 1.1;
-    this.text(ctx, 'MAINS DRAW', x, y, { font: `800 ${fonts.small}px Arial, sans-serif`, color: p.dim });
-    y += fonts.small * 1.05;
-    this.text(ctx, `${this.state.fedDemand} A drawn of ${board.totalDemand} A`, x, y, {
-      font: `700 ${fonts.small}px Arial, sans-serif`,
+    if (progress > 0) {
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+      ctx.strokeStyle = p.good;
+      ctx.lineWidth = Math.max(8 * ui, fonts.body * 0.55);
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+    this.text(ctx, `${this.state.fedLoads}/${this.state.board.loads.length}`, centerX, centerY + fonts.heading * 0.35, {
+      font: `800 ${fonts.heading}px "Arial Black", Arial, sans-serif`,
       color: p.text,
-      maxWidth: innerW,
+      align: 'center',
     });
-    y += fonts.small * 0.6;
-    const barH = Math.max(8 * ui, fonts.small * 0.5);
-    roundRectPath(ctx, x, y, innerW, barH, barH / 2);
+
+    const meterY = panel.y + panel.h * 0.66;
+    const barH = Math.max(10 * ui, fonts.small * 0.65);
+    roundRectPath(ctx, x, meterY, innerW, barH, barH / 2);
     ctx.fillStyle = p.cardAlt;
     ctx.fill();
-    const ratio = board.totalDemand > 0 ? clamp01(this.state.fedDemand / board.totalDemand) : 0;
-    if (ratio > 0) {
-      roundRectPath(ctx, x, y, Math.max(barH, innerW * ratio), barH, barH / 2);
+    const demandRatio = this.state.board.totalDemand > 0
+      ? clamp01(this.state.fedDemand / this.state.board.totalDemand)
+      : 0;
+    if (demandRatio > 0) {
+      roundRectPath(ctx, x, meterY, Math.max(barH, innerW * demandRatio), barH, barH / 2);
       ctx.fillStyle = p.accent;
       ctx.fill();
     }
-    y += barH + fonts.small * 1.2;
-
-    this.text(ctx, 'SELECTED WIRE', x, y, { font: `800 ${fonts.small}px Arial, sans-serif`, color: p.dim });
-    y += fonts.small * 1.05;
-    const link = board.links[this.state.cursor];
+    const link = this.state.board.links[this.state.cursor];
     if (link) {
-      const isOn = this.state.on[this.state.cursor] === true;
-      const powered = this.analysis.powered[this.state.cursor] === true;
-      const amps = this.analysis.current[this.state.cursor] ?? 0;
-      const line1 = isOn ? (powered ? `ON — carrying ${amps} A` : 'ON — no feed') : `OFF — rated ${link.rating} A`;
-      this.text(ctx, line1, x, y, {
-        font: `700 ${fonts.small}px Arial, sans-serif`,
-        color: p.text,
-        maxWidth: innerW,
-      });
-      y += fonts.small * 1.05;
-      this.text(ctx, `${link.rating} A wire`, x, y, {
-        font: `${fonts.tiny}px "Courier New", monospace`,
-        color: p.dim,
-        maxWidth: innerW,
-      });
-    }
-
-    const legendTop = panel.y + panel.h - pad - fonts.tiny * 2.4;
-    if (legendTop > y + fonts.small * 0.8) {
-      this.text(ctx, 'Wire label: amps carried / amps rated.', x, legendTop + fonts.tiny, {
-        font: `${fonts.tiny}px Arial, sans-serif`,
-        color: p.dim,
-        maxWidth: innerW,
-      });
-      this.text(ctx, 'Loads show the amps they draw.', x, legendTop + fonts.tiny * 2.1, {
-        font: `${fonts.tiny}px Arial, sans-serif`,
-        color: p.dim,
-        maxWidth: innerW,
+      const current = this.analysis.current[link.id] ?? 0;
+      const readout = this.state.on[link.id] && this.analysis.powered[link.id]
+        ? `${current}/${link.rating}A`
+        : `${link.rating}A`;
+      this.text(ctx, readout, right, panel.y + panel.h - pad, {
+        font: `800 ${fonts.body}px "Courier New", monospace`,
+        color: this.safeTarget() === link.id ? p.good : p.text,
+        align: 'right',
       });
     }
   }
@@ -802,7 +875,7 @@ export class NodeLogicGame implements MinigameHandle {
     ctx.restore();
     this.text(
       ctx,
-      'Arrows select a wire · Enter switches it on or off · X clears the board · P pauses',
+      'ARROWS PICK · ALT TEST · ENTER SWITCH · BACK CLEAR · P PAUSE',
       hint.x + 14 * ui,
       hint.y + hint.h / 2 + fonts.small * 0.35,
       { font: `700 ${fonts.small}px Arial, sans-serif`, color: p.text, maxWidth: hint.w - 28 * ui },
