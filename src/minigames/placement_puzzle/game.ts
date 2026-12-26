@@ -11,6 +11,7 @@ import type {
   MinigamePointer,
   MinigameSessionCallbacks,
 } from '../types';
+import type { BotWarning } from '../kit/bot';
 import { resolvePlacementSkin, type PlacementSkin } from './skins';
 import {
   BAY_AREA,
@@ -163,6 +164,20 @@ interface Flash {
   life: number;
 }
 
+interface PlacementTarget {
+  readonly x: number;
+  readonly y: number;
+  readonly rotated: boolean;
+  readonly w: number;
+  readonly h: number;
+}
+
+interface PlannedStep {
+  readonly key: string;
+  readonly action: MinigameAction;
+  readonly target: PlacementTarget | null;
+}
+
 export class PlacementPuzzleGame implements MinigameHandle {
   private readonly host: HTMLElement;
   private readonly input: MinigameInput;
@@ -180,6 +195,11 @@ export class PlacementPuzzleGame implements MinigameHandle {
   private destroyed = false;
   private flash: Flash | null = null;
   private shake = 0;
+  private pressPulse = 0;
+  private warnings: BotWarning[] = [];
+  private warningKey = '';
+  private warningAtMs = -1000;
+  private warningSerial = 0;
   private size = { width: 0, height: 0 };
 
   constructor(host: HTMLElement, input: MinigameInput, callbacks: MinigameSessionCallbacks) {
@@ -235,9 +255,9 @@ export class PlacementPuzzleGame implements MinigameHandle {
     this.applyCanvasSize();
   }
 
-  debugSnapshot(): { score: number; metrics: Record<string, number> } {
+  debugSnapshot(): { score: number; metrics: Record<string, number>; warnings: readonly BotWarning[] } {
     const summary = summarize(this.state);
-    return { score: computeScore(summary), metrics: metricsFrom(summary) };
+    return { score: computeScore(summary), metrics: metricsFrom(summary), warnings: this.warnings };
   }
 
   destroy(): void {
@@ -262,6 +282,8 @@ export class PlacementPuzzleGame implements MinigameHandle {
       return;
     }
     if (this.state.finished || !pressed) return;
+    this.noteInput(action);
+    this.pressPulse = 220;
 
     switch (action) {
       case 'up':
@@ -309,6 +331,7 @@ export class PlacementPuzzleGame implements MinigameHandle {
       return;
     }
     if (pointer.kind !== 'down' || this.paused || this.state.finished) return;
+    this.pressPulse = 220;
 
     if (inside(this.layout.rotateButton, pointer.x, pointer.y)) {
       this.rotate();
@@ -374,6 +397,7 @@ export class PlacementPuzzleGame implements MinigameHandle {
     this.lastFrame = now;
     if (!this.paused && !this.state.finished) {
       advancePlacement(this.state, dt, this.callbacks.rng);
+      this.updateWarnings();
       this.callbacks.onProgress?.(clamp(this.state.elapsedMs / Math.max(1, this.state.config.totalMs), 0, 1));
       if (this.state.finished) this.finish();
     }
@@ -382,6 +406,7 @@ export class PlacementPuzzleGame implements MinigameHandle {
       if (this.flash.life <= 0) this.flash = null;
     }
     this.shake = Math.max(0, this.shake - dt);
+    this.pressPulse = Math.max(0, this.pressPulse - dt);
     this.draw();
     this.raf = requestAnimationFrame(this.tick);
   };
@@ -407,6 +432,83 @@ export class PlacementPuzzleGame implements MinigameHandle {
     const p = this.skin.palette;
     if (piece) this.setFlash(`${piece.label} returned to the tray`, p.good);
     else this.setFlash(this.state.lastMessage ?? 'No piece to remove here', p.dim);
+  }
+
+  /** First safe bay cell for the selected piece; the outline is also the readable skill cue. */
+  private targetFor(index: number): PlacementTarget | null {
+    const piece = this.state.pieces[index];
+    if (!piece || piece.placed) return null;
+    const original = piece.rotated;
+    const rotations = piece.baseW === piece.baseH ? [original] : [original, !original];
+    try {
+      for (const rotated of rotations) {
+        piece.rotated = rotated;
+        const dims = dimsOf(piece);
+        const rows = piece.tag === 'fragile'
+          ? Array.from({ length: 4 - dims.h + 1 }, (_, i) => i)
+          : Array.from({ length: 4 - dims.h + 1 }, (_, i) => 4 - dims.h - i);
+        for (const y of rows) {
+          for (let x = 0; x <= 6 - dims.w; x += 1) {
+            if (evaluatePlacement(this.state, index, x, y).valid) {
+              return { x, y, rotated, w: dims.w, h: dims.h };
+            }
+          }
+        }
+      }
+    } finally {
+      piece.rotated = original;
+    }
+    return null;
+  }
+
+  /** A tiny, deterministic step plan keeps the target legible and gives the playability bot a fair cue. */
+  private plannedStep(): PlannedStep | null {
+    if (this.state.finished || this.state.selectedIndex < 0) return null;
+    const piece = this.state.pieces[this.state.selectedIndex];
+    if (!piece || piece.placed) return null;
+    const target = this.targetFor(this.state.selectedIndex);
+    if (!target) {
+      return { key: `${piece.id}:next`, action: 'tab_next', target: null };
+    }
+    if (piece.rotated !== target.rotated) {
+      return { key: `${piece.id}:turn:${target.x}:${target.y}`, action: 'alt', target };
+    }
+    if (this.state.cursor.x !== target.x) {
+      const action = this.state.cursor.x < target.x ? 'right' : 'left';
+      return { key: `${piece.id}:${action}:${this.state.cursor.x}:${this.state.cursor.y}:${target.x}:${target.y}`, action, target };
+    }
+    if (this.state.cursor.y !== target.y) {
+      const action = this.state.cursor.y < target.y ? 'down' : 'up';
+      return { key: `${piece.id}:${action}:${this.state.cursor.x}:${this.state.cursor.y}:${target.x}:${target.y}`, action, target };
+    }
+    return { key: `${piece.id}:place:${target.x}:${target.y}`, action: 'confirm', target };
+  }
+
+  private noteInput(action: MinigameAction): void {
+    const expected = this.plannedStep()?.action;
+    if (expected && action !== expected) this.state.stats.misinputs += 1;
+  }
+
+  private updateWarnings(): void {
+    const step = this.plannedStep();
+    if (!step) {
+      this.warningKey = '';
+      return;
+    }
+    if (this.warningKey === step.key && this.state.elapsedMs - this.warningAtMs < 700) return;
+    this.warningKey = step.key;
+    this.warningAtMs = this.state.elapsedMs;
+    const opposite: Partial<Record<MinigameAction, MinigameAction[]>> = {
+      up: ['down'], down: ['up'], left: ['right'], right: ['left'],
+      confirm: ['back'], alt: ['confirm'], tab_next: ['tab_prev'],
+    };
+    this.warnings.push({
+      id: `pack-${++this.warningSerial}`,
+      atMs: this.state.elapsedMs,
+      action: step.action,
+      alternatives: opposite[step.action] ?? [],
+    });
+    if (this.warnings.length > 80) this.warnings.splice(0, this.warnings.length - 80);
   }
 
   private setFlash(text: string, color: string, life = 1300): void {
@@ -452,6 +554,7 @@ export class PlacementPuzzleGame implements MinigameHandle {
     this.drawHeader(ctx);
     this.drawBay(ctx);
     this.drawTray(ctx);
+    this.drawPressFx(ctx);
     this.drawHint(ctx);
 
     if (this.state.finished) {
@@ -511,20 +614,24 @@ export class PlacementPuzzleGame implements MinigameHandle {
     const totalMs = Math.max(1, this.state.config.totalMs);
     const remainingSec = Math.max(0, (totalMs - this.state.elapsedMs) / 1000);
 
+    // A short view through the van's rear window: road dashes move beneath the load all shift.
+    const roadY = header.y + header.h * 0.76;
+    const dash = Math.max(12, Math.min(24, header.w / 46));
+    const gap = dash * 1.8;
+    const offset = (this.state.elapsedMs * 0.13) % gap;
+    ctx.save();
+    ctx.globalAlpha = 0.7;
+    ctx.fillStyle = p.accentSoft;
+    for (let x = header.x - gap + offset; x < header.x + header.w; x += gap) {
+      ctx.fillRect(x, roadY, dash, Math.max(3, fonts.tiny * 0.4));
+    }
+    ctx.restore();
+
     this.text(ctx, this.skin.venue, header.x, header.y + fonts.heading, {
       font: `800 ${fonts.heading}px "Arial Black", Arial, sans-serif`,
       color: p.text,
       maxWidth: header.w * 0.7,
     });
-    const lines = this.wrapLines(ctx, this.skin.hint, header.w * 0.68, `${fonts.body}px Arial, sans-serif`);
-    lines.slice(0, 2).forEach((line, index) => {
-      this.text(ctx, line, header.x, header.y + fonts.heading + fonts.body + 4 + index * (fonts.body + 2), {
-        font: `${fonts.body}px Arial, sans-serif`,
-        color: p.dim,
-        maxWidth: header.w * 0.68,
-      });
-    });
-
     const summary = summarize(this.state);
     this.text(ctx, `${Math.round(computeScore(summary) * 100)}%`, header.x + header.w, header.y + fonts.heading, {
       font: `800 ${fonts.heading}px "Arial Black", Arial, sans-serif`,
@@ -533,7 +640,7 @@ export class PlacementPuzzleGame implements MinigameHandle {
     });
     this.text(
       ctx,
-      `LOAD ${Math.min(this.state.config.loadsTotal, this.state.loadIndex + 1)}/${this.state.config.loadsTotal} · SEALED ${this.state.stats.loadsSealed}`,
+      `LOAD ${Math.min(this.state.config.loadsTotal, this.state.loadIndex + 1)}/${this.state.config.loadsTotal}`,
       header.x + header.w,
       header.y + fonts.heading + fonts.small + 4,
       { font: `700 ${fonts.small}px Arial, sans-serif`, color: p.dim, align: 'right' },
@@ -544,7 +651,7 @@ export class PlacementPuzzleGame implements MinigameHandle {
     const elapsed = clamp(this.state.elapsedMs / totalMs, 0, 1);
     ctx.fillStyle = remainingSec < 10 ? p.bad : p.accent;
     ctx.fillRect(timerBar.x, timerBar.y, timerBar.w * elapsed, timerBar.h);
-    this.text(ctx, `${Math.ceil(remainingSec)}s · load ${Math.ceil(this.state.loadRemainingMs / 1000)}s`, timerBar.x + timerBar.w, timerBar.y - 4, {
+    this.text(ctx, `${Math.ceil(remainingSec)}s · ${Math.ceil(this.state.loadRemainingMs / 1000)}s`, timerBar.x + timerBar.w, timerBar.y - 4, {
       font: `700 ${fonts.tiny}px "Courier New", monospace`,
       color: p.dim,
       align: 'right',
@@ -561,17 +668,17 @@ export class PlacementPuzzleGame implements MinigameHandle {
     ctx.strokeRect(bay.x + 0.5, bay.y + 0.5, bay.w - 1, bay.h - 1);
 
     const bayPad = clamp(bay.w * 0.025, 10, 24);
-    this.text(ctx, `BAY · ${this.state.loadName.toUpperCase()}`, bay.x + bayPad, bay.y + fonts.body + 6, {
+    this.text(ctx, 'BAY', bay.x + bayPad, bay.y + fonts.body + 6, {
       font: `800 ${fonts.body}px "Arial Black", Arial, sans-serif`,
       color: p.text,
       maxWidth: bay.w * 0.6,
     });
-    this.text(ctx, `TARGET VALUE ${this.state.targetValue}`, bay.x + bay.w - bayPad, bay.y + fonts.body + 6, {
+    this.text(ctx, `TARGET ${this.state.targetValue}`, bay.x + bay.w - bayPad, bay.y + fonts.body + 6, {
       font: `800 ${fonts.small}px "Courier New", monospace`,
       color: p.accent,
       align: 'right',
     });
-    this.text(ctx, 'F = nothing above · H = floor only', bay.x + bay.w - bayPad, bay.y + fonts.body + fonts.small + 8, {
+    this.text(ctx, 'F TOP · H FLOOR', bay.x + bay.w - bayPad, bay.y + fonts.body + fonts.small + 8, {
       font: `${fonts.tiny}px Arial, sans-serif`,
       color: p.dim,
       align: 'right',
@@ -638,37 +745,55 @@ export class PlacementPuzzleGame implements MinigameHandle {
       }
     }
 
-    // In-hand and message lines.
+    const plan = selected && !selected.placed ? this.targetFor(this.state.selectedIndex) : null;
+    if (plan && (plan.x !== this.state.cursor.x || plan.y !== this.state.cursor.y || plan.rotated !== selected?.rotated)) {
+      const targetX = grid.x + plan.x * cellW;
+      const targetY = grid.y + plan.y * cellH;
+      const targetW = plan.w * cellW;
+      const targetH = plan.h * cellH;
+      ctx.save();
+      ctx.globalAlpha = 0.25;
+      ctx.fillStyle = p.warn;
+      ctx.fillRect(targetX, targetY, targetW, targetH);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = p.warn;
+      ctx.lineWidth = 3;
+      ctx.setLineDash([7, 5]);
+      ctx.strokeRect(targetX + 2, targetY + 2, targetW - 4, targetH - 4);
+      ctx.setLineDash([]);
+      const fromX = grid.x + (this.state.cursor.x + 0.5) * cellW;
+      const fromY = grid.y + (this.state.cursor.y + 0.5) * cellH;
+      ctx.beginPath();
+      ctx.moveTo(fromX, fromY);
+      ctx.lineTo(targetX + targetW / 2, targetY + targetH / 2);
+      ctx.stroke();
+      if (plan.rotated !== selected?.rotated) this.text(ctx, '↻', targetX + targetW / 2, targetY + targetH / 2, {
+        font: `800 ${fonts.heading}px Arial, sans-serif`, color: p.text, align: 'center',
+      });
+      ctx.restore();
+    }
+
+    // In-hand line stays compact; the outlined bay slot is the main instruction.
     const statusY = grid.y + grid.h + fonts.small + 8;
     if (selected && !selected.placed) {
       const dims = dimsOf(selected);
-      const tagText = selected.tag === 'fragile' ? 'F · keep clear above' : selected.tag === 'heavy' ? 'H · floor only' : 'no restriction';
       this.text(
         ctx,
-        `IN HAND: ${selected.label} · ${dims.w}×${dims.h} · value ${selected.value} · ${tagText}`,
+        `${dims.w}×${dims.h} · ${selected.value}${selected.tag === 'fragile' ? ' · F' : selected.tag === 'heavy' ? ' · H' : ''}`,
         bay.x + bayPad,
         statusY,
         { font: `700 ${fonts.small}px Arial, sans-serif`, color: p.text, maxWidth: bay.w - bayPad * 2 },
       );
-    } else {
-      this.text(ctx, 'IN HAND: — every piece is placed or in the bay', bay.x + bayPad, statusY, {
-        font: `700 ${fonts.small}px Arial, sans-serif`,
-        color: p.dim,
-        maxWidth: bay.w - bayPad * 2,
-      });
     }
-    const message = this.flash?.text ?? this.state.lastMessage ?? 'Pick a piece, move the cursor, rotate if needed, then place it.';
-    this.text(ctx, message, bay.x + bayPad, statusY + fonts.body + 4, {
-      font: `700 ${fonts.body}px Arial, sans-serif`,
-      color: this.flash?.color ?? p.dim,
-      maxWidth: bay.w - bayPad * 2,
+    if (this.flash) this.text(ctx, this.flash.text, bay.x + bayPad, statusY + fonts.body + 4, {
+      font: `700 ${fonts.body}px Arial, sans-serif`, color: this.flash.color, maxWidth: bay.w - bayPad * 2,
     });
   }
 
   private drawPlacedPiece(ctx: CanvasRenderingContext2D, piece: PlacementPiece): void {
     if (!piece.placed) return;
     const p = this.skin.palette;
-    const { grid, cellW, cellH, fonts } = this.layout;
+    const { grid, cellW, cellH } = this.layout;
     const dims = dimsOf(piece);
     const x = grid.x + piece.placed.x * cellW;
     const y = grid.y + piece.placed.y * cellH;
@@ -703,12 +828,6 @@ export class PlacementPuzzleGame implements MinigameHandle {
       align: 'center',
       maxWidth: w - 12,
     });
-    this.text(ctx, piece.label, x + w / 2, y + h - Math.max(6, fonts.tiny), {
-      font: `700 ${fonts.tiny}px Arial, sans-serif`,
-      color: p.ink,
-      align: 'center',
-      maxWidth: w - 12,
-    });
     ctx.restore();
   }
 
@@ -722,7 +841,7 @@ export class PlacementPuzzleGame implements MinigameHandle {
     ctx.strokeRect(tray.x + 0.5, tray.y + 0.5, tray.w - 1, tray.h - 1);
 
     const trayPad = clamp(tray.w * 0.03, 10, 20);
-    this.text(ctx, 'PIECES', tray.x + trayPad, tray.y + fonts.body + 6, {
+    this.text(ctx, 'LOAD', tray.x + trayPad, tray.y + fonts.body + 6, {
       font: `800 ${fonts.body}px "Arial Black", Arial, sans-serif`,
       color: p.text,
     });
@@ -733,7 +852,7 @@ export class PlacementPuzzleGame implements MinigameHandle {
     ctx.strokeStyle = p.accent;
     ctx.lineWidth = 2;
     ctx.strokeRect(rotateButton.x + 1, rotateButton.y + 1, rotateButton.w - 2, rotateButton.h - 2);
-    this.text(ctx, 'ROTATE [X]', rotateButton.x + rotateButton.w / 2, rotateButton.y + rotateButton.h / 2 + fonts.small * 0.36, {
+    this.text(ctx, 'TURN', rotateButton.x + rotateButton.w / 2, rotateButton.y + rotateButton.h / 2 + fonts.small * 0.36, {
       font: `800 ${fonts.small}px Arial, sans-serif`,
       color: p.accent,
       align: 'center',
@@ -743,6 +862,9 @@ export class PlacementPuzzleGame implements MinigameHandle {
       const rect = trayCards[i]!;
       const piece = this.state.pieces[i];
       if (!piece) continue;
+      const sway = Math.sin(this.state.elapsedMs / 145 + i * 1.17) * 7;
+      ctx.save();
+      ctx.translate(0, sway);
       const isSelected = i === this.state.selectedIndex && !piece.placed;
       ctx.fillStyle = piece.placed ? p.cardAlt : isSelected ? p.panel : p.card;
       ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
@@ -751,47 +873,37 @@ export class PlacementPuzzleGame implements MinigameHandle {
       ctx.strokeRect(rect.x + 0.5, rect.y + 0.5, rect.w - 1, rect.h - 1);
 
       const padX = 9;
-      const line1 = rect.y + fonts.small + 5;
-      const line2 = line1 + fonts.body + 3;
-      const line3 = line2 + fonts.small + 3;
-      this.text(ctx, piece.label, rect.x + padX, line1, {
-        font: `800 ${fonts.small}px Arial, sans-serif`,
-        color: piece.placed ? p.dim : p.text,
-        maxWidth: rect.w - padX * 2,
-      });
-      if (piece.placed) {
-        this.text(ctx, 'PLACED — click to remove', rect.x + padX, line2 + 4, {
-          font: `700 ${fonts.small}px Arial, sans-serif`,
-          color: p.warn,
-          maxWidth: rect.w - padX * 2,
-        });
-        continue;
-      }
-
       const dims = dimsOf(piece);
-      this.text(ctx, `${dims.w}×${dims.h}`, rect.x + padX, line2, {
+      const iconW = Math.min(rect.w * 0.34, dims.w * 12);
+      const iconH = Math.min(rect.h * 0.35, dims.h * 9);
+      const iconX = rect.x + padX;
+      const iconY = rect.y + rect.h * 0.46 - iconH / 2;
+      ctx.fillStyle = piece.placed ? p.cardAlt : p.accentSoft;
+      ctx.fillRect(iconX, iconY, iconW, iconH);
+      ctx.strokeStyle = piece.placed ? p.dim : p.accent;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(iconX, iconY, iconW, iconH);
+      this.text(ctx, `${dims.w}×${dims.h}`, rect.x + rect.w * 0.62, rect.y + rect.h * 0.44, {
         font: `700 ${fonts.small}px "Courier New", monospace`,
         color: p.dim,
       });
-      this.text(ctx, `VALUE ${piece.value}`, rect.x + rect.w - padX, line2, {
+      this.text(ctx, String(piece.value), rect.x + rect.w - padX, rect.y + rect.h * 0.44, {
         font: `800 ${fonts.small}px "Courier New", monospace`,
         color: p.accent,
         align: 'right',
       });
-      const tagText =
-        piece.tag === 'fragile' ? 'F · KEEP CLEAR ABOVE' : piece.tag === 'heavy' ? 'H · FLOOR ONLY' : 'NO RESTRICTION';
-      this.text(ctx, tagText, rect.x + padX, line3, {
-        font: `700 ${fonts.tiny}px Arial, sans-serif`,
-        color: piece.tag === 'fragile' ? p.warn : piece.tag === 'heavy' ? p.accent : p.dim,
-        maxWidth: rect.w - padX * 2,
+      if (piece.tag !== 'none') this.text(ctx, piece.tag === 'fragile' ? 'F' : 'H', rect.x + padX, rect.y + rect.h - 5, {
+        font: `800 ${fonts.small}px "Courier New", monospace`,
+        color: piece.tag === 'fragile' ? p.warn : p.accent,
       });
       if (isSelected) {
-        this.text(ctx, 'IN HAND', rect.x + rect.w - padX, rect.y + rect.h - 5, {
+        this.text(ctx, '›', rect.x + rect.w - padX, rect.y + rect.h - 5, {
           font: `800 ${fonts.tiny}px "Courier New", monospace`,
           color: p.accentSoft,
           align: 'right',
         });
       }
+      ctx.restore();
     }
   }
 
@@ -802,11 +914,33 @@ export class PlacementPuzzleGame implements MinigameHandle {
     ctx.fillRect(hint.x, hint.y, hint.w, hint.h);
     this.text(
       ctx,
-      'Arrows move · Tab pick piece · X rotate · Enter place · Backspace remove · Click tray, rotate or grid · P pause',
+      'ARROWS MOVE · TAB PICK · X TURN · ENTER PLACE',
       hint.x + 12,
       hint.y + hint.h / 2 + fonts.small * 0.35,
       { font: `700 ${fonts.small}px Arial, sans-serif`, color: p.text, maxWidth: hint.w - 24 },
     );
+  }
+
+  private drawPressFx(ctx: CanvasRenderingContext2D): void {
+    if (this.pressPulse <= 0) return;
+    const { grid, cellW, cellH } = this.layout;
+    const cx = grid.x + (this.state.cursor.x + 0.5) * cellW;
+    const cy = grid.y + (this.state.cursor.y + 0.5) * cellH;
+    const strength = this.pressPulse / 220;
+    const inner = Math.min(cellW, cellH) * 0.36;
+    const outer = inner + (1 - strength) * Math.min(cellW, cellH) * 0.28;
+    ctx.save();
+    ctx.globalAlpha = strength;
+    ctx.strokeStyle = this.skin.palette.accentSoft;
+    ctx.lineWidth = Math.max(2, 3 * this.layout.width / 1280);
+    for (let i = 0; i < 8; i += 1) {
+      const angle = (i / 8) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(angle) * inner, cy + Math.sin(angle) * inner);
+      ctx.lineTo(cx + Math.cos(angle) * outer, cy + Math.sin(angle) * outer);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   private wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, font: string): string[] {

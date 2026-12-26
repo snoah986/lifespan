@@ -88,6 +88,8 @@ export interface PlacementStats {
   targetSum: number;
   piecesPlaced: number;
   rejects: number;
+  /** Inputs that moved away from the visible safe plan, including failed turns/removals. */
+  misinputs: number;
   removed: number;
   packedArea: number;
   bestLoadValue: number;
@@ -244,6 +246,7 @@ export function createPlacementState(
       targetSum: 0,
       piecesPlaced: 0,
       rejects: 0,
+      misinputs: 0,
       removed: 0,
       packedArea: 0,
       bestLoadValue: 0,
@@ -507,7 +510,7 @@ export function fillRate(summary: PlacementSummary): number {
 }
 
 export function precisionRate(summary: PlacementSummary): number {
-  const total = summary.stats.piecesPlaced + summary.stats.rejects;
+  const total = summary.stats.piecesPlaced + summary.stats.rejects + summary.stats.misinputs;
   return total > 0 ? clamp01(summary.stats.piecesPlaced / total) : 0;
 }
 
@@ -516,12 +519,14 @@ export function targetRate(summary: PlacementSummary): number {
 }
 
 export function computeScore(summary: PlacementSummary): number {
-  return clamp01(
+  const precision = precisionRate(summary);
+  const workScore =
     0.6 * valueRate(summary) +
       0.15 * fillRate(summary) +
-      0.15 * precisionRate(summary) +
-      0.1 * targetRate(summary),
-  );
+      0.15 * precision +
+      0.1 * targetRate(summary);
+  // A good load still matters most, but chaotic inputs should lose more than tidy, deliberate work.
+  return clamp01(workScore * (0.55 + 0.45 * precision));
 }
 
 export function masteryGainFor(score: number): number {
@@ -542,6 +547,7 @@ export function metricsFrom(summary: PlacementSummary): Record<string, number> {
     targetRate: round3(targetRate(summary)),
     piecesPlaced: stats.piecesPlaced,
     rejects: stats.rejects,
+    misinputs: stats.misinputs,
     removed: stats.removed,
     packedArea: stats.packedArea,
     bestLoadValue: round3(stats.bestLoadValue),
