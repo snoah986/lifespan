@@ -10,10 +10,12 @@ go back to London, family planning, army life and the countries, in that order.
 |---|---|---|
 | Monthly work, yearly review, promotion, dismissal, retirement | `src/systems/career.ts` | Works, runs by itself |
 | Boss and workmates as real, named people | `career.ts` (`workBoss`, `peopleAtWork`) | They have a relationship score and nothing else. No roles |
-| Hard shifts: a crisis at most once a quarter | `src/systems/workStories.ts`, `content/events/` | Works. Build on it |
+| Hard shifts: a crisis at most once a quarter | `src/systems/workStories.ts`, `content/events/hard_shifts.yaml` | Works. Six each for nurse, clerk, journalist, analyst, programmer and coach. Build on it |
 | Four buttons shared by every job | `CAREER_MOVES` in `src/systems/careerOverview.ts` | This is the generic menu the owner dislikes. Replace it |
 | Adverts, pay, qualifications, criminal records at interview | `src/systems/jobMarket.ts`, `src/data/pay.ts` | Works |
-| Notice, references, gaps between jobs, unions | | Missing |
+| Joining a union, strikes, finding out what the firm hides, getting back at a boss | `src/systems/ordinary/work.ts` | Works. Extend it |
+| Suing over being sacked, injury at work | `src/systems/ordinary/claims.ts` | Works |
+| Notice, references, gaps between jobs | | Missing |
 
 **Crime**
 | Piece | Where | How deep |
@@ -25,6 +27,7 @@ go back to London, family planning, army life and the countries, in that order.
 | Music as a way out | `src/paths/musicExit.ts` | Works |
 | Incidents, evidence, charges, court cases | `src/contracts/incidents.ts`, `src/systems/investigation.ts` | Works, one shared flow |
 | Old cases that come back years later | `src/systems/echoes/` | Works |
+| Being the victim of a burglary, mugging or con | `src/systems/ordinary/victim.ts` | Works |
 | Youth justice, prison, records at work | `youthJustice.ts`, `paths.ts`, `jobMarket.ts` | Works |
 | Lasting harm from an injury (lungs, stoma) and its care | | Missing. `Injury` in `state.ts` is short term only |
 | A "caught lacking" minigame | | Missing |
@@ -39,7 +42,7 @@ Branch `codex/work-life`, then `codex/street-life`, each from the newest `origin
 
 **Yours**
 - New folder `src/systems/workLife/`, and new packs `content/events/work_*.yaml`.
-- `careerOverview.ts`, `workStories.ts`, and the work parts of `career.ts` and `jobMarket.ts`.
+- `careerOverview.ts`, `workStories.ts`, `ordinary/work.ts`, and the work parts of `career.ts` and `jobMarket.ts`.
 - `src/ui/CareerPage.tsx`. (This replaces the line in `CODEX_DEPTH.md` that said to leave it alone.) Keep the two blocks at
   the top that send politicians and lawyers to their own pages.
 - For crime: `src/paths/postcodeFeuds.ts`, `knife.ts`, `streetLife.ts`, `src/world/streetState.ts`, and new files beside them.
@@ -70,8 +73,8 @@ the evidence kinds: a camera is a `recording`, a message is a `document`. If you
    Push this and stop for review.
 2. Notice, references, being sacked, and gaps. A reference comes from the boss you really had. A gap is asked about once.
 3. The other ordinary jobs, eight or more situations each. No sentence shared between two jobs.
-4. Unions and strikes: a vote, a picket line, lost pay, and what your workmates think of you afterwards. Use the real dates
-   and rules for each country, with sources.
+4. Unions and strikes exist already. Add what is thin: crossing or holding the line changes each named workmate, a union
+   contact who asks something of you, and the real rules for each country and year, with sources.
 
 **Crime, `codex/street-life`**
 1. **The smallest complete slice: caught lacking in London.** Where you are and who you know decide the risk. Then the
