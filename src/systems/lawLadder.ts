@@ -74,8 +74,7 @@ export function nextSteps(step: LawStep): LawStep[] {
 /** Whether a killing costs the killer their life if the trial is lost: the law of the day, or one the player brought in. */
 export function gallows(s: Pick<GameState, 'country' | 'day' | 'statutes'>): boolean {
   if (statuteOf(s, 'death_penalty') !== 'as_is') return true;
-  // The year each country stopped, and nothing for one that had stopped before play begins or hardly used it. Britain
-  // hanged nobody for murder after the Act of 8 November 1965.
+  // Britain hanged nobody for murder after the Act of 8 November 1965. New York is not modelled yet: it needs a source.
   return yearOfDay(s.day) < byCountry(s.country, { UK: 1965, US: 0, DE: 0 });
 }
 
