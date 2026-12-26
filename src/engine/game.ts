@@ -11,6 +11,8 @@ import { RULER_CARD, resolveRuler, rulerMonthly } from '../systems/rulerEvents';
 import { ECHO_CARD, echoesMonthly, resolveEcho } from '../systems/echoes/coldCases';
 import { threaded } from '../systems/echoes/thread';
 import { ORDINARY_CARD, ordinaryMonthly, resolveOrdinary } from '../systems/ordinary';
+import type { MenuEntry, Step } from '../systems/interact/types';
+import { DEED_CARD, deedBlocker, doDeed, othersAct, resolveDeedCard } from '../systems/interact/deeds';
 import { cityMonthly } from '../systems/city';
 import { LEAVE_ACTION, canDrop, dropCommitment, setJobIntensity, weekTick, weekView, type Commitment, type WeekView } from '../systems/week';
 import { abandonCampaign, resignOffice } from '../paths/politics';
@@ -523,6 +525,33 @@ export class Game {
     return done;
   }
 
+  /** Everything on the school and career menus that can also be asked for in words (systems/interact). */
+  menuEntries(): MenuEntry[] {
+    return [
+      ...this.schoolActions().filter((a) => !a.options?.length).map((a) => ({ id: `school:${a.id}`, label: a.label, hint: a.hint, source: 'school' as const, ...(a.available ? {} : { reason: a.reason ?? 'Not now.' }) })),
+      ...this.pathActions().filter((a) => a.available || a.group === undefined).map((a) => ({ id: `path:${a.id}`, label: a.label, hint: a.hint, source: 'path' as const, ...(a.available ? {} : { reason: a.reason ?? 'Not now.' }) })),
+    ];
+  }
+
+  /** Do one step of a plan, or put it in the diary. The same rules as every menu. */
+  act(step: Step): { ok: boolean; text: string } {
+    if (this.state.ended || this.blocked) return { ok: false, text: 'Answer the card first.' };
+    if (step.deed === 'menu') {
+      const [source, ...rest] = (step.what ?? '').split(':');
+      const id = rest.join(':');
+      const entry = this.menuEntries().find((e) => e.id === step.what);
+      if (!entry || entry.reason) return { ok: false, text: entry?.reason ?? 'That is not on offer now.' };
+      const text = source === 'school' ? this.takeSchoolAction(id) : this.takePathAction(id) ? this.state.log.at(-1)?.text : undefined;
+      return { ok: text !== undefined, text: text ?? 'That is not on offer now.' };
+    }
+    const why = deedBlocker(this.sim, step);
+    // Something for later is checked on the day; only what can never work is refused now.
+    if (why && !step.days) return { ok: false, text: why };
+    const done = doDeed(this.sim, step);
+    if (done.queued) return { ok: true, text: 'It is in the diary.' };
+    return { ok: done.outcome?.ok ?? false, text: done.outcome?.text ?? '' };
+  }
+
   pathActions(): PathActionView[] {
     return listPathActions(this.sim);
   }
@@ -888,6 +917,7 @@ export class Game {
       this.push(...tickFines(sim));
       this.push(...ordinaryMonthly(sim));
       this.push(...cityMonthly(sim));
+      this.push(...othersAct(sim));
       this.push(...echoesMonthly(sim));
       this.push(...rulerMonthly(sim));
       if (!inPrison(sim)) this.push(...tickDailyPulse(sim, monthIndex(from) + m + 1));
@@ -1200,6 +1230,11 @@ export class Game {
 
   private resolveSystemChoice(card: Card, choiceId: string): string {
     const sim = this.sim;
+    if (card.eventId.startsWith(DEED_CARD)) {
+      const r = resolveDeedCard(sim, card, choiceId);
+      if (r.cards) this.push(...r.cards);
+      return r.text;
+    }
     if (card.eventId.startsWith('future_')) return resolveFuture(sim, card, choiceId) ?? '';
     if (card.eventId.startsWith('worldecho_')) return resolveWorldEcho(sim, card, choiceId) ?? '';
     if (card.eventId.startsWith('health_condition_')) return resolveHealthConditionChoice(sim, card, choiceId) ?? '';

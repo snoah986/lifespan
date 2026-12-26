@@ -958,6 +958,8 @@ export interface GameState {
   headlines?: Headline[];
   /** What the world remembers from every life lived in it, and the future being worked out (world/record.ts, world/future.ts). */
   universe?: UniverseState;
+  /** Money borrowed from people you know (systems/interact). */
+  debtsOwed?: { npcId: string; units: string; currency: Money['currency']; due: Day; settled?: boolean }[];
   /** Set once the snitch-risk save migration has run (older saves lack it). */
   snitchRiskMigrated?: boolean;
   /** Downstream world reactions to broken anchors, and the war room (worldView.ts reads them). */

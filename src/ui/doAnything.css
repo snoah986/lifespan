@@ -1,0 +1,25 @@
+.do-it { display: grid; gap: .8rem; margin: 0 0 1.6rem; padding: 1.1rem 1.2rem; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.do-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem 1rem; }
+.do-head h2 { margin: 0; font-size: 1.15rem; }
+.do-it form { display: flex; gap: .6rem; }
+.do-it form > input { flex: 1; min-width: 0; font: inherit; font-size: 1.05rem; padding: .7rem .9rem; border-radius: 10px; border: 1px solid color-mix(in srgb, currentColor 28%, transparent); background: color-mix(in srgb, currentColor 6%, transparent); color: inherit; }
+.do-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .5rem; }
+.do-list button { text-align: start; display: grid; gap: .2rem; align-content: start; padding: .65rem .8rem; }
+.do-list button span { font-size: .84rem; opacity: .78; font-weight: 400; }
+.do-list button[aria-pressed='true'] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.do-build { display: flex; flex-wrap: wrap; gap: .8rem; align-items: end; padding-top: .8rem; border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.do-build label { display: grid; gap: .25rem; font-size: .85rem; }
+.do-build select, .do-money { font: inherit; font-size: 1rem; padding: .5rem .6rem; border-radius: 8px; border: 1px solid color-mix(in srgb, currentColor 28%, transparent); background: var(--panel, #181b26); color: inherit; max-width: 16rem; }
+.do-build option { color: #111; background: #fff; }
+.do-money input { width: 7rem; border: 0; background: none; color: inherit; font: inherit; padding: 0 0 0 .3rem; }
+.do-go { flex-basis: 100%; display: grid; gap: .5rem; justify-items: start; }
+.do-plan { display: grid; gap: .7rem; justify-items: start; padding-top: .7rem; border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.do-plan ol { margin: 0; padding-inline-start: 1.3rem; display: grid; gap: .4rem; }
+.do-risk { display: block; margin: .15rem 0 0; font-size: .9rem; color: var(--warn, #e5b567); }
+.do-why { margin: 0; font-size: .9rem; opacity: .85; }
+.do-ask { display: grid; gap: .5rem; }
+.do-ask p { margin: 0; font-weight: 600; }
+.do-options { display: flex; flex-wrap: wrap; gap: .4rem; }
+.do-said { display: grid; gap: .5rem; padding-inline-start: .9rem; border-inline-start: 3px solid var(--accent); }
+.do-said p { margin: 0; max-width: 64ch; }
+.do-said .no { opacity: .8; }

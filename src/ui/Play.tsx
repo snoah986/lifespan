@@ -167,6 +167,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
 
   // Pop-ups: what has arrived since last time, held back while a card is being answered (frame/noticeModel.ts).
   const [notices, setNotices] = useState<Notice[]>([]);
+  const told = useRef(false);
   const [feedFocus, setFeedFocus] = useState<{ id: string }>();
   const seen = useRef<Set<string>>(undefined);
   const shownCards = useRef(new Set<string>());
@@ -175,8 +176,10 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
     const first = !seen.current;
     const known = (seen.current ??= new Set<string>());
     const arrived = newNotices(buildFeed(s, first ? Infinity : 60), needsAnswer(game.sim), known, shownCards.current);
-    if (!first && arrived.length) setNotices((old) => [...old, ...arrived].slice(-12));
+    // What the player has just done was answered where they did it.
+    if (!first && arrived.length && !told.current) setNotices((old) => [...old, ...arrived].slice(-12));
   }, [game, s, s.day, s.log.length, s.inbox.length, card?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { told.current = false; });
   const dismissNotices = (ids: readonly string[]) => setNotices((old) => old.filter((n) => !ids.includes(n.id)));
   const followNotice = (n: Notice) => {
     dismissNotices([n.id]);
@@ -409,6 +412,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
                   game={game}
                   onPage={changePage}
                   onChange={refresh}
+                  onTold={() => { told.current = true; refresh(); }}
                   pages={pages}
                   focus={feedFocus}
                   note={note}
