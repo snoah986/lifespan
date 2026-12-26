@@ -162,7 +162,8 @@ export function applyServiceDecision(sim: Sim, id: string) {
 
 /** Resolve on demand so this module does not pull the actions/events/lawmaking cycle into startup. */
 export async function resolveServiceDecision(sim: Sim, id: string) {
-  const { resolveAction } = await import('../../engine/actions');
+  const { registerActionHandler, resolveAction } = await import('../../engine/actions');
+  registerActionHandler('life', 'army_unit_decision', (live, request) => applyServiceDecision(live, String(request.inputs.id ?? '')));
   return resolveAction(sim, { system: 'life', kind: 'army_unit_decision', actor: { type: 'player' }, origin: 'player_choice', inputs: { id }, stream: 'world' });
 }
 

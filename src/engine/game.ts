@@ -44,7 +44,7 @@ import { holderOn } from '../world/offices';
 import { mediaHooksBetween } from '../world/historicalRuntime';
 import { actionPath, listPathActions, resolvePathChoice, runPathAction, tickPaths, yearlyPaths, type PathActionView, type PathPerformance } from '../paths/paths';
 import { tickPolitics } from '../paths/politics';
-import { registerActionHandler, runDueActions } from './actions';
+import { runDueActions } from './actions';
 import { tickMacro } from '../world/cycles';
 import { royalTick } from '../systems/royalty';
 import { courtMonthly, foundCourt } from '../systems/court';
@@ -96,7 +96,6 @@ import { retireCard } from '../systems/footballAfter';
 import { footballDo, openMoment, resolveFootballCard, type FootballActionId, type MomentSession } from '../systems/footballActions';
 import { recordMoment } from '../systems/footballMoments';
 import { tickManager } from '../systems/footballManager';
-import { applyServiceDecision } from '../systems/army/commandBoard';
 import { migrateFootball } from '../systems/footballMigration';
 import { footballPage, footballView, type FootballPageView, type FootballView } from '../systems/footballView';
 import { availableSports, sportAction, sportCareerView, startSport, tickSport, type SportCareerAction, type SportId } from '../systems/sportCareer';
@@ -137,9 +136,6 @@ const JOB_SEARCH_EVERY_DAYS = 91;
 const KARMA_CHECKS_PER_YEAR = 0.6;
 const BEREAVEMENT_RELATIONS = new Set(['mother', 'father', 'sibling', 'child']);
 
-// Register after all engine dependencies have initialised; the command board stays out of
-// uniform.ts's module cycle while its choices still use the shared action flow.
-registerActionHandler('life', 'army_unit_decision', (sim, request) => applyServiceDecision(sim, String(request.inputs.id ?? '')));
 
 function monthIndex(d: Day): number {
   const { year, month } = ymdFromDay(d);
