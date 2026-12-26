@@ -11,7 +11,7 @@
  */
 import type { Day } from '../engine/calendar';
 import type { Money } from '../engine/money';
-import type { City } from './historyTypes';
+import type { City, CityCode } from './historyTypes';
 
 export interface StreetPerson {
   id: string;
@@ -164,7 +164,7 @@ export interface StreetState {
   rideouts?: RideoutRecord[];
 }
 
-export const districtKey = (city: City, district: string): string => `${city}:${district}`;
+export const districtKey = (city: CityCode, district: string): string => `${city}:${district}`;
 
 export function newStreetState(city: City, year: number, month: number): StreetState {
   return {

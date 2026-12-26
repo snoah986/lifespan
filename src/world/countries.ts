@@ -13,10 +13,11 @@ import type { HubId } from '../engine/state';
 import { LONDON_NEIGHBOURHOODS, type SocialClass } from '../data/london';
 import { NEW_YORK_NEIGHBOURHOODS } from '../data/locations';
 import { BERLIN_NEIGHBOURHOODS, BERLIN_NEIGHBOURHOODS_FROM } from '../data/berlin';
-import type { City, Country, JusticePack, Law } from './historyTypes';
+import type { City, CityCode, Country, CountryCode, JusticePack, Law } from './historyTypes';
 
 /** The language variant used for `{{uk:…|us:…}}` text, dates, names and institution wording. */
 export type Region = 'uk' | 'us' | 'de';
+export type CountryVariant = Region | 'fr' | 'jp' | 'cn' | 'ca' | 'au' | 'it' | 'es' | 'br' | 'in' | 'ng';
 
 type LawJurisdiction = Law['jurisdiction'];
 type JusticeJurisdiction = JusticePack['systems'][number]['jurisdiction'];
@@ -25,6 +26,8 @@ export interface CountryProfile {
   readonly code: Country;
   readonly name: string;
   readonly region: Region;
+  /** Local rules and vocabulary pack identity. Kept separate from the legacy UK/US/DE shared-copy variants. */
+  readonly variant: CountryVariant;
   readonly currency: Currency;
   /** BCP 47 locale for number and currency formatting. */
   readonly locale: string;
@@ -62,11 +65,14 @@ export interface CityProfile {
   readonly playable: boolean;
 }
 
+const EMPTY_NEIGHBOURHOODS: Readonly<Record<SocialClass, readonly string[]>> = { working: [], middle: [], upper: [] };
+
 export const COUNTRY_PROFILES: Readonly<Record<Country, CountryProfile>> = {
   UK: {
     code: 'UK',
     name: 'United Kingdom',
     region: 'uk',
+    variant: 'uk',
     currency: 'GBP',
     locale: 'en-GB',
     homeCity: 'london',
@@ -82,6 +88,7 @@ export const COUNTRY_PROFILES: Readonly<Record<Country, CountryProfile>> = {
     code: 'US',
     name: 'United States',
     region: 'us',
+    variant: 'us',
     currency: 'USD',
     locale: 'en-US',
     homeCity: 'new_york',
@@ -94,6 +101,7 @@ export const COUNTRY_PROFILES: Readonly<Record<Country, CountryProfile>> = {
     code: 'DE',
     name: 'Germany',
     region: 'de',
+    variant: 'de',
     currency: 'DEM',
     // English narration with German institutions (owner decision, Dec 2026); British English for {{uk:|us:}} text.
     locale: 'en-GB',
@@ -113,6 +121,9 @@ export const CITY_PROFILES: Readonly<Record<City, CityProfile>> = {
 
 export const countryProfile = (country: Country): CountryProfile => COUNTRY_PROFILES[country];
 export const cityProfile = (city: City): CityProfile => CITY_PROFILES[city];
+export const PLAYABLE_COUNTRIES: readonly Country[] = ['UK', 'US', 'DE'];
+export const isPlayableCountryCode = (country: CountryCode): country is Country => Object.hasOwn(COUNTRY_PROFILES, country);
+export const isPlayableCityCode = (city: CityCode): city is City => Object.hasOwn(CITY_PROFILES, city);
 
 export const countryOfCity = (city: City): Country => CITY_PROFILES[city].country;
 export const cityName = (city: City): string => CITY_PROFILES[city].name;
@@ -122,12 +133,23 @@ export const homeHubOf = (country: Country): HubId => CITY_PROFILES[homeCityOf(c
 export const PLAYABLE_CITIES: readonly City[] = (Object.values(CITY_PROFILES) as CityProfile[]).filter((c) => c.playable).map((c) => c.id);
 /** Text variant for `{{uk:…|us:…}}` wording: German lives are narrated in British English. */
 export const textVariantOf = (region: Region): 'uk' | 'us' => (region === 'us' ? 'us' : 'uk');
-export const currencyOfCountry = (country: Country): Currency => COUNTRY_PROFILES[country].currency;
+const CURRENCY_BY_COUNTRY: Readonly<Record<CountryCode, Currency>> = {
+  UK: 'GBP', US: 'USD', DE: 'DEM', FR: 'FRF', JP: 'JPY', CN: 'CNY', CA: 'CAD', AU: 'AUD',
+  IT: 'ITL', ES: 'ESP', BR: 'BRL', IN: 'INR', NG: 'NGN',
+};
+export const currencyOfCountry = (country: CountryCode): Currency => CURRENCY_BY_COUNTRY[country];
 /** The country whose money a currency is (first in registry order). */
-export const countryOfCurrency = (currency: Currency): Country =>
-  (Object.values(COUNTRY_PROFILES).find((c) => c.currency === currency) ?? COUNTRY_PROFILES.UK).code;
+export const countryOfCurrency = (currency: Currency): Country => {
+  const profile = Object.values(COUNTRY_PROFILES).find((c) => c.currency === currency);
+  if (!profile) throw new Error(`No playable country profile is loaded for ${currency}`);
+  return profile.code;
+};
 export const currencyOfCity = (city: City): Currency => currencyOfCountry(countryOfCity(city));
-export const regionOfCountry = (country: Country): Region => COUNTRY_PROFILES[country].region;
+export const regionOfCountry = (country: Country): Region => {
+  const profile = COUNTRY_PROFILES[country];
+  if (!CITY_PROFILES[profile.homeCity].playable) throw new Error(`Country ${country} is not ready for play`);
+  return profile.region;
+};
 export const regionOfCity = (city: City): Region => regionOfCountry(countryOfCity(city));
 export const localeOfRegion = (region: Region): string => (Object.values(COUNTRY_PROFILES).find((c) => c.region === region) ?? COUNTRY_PROFILES.UK).locale;
 /** The city's neighbourhoods by class; with a year, only those open that year (East Berlin only from 1990). */
@@ -137,7 +159,7 @@ export function neighbourhoodsOf(city: City, year?: number): Readonly<Record<Soc
   const open = (name: string) => (neighbourhoodsFrom[name] ?? 0) <= year;
   return { working: neighbourhoods.working.filter(open), middle: neighbourhoods.middle.filter(open), upper: neighbourhoods.upper.filter(open) };
 }
-export const lawAppliesIn = (country: Country, law: { country: Country; jurisdiction: LawJurisdiction }): boolean =>
+export const lawAppliesIn = (country: Country, law: { country: CountryCode; jurisdiction: LawJurisdiction }): boolean =>
   law.country === country && COUNTRY_PROFILES[country].lawJurisdictions.includes(law.jurisdiction);
 export const justiceJurisdictionOf = (country: Country): JusticeJurisdiction => COUNTRY_PROFILES[country].justiceJurisdiction;
 
@@ -156,8 +178,17 @@ export const isNationalLeaderOffice = (office: string): boolean => Object.values
  * Pick wording or data by language variant. Every call site lists one value per region, so adding a region to
  * `Region` makes the compiler point at each place that still needs that country's wording.
  */
-export const byRegion = <T>(region: Region, values: Readonly<Record<Region, T>>): T => values[region];
+export const byRegion = <T>(region: Region, values: Readonly<Partial<Record<Region, T>>>): T => {
+  if (!Object.hasOwn(values, region)) throw new Error(`Missing local wording for region ${region}`);
+  return values[region] as T;
+};
 /** Pick wording or data by country (institutions, offices, laws). Same rule as `byRegion`. */
-export const byCountry = <T>(country: Country, values: Readonly<Record<Country, T>>): T => values[country];
+export const byCountry = <T>(country: Country, values: Readonly<Partial<Record<Country, T>>>): T => {
+  if (!Object.hasOwn(values, country)) throw new Error(`Missing local data for country ${country}`);
+  return values[country] as T;
+};
 /** Pick a look or wording by city. Same rule as `byRegion`. */
-export const byCity = <T>(city: City, values: Readonly<Record<City, T>>): T => values[city];
+export const byCity = <T>(city: CityCode, values: Readonly<Partial<Record<CityCode, T>>>): T => {
+  if (!Object.hasOwn(values, city)) throw new Error(`Missing city data for ${city}`);
+  return values[city] as T;
+};
