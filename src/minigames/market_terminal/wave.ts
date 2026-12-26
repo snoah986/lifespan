@@ -298,7 +298,8 @@ export function stepMarketWave(state: MarketWaveState, input: InputState, dtMs: 
     state.cash += proceeds - fee;
     state.feesPaid += fee;
     state.realizedPnl += proceeds - state.entryCash * (state.doubled ? 2 : 1) - fee;
-    if (waveBefore && state.elapsedMs >= waveBefore.peakMs - 900 && state.elapsedMs <= waveBefore.peakMs + 700) {
+    // A good exit lands close to the crest; late exits give back the move.
+    if (waveBefore && state.elapsedMs >= waveBefore.peakMs - 80 && state.elapsedMs <= waveBefore.peakMs + 210) {
       state.topExits += 1;
     }
     if (state.crashesHit > state.topExits) {
@@ -353,7 +354,9 @@ export function marketWaveScore(state: MarketWaveState): number {
   const readScore = state.entries > 0 ? clamp01(state.topExits / state.entries) : 0;
   const dropScore = clamp01(1 - state.maxDrawdownPct / 22);
   const controlBonus = state.doubled ? 0.03 : 0;
-  return clamp01(0.55 * moneyScore + 0.25 * readScore + 0.2 * dropScore + controlBonus);
+  // A quiet observer or a line-switcher cannot earn the loss-avoidance points without taking a position.
+  const riskScore = state.entries > 0 ? dropScore : 0;
+  return clamp01(0.55 * moneyScore + 0.25 * readScore + 0.2 * riskScore + (state.entries > 0 ? controlBonus : 0));
 }
 
 export function buildMarketWaveResult(state: MarketWaveState, input: MinigameInput, durationMs: number, autoResolved: boolean): MinigameResult {

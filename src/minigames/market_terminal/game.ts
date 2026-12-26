@@ -186,6 +186,7 @@ export class MarketTerminalGame implements MinigameHandle {
       if (pressed) this.paused = !this.paused;
       return;
     }
+    if (pressed) this.flashLife = 220;
     if (pressed) this.inputState.press(action);
     else this.inputState.release(action);
   }
@@ -193,13 +194,14 @@ export class MarketTerminalGame implements MinigameHandle {
   handlePointer(pointer: MinigamePointer): void {
     if (this.destroyed) return;
     this.inputState.setPointer(pointer);
+    if (pointer.kind === 'down') this.flashLife = 220;
     if (pointer.kind === 'down' && this.layout.chart && pointer.x >= this.layout.chart.x && pointer.x <= this.layout.chart.x + this.layout.chart.w) {
       const line = Math.floor((pointer.y - this.layout.chart.y) / Math.max(1, this.layout.chart.h / this.state.lineCount));
       if (line >= 0 && line < this.state.lineCount) this.state.selectedLine = line;
     }
   }
 
-  debugSnapshot(): { score: number; metrics: Record<string, number>; status: string } {
+  debugSnapshot(): { score: number; metrics: Record<string, number>; status: string; warnings: ReturnType<typeof warningsMarketWave> } {
     const warnings = warningsMarketWave(this.state);
     return {
       score: marketWaveScore(this.state),
@@ -213,6 +215,7 @@ export class MarketTerminalGame implements MinigameHandle {
         warnings: warnings.length,
       },
       status: this.state.status,
+      warnings,
     };
   }
 
@@ -276,6 +279,7 @@ export class MarketTerminalGame implements MinigameHandle {
     ctx.fillRect(0, 0, w, h);
     this.drawHeader(ctx);
     this.drawLines(ctx);
+    this.drawPressFeedback(ctx);
     this.drawFooter(ctx);
     if (this.state.finished) {
       ctx.fillStyle = 'rgba(5,8,10,0.68)';
@@ -301,7 +305,6 @@ export class MarketTerminalGame implements MinigameHandle {
   private drawHeader(ctx: CanvasRenderingContext2D): void {
     const p = this.skin.palette;
     const { header, fonts } = this.layout;
-    const cols = marketHeaderColumns(header.w);
     ctx.fillStyle = p.panel;
     this.roundRect(ctx, header.x, header.y, header.w, header.h, 8);
     ctx.fill();
@@ -314,18 +317,13 @@ export class MarketTerminalGame implements MinigameHandle {
     ctx.fillText(`${this.skin.role.toUpperCase()} · ${this.state.mode.toUpperCase()}`, header.x + 10, header.y + fonts.heading + 10);
     const net = netWorthWave(this.state);
     const pnl = ((net - this.state.startCash) / Math.max(1, this.state.startCash)) * 100;
-    const x = header.x + cols.rightStart;
     const right = header.x + header.w - 10;
     ctx.fillStyle = p.dim;
     ctx.font = `700 ${fonts.tiny}px Arial, sans-serif`;
-    ctx.fillText('NET WORTH', x, header.y + fonts.small + 4);
     ctx.fillStyle = p.text;
     ctx.font = `800 ${fonts.small}px "Courier New", monospace`;
     ctx.textAlign = 'right';
     ctx.fillText(money(net), right, header.y + fonts.small + 4);
-    ctx.fillStyle = p.dim;
-    ctx.textAlign = 'left';
-    ctx.fillText('P&L', x, header.y + fonts.heading + 10);
     ctx.fillStyle = pnl >= 0 ? p.good : p.bad;
     ctx.textAlign = 'right';
     ctx.font = `800 ${fonts.heading}px "Courier New", monospace`;
@@ -365,9 +363,6 @@ export class MarketTerminalGame implements MinigameHandle {
         ctx.beginPath();
         ctx.arc(x, y, 6, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = p.text;
-        ctx.font = `700 ${fonts.small}px Arial, sans-serif`;
-        ctx.fillText(this.state.inMarket ? 'IN' : 'OUT', x + 9, y - 8);
       }
     }
     ctx.lineWidth = 1;
@@ -375,21 +370,71 @@ export class MarketTerminalGame implements MinigameHandle {
     if (wave) {
       ctx.fillStyle = p.dim;
       ctx.font = `700 ${fonts.small}px Arial, sans-serif`;
-      ctx.fillText(wave.shape.replace('_', ' ').toUpperCase(), chart.x + 10, chart.y + fonts.small + 6);
-      if (wave.traderQuiet) ctx.fillText('TRADER GONE QUIET', chart.x + 10, chart.y + fonts.small * 2 + 10);
-      if (wave.crowdLean > 0.35) ctx.fillText('CROWD LEANING IN', chart.x + 10, chart.y + fonts.small * 3 + 14);
+      const shapeLabel = wave.shape === 'swell' ? 'RISE' : wave.shape === 'spike_drop' ? 'SPIKE' : wave.shape === 'fakeout' ? 'TRAP' : 'DROP';
+      ctx.fillText(shapeLabel, chart.x + 10, chart.y + fonts.small + 6);
+      if (wave.traderQuiet || wave.crowdLean > 0.35) {
+        const signalX = chart.x + chart.w - 24;
+        const signalY = chart.y + 24;
+        ctx.fillStyle = wave.traderQuiet ? p.bad : p.good;
+        ctx.beginPath();
+        ctx.arc(signalX, signalY, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 0.28;
+        ctx.beginPath();
+        ctx.arc(signalX, signalY, 15 + 2 * Math.sin(now / 120), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
     }
     if (this.state.currentNews) {
       ctx.fillStyle = p.accentSoft;
       ctx.font = `700 ${fonts.body}px Arial, sans-serif`;
-      ctx.fillText(this.state.currentNews, chart.x + 10, chart.y + chart.h - 10);
+      ctx.fillText(this.compactNews(this.state.currentNews), chart.x + 10, chart.y + chart.h - 10);
     }
     // line selector
     ctx.fillStyle = p.dim;
     ctx.font = `700 ${fonts.tiny}px Arial, sans-serif`;
     for (let line = 0; line < this.state.lineCount; line++) {
-      ctx.fillText(`LINE ${line + 1}${line === this.state.selectedLine ? '  <' : ''}`, chart.x + chart.w - 72, chart.y + 12 + line * 13);
+      ctx.fillText(`${line + 1}${line === this.state.selectedLine ? ' ‹' : ''}`, chart.x + chart.w - 22, chart.y + 12 + line * 13);
     }
+  }
+
+  private drawPressFeedback(ctx: CanvasRenderingContext2D): void {
+    if (this.flashLife <= 0) return;
+    const { chart } = this.layout;
+    const wave = currentWave(this.state, this.state.selectedLine);
+    const price = selectedPrice(this.state);
+    const viewStart = Math.max(0, this.state.elapsedMs - 6000);
+    const viewEnd = this.state.elapsedMs + 2500;
+    const markerX = chart.x + ((this.state.elapsedMs - viewStart) / Math.max(1, viewEnd - viewStart)) * chart.w;
+    const markerY = chart.y + chart.h - ((price - 70) / 80) * chart.h;
+    const strength = this.flashLife / 220;
+    const inner = 10;
+    const outer = inner + (1 - strength) * 18;
+    ctx.save();
+    ctx.globalAlpha = strength;
+    ctx.strokeStyle = wave?.shape === 'cliff' ? this.skin.palette.bad : this.skin.palette.accentSoft;
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 8; i += 1) {
+      const angle = i * Math.PI / 4;
+      ctx.beginPath();
+      ctx.moveTo(markerX + Math.cos(angle) * inner, markerY + Math.sin(angle) * inner);
+      ctx.lineTo(markerX + Math.cos(angle) * outer, markerY + Math.sin(angle) * outer);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  private compactNews(headline: string): string {
+    const text = headline.toLowerCase();
+    if (text.includes('inflation') || text.includes('rates held')) return 'RATES HOLD';
+    if (text.includes('rate-cut') || text.includes('rate cut')) return 'CUT HOPES';
+    if (text.includes('hot cpi')) return 'CPI HOT';
+    if (text.includes('beats earnings')) return 'EARNINGS BEAT';
+    if (text.includes('misses')) return 'MARGIN MISS';
+    if (text.includes('upgrade')) return 'UPGRADE';
+    if (text.includes('short seller')) return 'SHORT NOTE';
+    return 'NEWS HIT';
   }
 
   private drawFooter(ctx: CanvasRenderingContext2D): void {
@@ -398,18 +443,18 @@ export class MarketTerminalGame implements MinigameHandle {
     ctx.fillStyle = p.panel;
     this.roundRect(ctx, footer.x, footer.y, footer.w, footer.h, 8);
     ctx.fill();
-    const status = this.state.status;
+    const status = this.state.inMarket ? (this.state.doubled ? 'DOUBLE' : 'RIDE') : 'OUT';
     ctx.fillStyle = this.state.lastOutcome === 'good' ? p.good : this.state.lastOutcome === 'bad' ? p.bad : p.text;
     ctx.font = `700 ${fonts.body}px Arial, sans-serif`;
     ctx.textAlign = 'left';
     ctx.fillText(status, footer.x + 12, footer.y + fonts.body + 6);
     ctx.fillStyle = p.dim;
     ctx.font = `600 ${fonts.small}px Arial, sans-serif`;
-    ctx.fillText('Hold confirm/mouse to ride · release to step off · alt double · up/down switch lines', footer.x + 12, footer.y + footer.h - 8);
+    ctx.fillText('HOLD BUY · RELEASE SELL · X DOUBLE · ↑/↓ ASSET', footer.x + 12, footer.y + footer.h - 8);
     ctx.textAlign = 'right';
     ctx.fillStyle = this.state.inMarket ? p.good : p.warn;
     ctx.font = `800 ${fonts.heading}px "Courier New", monospace`;
-    ctx.fillText(this.state.inMarket ? 'IN MARKET' : 'FLAT', footer.x + footer.w - 12, footer.y + fonts.heading + 8);
+    ctx.fillText(this.state.inMarket ? 'IN' : 'OUT', footer.x + footer.w - 12, footer.y + fonts.heading + 8);
     ctx.textAlign = 'left';
   }
 

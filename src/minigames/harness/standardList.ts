@@ -36,7 +36,7 @@ export const STILL_FAILING: Readonly<Record<string, readonly Rule[]>> = {
   'Driving': [],
   'Serving': [],
   'Negotiation': [],
-  'Trading': ['alive', 'not_waiting', 'not_one_button', 'not_mashing', 'skill', 'length', 'few_words'],
+  'Trading': [],
   'Break-in': [],
   'Trial': [],
   'Performance': [],
