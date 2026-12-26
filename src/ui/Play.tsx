@@ -29,7 +29,7 @@ import { ageOf, fullName, isAlive } from '../engine/sim';
 import type { Npc } from '../engine/state';
 import type { RandomStream } from '../engine/rng';
 import type { MinigameInput, MinigameModule } from '../minigames/types';
-import { findMinigame, findPlayable } from './minigames';
+import { findMinigame, findPlayable, hasMinigame } from './minigames';
 import { MinigameHost } from './MinigameHost';
 import { advanceSummary } from './frame/advanceNote';
 import { MinigameErrorBoundary } from './MinigameErrorBoundary';
@@ -207,12 +207,21 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
       live = false;
     };
   }, [archetype]);
-  const startShift = () => {
-    const begun = shiftModule && game.beginShift();
-    if (!begun || !shiftModule) return;
+  const startShift = (module = shiftModule): boolean => {
+    const begun = module && game.beginShift();
+    if (!begun || !module) return false;
     playSfx('start');
     setShiftNote(undefined);
-    setShift({ module: shiftModule, ...begun, kind: 'shift' });
+    setShift({ module, ...begun, kind: 'shift' });
+    return true;
+  };
+  /** The middle of a day played from door to door: the job's own game, or its difficult day. */
+  const startDay = async (): Promise<boolean> => {
+    const module = shiftModule ?? (archetype && (await findMinigame(archetype)));
+    if (module) return startShift(module);
+    const opened = game.takeHardShift();
+    if (opened) refresh();
+    return opened;
   };
   const startPathSession = (actionId: string) => {
     void findPlayable(game.pathSessionArchetypes(actionId)).then((found) => {
@@ -416,9 +425,10 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
                   pages={pages}
                   focus={feedFocus}
                   note={note}
+                  shift={{ ready: Boolean(s.player.job) && ((archetype !== undefined && hasMinigame(archetype)) || game.hardShiftReady), start: startDay }}
                   extra={
                     shiftModule && s.player.job ? (
-                      <button data-nav className="feed-shift" onClick={startShift}>
+                      <button data-nav className="feed-shift" onClick={() => startShift()}>
                         Take charge <small>a high-stakes shift at work</small>
                       </button>
                     ) : s.player.job && game.hardShiftReady ? (

@@ -10,26 +10,37 @@ import type { MinigameArchetype, MinigameModule } from '../minigames/types';
 const loaders = import.meta.glob<{ default: MinigameModule<HTMLElement> }>('../minigames/*/index.ts');
 /** Folder names that contain a full implementation (not loaded here; only the paths are read). */
 const REAL_GAMES = new Set(Object.keys(import.meta.glob('../minigames/*/game.ts')).map((p) => p.split('/')[2]!));
+/** The one folder not named after what it plays. */
+const folderOf = (archetype: MinigameArchetype): string => (archetype === 'conveyor_rhythm' ? 'factory_conveyor' : archetype);
 const cache = new Map<MinigameArchetype, MinigameModule<HTMLElement> | null>();
 let loaded: Promise<void> | undefined;
 
+async function take(load: () => Promise<{ default: MinigameModule<HTMLElement> }>): Promise<void> {
+  try {
+    const mod = (await load()).default;
+    if (mod && typeof mod.mount === 'function' && REAL_GAMES.has(mod.id)) cache.set(mod.archetype, mod);
+  } catch (e) {
+    console.error('minigame failed to load', e);
+  }
+}
+
 function loadAll(): Promise<void> {
   loaded ??= (async () => {
-    for (const load of Object.values(loaders)) {
-      try {
-        const mod = (await load()).default;
-        if (mod && typeof mod.mount === 'function' && REAL_GAMES.has(mod.id)) cache.set(mod.archetype, mod);
-      } catch (e) {
-        console.error('minigame failed to load', e);
-      }
-    }
+    for (const load of Object.values(loaders)) await take(load);
   })();
   return loaded;
 }
 
+/** Is there a real game for this, loaded or not? */
+export const hasMinigame = (archetype: MinigameArchetype): boolean => REAL_GAMES.has(folderOf(archetype));
+
 /** The playable module for an archetype, if a real one is registered. */
 export async function findMinigame(archetype: MinigameArchetype): Promise<MinigameModule<HTMLElement> | undefined> {
-  await loadAll();
+  if (cache.has(archetype)) return cache.get(archetype) ?? undefined;
+  // The one that is wanted need not wait for the rest.
+  const own = loaders[`../minigames/${folderOf(archetype)}/index.ts`];
+  if (own) await take(own);
+  if (!cache.has(archetype)) await loadAll();
   return cache.get(archetype) ?? undefined;
 }
 

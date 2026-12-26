@@ -69,6 +69,8 @@ export interface SceneBrief {
   /** 0–24. */
   hour: number;
   mode: TravelMode;
+  /** Driving somebody else's: the working vehicle this shift belongs to. */
+  vehicle?: 'police' | 'ambulance' | 'fire';
   /** 0 quiet … 1 jammed. */
   traffic: number;
   /** 0 empty … 1 packed. */

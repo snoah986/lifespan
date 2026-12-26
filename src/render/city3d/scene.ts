@@ -226,7 +226,13 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
   const me = new Group();
   const figure = new Figure(matFor, { coat: '#d9a52b', skin: '#dca67f', hair: '#3a2a20', legs: '#2f3b52', long: brief.me.longHair });
   figure.group.scale.setScalar(brief.me.age < 6 ? 0.58 : brief.me.age < 10 ? 0.7 : brief.me.age < 14 ? 0.84 : 1);
-  if (drives) { const g = carShape(brief.year); const m = new Mesh(g, matFor(brief.marks > 6 ? '#b98a35' : '#e0a92e')); m.castShadow = true; me.add(m); owned.push(g); if (look.lamps) { const l = new PointLight('#fff0c8', 40, 24, 1.5); l.position.set(5, 1, 0); me.add(l); } }
+  let beacons: PointLight | undefined;
+  if (drives && brief.vehicle) {
+    const g = VEHICLES[brief.vehicle]({ year: brief.year, style: styleOf(plan.city) }); const m = new Mesh(g, matFor('#ffffff')); m.castShadow = true; me.add(m); owned.push(g);
+    beacons = new PointLight('#4d7dff', 0, 30, 1.4); beacons.position.set(0, 3.4, 0); me.add(beacons);
+    if (look.lamps) { const l = new PointLight('#fff0c8', 40, 24, 1.5); l.position.set(6, 1.2, 0); me.add(l); }
+  }
+  else if (drives) { const g = carShape(brief.year); const m = new Mesh(g, matFor(brief.marks > 6 ? '#b98a35' : '#e0a92e')); m.castShadow = true; me.add(m); owned.push(g); if (look.lamps) { const l = new PointLight('#fff0c8', 40, 24, 1.5); l.position.set(5, 1, 0); me.add(l); } }
   else if (rides) { const g = bicycleShape(); const m = new Mesh(g, matFor('#c9503f')); m.castShadow = true; me.add(m); owned.push(g); figure.group.position.set(-0.24, 0.12, 0); me.add(figure.group); }
   else me.add(figure.group);
   scene.add(me);
@@ -456,11 +462,12 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
 
     // Camera: behind, a little above, and never inside a house.
     const a = cam.angle + orbit;
-    const far = drives ? 8.6 + Math.abs(p.v) * 0.13 : rides ? 6.2 : 5.1;
+    if (beacons) beacons.intensity = opts.calm ? 14 : 26 * Math.max(0, Math.sin(clock * 9));
+    const far = brief.vehicle ? (brief.vehicle === 'police' ? 9.4 : 12.5) + Math.abs(p.v) * 0.13 : drives ? 8.6 + Math.abs(p.v) * 0.13 : rides ? 6.2 : 5.1;
     let clear = far;
     for (let d = 1.2; d <= far; d += 0.35) { const s = blockedAt(p.x - Math.cos(a) * d, p.z - Math.sin(a) * d, 0.35); if (s && s.z1 - s.z0 > 5) { clear = Math.max(1.6, d - 0.45); break; } }
     cam.back += (clear - cam.back) * Math.min(1, dt * (clear < cam.back ? 14 : 3));
-    const high = (drives ? 3.7 : rides ? 3 : 2.75) + (far - cam.back) * 0.16;
+    const high = (brief.vehicle && brief.vehicle !== 'police' ? 5.2 : drives ? 3.7 : rides ? 3 : 2.75) + (far - cam.back) * 0.16;
     camera.position.set(p.x - Math.cos(a) * cam.back, high, p.z - Math.sin(a) * cam.back);
     const ahead = Math.min(4, cam.back * 0.8);
     camera.lookAt(p.x + Math.cos(a) * ahead, drives ? 1.3 : 1.45, p.z + Math.sin(a) * ahead);

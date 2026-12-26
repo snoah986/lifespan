@@ -48,6 +48,8 @@ export interface CityLife {
   way?: TravelMode;
   /** The month the journey was played, and how it went. */
   played?: { month: number; onTime: boolean };
+  /** The month each trip was last made (outings.ts). */
+  outings?: Record<string, number>;
   lastHelp?: Day;
   nextId: number;
   months: number;

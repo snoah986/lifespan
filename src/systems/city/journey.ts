@@ -86,6 +86,12 @@ export function chooseWay(sim: Sim, mode: TravelMode): string {
   return `${o.label === 'Drive' ? 'You will drive' : o.label === 'Walk' ? 'You will walk' : o.label === 'Cycle' ? 'You will cycle' : `You will take the ${o.label.toLowerCase()}`}: about ${o.minutes} minutes each way.`;
 }
 
+/** Has a car they may drive, and goes to work some other way. */
+export function canDriveIn(sim: Sim): boolean {
+  const where = workDistrict(sim.state);
+  return Boolean(where) && wayToWork(sim)?.mode !== 'car' && journeyTo(sim, where!).some((o) => o.mode === 'car' && !o.reason);
+}
+
 const monthOf = (s: GameState): number => { const { year, month } = ymdFromDay(s.day); return year * 12 + month; };
 export const playedThisMonth = (s: GameState): boolean => cityView(s).played?.month === monthOf(s);
 
@@ -168,7 +174,7 @@ function arriveOnTime(sim: Sim): void {
 }
 
 /** Knocks in traffic: the car keeps the dent, and somebody pays. */
-function knocks(sim: Sim, bumps: number): string {
+export function knocks(sim: Sim, bumps: number): string {
   const car = sim.state.player.assets?.vehicle;
   if (!car || bumps < 1) return '';
   const bad = Math.min(8, bumps);

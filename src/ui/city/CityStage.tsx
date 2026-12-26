@@ -124,7 +124,7 @@ export function CityStage({ brief, title, onDone, onPlace, doorHint, onPerson }:
           <h2>{title}</h2>
           <button data-nav data-autofocus type="button" autoFocus onClick={() => setStopped(false)}>Carry on</button>
           {brief.seconds && <button data-nav type="button" onClick={() => setSlow((x) => !x)}>{slow ? 'Usual time' : 'Give me half as long again'}</button>}
-          <button data-nav type="button" onClick={() => finish(false, brief.kind === 'journey')}>{brief.kind === 'stroll' ? 'Go home' : 'Leave it to chance'}</button>
+          <button data-nav type="button" onClick={() => finish(false, brief.kind === 'journey')}>{brief.kind === 'stroll' ? 'Go home' : brief.seconds ? 'Leave it to chance' : 'Skip the way home'}</button>
         </div>
       )}
     </div>,

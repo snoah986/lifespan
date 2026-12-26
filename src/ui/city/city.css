@@ -55,3 +55,26 @@
 .feed-out { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem 1.4rem; margin: 0 0 1.2rem; padding: 0.9rem 1.2rem; border-radius: 14px; border: 1px solid rgb(240 199 101 / 0.4); background: rgb(240 199 101 / 0.09); }
 .feed-out p { margin: 0; }
 .feed-out strong { display: block; font-size: 1.1rem; }
+
+/* Things worth doing yourself. */
+.outings { margin: 0 0 1.4rem; }
+.outings h2 { margin: 0 0 0.6rem; font-family: var(--serif); font-weight: 500; font-size: 1.3rem; }
+.outings h2 small { display: block; font: 400 0.95rem var(--sans); color: var(--ink-dim); }
+.outings ul { list-style: none; margin: 0; padding: 0; }
+.outings li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; padding: 0.75rem 0; border-top: 1px solid var(--line); }
+.outings li p { flex: 1 1 18rem; margin: 0; color: var(--ink-dim); }
+.outings li strong { display: block; color: var(--ink); font-size: 1.05rem; }
+.outing-play { border: 0; border-radius: 999px; padding: 0.6rem 1.4rem; background: #f0c765; color: #1d1a12; font: 600 1rem var(--sans); cursor: pointer; }
+.outing-play:hover, .outing-play:focus-visible { background: #ffdb85; outline: 2px solid var(--focus); outline-offset: 3px; }
+.outing-play:disabled { opacity: 0.45; cursor: default; }
+.outing-said { margin: 0 0 0.8rem; font-family: var(--serif); font-size: 1.12rem; }
+.outing-moment { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 1.5rem; background: #14171b; overflow: auto; }
+.outing-moment > div { width: min(100%, 40rem); display: grid; gap: 0.8rem; }
+.outing-moment h2 { margin: 0; font-family: var(--serif); font-weight: 500; font-size: clamp(1.8rem, 3vw, 2.6rem); color: #f6f1e6; }
+.outing-moment p { margin: 0 0 0.6rem; color: #d5d2c9; font-size: 1.15rem; line-height: 1.5; }
+.outing-moment .outing-told { margin: 0; color: #f0c765; font-size: 1rem; }
+.outing-moment button { text-align: left; padding: 0.95rem 1.2rem; border-radius: 12px; border: 1px solid rgb(255 255 255 / 0.18); background: rgb(255 255 255 / 0.05); color: #f6f1e6; font: 400 1.08rem var(--sans); cursor: pointer; }
+.outing-moment button strong { font-weight: 600; }
+.outing-moment button small { display: block; margin-top: 0.15rem; color: #b9b6ad; font-size: 0.95rem; }
+.outing-moment button:hover, .outing-moment button:focus-visible { border-color: #f0c765; outline: 2px solid #f0c765; outline-offset: 2px; }
+.outing-moment button:disabled { opacity: 0.45; cursor: default; }

@@ -12,6 +12,7 @@ import { isAlive } from '../../engine/sim';
 import type { GameState } from '../../engine/state';
 import { markInboxRead, toggleKept } from '../../engine/desk';
 import { GoOutside } from '../city/GoOutside';
+import { Outings } from '../city/Outings';
 import { DoAnything } from '../DoAnything';
 import { spendTime, visitBlocker } from '../../systems/npcMemory';
 import { needsAnswer } from '../inboxModel';
@@ -50,7 +51,7 @@ function findable(game: Game, item: FeedItem): string {
   return [item.title, item.text, item.choice, item.outcome, item.label, glyphLabel(itemGlyph(game, item)), ...people, String(yearOfDay(item.day)), item.age === undefined ? '' : `age ${item.age}`].join(' ').toLowerCase();
 }
 
-export function Feed({ game, onPage, onChange, onTold, pages, focus, note, extra }: { game: Game; onPage: (p: PageId) => void; onChange?: () => void; /** Something was done here and answered here. */ onTold?: () => void; pages?: ReadonlySet<PageId>; /** Open this item on arrival (from a pop-up). */ focus?: { id: string }; note?: string; extra?: ReactNode }) {
+export function Feed({ game, onPage, onChange, onTold, pages, focus, note, extra, shift }: { game: Game; /** The job's own game or difficult day, for a day at work played from door to door. */ shift?: { ready: boolean; start: () => Promise<boolean> }; onPage: (p: PageId) => void; onChange?: () => void; /** Something was done here and answered here. */ onTold?: () => void; pages?: ReadonlySet<PageId>; /** Open this item on arrival (from a pop-up). */ focus?: { id: string }; note?: string; extra?: ReactNode }) {
   const [outNote, setOutNote] = useState('');
   const s = game.state;
   const [filter, setFilter] = useState<(typeof FILTERS)[number]['id']>('all');
@@ -131,6 +132,7 @@ export function Feed({ game, onPage, onChange, onTold, pages, focus, note, extra
             <GoOutside game={game} onChange={() => onChange?.()} onPage={onPage} onSaid={setOutNote} />
           </div>
         )}
+        {game.age >= 16 && <Outings game={game} onChange={() => onChange?.()} onShift={() => shift?.start() ?? Promise.resolve(false)} shiftReady={shift?.ready ?? false} />}
         <DoAnything game={game} onChange={() => (onTold ?? onChange)?.()} onPage={onPage} {...(pages ? { pages } : {})} />
         {answers.length + waiting.length > 0 && (
           <ul className="needs-you" aria-label="Needs you">
