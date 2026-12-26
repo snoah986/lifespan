@@ -22,6 +22,7 @@ import { offSick, sickPay } from './doctor';
 import { streetInjuryStopsWork } from './injuries';
 import { healthConditionStopsWork } from './healthConditions';
 import { unsignedRent } from './homeState';
+import { londonRegionTown } from '../data/london';
 
 export function weeklyIncome(sim: Sim): Money {
   const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
@@ -106,6 +107,10 @@ function costLines(sim: Sim, housing: Money, signed: boolean): AccountLine[] {
   const vehicle = p.schooling?.vehicle === 'car' ? 0.07 : p.schooling?.vehicle === 'scooter' ? 0.03 : 0;
   const vehicleCost = multiply(awe, vehicle);
   const carCost = assets?.vehicle ? add(assets.vehicle.weeklyPayment, assets.vehicle.weeklyUpkeep) : money(awe.currency, 0n);
+  const regionalHome = sim.state.city === 'london' ? londonRegionTown(p.neighbourhood) : undefined;
+  const commute = p.job && regionalHome
+    ? sim.economy.convert(multiply(sim.economy.averageWeeklyEarnings('UK', sim.state.day), regionalHome.weeklyFareShareBp / 10_000), awe.currency, sim.state.day)
+    : money(awe.currency, 0n);
   const taxBp = Math.max(0, sim.state.policyModifiers.incomeTaxBp + hubTaxReliefBp(sim));
   const tax = multiply(income, taxBp / 10_000);
   return [
@@ -113,6 +118,7 @@ function costLines(sim: Sim, housing: Money, signed: boolean): AccountLine[] {
     { label: 'Food, bills and everything else', weekly: compare(lifestyle, floor) > 0 ? lifestyle : floor },
     { label: children === 1 ? 'Your child' : 'Your children', weekly: childCost },
     { label: 'The car', weekly: add(vehicleCost, carCost) },
+    { label: 'Train to work', weekly: commute },
     { label: 'Crew, guards and moorings', weekly: statusUpkeep(sim) },
     { label: 'Extra tax', weekly: tax },
   ];
