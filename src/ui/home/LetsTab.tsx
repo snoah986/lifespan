@@ -12,7 +12,7 @@ import { portfolioView, propertyCashflow, sellProperty, setPropertyManager } fro
 import { Facts, Group } from '../kit';
 import { Portrait } from '../frame/Portrait';
 import { subjectOf } from '../frame/YouPanel';
-import { Facade } from './HomeCutaway';
+import { Facade } from './Facade';
 import { AuctionRoom, Deal, LetMarket, cap, roundly, type Say } from './HomePage';
 
 export function LetsTab({ game, say }: { game: Game; say: Say }) {
@@ -60,7 +60,7 @@ function LetCard({ game, property, say, managed }: { game: Game; property: Owned
   return (
     <article className="let-card">
       <header>
-        <Facade kind={d.kind} city={d.city} garden={d.garden} tired={d.condition < 40} lit={Boolean(tenant)} />
+        <Facade d={d} lit={Boolean(tenant)} />
         <div>
           <span className="listing-area">{d.area}</span>
           <h3>{d.address}</h3>

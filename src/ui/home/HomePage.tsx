@@ -19,7 +19,8 @@ import type { HomeListing } from '../../systems/homeTypes';
 import { housingView, remortgage } from '../../systems/housing';
 import { countryOfCity } from '../../world/countries';
 import { Facts, Group } from '../kit';
-import { Facade, HomeCutaway } from './HomeCutaway';
+import { Facade } from './Facade';
+import { HomeCutaway } from './HomeCutaway';
 import { FurnitureThumb } from './furnitureArt';
 import { HomeLifeTab } from './HomeLifeTab';
 import { LetsTab } from './LetsTab';
@@ -237,14 +238,14 @@ export function ListingCard({ game, listing, children }: { game: Game; listing: 
   const returnFare = regionTown ? multiply(game.sim.economy.averageWeeklyEarnings('UK', game.state.day), regionTown.weeklyFareShareBp / 10_000) : undefined;
   return (
     <article className="listing-card">
-      <Facade kind={d.kind} city={d.city} garden={d.garden} tired={d.condition < 40} lit={d.sqm % 2 === 0} />
+      <Facade d={d} />
       <div className="listing-body">
         <span className="listing-area">{d.area}</span>
         <strong>{d.address}</strong>
         <span className="listing-kind">{kindName(d, year)}, {d.sqm} m², {d.builtYear}{d.garden ? `, ${GARDEN_WORD[d.city]}` : ''}{beds > 1 && !/bedroom|room flat/i.test(kindName(d, year)) && !flat ? `, ${beds} bedrooms` : ''}</span>
         <p className="listing-catch">{catchText(d)}</p>
         <span className="home-price">{listing.tenure === 'rent' ? rentText(listing.rentWeekly, d.city, game.state.day) : roundly(game)(listing.price)}</span>
-        {regionTown && <p className="meta">{regionTown.county} · Around {regionTown.centralMinutes} minutes by train to central London. A modelled return fare is about {roundly(game)(returnFare!)} a week. Nearby work may include {regionTown.localWork.join(', ')}.</p>}
+        {regionTown && <p className="meta">{regionTown.county} · Around {regionTown.centralMinutes} minutes by train to central London. A return ticket is about {roundly(game)(returnFare!)} a week. Nearby work may include {regionTown.localWork.join(', ')}.</p>}
         <div className="deal-row">{children}</div>
       </div>
     </article>
@@ -440,7 +441,7 @@ export function AuctionRoom({ game, say }: { game: Game; say: Say }) {
           const d = l.homes[0]!;
           return (
             <article key={l.id} className="listing-card">
-              <Facade kind={d.kind} city={d.city} garden={d.garden} tired lit={false} />
+              <Facade d={d} lit={false} />
               <div className="listing-body">
                 <span className="listing-area">Lot {i + 1}, {d.area}</span>
                 <strong>{lotName(l)}</strong>

@@ -50,8 +50,8 @@
 .deal-col { display: grid; gap: 0.8rem; align-content: start; }
 
 .listing-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 27rem), 1fr)); gap: 0.9rem; }
-.listing-card { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1rem; padding: 0.9rem 1rem; background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); }
-.facade { width: 100%; max-width: 7.5rem; align-self: start; background: #161c29; border-radius: 0.5rem; }
+.listing-card { display: grid; grid-template-columns: 10.5rem minmax(0, 1fr); gap: 1.1rem; padding: 0.9rem 1rem; background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); }
+.facade { width: 100%; max-width: 10.5rem; align-self: start; background: #161c29; border-radius: 0.5rem; }
 .listing-body { display: grid; align-content: start; gap: 0.15rem; min-width: 0; }
 .listing-body > strong, .let-card h3 { font-family: var(--serif); font-size: 1.2rem; font-weight: 550; margin: 0; }
 .listing-area { color: var(--accent); font-size: 0.9rem; }
