@@ -7,6 +7,7 @@ import { OFFERS, auctionNow, basketQuote, bid, bidStep, buySeveral, lotNeeds, ma
 import type { AuctionLot } from '../../systems/homeTypes';
 import { useState, type ReactNode } from 'react';
 import { yearOfDay } from '../../engine/calendar';
+import { londonRegionTown } from '../../data/london';
 import type { Game } from '../../engine/game';
 import { add, formatMoney, multiply, type Money } from '../../engine/money';
 import { FURNITURE, SLOT_WORD, buyFurniture, familyThings, furnitureBlocker, furnitureFor, furniturePrice, inOwnRoom, moveFurniture, resaleValue, sellFurniture, wearWord, type FurnitureModel } from '../../systems/furniture';
@@ -232,6 +233,8 @@ export function ListingCard({ game, listing, children }: { game: Game; listing: 
   const year = yearOfDay(game.state.day);
   const beds = bedroomsOf(d);
   const flat = d.kind !== 'house' && d.kind !== 'big_house';
+  const regionTown = d.city === 'london' ? londonRegionTown(d.area) : undefined;
+  const returnFare = regionTown ? multiply(game.sim.economy.averageWeeklyEarnings('UK', game.state.day), regionTown.weeklyFareShareBp / 10_000) : undefined;
   return (
     <article className="listing-card">
       <Facade kind={d.kind} city={d.city} garden={d.garden} tired={d.condition < 40} lit={d.sqm % 2 === 0} />
@@ -241,6 +244,7 @@ export function ListingCard({ game, listing, children }: { game: Game; listing: 
         <span className="listing-kind">{kindName(d, year)}, {d.sqm} m², {d.builtYear}{d.garden ? `, ${GARDEN_WORD[d.city]}` : ''}{beds > 1 && !/bedroom|room flat/i.test(kindName(d, year)) && !flat ? `, ${beds} bedrooms` : ''}</span>
         <p className="listing-catch">{catchText(d)}</p>
         <span className="home-price">{listing.tenure === 'rent' ? rentText(listing.rentWeekly, d.city, game.state.day) : roundly(game)(listing.price)}</span>
+        {regionTown && <p className="meta">{regionTown.county} · Around {regionTown.centralMinutes} minutes by train to central London. A modelled return fare is about {roundly(game)(returnFare!)} a week. Nearby work may include {regionTown.localWork.join(', ')}.</p>}
         <div className="deal-row">{children}</div>
       </div>
     </article>
