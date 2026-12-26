@@ -3,7 +3,7 @@ import { licenceReason } from '../systems/ordinary/driving';
 import { useState } from 'react';
 import type { Game } from '../engine/game';
 import { multiply, sub } from '../engine/money';
-import { VEHICLE_KINDS, buyVehicle, ownedVehicle, sellVehicle, vehicleQuote } from '../systems/vehicles';
+import { VEHICLE_KINDS, buyVehicle, fuelFillCost, fuelPermille, fuelRangeKm, ownedVehicle, sellVehicle, vehicleQuote } from '../systems/vehicles';
 import { ButtonRow, Facts, Group, adultReason, cashOf } from './kit';
 
 export function Garage({ game, onChange }: { game: Game; onChange: () => void }) {
@@ -25,7 +25,15 @@ export function Garage({ game, onChange }: { game: Game; onChange: () => void })
             ['Value', m(car.value)],
             ['Loan left', m(car.loanBalance)],
             ['Monthly cost', `${m(multiply({ currency: car.weeklyPayment.currency, units: car.weeklyPayment.units + car.weeklyUpkeep.units }, 52 / 12))}/mo`],
+            ['Fuel', `${Math.round(fuelPermille(car) / 10)}% · about ${Math.round(fuelRangeKm(car))} km left`],
+            ['Fill the tank', fuelFillCost(game.sim, car).units > 0n ? m(fuelFillCost(game.sim, car)) : 'Already full'],
           ]} />
+          <div className="meter" role="meter" aria-label="Fuel remaining" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(fuelPermille(car) / 10)}>
+            <span className="meter-label">Fuel left</span>
+            <div className="track"><div className="fill good" style={{ width: `${fuelPermille(car) / 10}%` }} /></div>
+            <strong className="meter-value">{Math.round(fuelPermille(car) / 10)}%</strong>
+          </div>
+          <p className="meta">Fill up with one tap when you reach a petrol station on the map. Older saves start with a full tank.</p>
           <ButtonRow>
             <button data-nav type="button" onClick={() => { setGarageNote(sellVehicle(game.sim)); onChange(); }}>Sell car</button>
           </ButtonRow>

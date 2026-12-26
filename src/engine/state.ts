@@ -697,6 +697,8 @@ export interface OwnedVehicle {
   bought: Day;
   /** Dents nobody has had out (systems/city/journey.ts). */
   marks?: number;
+  /** Fuel left, 0–1000. Missing on old saves means the tank starts full. */
+  fuelPermille?: number;
 }
 
 export interface PlayerOffice {
