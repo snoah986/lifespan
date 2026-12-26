@@ -8,6 +8,8 @@ import { fullName, weeklyWage } from '../engine/sim';
 import { workBoss } from '../systems/career';
 import { CAREER_MOVES, careerMoveBlocker, careerPowerMove, workStanding, workingLife, workmates, type CareerMove } from '../systems/careerOverview';
 import { footballIsLiving, footballIsMain, footballJob, footballWage } from '../systems/footballPay';
+import { officeWage } from '../systems/finance';
+import { mainOffice } from '../systems/week';
 import type { PageId } from './frame/sections';
 import { Portrait } from './frame/Portrait';
 import { PersonLink } from './frame/Profiles';
@@ -36,6 +38,7 @@ export function CareerPage({ game, onChange, onPage }: { game: Game; onChange: (
   const [note, setNote] = useState<string>();
   const { sim } = game;
   const s = game.state;
+  const seat = mainOffice(s);
   const standing = workStanding(sim);
   const boss = workBoss(sim);
   const mates = workmates(sim);
@@ -57,6 +60,12 @@ export function CareerPage({ game, onChange, onPage }: { game: Game; onChange: (
   };
   return (
     <div className="career-page">
+      {seat && (
+        <Group title={seat.title} meta={seat.ruler ? 'You run the country' : 'Your main job'}>
+          <p className="meta">{seat.ruler ? 'The state pays you what you say it does.' : `Paid ${formatMoney(officeWage(sim), { date: s.day })} a week before tax.`} The work is on the Politics page.</p>
+          <Action primary label="Go to Politics" hint={seat.ruler ? 'Laws, war, money and the people who want your chair.' : 'Votes, laws, your party and the next election.'} onClick={() => onPage('politics')} />
+        </Group>
+      )}
       {footballIsMain(s) && <FootballWork game={game} onPage={onPage} />}
       {standing ? (
         <section className="career-now">
@@ -66,7 +75,7 @@ export function CareerPage({ game, onChange, onPage }: { game: Game; onChange: (
           {s.player.job?.careerId === 'lawyer' && <Action primary label={s.law?.active && s.law.cases?.some((c) => c.stage === 'review') ? 'Open your cases' : 'See the cases going'} hint="Real people from around here, and what they are accused of. You defend them or prosecute them." onClick={() => onPage('law')} />}
         </section>
       ) : (
-        !s.player.retired && game.age >= 15 && !footballIsLiving(s) && <Action label="Look for work" hint="What is going, what it pays, and what they want." onClick={() => onPage('market')} />
+        !seat && !s.player.retired && game.age >= 15 && !footballIsLiving(s) && <Action label="Look for work" hint="What is going, what it pays, and what they want." onClick={() => onPage('market')} />
       )}
 
       {note && <p className="result-note" role="status">{note}</p>}

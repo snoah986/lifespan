@@ -64,11 +64,16 @@ describe('housing affordability', () => {
     expect(refused.mortgage.units).toBeGreaterThan(refused.maxLoan.units);
     expect(refused.canBuy).toBe(false);
     expect(refused.reasons.join(' ')).toMatch(/income/);
-    // Inside the multiple but at its ceiling, the repayments are more than the household has left each month.
+    // At the ceiling, the bank rate decides: a sum that fits at 2020's rates is more than the household has left at 1990's.
     const atCap = purchasePlan(game.sim, { depositCash: sub(first.price, first.maxLoan) });
     expect(atCap.mortgage.units).toBe(atCap.maxLoan.units);
-    expect(atCap.canBuy).toBe(false);
-    expect(atCap.reasons.join(' ')).toMatch(/left each month/);
+    expect(atCap.canBuy).toBe(true);
+    const dear = adult('home-dear', 1990);
+    dear.state.player.money = purchasePlan(dear.sim).price;
+    const then = purchasePlan(dear.sim);
+    const refusedThen = purchasePlan(dear.sim, { depositCash: sub(then.price, then.maxLoan) });
+    expect(refusedThen.canBuy).toBe(false);
+    expect(refusedThen.reasons.join(' ')).toMatch(/left each month/);
     // The same household, same pay, borrows a loan it can service by putting more of its savings down.
     const allowed = purchasePlan(game.sim, { depositCash: sub(first.price, multiply(first.maxLoan, 0.25)) });
     expect(allowed.mortgage.units).toBeLessThan(allowed.maxLoan.units);
@@ -127,7 +132,7 @@ describe('a mortgage through to the end', () => {
   });
 
   it('remortgages onto the rate of the day, and refuses while behind', () => {
-    const game = adult('home-remortgage', 1990);
+    const game = adult('home-remortgage', 2015);
     game.state.player.money = money('GBP', 5_000_000_000n);
     const first = purchasePlan(game.sim, { termYears: 25 });
     expect(takeMortgage(game.sim, { termYears: 25, rateType: 'variable', depositCash: sub(first.price, first.maxLoan) }).ok).toBe(true);
@@ -141,7 +146,7 @@ describe('a mortgage through to the end', () => {
 
 describe('when the money stops', () => {
   it('repossesses after three unpaid months and shows the shortfall', () => {
-    const game = adult('home-repossess', 1990);
+    const game = adult('home-repossess', 2015);
     game.state.player.money = money('GBP', 5_000_000_000n);
     const first = purchasePlan(game.sim, { termYears: 25 });
     expect(takeMortgage(game.sim, { termYears: 25, rateType: 'variable', depositCash: sub(first.price, first.maxLoan) }).ok).toBe(true);

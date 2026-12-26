@@ -48,7 +48,7 @@ export function boardWord(m: ManagerLife): string {
 function postWage(sim: Sim, club: FootballClub, role: ManagerLife['role']): Money {
   const comp = competitionOf(sim, club);
   const share = comp?.level === 'professional' ? wageShare(club.country, club.ladder, comp.tier, yearOfDay(sim.state.day)) * (role === 'manager' ? 0.9 : 0.12) : 0.3;
-  return round(sim, multiply(averageWage(sim), clamp(share, role === 'manager' ? 0.5 : 0.75, role === 'manager' ? 60 : 1.6)));
+  return round(sim, multiply(averageWage(sim), clamp(share, role === 'manager' ? 0.5 : 0.75, role === 'manager' ? 130 : 4)));
 }
 const round = (sim: Sim, m: Money) => fromMajor(m.currency, Math.max(1, Math.round(toMajor(m, sim.state.day))), sim.state.day);
 

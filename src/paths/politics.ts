@@ -6,6 +6,7 @@
  * background beats all use the isolated `political` stream, so a headline or a reshuffle can never shift the result
  * of a crime roll or an event draw.
  */
+import { officeIsJob } from '../data/pay';
 import { boldness, bringIn, decreeNow, endRule, tableBlocker } from '../systems/lawmaking';
 import { pressMercy, statuteById, statuteOf, statuteOption, type StatuteId } from '../systems/statutes';
 import { roomFor } from '../systems/week';
@@ -414,6 +415,11 @@ function installOffice(sim: Sim, office: PoliticalOffice, party: string): HeldOf
     ...(office.entry === 'election' ? { nextVote: s.day + termDays(office, sim) } : {}),
   };
   p.office = held;
+  // A paid seat is the day job. The old one is handed back.
+  if (officeIsJob(office.id) && s.player.job) {
+    s.player.job = undefined;
+    log(sim, { kind: 'system', title: 'You hand in your notice', text: `${office.title} is a working week. Somebody else has your desk by Monday.`, significance: 2 });
+  }
   (p.terms ??= []).push({ officeId: office.id, party, from: s.day });
   p.standing.credibility = clamp(p.standing.credibility + 4 + office.rank * 4, 0, 100);
   p.standing.approval = clamp(45 + (office.rank === 0 ? 8 : 0), 0, 100);

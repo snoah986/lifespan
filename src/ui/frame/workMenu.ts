@@ -9,7 +9,7 @@ import type { Game } from '../../engine/game';
 import { joinBlocker } from '../../paths/effects';
 import { currentOffice } from '../../paths/politics';
 import { byRegion } from '../../world/countries';
-import { roomFor, type CommitmentKind } from '../../systems/week';
+import { mainOffice, roomFor, type CommitmentKind } from '../../systems/week';
 import { offeredDoors } from '../../systems/careerDoors';
 import type { PageDef, PageId } from './sections';
 
@@ -96,7 +96,10 @@ export function workMenu(game: Game, later: readonly string[] = []): WorkMenu {
   for (const item of game.week().items) {
     if (!LINKED.includes(item.kind)) continue;
     const id = COMMITMENT_PAGE[item.kind];
-    if (!pages.some((x) => x.id === id)) pages.push({ id, label: item.label });
+    if (pages.some((x) => x.id === id)) continue;
+    // A paid seat is the main job, so it comes straight after Today.
+    if (item.kind === 'politics' && mainOffice(s)) pages.splice(1, 0, { id, label: item.label });
+    else pages.push({ id, label: item.label });
   }
   const offers = offeredDoors(game.sim).length;
   if ((careerOpen && age >= 13 && !p.retired) || offers) pages.push({ id: 'market', label: offers ? `Job market (${offers})` : 'Job market' });

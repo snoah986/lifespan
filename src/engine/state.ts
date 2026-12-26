@@ -1378,6 +1378,16 @@ export interface LawState {
   suspendedUntil?: Day;
   /** What the month was, when no case was in it. */
   note?: string;
+  /** How far up the ten steps (systems/lawLadder.ts). Absent in older lives, which are placed by rank. */
+  step?: number;
+  /** Your own firm, and what last month left. */
+  own?: { since: Day; last?: Money };
+  /** The young lawyer you are bringing on. */
+  pupilId?: string;
+  /** Paid every month by people who do not say what they do. */
+  retained?: Day;
+  /** You struck down a law the government liked. */
+  crossed?: Day;
 }
 
 export interface VentureState {
@@ -1539,6 +1549,8 @@ export interface MacroState {
   rateBp: number;
   wageBp: number;
   propertyBp: number;
+  /** Where this world's booms and crashes have left house prices, against what earnings alone would make them. */
+  homeBp?: number;
   marketBp: number;
   businessBp: number;
   heatBp: number;

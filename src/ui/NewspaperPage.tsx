@@ -35,7 +35,7 @@ export function NewspaperPage({ game }: { game: Game }) {
   const rest = stories.filter((x) => x !== lead).slice(0, 8);
   const people = s.log.filter((l) => inYear(l.day) && l.kind !== 'history' && l.significance >= 3 && (l.npcIds?.length ?? 0) > 0).slice(-5).reverse();
 
-  const leaders = [countryProfile(s.country).leader, cityProfile(s.city).leader].flatMap<{ title: string; name: string; party?: string }>((leader) => {
+  const leaders = [countryProfile(s.country).leader, cityProfile(s.city).leader].flatMap((leader): { title: string; name: string; party: string | undefined }[] => {
     if (!leader) return [];
     const reign = s.politics?.regime;
     if (reign && reign.since <= day && leader === countryProfile(s.country).leader) return [{ title: rulerTitle(s), name: 'You', party: undefined }];

@@ -89,13 +89,13 @@ export function moodTags(state: GameState, id: StatuteId, to: string): string[] 
 }
 
 /** Bring a law in, with everything it moves. `by` says whether anybody was asked. */
-export function bringIn(sim: Sim, id: StatuteId, to: string, by: 'vote' | 'decree'): string {
+export function bringIn(sim: Sim, id: StatuteId, to: string, by: 'vote' | 'decree' | 'court'): string {
   const s = sim.state;
   const law = statuteById(id)!;
   const option = statuteOption(id, to)!;
   const before = { ...s.policyModifiers };
   const liked = (option.approval ?? 0) - (statuteOption(id, statuteOf(s, id))?.approval ?? 0);
-  enter(s, id, to, by);
+  enter(s, id, to, by === 'court' ? 'vote' : by);
   const standing = s.politics?.standing;
   if (standing) standing.approval = clamp(standing.approval + liked, 0, 100);
   const changed: Partial<Mods> = {};
@@ -104,8 +104,8 @@ export function bringIn(sim: Sim, id: StatuteId, to: string, by: 'vote' | 'decre
   const undone = to === 'as_is';
   const title = undone ? `${law.title}: back to how it was` : `${law.title}: ${option.label}`;
   const text = undone ? `The old rules on ${law.title.toLowerCase()} are back.` : option.does;
-  (s.headlines ??= []).push({ day: s.day, kind: 'divergence', title, text: `${text} ${by === 'decree' ? 'It was signed this morning. Nobody was asked.' : 'It has the votes, and it is law.'}` });
-  log(sim, { kind: 'milestone', title, text: by === 'decree' ? `You sign it. ${text}` : text, significance: 4, eventId: by === 'decree' ? 'politics_decree' : 'politics_bill' });
+  (s.headlines ??= []).push({ day: s.day, kind: 'divergence', title, text: `${text} ${by === 'decree' ? 'It was signed this morning. Nobody was asked.' : by === 'court' ? 'A court struck the law down.' : 'It has the votes, and it is law.'}` });
+  log(sim, { kind: 'milestone', title, text: by === 'decree' ? `You sign it. ${text}` : by === 'court' ? `The court strikes the law down. ${text}` : text, significance: 4, eventId: by === 'decree' ? 'politics_decree' : 'politics_bill' });
   return title;
 }
 

@@ -12,9 +12,19 @@ import type { Npc } from '../engine/state';
 import { inPrison, serviceWage } from '../paths/paths';
 import { PLAYABLE_CITIES, cityName, countryOfCity } from '../world/countries';
 import type { City } from '../world/historyTypes';
-import { assessMigration } from '../world/migration';
+import { assessMigration, jobAbroad } from '../world/migration';
+import { CAREERS, careerById } from '../data/careers';
+import { startJob } from './career';
+import { careerDoor } from '../engine/pipelines';
+import { monthOf } from './homeMarket';
 import { partnerOf } from './dating';
+import { leaveFootball } from './football';
 import { footballJob } from './footballPay';
+import { closeStudio } from './studio';
+import { officeById } from '../paths/politicsOffices';
+import { resignOffice } from '../paths/politics';
+import { businessExit } from '../world/business';
+import { setPropertyManager } from '../world/property';
 import { movePlayerHome } from './homeRelocate';
 import { breakUp, divorce, partnerView } from './partner';
 
@@ -27,8 +37,35 @@ export function passage(sim: Sim, heads: number): Money {
   return multiply(week, 5 + heads * 2);
 }
 
+/** Something that holds you here, and how to be rid of it where that is yours to decide. */
+export interface Tie { text: string; fix?: { label: string; run: () => string } }
+
 /** What holds you here, before anybody looks at a passport. */
-export function tiesHere(sim: Sim): string | undefined {
+export const tiesHere = (sim: Sim): string | undefined => tiesList(sim)[0]?.text;
+
+/** Everything holding you here at once, each with its way out. What no choice can change comes alone. */
+export function tiesList(sim: Sim): Tie[] {
+  const hard = hardTie(sim);
+  if (hard) return [{ text: hard }];
+  const s = sim.state;
+  const p = s.player;
+  const ties: Tie[] = [];
+  const held = s.politics?.office ? officeById(s.politics.office.officeId) : undefined;
+  if (held || p.office) ties.push({ text: `You hold office here${held ? `, as ${held.title}` : ''}.`, ...(held ? { fix: { label: 'Resign', run: () => resignOffice(sim, 'moved abroad') } } : {}) });
+  const football = footballJob(s);
+  if (football) ties.push({ text: `${football.club} have you under contract until ${football.until}.`, ...(p.football?.stopped ? {} : { fix: { label: 'Give up football', run: () => leaveFootball(sim, 'Left the country.') ?? 'You hand back the kit.' } }) });
+  for (const c of (s.business?.companies ?? []).filter((x) => x.playerManaged && !x.managementNpcId && x.status === 'operating')) {
+    ties.push({ text: `${c.name} has nobody to run it but you. Appoint a manager on the Business page and you can keep it, or sell.`, fix: { label: `Sell ${c.name}`, run: () => { businessExit(sim, c.id); return `${c.name} is sold.`; } } });
+  }
+  if (s.venture?.status === 'operating') ties.push({ text: `${s.venture.name} needs its founder. Sell it or close it on the Business page.` });
+  if (s.studio?.active) ties.push({ text: `${s.studio.name} is here.`, fix: { label: 'Close the studio', run: () => closeStudio(sim).text } });
+  if (s.property?.owned.length && !s.property.manager) ties.push({ text: `You let ${s.property.owned.length === 1 ? 'a home' : `${s.property.owned.length} homes`} here. You can keep them if somebody else looks after them.`, fix: { label: 'Hire a manager for them', run: () => setPropertyManager(sim, true) } });
+  const h = p.assets!.housing;
+  if (h.tenure === 'renting' ? (h.tenancy?.arrearsWeeks ?? 0) > 0 : (h.loan?.arrearsOwed.units ?? 0n) > 0n) ties.push({ text: 'You owe money on this home. Clear it first.' });
+  return ties;
+}
+
+function hardTie(sim: Sim): string | undefined {
   const s = sim.state;
   const p = s.player;
   if (playerAge(sim) < 18) return 'You are not old enough to go on your own.';
@@ -41,16 +78,7 @@ export function tiesHere(sim: Sim): string | undefined {
   if (serviceWage(sim) !== undefined) return 'You are in uniform. You go where you are sent.';
   if (s.politics?.regime) return 'You run this country. Give that up first.';
   if (bordersClosedTo(s)) return 'Nobody is allowed to leave. That is the law here.';
-  if (p.office) return 'You hold office here. Resign first.';
   if (s.royalty?.rank === 'monarch') return 'The throne does not travel.';
-  const football = footballJob(s);
-  if (football) return `${football.club} have you under contract until ${football.until}.`;
-  const company = (s.business?.companies ?? []).find((c) => c.playerManaged && c.status !== 'exited');
-  if (company) return `${company.name} is yours to run. Sell it first.`;
-  if (s.venture?.status === 'operating') return 'You have a company to run. Sell it or close it first.';
-  if (s.studio?.active) return `${s.studio.name} is here. Close it first.`;
-  if (s.property?.owned.length) return 'You let homes here. Sell them first.';
-  if (p.assets.housing.tenure === 'renting' ? (p.assets.housing.tenancy?.arrearsWeeks ?? 0) > 0 : (p.assets.housing.loan?.arrearsOwed.units ?? 0n) > 0n) return 'Clear what you owe on this home first.';
   return undefined;
 }
 
@@ -72,9 +100,9 @@ export function familyAnswer(sim: Sim, city: City): FamilyAnswer {
   };
 }
 
-const ROUTE: Record<string, string> = { work: 'Your work gets you the papers.', student: 'You can go as a student.', exceptional_ability: 'They want people who can do what you do.', home: 'You are going home. Nobody can stop you.' };
+const ROUTE: Record<string, string> = { work: 'Your work gets you the papers.', student: 'You can go as a student.', exceptional_ability: 'They want people like you: a name, or money behind it.', home: 'You are going home. Nobody can stop you.' };
 
-export interface AbroadOffer { city: City; name: string; cost: Money; route?: string; family?: string; blocker?: string }
+export interface AbroadOffer { city: City; name: string; cost: Money; route?: string; family?: string; blocker?: string; /** Work found there, or whether you may look this month. */ job?: string; look?: boolean }
 
 export function abroadOffers(sim: Sim): AbroadOffer[] {
   const ties = tiesHere(sim);
@@ -84,8 +112,26 @@ export function abroadOffers(sim: Sim): AbroadOffer[] {
     const cost = passage(sim, 1 + (family.comes ? 1 : 0) + family.children.length);
     const stay = family.partner && !family.comes && family.children.length > 0 ? family.words : undefined;
     const blocker = ties ?? (visa.eligible ? stay : visa.reason) ?? (sim.state.player.money.units < cost.units ? 'You have not got the fare.' : undefined);
-    return { city, name: cityName(city), cost, ...(visa.route ? { route: ROUTE[visa.route]! } : {}), ...(family.words ? { family: family.words } : {}), ...(blocker ? { blocker } : {}) };
+    const found = jobAbroad(sim, countryOfCity(city));
+    const job = found && careerById(found.careerId)?.titles[found.level];
+    return { city, name: cityName(city), cost, ...(job ? { job } : { look: monthOf(sim.state.eventHistory.work_abroad?.at(-1) ?? -99) !== monthOf(sim.state.day) }), ...(visa.route ? { route: ROUTE[visa.route]! } : {}), ...(family.words ? { family: family.words } : {}), ...(blocker ? { blocker } : {}) };
   });
+}
+
+/** Write to employers over there: one try a month, and the answer depends on what you can do. */
+export function seekWorkAbroad(sim: Sim, city: City): { ok: boolean; message: string } {
+  const s = sim.state;
+  if (tiesList(sim)[0]?.text === hardTie(sim) && hardTie(sim)) return { ok: false, message: hardTie(sim)! };
+  if (!abroadOffers(sim).find((o) => o.city === city)?.look) return { ok: false, message: 'You have written to them this month. Wait for the post.' };
+  (s.eventHistory.work_abroad ??= []).push(s.day);
+  const rng = createRng(`${s.seed}:work-abroad:${city}:${monthOf(s.day)}`, 'npc');
+  const mine = s.player.job;
+  const doors = CAREERS.filter((c) => c.id !== 'athlete').map((c) => ({ c, door: careerDoor(sim, c) })).filter((x) => x.door.open);
+  const pick = mine ? { c: careerById(mine.careerId)!, level: mine.level } : doors.length ? (() => { const d = rng.pick(doors); return { c: d.c, level: d.door.startLevel }; })() : undefined;
+  if (!pick || !rng.chance(mine ? 0.6 : 0.4)) return { ok: false, message: `Nobody in ${cityName(city)} wants you this month. You can write again next month.` };
+  const title = pick.c.titles[pick.level] ?? pick.c.titles[0];
+  s.player.flags.push(`job_abroad:${countryOfCity(city)}:${pick.c.id}:${pick.level}`);
+  return { ok: true, message: `A letter from ${cityName(city)}: they want you as ${/^[aeiou]/i.test(title) ? 'an' : 'a'} ${title.toLowerCase()}. The job is there when you are.` };
 }
 
 /** Go. Everything is checked before anything changes. */
@@ -111,5 +157,9 @@ export function moveAbroad(sim: Sim, city: City): { ok: boolean; message: string
     if (n.bond === 'friend') n.relationship = clamp(n.relationship - 8, -100, 100);
     else if (n.relation) n.relationship = clamp(n.relationship - 3, -100, 100);
   }
-  return { ok: true, message: `${home.message} You will need to find work.` };
+  // Foreign lets need somebody on the spot; a job found from here starts on arrival.
+  const found = jobAbroad(sim, countryOfCity(city));
+  s.player.flags = s.player.flags.filter((f) => !f.startsWith('job_abroad:'));
+  if (found) startJob(sim, found.careerId, found.level);
+  return { ok: true, message: `${home.message} ${found ? `You start as ${careerById(found.careerId)!.titles[found.level].toLowerCase()} on Monday.` : 'You will need to find work.'}` };
 }

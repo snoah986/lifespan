@@ -1,0 +1,27 @@
+/* The painted workplace behind every page while a big job is held, and the colours that go with it. */
+.job-scene { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; animation: fade-in var(--t-slow) var(--ease) both; }
+.job-scene svg { width: 100%; height: 100%; display: block; }
+.job-scene-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 9, 12, 0.24) 0%, rgba(8, 9, 12, 0.2) 35%, rgba(8, 9, 12, 0.5) 100%); }
+
+.frame.has-scene { --bg-raised: var(--job-raised); --bg-elev: var(--job-elev); --bg-sunk: var(--job-sunk); --accent: var(--job-accent); }
+.frame.has-scene .frame-main, .frame.has-scene.takeover .frame-main { background: var(--job-sunk); }
+.frame.has-scene .frame-page > .page-hero { background: linear-gradient(100deg, color-mix(in srgb, var(--job-sunk) 88%, transparent) 0%, color-mix(in srgb, var(--job-sunk) 55%, transparent) 55%, transparent 100%); }
+.frame.has-scene .takeover-banner { background: linear-gradient(100deg, color-mix(in srgb, var(--job-sunk) 88%, transparent) 0%, color-mix(in srgb, var(--job-sunk) 50%, transparent) 60%, transparent 100%); }
+.frame.has-scene .takeover-banner::after { display: none; }
+.frame.has-scene .frame-page .group { background: color-mix(in srgb, var(--job-raised) 90%, transparent); }
+.frame.has-scene .frame-page .group-locked { background: color-mix(in srgb, var(--job-sunk) 78%, transparent); }
+
+.scene-court { --job-accent: #e0b778; --job-raised: #1d1310; --job-elev: #2a1c16; --job-sunk: #120b09; }
+.scene-parliament { --job-accent: #cfb35f; --job-raised: #13201a; --job-elev: #1b2c23; --job-sunk: #0a120e; }
+.scene-palace { --job-accent: #e2b04e; --job-raised: #201012; --job-elev: #2d1719; --job-sunk: #13080a; }
+.scene-throne { --job-accent: #e6c36a; --job-raised: #1d1428; --job-elev: #281c37; --job-sunk: #110b18; }
+.scene-pitch { --job-accent: #7fd68a; --job-raised: #101a18; --job-elev: #182622; --job-sunk: #08100f; }
+.scene-arena { --job-accent: #f0a55c; --job-raised: #161722; --job-elev: #20222f; --job-sunk: #0b0c13; }
+.scene-hospital { --job-accent: #7fd6cb; --job-raised: #111d20; --job-elev: #1a2a2e; --job-sunk: #091113; }
+.scene-school { --job-accent: #d6c987; --job-raised: #1b1b14; --job-elev: #27271c; --job-sunk: #10100b; }
+.scene-newsroom { --job-accent: #9fc4e6; --job-raised: #131920; --job-elev: #1c252f; --job-sunk: #0a0e13; }
+.scene-trading { --job-accent: #6fd8a6; --job-raised: #101626; --job-elev: #192136; --job-sunk: #080c16; }
+.scene-stage { --job-accent: #f090ac; --job-raised: #1b101c; --job-elev: #281829; --job-sunk: #0f0811; }
+.scene-army { --job-accent: #c0c983; --job-raised: #191c13; --job-elev: #23281b; --job-sunk: #0e100a; }
+.scene-spies { --job-accent: #74c5dc; --job-raised: #0f171d; --job-elev: #17222b; --job-sunk: #070c10; }
+.scene-boardroom { --job-accent: #e3b36c; --job-raised: #171419; --job-elev: #221e25; --job-sunk: #0d0b0f; }

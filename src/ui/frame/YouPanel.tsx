@@ -13,7 +13,8 @@ import { estateValue } from '../../engine/worth';
 import { ageOf, fullName, isAlive, weeklyWage } from '../../engine/sim';
 import { careerById } from '../../data/careers';
 import { feltMood } from '../../engine/stateWords';
-import { occupationLine } from '../../systems/week';
+import { officeWage } from '../../systems/finance';
+import { mainOffice, occupationLine } from '../../systems/week';
 import { stageWord } from '../kit';
 import { nextMilestone } from '../Stage';
 import { Portrait, type PortraitSubject } from './Portrait';
@@ -74,7 +75,8 @@ export function YouPanel({ game, onProfile }: { game: Game; onProfile: () => voi
   const job = p.job;
   const career = job && careerById(job.careerId);
   const worth = estateValue(game.sim);
-  const week = add(weeklyWage(game.sim), footballWage(s));
+  const week = add(add(weeklyWage(game.sim), footballWage(s)), officeWage(game.sim));
+  const seat = mainOffice(s);
   const milestone = nextMilestone(game);
   const access = youPageAccess(game.age);
   return (
@@ -86,7 +88,7 @@ export function YouPanel({ game, onProfile }: { game: Game; onProfile: () => voi
           <p className="meta">
             {stageWord(game.age)}, {game.age} · {p.neighbourhood}
           </p>
-          <p className="meta">{footballIsMain(s) ? `${footballJob(s)?.title}, ${footballJob(s)?.club}` : job && career ? `${career.titles[job.level]}` : p.retired ? 'Retired' : p.education.stage !== 'finished' && p.education.stage !== 'none' ? 'At school' : game.age < 5 ? 'Too young for anything but this' : occupationLine(game.sim) ?? 'Not working'}</p>
+          <p className="meta">{seat ? seat.title : footballIsMain(s) ? `${footballJob(s)?.title}, ${footballJob(s)?.club}` : job && career ? `${career.titles[job.level]}` : p.retired ? 'Retired' : p.education.stage !== 'finished' && p.education.stage !== 'none' ? 'At school' : game.age < 5 ? 'Too young for anything but this' : occupationLine(game.sim) ?? 'Not working'}</p>
         </div>
       </div>
       {access.showMoney && (

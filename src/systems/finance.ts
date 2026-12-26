@@ -10,12 +10,13 @@ import { inPrison, pathExtraIncome, serviceWage } from '../paths/paths';
 import { neighbourhoodProfile } from '../world/neighbourhoods';
 import { areaNow } from '../world/areas';
 import { cityEconomyOf } from './economy';
-import { macroState, policyRateBp } from '../world/cycles';
+import { RECORD_ENDS, macroState, policyRateBp } from '../world/cycles';
 import { countryOfCity } from '../world/countries';
 import type { City, Country } from '../world/historyTypes';
 import { hubTaxReliefBp } from './travel';
 import { statusUpkeep } from './lifestyle';
 import { partnerWeeklyIncome } from './partnerWork';
+import { officeIsJob, officeShare } from '../data/pay';
 import { footballIsLiving, footballWage } from './footballPay';
 import { offSick, sickPay } from './doctor';
 import { unsignedRent } from './homeState';
@@ -26,15 +27,24 @@ export function weeklyIncome(sim: Sim): Money {
   return lawLines(sim, awe).reduce((sum, line) => add(sum, line.weekly), add(earned(sim, awe), partnerWeeklyIncome(sim)));
 }
 
-const earned = (sim: Sim, awe: Money): Money => add(add(baseIncome(sim, awe), footballWage(sim.state)), pathExtraIncome(sim));
+const earned = (sim: Sim, awe: Money): Money => add(add(add(baseIncome(sim, awe), footballWage(sim.state)), officeWage(sim)), pathExtraIncome(sim));
+
+/** What the seat you hold pays a week. A ruler is paid as the ruler instead. */
+export function officeWage(sim: Sim): Money {
+  const s = sim.state;
+  const awe = sim.economy.averageWeeklyEarnings(s.country, s.day);
+  const id = s.politics?.office?.officeId;
+  return multiply(awe, id && !ruling(s) && !inPrison(sim) && playerAge(sim) >= 18 ? officeShare(id) : 0);
+}
 
 /** Money that is only there because of a law the player made, or because they are the law. */
 function lawLines(sim: Sim, awe: Money): AccountLine[] {
   if (playerAge(sim) < 18) return [];
+  const rulers = multiply(awe, ruling(sim.state) ? 6 : 0);
   return [
     { label: 'The money everyone gets', weekly: multiply(awe, basicIncomeShare(sim.state)) },
-    { label: 'Tax you no longer pay', weekly: multiply(earned(sim, awe), taxCutShare(sim.state)) },
-    { label: 'What the state pays its ruler', weekly: multiply(awe, ruling(sim.state) ? 6 : 0) },
+    { label: 'Tax you no longer pay', weekly: multiply(add(earned(sim, awe), rulers), taxCutShare(sim.state)) },
+    { label: 'What the state pays its ruler', weekly: rulers },
   ];
 }
 
@@ -45,7 +55,7 @@ function baseIncome(sim: Sim, awe: Money): Money {
   const service = serviceWage(sim);
   if (service) return service;
   // Football pays its own wage; the state only tops up a part-timer who earns less than the dole.
-  if (footballIsLiving(sim.state)) return money(awe.currency, 0n);
+  if (footballIsLiving(sim.state) || officeIsJob(sim.state.politics?.office?.officeId) || ruling(sim.state)) return money(awe.currency, 0n);
   if (p.retired) return multiply(awe, 0.25); // state pension (+ a little saved)
   if (p.education.stage === 'university') return multiply(awe, 0.3); // grant
   if (playerAge(sim) >= 16 && p.education.stage === 'finished') { // dole
@@ -118,6 +128,7 @@ export function householdAccount(sim: Sim): { in: AccountLine[]; out: AccountLin
   const coming = inPrison(sim) ? [] : [
     { label: own(sim), weekly: baseIncome(sim, awe) },
     { label: 'Football wage', weekly: footballWage(sim.state) },
+    { label: 'Pay for your seat', weekly: officeWage(sim) },
     { label: 'Royalties, fees and service pensions', weekly: pathExtraIncome(sim) },
     { label: 'Your partner’s wage', weekly: partnerWeeklyIncome(sim) },
     ...lawLines(sim, awe),
@@ -138,7 +149,7 @@ export function housingWeeklyDue(sim: Sim): Money {
   if (housing.tenure === 'mortgaged' && housing.mortgageBalance.units > 0n) {
     const monthly = housing.loan
       ? monthlyPayment(housing.mortgageBalance, housing.loan.rateBp, Math.max(1, housing.loan.termMonths - housing.loan.monthsPaid))
-      : mortgageWeeklyPayment(housing.mortgageBalance, housing.rateType === 'fixed' ? housing.fixedRateBp ?? 600 : policyRateBp(sim), housing.yearsLeft);
+      : mortgageWeeklyPayment(housing.mortgageBalance, housing.rateType === 'fixed' ? housing.fixedRateBp ?? 600 : mortgageRateFor(sim, 'variable'), housing.yearsLeft);
     return housing.loan ? multiply(monthly, 12 / 52) : monthly;
   }
   if (housing.tenancy) return housing.tenancy.rentWeekly;
@@ -163,6 +174,17 @@ export function mortgageWeeklyPayment(balance: Money, rateBp: number, yearsLeft:
   return add(scale(balance, 1n, weeks), scale(balance, BigInt(Math.max(0, rateBp)), 520_000n));
 }
 
+/**
+ * The mortgage rate on offer today. Lenders follow the bank rate, but not all the way down: money that costs the bank
+ * nearly nothing still costs a borrower two and a half per cent, and at 15% there is little left to add.
+ */
+export function mortgageRateFor(sim: Sim, rateType: 'fixed' | 'variable'): number {
+  // American loans run for thirty years at one price, so they sit higher when rates are low and move less when they climb.
+  const us = sim.state.country === 'US';
+  const rate = Math.round((us ? 320 : 210) + policyRateBp(sim) * (us ? 0.75 : 0.86));
+  return rateType === 'fixed' ? rate + 50 : rate;
+}
+
 export function homePrice(sim: Sim, city: City = sim.state.city): Money {
   const country = countryOfCity(city);
   // A typical home is updated once a year (1 January), not every month the page is opened.
@@ -171,8 +193,16 @@ export function homePrice(sim: Sim, city: City = sim.state.city): Money {
   const base =
     sim.economy.averageHousePrice(country, priceDay, city) ??
     multiply(sim.economy.averageWeeklyEarnings(country, priceDay), 4.2 * 52);
-  const cycle = macroState(sim.state).propertyBp;
-  return cycle === 0 ? base : scale(base, BigInt(10_000 + cycle), 10_000n);
+  // Past the record, homes follow what people earn, and then whatever this world's booms and crashes have done to them.
+  const lastDay = dayFromYmd(RECORD_ENDS + 1, 1, 1);
+  const earned = priceDay <= lastDay ? base : (() => {
+    const then = sim.economy.averageHousePrice(country, lastDay, city);
+    return then ? scale(then, sim.economy.averageWeeklyEarnings(country, priceDay).units, sim.economy.averageWeeklyEarnings(country, lastDay).units) : base;
+  })();
+  const macro = macroState(sim.state);
+  const local = country === sim.state.country;
+  const moved = macro.propertyBp + (macro.homeBp ?? 0) + (local ? Math.round(sim.state.policyModifiers.wageBp / 2) : 0);
+  return moved === 0 ? earned : scale(earned, BigInt(Math.max(4_000, 10_000 + moved)), 10_000n);
 }
 
 /**
@@ -199,8 +229,7 @@ export function homePurchase(sim: Sim, rateType: 'fixed' | 'variable' | 'cash' =
   const depositRateBp = rateType === 'cash' ? 10_000 : Math.max(500, minDepositBp(sim.state.country, yearOfDay(sim.state.day)) - Math.round((sim.state.policyModifiers.housingAccessBp + localAccessBp) / 10));
   const deposit = rateType === 'cash' ? price : scale(price, BigInt(depositRateBp), 10_000n);
   const mortgage = sub(price, deposit);
-  const rateBp = rateType === 'fixed' ? 600 : policyRateBp(sim);
-  const monthly = multiply(mortgageWeeklyPayment(mortgage, rateBp, 25), 52 / 12);
+  const monthly = monthlyPayment(mortgage, mortgageRateFor(sim, rateType === 'fixed' ? 'fixed' : 'variable'), 300);
   return { price, deposit, mortgage, monthly };
 }
 

@@ -8,7 +8,7 @@ import { careerById } from '../data/careers';
 import { LEVEL_EXPERIENCE_YEARS, assessVacancy, jobMarket } from './jobMarket';
 import { applyPathEffect } from '../paths/effects';
 import { monthlyWork, routineShiftScore, startJob } from './career';
-import { jobMarketAt, weeklySalaryEstimate } from '../world/employment';
+import { payFor } from '../engine/sim';
 
 const content = loadContentDir('content');
 
@@ -25,11 +25,9 @@ function worker(seed: string, age: number, level: 0 | 1 | 2 | 3, school: Partial
 const vacancy = (g: Game, id: string, level: 0 | 1 | 2) => assessVacancy(g.sim, careerById(id)!, level);
 
 describe('job market', () => {
-  it('uses dated employment-pack salary multipliers in the live vacancy list', () => {
+  it('advertises what the job pays that year', () => {
     const game = worker('jm-historical-pay', 22, 0, {}, 1955);
-    const dated = jobMarketAt(content.worldRules, 'UK', 'factory_worker', 1955)!;
-    const expected = weeklySalaryEstimate(content.worldRules, game.sim.economy, 'UK', 'factory_worker', 'entry', 1955, game.state.day)!;
-    expect(dated.era.tiers.entry.salaryMultiplier).not.toBe(1);
+    const expected = payFor(game.sim, 'factory_worker', 0);
     expect(vacancy(game, 'factory_worker', 0).pay).toEqual(expected);
   });
 

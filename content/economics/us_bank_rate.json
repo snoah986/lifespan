@@ -1,0 +1,374 @@
+{
+  "kind": "economics",
+  "id": "us_bank_rate",
+  "description": "US federal funds rate, annual average. Before 1955 the first interval is carried backwards by the engine.",
+  "country": "US",
+  "metric": "bank_rate",
+  "unit": "basis_points",
+  "points": [
+    {
+      "year": 1955,
+      "value": 179,
+      "sources": [
+        {
+          "title": "Federal Funds Rate Historical Chart",
+          "publisher": "Macrotrends",
+          "url": "https://www.macrotrends.net/2015/fed-funds-rate-historical-chart",
+          "note": "Annual average, read from a search extract."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1960,
+      "value": 322,
+      "sources": [
+        {
+          "title": "Charted: U.S. Interest Rates Over Time (1954-2025)",
+          "publisher": "Visual Capitalist",
+          "url": "https://www.visualcapitalist.com/charted-us-interest-rates-over-time/",
+          "note": "Annual average; the page does not name the series, but it matches the federal funds rate wherever both were read."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1970,
+      "value": 718,
+      "sources": [
+        {
+          "title": "Charted: U.S. Interest Rates Over Time (1954-2025)",
+          "publisher": "Visual Capitalist",
+          "url": "https://www.visualcapitalist.com/charted-us-interest-rates-over-time/",
+          "note": "Annual average; the page does not name the series, but it matches the federal funds rate wherever both were read."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1974,
+      "value": 1050,
+      "sources": [
+        {
+          "title": "Charted: U.S. Interest Rates Over Time (1954-2025)",
+          "publisher": "Visual Capitalist",
+          "url": "https://www.visualcapitalist.com/charted-us-interest-rates-over-time/",
+          "note": "Annual average; the page does not name the series, but it matches the federal funds rate wherever both were read."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1977,
+      "value": 554,
+      "sources": [
+        {
+          "title": "Charted: U.S. Interest Rates Over Time (1954-2025)",
+          "publisher": "Visual Capitalist",
+          "url": "https://www.visualcapitalist.com/charted-us-interest-rates-over-time/",
+          "note": "Annual average; the page does not name the series, but it matches the federal funds rate wherever both were read."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1980,
+      "value": 1336,
+      "sources": [
+        {
+          "title": "Charted: U.S. Interest Rates Over Time (1954-2025)",
+          "publisher": "Visual Capitalist",
+          "url": "https://www.visualcapitalist.com/charted-us-interest-rates-over-time/",
+          "note": "Annual average; the page does not name the series, but it matches the federal funds rate wherever both were read."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1981,
+      "value": 1638,
+      "sources": [
+        {
+          "title": "Charted: U.S. Interest Rates Over Time (1954-2025)",
+          "publisher": "Visual Capitalist",
+          "url": "https://www.visualcapitalist.com/charted-us-interest-rates-over-time/",
+          "note": "Annual average; the page does not name the series, but it matches the federal funds rate wherever both were read."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1985,
+      "value": 810,
+      "sources": [
+        {
+          "title": "Charted: U.S. Interest Rates Over Time (1954-2025)",
+          "publisher": "Visual Capitalist",
+          "url": "https://www.visualcapitalist.com/charted-us-interest-rates-over-time/",
+          "note": "Annual average; the page does not name the series, but it matches the federal funds rate wherever both were read."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1987,
+      "value": 666,
+      "sources": [
+        {
+          "title": "Federal Funds Rate",
+          "publisher": "usstats.io (FRED series FEDFUNDS)",
+          "url": "https://usstats.io/s/fedFunds/",
+          "note": "Annual average, read from a search extract."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1989,
+      "value": 920,
+      "sources": [
+        {
+          "title": "Federal funds rate, historic and projected 2029",
+          "publisher": "U.S. Bureau of Labor Statistics",
+          "url": "https://www.bls.gov/opub/mlr/2020/highcharts/data/dubina-fig12.stm",
+          "note": "Annual average, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1990,
+      "value": 810,
+      "sources": [
+        {
+          "title": "Federal funds rate, historic and projected 2029",
+          "publisher": "U.S. Bureau of Labor Statistics",
+          "url": "https://www.bls.gov/opub/mlr/2020/highcharts/data/dubina-fig12.stm",
+          "note": "Annual average, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1992,
+      "value": 352,
+      "sources": [
+        {
+          "title": "Federal Funds Rate",
+          "publisher": "usstats.io (FRED series FEDFUNDS)",
+          "url": "https://usstats.io/s/fedFunds/",
+          "note": "Annual average, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1995,
+      "value": 584,
+      "sources": [
+        {
+          "title": "Federal Funds Rate",
+          "publisher": "usstats.io (FRED series FEDFUNDS)",
+          "url": "https://usstats.io/s/fedFunds/",
+          "note": "Annual average, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2000,
+      "value": 620,
+      "sources": [
+        {
+          "title": "Federal funds rate, historic and projected 2029",
+          "publisher": "U.S. Bureau of Labor Statistics",
+          "url": "https://www.bls.gov/opub/mlr/2020/highcharts/data/dubina-fig12.stm",
+          "note": "Annual average, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2001,
+      "value": 390,
+      "sources": [
+        {
+          "title": "Federal funds rate, historic and projected 2029",
+          "publisher": "U.S. Bureau of Labor Statistics",
+          "url": "https://www.bls.gov/opub/mlr/2020/highcharts/data/dubina-fig12.stm",
+          "note": "Annual average, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2002,
+      "value": 170,
+      "sources": [
+        {
+          "title": "Federal funds rate, historic and projected 2029",
+          "publisher": "U.S. Bureau of Labor Statistics",
+          "url": "https://www.bls.gov/opub/mlr/2020/highcharts/data/dubina-fig12.stm",
+          "note": "Annual average, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2003,
+      "value": 110,
+      "sources": [
+        {
+          "title": "Federal funds rate, historic and projected 2029",
+          "publisher": "U.S. Bureau of Labor Statistics",
+          "url": "https://www.bls.gov/opub/mlr/2020/highcharts/data/dubina-fig12.stm",
+          "note": "Annual average, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2005,
+      "value": 321,
+      "sources": [
+        {
+          "title": "Federal Funds Rate",
+          "publisher": "usstats.io (FRED series FEDFUNDS)",
+          "url": "https://usstats.io/s/fedFunds/",
+          "note": "Annual average, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2007,
+      "value": 502,
+      "sources": [
+        {
+          "title": "Federal Funds Rate",
+          "publisher": "usstats.io (FRED series FEDFUNDS)",
+          "url": "https://usstats.io/s/fedFunds/",
+          "note": "Annual average, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2008,
+      "value": 193,
+      "sources": [
+        {
+          "title": "Federal Funds Rate",
+          "publisher": "usstats.io (FRED series FEDFUNDS)",
+          "url": "https://usstats.io/s/fedFunds/",
+          "note": "Annual average, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2010,
+      "value": 17,
+      "sources": [
+        {
+          "title": "Federal Funds Rate",
+          "publisher": "usstats.io (FRED series FEDFUNDS)",
+          "url": "https://usstats.io/s/fedFunds/",
+          "note": "Annual average, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2015,
+      "value": 13,
+      "sources": [
+        {
+          "title": "Charted: U.S. Interest Rates Over Time (1954-2025)",
+          "publisher": "Visual Capitalist",
+          "url": "https://www.visualcapitalist.com/charted-us-interest-rates-over-time/",
+          "note": "Annual average; the page does not name the series, but it matches the federal funds rate wherever both were read."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2019,
+      "value": 216,
+      "sources": [
+        {
+          "title": "Charted: U.S. Interest Rates Over Time (1954-2025)",
+          "publisher": "Visual Capitalist",
+          "url": "https://www.visualcapitalist.com/charted-us-interest-rates-over-time/",
+          "note": "Annual average; the page does not name the series, but it matches the federal funds rate wherever both were read."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2021,
+      "value": 8,
+      "sources": [
+        {
+          "title": "Federal Funds Effective Rate (RIFSPFFNA)",
+          "publisher": "Federal Reserve via FRED",
+          "url": "https://fred.stlouisfed.org/graph/?id=RIFSPFFNA",
+          "note": "Annual average, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2022,
+      "value": 169,
+      "sources": [
+        {
+          "title": "Federal Funds Effective Rate (RIFSPFFNA)",
+          "publisher": "Federal Reserve via FRED",
+          "url": "https://fred.stlouisfed.org/graph/?id=RIFSPFFNA",
+          "note": "Annual average, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2023,
+      "value": 503,
+      "sources": [
+        {
+          "title": "Federal Funds Effective Rate (RIFSPFFNA)",
+          "publisher": "Federal Reserve via FRED",
+          "url": "https://fred.stlouisfed.org/graph/?id=RIFSPFFNA",
+          "note": "Annual average, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2024,
+      "value": 514,
+      "sources": [
+        {
+          "title": "Federal Funds Effective Rate (RIFSPFFNA)",
+          "publisher": "Federal Reserve via FRED",
+          "url": "https://fred.stlouisfed.org/graph/?id=RIFSPFFNA",
+          "note": "Annual average, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2025,
+      "value": 421,
+      "sources": [
+        {
+          "title": "Federal Funds Effective Rate (RIFSPFFNA)",
+          "publisher": "Federal Reserve via FRED",
+          "url": "https://fred.stlouisfed.org/graph/?id=RIFSPFFNA",
+          "note": "Annual average, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    }
+  ]
+}

@@ -9,7 +9,10 @@
  *
  * No RNG and no money here.
  */
+import { officeIsJob } from '../data/pay';
+import { rulerTitle } from './lawmaking';
 import { closeStudio } from './studio';
+import { stepOf, stepTitle } from './lawLadder';
 import { royalJobBlocker, worksForTheCrown } from './court';
 import { officeById } from '../paths/politicsOffices';
 import { rankTitle } from '../paths/types';
@@ -101,9 +104,10 @@ export function commitments(sim: Sim): Commitment[] {
   else if (p.paths.military.active) add('military', 'The armed forces', START_HOURS.military);
   if (s.venture?.active) add('founder', s.venture.name, START_HOURS.founder);
   const pol = s.politics;
-  if (pol?.office || pol?.campaign || pol?.party) {
-    const base = pol?.office ? 25 : 0;
-    add('politics', 'Politics', Math.min(45, base + (pol?.campaign ? 15 : 0) + (pol?.party ? 5 : 0)));
+  if (pol?.office || pol?.campaign || pol?.party || pol?.regime) {
+    // A seat with a salary is the working week. A councillor's is evenings.
+    const base = pol?.regime || officeIsJob(pol?.office?.officeId) ? 40 : pol?.office ? 15 : 0;
+    add('politics', pol?.regime ? rulerTitle(s) : officeById(pol?.office?.officeId)?.title ?? 'Politics', Math.min(45, base + (pol?.campaign ? 15 : 0) + (pol?.party ? 5 : 0)));
   }
   if (s.studio?.active) add('studio', s.studio.name, START_HOURS.studio);
   // A professional's fame is the football itself; a studio career's is the studio.
@@ -116,16 +120,26 @@ export function commitments(sim: Sim): Commitment[] {
   return out.sort((a, b) => b.hours - a.hours || a.id.localeCompare(b.id));
 }
 
+/** The office that is this life's main work: a paid seat, or the country itself. It comes before any other job. */
+export function mainOffice(s: Sim['state']): { title: string; ruler: boolean; since: number } | undefined {
+  const p = s.politics;
+  if (p?.regime) return { title: rulerTitle(s), ruler: true, since: p.regime.since };
+  const office = officeIsJob(p?.office?.officeId) ? officeById(p!.office!.officeId) : undefined;
+  return office && { title: office.title, ruler: false, since: p!.office!.from };
+}
+
 /** What a grown life without an ordinary job does with its days, for the line under the name (undefined = nothing). */
 export function occupationLine(sim: Sim): string | undefined {
   const s = sim.state;
   const p = s.player;
   if (playerAge(sim) < 16) return undefined;
+  const seat = mainOffice(s);
+  if (seat) return seat.title;
   for (const c of commitments(sim)) {
     switch (c.kind) {
       case 'founder': return `Founder of ${c.label}`;
       case 'business': return 'Running your own business';
-      case 'law': return 'In legal practice';
+      case 'law': return s.law ? stepTitle(s, s.law.route ?? 'solicitor', stepOf(s.law)) : 'In legal practice';
       case 'military': return rankTitle('military', p.paths.military, s.region);
       case 'intelligence': return rankTitle('intelligence', p.paths.intelligence, s.region);
       case 'politics': { const office = officeById(s.politics?.office?.officeId); if (office) return office.title; break; }

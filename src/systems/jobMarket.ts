@@ -17,12 +17,12 @@ import { log } from '../engine/events';
 import { multiply, type Money } from '../engine/money';
 import { RECORD_BARRED, careerDoor } from '../engine/pipelines';
 import { minimumAge } from '../engine/ageRules';
-import { clamp, playerAge, youthWageMultiplier, type Sim } from '../engine/sim';
+import { clamp, payFor, playerAge, type Sim } from '../engine/sim';
 import { CAREERS, careerById, type CareerDef } from '../data/careers';
 import { pathOccupied } from '../paths/paths';
 import { credentialCareerAccess } from '../world/migration';
 import { macroState } from '../world/cycles';
-import { recordBarrierBp, jobMarketAt, weeklySalaryEstimate, type JobTier } from '../world/employment';
+import { recordBarrierBp, jobMarketAt, type JobTier } from '../world/employment';
 import { LEVEL_EXPERIENCE_YEARS, retirementAge, startJob } from './career';
 import { byRegion, justiceJurisdictionOf, type Region } from '../world/countries';
 import { recordSpentNow } from './youthJustice';
@@ -145,9 +145,7 @@ export function assessVacancy(sim: Sim, c: CareerDef, level: 0 | 1 | 2): Vacancy
     odds *= cycle === 'crash' ? 0.62 : cycle === 'recession' ? 0.8 : cycle === 'boom' ? 1.12 : cycle === 'wartime' ? 1.06 : 1;
     odds = clamp(odds - seen, 0.05, 0.92);
   }
-  const adultPay = weeklySalaryEstimate(sim.content.worldRules, sim.economy, s.country, c.id, tier, yearOfDay(s.day), s.day)
-    ?? multiply(sim.economy.averageWeeklyEarnings(s.country, s.day), c.wage[level]);
-  const pay = multiply(adultPay, youthWageMultiplier(playerAge(sim)));
+  const pay = payFor(sim, c.id, level);
   return { career: c, level, title: c.titles[level], pay, requirements: reqs, odds, eligible: odds > 0 && !current, current, experienceYears: years };
 }
 

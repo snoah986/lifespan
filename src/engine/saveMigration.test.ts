@@ -49,7 +49,7 @@ describe('legacy save migration across authored systems', () => {
   });
 
   it('gives a mortgage from before the housing update a term, a rate and a clean history', () => {
-    const game = Game.start(createLifeState('legacy-housing-save', { year: 1990 }, content), content);
+    const game = Game.start(createLifeState('legacy-housing-save', { year: 2015 }, content), content);
     const s = game.state;
     s.player.birthDay = s.day - Math.round(30 * 365.25);
     s.player.education = { ...s.player.education, stage: 'finished' };

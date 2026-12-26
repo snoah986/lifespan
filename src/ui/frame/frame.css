@@ -395,7 +395,7 @@ button.stat-word:hover:not(:disabled) { background: var(--accent-soft); }
 .frame.takeover .rail-mark, .frame.takeover .rail-you span, .frame.takeover .rail-pages, .frame.takeover .rail-foot, .frame.takeover .rail-badge { display: none; }
 .frame.takeover .rail-head { border: none; padding: 0 0 0.6rem; }
 .frame.takeover .rail-section-head { flex-direction: column; justify-content: center; gap: 0.25rem; padding: 0.55rem 0.15rem; text-align: center; }
-.frame.takeover .rail-label { display: block; width: 100%; flex: none; font-size: max(11px, 0.6rem); line-height: 1.1; letter-spacing: 0.04em; overflow-wrap: anywhere; }
+.frame.takeover .rail-label { display: block; width: 100%; flex: none; font-size: max(11px, 0.6rem); line-height: 1.1; letter-spacing: -0.01em; overflow-wrap: normal; }
 .frame.takeover .rail-glyph { margin: 0; }
 .frame.takeover .rail-section-head.on::before { left: -0.4rem; }
 .frame.takeover .frame-main { background: var(--path-bg, var(--bg)); }
