@@ -1,0 +1,89 @@
+/**
+ * Places, journeys and scenes (docs/LIVING_CITY.md). The simulation decides everything here; a playable scene is handed a
+ * `SceneBrief`, and hands back a `SceneResult` and nothing else. A scene never changes money, health, evidence or people.
+ *
+ * THIS FILE IS PURE: types and Zod only. No engine state, DOM, React or Electron.
+ */
+import { z } from 'zod';
+
+/** What a door on the street can be. A place keeps its id for as long as the save lasts, whatever trades there. */
+export const PLACE_KINDS = [
+  'home', 'work', 'school', 'shop', 'cafe', 'pub', 'park', 'library', 'youth_club', 'allotment', 'pitch', 'hospital', 'police', 'station', 'garage',
+] as const;
+export type PlaceKind = (typeof PLACE_KINDS)[number];
+
+export const TRAVEL_MODES = ['walk', 'bicycle', 'bus', 'train', 'moped', 'car'] as const;
+export type TravelMode = (typeof TRAVEL_MODES)[number];
+
+/** Metres east (x) and south (z) from the middle of the district. */
+export interface Spot { x: number; z: number }
+
+export interface CityPlace {
+  /** `city:district:kind`, and never anything else. */
+  id: string;
+  kind: PlaceKind;
+  name: string;
+  district: string;
+  /** The front door, on the pavement. */
+  door: Spot;
+  /** Set when it is shut for good or not built yet: the reason, in words. */
+  shut?: string;
+}
+
+/** A building beside a road. `seed` keeps its look the same for ever; the year decides the shopfront. */
+export interface Building { x: number; z: number; w: number; d: number; h: number; seed: number; placeId?: string }
+
+export interface Road { x: number; z: number; length: number; along: 'x' | 'z'; name: string }
+
+/** One district, small enough to walk. The same district is the same plan in 1955 and in 2055. */
+export interface DistrictPlan {
+  city: string;
+  district: string;
+  /** Half the width of the playable square, in metres. */
+  half: number;
+  roadWidth: number;
+  roads: Road[];
+  buildings: Building[];
+  /** Green squares: a park, the pitch, the allotments. */
+  greens: { x: number; z: number; w: number; d: number; kind: 'park' | 'pitch' | 'allotment' }[];
+  trees: Spot[];
+  places: CityPlace[];
+}
+
+/** Somebody who is really on this street today, by their id in the save. */
+export interface SceneNeighbour { npcId: string; name: string; at: Spot; age: number; line: string }
+
+/** What a scene is told. Nothing hidden is ever in here. */
+export interface SceneBrief {
+  id: string;
+  kind: 'stroll' | 'journey' | 'dash';
+  plan: DistrictPlan;
+  year: number;
+  weather: 'clear' | 'overcast' | 'rain' | 'snow';
+  /** 0–24. */
+  hour: number;
+  mode: TravelMode;
+  /** 0 quiet … 1 jammed. */
+  traffic: number;
+  /** 0 empty … 1 packed. */
+  crowds: number;
+  from: Spot;
+  /** Absent on a stroll: go where you like. */
+  to?: { spot: Spot; name: string };
+  /** Seconds of play that count as on time; absent when there is no hurry. */
+  seconds?: number;
+  neighbours: SceneNeighbour[];
+}
+
+export const SceneResultSchema = z.object({
+  sceneId: z.string().min(1),
+  /** Reached the place it was heading for. */
+  arrived: z.boolean(),
+  /** Seconds taken, as played. */
+  seconds: z.number().min(0).max(3600),
+  /** Knocks taken by the vehicle. */
+  bumps: z.number().int().min(0).max(99),
+  /** The driver chose to be simulated instead. */
+  skipped: z.boolean().default(false),
+}).strict();
+export type SceneResult = z.infer<typeof SceneResultSchema>;
