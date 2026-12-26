@@ -6,7 +6,7 @@
 import { pressMercy } from './statutes';
 import { log, systemCard } from '../engine/events';
 import { yearOfDay } from '../engine/calendar';
-import { addMoney, clamp, createNpc, birthDayForAge, fullName, isAlive, playerAge, type Sim } from '../engine/sim';
+import { addMoney, ageOf, clamp, createNpc, birthDayForAge, fullName, isAlive, newId, playerAge, type Sim } from '../engine/sim';
 import { neg } from '../engine/money';
 import { inPrison } from '../paths/paths';
 import type { ActionOutcome } from '../contracts/actions';
@@ -14,7 +14,8 @@ import type { PressState, Scandal } from '../contracts/fame';
 import type { Card, LogEntry, Npc } from '../engine/state';
 import { fameLayer, feedFame, isKnown, outletsNow, publicLife, sideRng, type FameTag, type PressOutlet } from './fameLayer';
 import { cashText, dropCleanDeals, weeksPay } from './publicMoney';
-import type { PublicStory } from './fameTypes';
+import type { PublicStory, RumourAngle, RumourPlot } from './fameTypes';
+import { resolvePhoneCaseCard } from './phoneCases';
 
 export function press(sim: Sim): PressState {
   return (sim.state.press ??= { scandals: [], interviews: [] });
@@ -83,6 +84,7 @@ export function pressMonthly(sim: Sim): Card[] {
     publicLife(sim).last.press = sim.state.day;
     return [];
   }
+  settleRumours(sim);
   openScandals(sim);
   const layer = fameLayer(sim);
   const life = publicLife(sim);
@@ -106,6 +108,61 @@ export function pressMonthly(sim: Sim): Card[] {
   resurface(sim);
   const card = priceOfFame(sim);
   return card ? [card] : [];
+}
+
+const RUMOUR_ANGLE: Record<RumourAngle, string> = { money: 'money', work: 'work', private_life: 'private life' };
+
+/** Pay for an unsupported story about a known adult. The rumour is recorded as an action, never as a verified fact. */
+export function plantRumour(sim: Sim, targetNpcId: string, angle: RumourAngle): ActionOutcome {
+  if (playerAge(sim) < 18) return { ok: false, outcome: 'too_young', text: 'The papers do not take this sort of tip from a child.' };
+  if (!isKnown(sim)) return { ok: false, outcome: 'unknown', text: 'Nobody is watching closely enough for a planted story to travel.' };
+  const target = sim.state.npcs[targetNpcId];
+  if (!target || !isAlive(target) || ageOf(target, sim.state.day) < 18 || target.id === sim.state.player.id) {
+    return { ok: false, outcome: 'no_target', text: 'Choose a living adult you know.' };
+  }
+  const life = publicLife(sim);
+  if (sim.state.day - (life.last.rumour_plant ?? 0) < 180) return { ok: false, outcome: 'cooldown', text: 'Give the last story time to settle.' };
+  const cost = weeksPay(sim, 2);
+  if (sim.state.player.money.units < cost.units) return { ok: false, outcome: 'short', text: `The contact wants ${cashText(sim, cost)}. You have not got it.` };
+  addMoney(sim, neg(cost));
+  const plot: RumourPlot = { id: newId(sim, 'rumour'), targetNpcId, startedDay: sim.state.day, resolvesDay: sim.state.day + 30, angle, status: 'pending' };
+  (life.rumourPlots ??= []).push(plot);
+  life.last.rumour_plant = sim.state.day;
+  return {
+    ok: true, outcome: 'planted', text: `You pay for an unsupported story about ${target.firstName}’s ${RUMOUR_ANGLE[angle]}. It may run, fizzle or come back to you.`,
+    inbox: { title: 'A story set in motion', text: `A contact has been paid to spread a rumour about ${target.firstName}. Nothing in the record proves it.`, tone: 'warning', importance: 2 },
+    refs: { npcIds: [target.id] }, tags: ['fame', 'rumour'],
+  };
+}
+
+function settleRumours(sim: Sim): void {
+  const life = sim.state.publicLife;
+  if (!life?.rumourPlots?.length) return;
+  const reach = fameLayer(sim).reach;
+  for (const plot of life.rumourPlots) {
+    if (plot.status !== 'pending' || sim.state.day < plot.resolvesDay) continue;
+    const target = sim.state.npcs[plot.targetNpcId];
+    if (!target || !isAlive(target)) { plot.status = 'fizzled'; continue; }
+    const rng = sideRng(sim, `planted-rumour:${plot.id}`);
+    const printed = rng.chance(clamp(0.18 + reach.city * 0.003 + reach.national * 0.002, 0.18, 0.7));
+    if (!printed) {
+      plot.status = 'fizzled';
+      log(sim, { kind: 'system', title: 'The story goes nowhere', text: `The tip about ${target.firstName} was not picked up. The money is gone all the same.`, significance: 1, eventId: 'press_rumour_fizzled', npcIds: [target.id] });
+      continue;
+    }
+    const traced = rng.chance(clamp(0.14 + Math.max(0, target.grudge) / 100, 0.14, 0.42));
+    plot.status = traced ? 'traced' : 'published';
+    target.relationship = clamp(target.relationship - (traced ? 16 : 7), -100, 100);
+    target.grudge = clamp(target.grudge + (traced ? 4 : 2), 0, 20);
+    target.stress = clamp(target.stress + (traced ? 4 : 2), 0, 100);
+    const title = traced ? `A rumour about ${target.firstName} is traced back to you` : `A rumour about ${target.firstName} reaches the papers`;
+    const detail = traced
+      ? `An unsupported story about ${RUMOUR_ANGLE[plot.angle]} was paid for and traced to you. ${fullName(target)} knows.`
+      : `An unsupported story about ${RUMOUR_ANGLE[plot.angle]} was printed. Nothing in the record confirms it.`;
+    const about = `rumour:${plot.id}`;
+    feedFame(sim, { tag: traced ? 'caught_lying' : 'beef', title, detail, about, npcIds: [target.id] });
+    log(sim, { kind: 'event', title, text: detail, significance: 2, eventId: traced ? 'press_rumour_traced' : 'press_rumour_published', npcIds: [target.id] });
+  }
 }
 
 /** Something settled years ago is found again by somebody with a deadline. */
@@ -297,6 +354,7 @@ function priceOfFame(sim: Sim): Card | undefined {
 }
 
 export function resolveFameCard(sim: Sim, card: Card, choiceId: string): string {
+  if (card.eventId.startsWith(`${FAME_CARD_PREFIX}phone_case_`)) return resolvePhoneCaseCard(sim, card, choiceId);
   const s = sim.state;
   const p = s.player;
   const layer = fameLayer(sim);

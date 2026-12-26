@@ -12,7 +12,8 @@ import { buyStatus, STATUS_ITEMS } from './lifestyle';
 import { buyGood, buyPhone, goodById, goodsNow, repairPhone, shopState, type Good } from './goods';
 import { platformsNow, type Platform } from './platformRules';
 import { answerDeal } from './publicMoney';
-import { answerScandal, giveInterview, hirePr, type InterviewLine, type ScandalAnswer } from './pressLayer';
+import { answerScandal, giveInterview, hirePr, plantRumour, type InterviewLine, type ScandalAnswer } from './pressLayer';
+import type { RumourAngle } from './fameTypes';
 import { answerDm, applyForBadge, closeAccount, decideBadge, deletePost, deviceAbilities, dropBadge, join, liveAccounts, loanDue, makePost, reply, setQuiet, toTone, waitingReplies, writeTo } from './socialLife';
 
 export { shopState };
@@ -65,6 +66,7 @@ const HANDLERS = {
   answer_scandal: (sim, i) => answerScandal(sim, String(i.scandal), String(i.how) as ScandalAnswer),
   give_interview: (sim, i) => giveInterview(sim, String(i.outlet), String(i.line) as InterviewLine),
   hire_pr: (sim) => hirePr(sim),
+  plant_rumour: (sim, i) => plantRumour(sim, String(i.target), String(i.angle) as RumourAngle),
   toggle_overlay: (sim) => {
     const layer = sim.state.fameLayer;
     if (!layer) return { ok: false, outcome: 'none', text: 'There is nothing to show yet.' };

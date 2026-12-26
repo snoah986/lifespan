@@ -6,6 +6,7 @@ import { goodsMonthly } from './goods';
 import { pressMonthly } from './pressLayer';
 import { moneyMonthly } from './publicMoney';
 import { socialMonthly } from './socialLife';
+import { phoneCasesMonthly } from './phoneCases';
 import './phoneSocialShop';
 
 export function publicMonthly(sim: Sim): Card[] {
@@ -14,5 +15,5 @@ export function publicMonthly(sim: Sim): Card[] {
   socialMonthly(sim);
   moneyMonthly(sim);
   goodsMonthly(sim);
-  return pressMonthly(sim);
+  return [...phoneCasesMonthly(sim), ...pressMonthly(sim)];
 }
