@@ -3,6 +3,7 @@
  * follows the game's own economy. The present-day figures are set from official pay surveys where one was read; the
  * older years and the first and last rungs are modelled. Sources and confidence: docs/research/PAY.md.
  */
+import { byCountry } from '../world/countries';
 import type { City, Country } from '../world/historyTypes';
 import { careerById } from './careers';
 
@@ -54,7 +55,8 @@ const between = (points: readonly (readonly [number, number])[], year: number): 
 
 /** An adult's weekly pay for a job, as a multiple of average earnings in that country and year. */
 export function payShare(careerId: string, level: 0 | 1 | 2, at: { country: Country; city?: City; year: number }): number {
-  const now = TODAY[careerId]?.[at.country]?.[level] ?? careerById(careerId)?.wage[level] ?? 1;
+  const c = careerById(careerId);
+  const now = TODAY[careerId]?.[at.country]?.[level] ?? (c?.wage[level] ?? 1) * byCountry(at.country, { UK: 1, US: c?.abroad?.[0] ?? 1, DE: c?.abroad?.[1] ?? 1 });
   const [a, b] = THEN_IN[at.country]?.[careerId] ?? THEN[careerId] ?? [1, 1];
   const local = at.city ? CITY_PAY[at.city] : undefined;
   return now * between([[1950, a], [1977, b], [2010, 1]], at.year) * (local ? between([[1960, local[0]], [2000, local[1]]], at.year) : 1);

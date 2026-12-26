@@ -15,6 +15,7 @@ export interface JobScene { id: SceneId; rank: SceneRank; /** Seen from the judg
 const rank = (n: number): SceneRank => Math.max(0, Math.min(4, Math.round(n))) as SceneRank;
 const BY_CAREER: Readonly<Record<string, SceneId>> = {
   lawyer: 'court', doctor: 'hospital', nurse: 'hospital', teacher: 'school', journalist: 'newsroom', analyst: 'trading', producer: 'stage', athlete: 'arena', coach: 'arena',
+  midwife: 'hospital', paramedic: 'hospital', dentist: 'hospital', pharmacist: 'hospital', accountant: 'boardroom',
 };
 /** Whatever is not named here is a cabinet seat. */
 const SEAT_RANK: Readonly<Record<string, SceneRank>> = {
