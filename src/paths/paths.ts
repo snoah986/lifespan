@@ -26,7 +26,7 @@ import { fameDeepActions, payFameIncome, resolveFameChoice, scandalShield, tickF
 import { launderingRate } from './crimeScale';
 import { arrestCard, arrestShield, crimeDeepActions, informOn, releaseOnLicence, resolveArrest, resolveParole, resolveScoreCall, startPrison, tickCrimeDepth, tickPrison, trialCard, trialModifiers } from './crime';
 import { CLEARANCE_LABELS, MAX_RANK, PATH_LABELS, rankTitle, type PathId, type PathState } from './types';
-import { byCity, byCountry, byRegion, cityName, type Region } from '../world/countries';
+import { byCountry, byRegion, cityName, type Region } from '../world/countries';
 import { registerActionHandler, resolveAction } from '../engine/actions';
 import { logVerdict, threadsOf, tie } from '../systems/echoes/thread';
 import { evidenceFromClues, fileIncident, incidentKindForCrime } from '../systems/investigation';
@@ -34,7 +34,7 @@ import { acquittalOdds, besideYou, canCharge, closeIncidents, confiscationShare,
 import { climbBlocker, firstJobHint, firstJobLabel, firstJobScene } from './street';
 import { resolveStreetCard, streetLifeActions, tickStreetLife } from './streetLife';
 import { resolvePostcodeFeudChoice, tickPostcodeFeuds } from './postcodeFeuds';
-import { activeSanctionsAt, militaryLadderAt, militaryServiceRuleAt, spySettingsAt } from '../world/worldPacks';
+import { activeSanctionsAt, militaryServiceRuleAt, spySettingsAt, warAnchorAt } from '../world/worldPacks';
 
 /** One player-initiated action per path per month. */
 export const ACTION_COOLDOWN_DAYS = 28;
@@ -58,19 +58,12 @@ export const awe = (sim: Sim): Money => sim.economy.averageWeeklyEarnings(sim.st
 export const cash = (sim: Sim, m: Money): string => formatMoney(m, { date: sim.state.day });
 export const paths = (sim: Sim) => sim.state.player.paths;
 
-/** The dated service ladder, with the old rank table kept as a fallback for uncovered years or branches. */
-function serviceRankTitle(sim: Sim, path: PathState): string {
-  const fallback = rankTitle('military', path, sim.state.region);
-  if (path.busy === 'training') return fallback;
-  const branch = path.branch === 'air_force' || path.branch === 'navy' ? path.branch : 'army';
-  const ladder = militaryLadderAt(sim.content.militaryRanks, sim.state.country, branch, yearOfDay(sim.state.day));
-  const track = ladder?.ranks.filter((rank) => rank.officer === (path.track === 'officer')) ?? [];
-  const step = Math.min(path.rank, MAX_RANK);
-  if (step < 4) return track.find((rank) => rank.tier === step)?.title ?? fallback;
-  const senior = track.filter((rank) => rank.tier === 4);
-  // Packs sometimes describe only the senior endpoint; use the established ladder for any missing middle rungs.
-  if (senior.length === 2) return senior[step - 4]!.title;
-  return fallback;
+const COLD_WAR_ENDS = dayFromIso('1991-12-26');
+
+/** Where a dated assignment sends you: somewhere to be, not the title of the file. */
+function missionPlace(countries: readonly string[], day: Day): string {
+  const places: Record<string, string> = { DEU: day < dayFromIso('1990-10-03') ? 'East Berlin' : 'Hamburg', AUT: 'Vienna', IRN: 'Tehran', AFG: 'Kabul' };
+  return places[countries[0] ?? ''] ?? 'a city you are not to name';
 }
 
 /** Field work is only available to serving intelligence staff; callers can show this reason directly. */
@@ -678,12 +671,14 @@ const ACTIONS: ActionDef[] = [
       const s = sim.state;
       const i = paths(sim).intelligence;
       const settings = spySettingsAt(sim.content.spySettings, s.country, yearOfDay(s.day)).filter((setting) => {
-        if (setting.trigger.warId && s.warHistory?.anchors[setting.trigger.warId] !== 'fired' && !(s.world?.wars ?? []).some((war) => war.endedDay === undefined)) return false;
+        // The world's own wars count, unless this life has prevented them.
+        if (setting.trigger.warId && (s.warHistory?.anchors[setting.trigger.warId] === 'prevented' || !warAnchorAt(sim.content.warAnchors, setting.trigger.warId, s.country, yearOfDay(s.day)))) return false;
         if (setting.trigger.sanctionsId && !activeSanctionsAt(sim.content.sanctionsRegimes, yearOfDay(s.day)).some((regime) => regime.id === setting.trigger.sanctionsId)) return false;
-        if (setting.trigger.tension && (s.world?.tension ?? 20) < 35) return false;
+        if (setting.trigger.tension === 'cold_war' && s.day >= COLD_WAR_ENDS) return false;
         return true;
       });
-      const setting = settings.length ? sim.rng.text.pick(settings) : undefined;
+      // About half the work comes from the big events of the day; the rest is anywhere.
+      const setting = settings.length && sim.rng.text.chance(0.5) ? sim.rng.text.pick(settings) : undefined;
       const method = setting?.lawful.method ?? 'Meet a vetted contact through an official channel and bring back what can be checked.';
       const missionId = newId(sim, 'mission_');
       (i.missionLog ??= []).push({ id: missionId, title: setting?.title ?? 'A field assignment', method, riskBp: setting?.lawful.risk, startedDay: s.day, result: 'open' });
@@ -694,9 +689,9 @@ const ACTIONS: ActionDef[] = [
       nudge(i, { heat: heatOf(15, perf) });
       i.prepared = perf?.score;
       scheduleMissionStory(sim, 'intelligence', 91);
-      const place = setting?.title ?? sim.rng.text.pick(s.day < dayFromIso('1991-12-26') ? ['East Berlin', 'Vienna', 'Helsinki', 'Prague', 'a trade delegation in Moscow', 'a hotel in Beirut'] : ['Istanbul', 'Vienna', 'a conference in Geneva', 'Islamabad', 'a port city you are not to name', 'Kyiv']);
+      const place = setting ? missionPlace(setting.countries, s.day) : sim.rng.text.pick(s.day < COLD_WAR_ENDS ? ['East Berlin', 'Vienna', 'Helsinki', 'Prague', 'a trade delegation in Moscow', 'a hotel in Beirut'] : ['Istanbul', 'Vienna', 'a conference in Geneva', 'Islamabad', 'a port city you are not to name', 'Kyiv']);
       i.theatre = place;
-      return [card(sim, 'path_intelligence', 'An assignment', `Briefing: ${place}. Method: ${method} The job takes about three months. Leave no unnecessary trace.`)];
+      return [card(sim, 'path_intelligence', 'An assignment', `${setting ? `The file is called “${setting.title}”. ` : ''}A new name, a cover job, a ticket to ${place}. The instructions fit on one card: “${method}” You will be gone about three months, and you are not to be noticed.`)];
     },
   },
   {
@@ -730,7 +725,7 @@ function enlist(sim: Sim, track: 'enlisted' | 'officer'): Card[] {
   const s = sim.state;
   joinPath(sim, 'military', track);
   const m = paths(sim).military;
-  const title = serviceRankTitle(sim, m);
+  const title = rankTitle('military', m, s.region);
   const school = byRegion(s.region, { uk: m.branch === 'navy' ? 'Dartmouth' : m.branch === 'air_force' ? 'Cranwell' : 'Sandhurst', us: 'officer candidate school', de: m.branch === 'navy' ? 'the Naval School at Mürwik' : m.branch === 'air_force' ? 'the Air Force Officer School' : 'the Army Officer School' });
   m.busy = 'training';
   m.busyUntil = s.day + (track === 'officer' ? OFFICER_SCHOOL_DAYS : BASIC_TRAINING_DAYS);
@@ -767,7 +762,7 @@ function dischargeMilitary(sim: Sim, why: 'leave' | 'age' | 'medical' | 'conduct
   const s = sim.state;
   const m = paths(sim).military;
   const years = m.joinedDay === undefined ? 0 : yearsBetween(m.joinedDay, s.day);
-  const title = serviceRankTitle(sim, m);
+  const title = rankTitle('military', m, s.region);
   leavePath(sim, 'military');
   m.veteran = years >= 2 || why === 'medical' || (m.deployments ?? 0) > 0;
   if ((years >= 12 || why === 'age') && why !== 'conduct') m.pensioned = true;
@@ -820,7 +815,7 @@ export function listPathActions(sim: Sim): PathActionView[] {
     let reason: string | undefined;
     if (s.ended) reason = 'This life is over.';
     else if (inPrison(sim) && !a.inPrison) reason = `In prison until ${yearOfDay(paths(sim).crime.busyUntil ?? s.day)}.`;
-    else if (path.busy && path.active && !(a.inPrison && path.busy === 'prison')) reason = BUSY_TEXT[path.busy];
+    else if (path.busy && path.active && !(a.inPrison && path.busy === 'prison')) reason = path.busy === 'training' && path.track === 'officer' ? 'At officer school until the course is done.' : BUSY_TEXT[path.busy];
     else if (!a.free && path.lastActionDay !== undefined && s.day - path.lastActionDay < ACTION_COOLDOWN_DAYS) reason = 'Already acted on this path this month.';
     else reason = a.blocker?.(sim);
     // Entry moves say what in the player's schooling helps (pipelines.ts).
@@ -837,7 +832,7 @@ const BUSY_TEXT: Record<NonNullable<PathState['busy']>, string> = {
   deployment: 'Away on deployment.',
   assignment: 'Away on assignment.',
   tour: 'On tour.',
-  training: 'At officer school until the course is done.',
+  training: 'In basic training until it is done.',
 };
 
 /** The path an action belongs to (undefined for an unknown id). */
@@ -893,7 +888,7 @@ function maybePromote(sim: Sim, id: PathId, immediateOnly = false): Card | undef
   }
   setRank(sim, id, path.rank + 1);
   path.standing = board ? 10 : 25;
-  const title = id === 'military' ? serviceRankTitle(sim, path) : rankTitle(id, path, s.region);
+  const title = rankTitle(id, path, s.region);
   s.player.happiness = clamp(s.player.happiness + 6, 0, 100);
   switch (id) {
     case 'crime':
@@ -1121,7 +1116,7 @@ function tickMilitary(sim: Sim): Card[] {
     m.busy = undefined;
     m.busyUntil = undefined;
     m.rankSince = s.day;
-    const title = serviceRankTitle(sim, m);
+    const title = rankTitle('military', m, s.region);
     return m.track === 'officer'
       ? [card(sim, 'path_military', 'Commissioned', `The course ends with a parade in uncomfortable shoes. You went in as somebody who followed instructions and come out as ${title}, giving them.`, { significance: 4 })]
       : [card(sim, 'path_military', 'First posting', `Basic training is over. Your first unit takes you as ${title}; the rest is learned one early morning at a time.`, { significance: 3 })];
@@ -1233,11 +1228,9 @@ export function yearlyPaths(sim: Sim): Card[] {
   if (m.active || inPrison(sim) || p.sex !== 'male' || p.flags.includes('called_up')) return cards;
   const serviceRule = militaryServiceRuleAt(sim.content.militaryRanks, s.country, year);
   const callupAge = serviceRule !== undefined && age >= serviceRule.minAge && age <= (serviceRule.maxAge ?? serviceRule.minAge);
-  // A dated service rule controls the historical call-up windows. Berlin's special post-war status remains local.
   const isUK = byCountry(s.country, { UK: true, US: false, DE: false });
   const isUS = byCountry(s.country, { UK: false, US: true, DE: false });
   const isDE = byCountry(s.country, { UK: false, US: false, DE: true });
-  const berlinDraftExempt = byCity(s.city, { london: false, new_york: false, berlin: year < 1990 });
   if (isUK && serviceRule?.kind === 'national_service' && age === 18) {
     p.flags.push('called_up');
     cards.push(
@@ -1253,13 +1246,13 @@ export function yearlyPaths(sim: Sim): Card[] {
       }),
     );
   }
-  // A draft rule is not an automatic call-up; the annual chance represents selection and deferments.
-  if (isUS && serviceRule?.kind === 'draft' && callupAge && p.education.stage !== 'university' && sim.rng.events.chance(0.12)) {
+  // The draft ran from 1948, but took far fewer men outside the Vietnam years. The last were inducted in 1972.
+  if (isUS && serviceRule?.kind === 'draft' && callupAge && year <= 1972 && p.education.stage !== 'university' && sim.rng.events.chance(year >= 1965 ? 0.12 : 0.03)) {
     p.flags.push('called_up');
     cards.push(
       systemCard(sim, 'path_draft', {
         title: 'Induction notice',
-        body: write(sim, '"Greetings." The letter from the Selective Service System orders you to report for induction into the armed forces. Vietnam is on the news every night.'),
+        body: write(sim, `"Greetings." The letter from the Selective Service System orders you to report for induction into the armed forces. ${year >= 1965 ? 'Vietnam is on the news every night.' : 'The country is at peace, more or less, and wants you anyway.'}`),
         choices: [
           { id: 'report', label: 'Report for induction', hint: 'Two years in the Army, very probably including a tour.' },
           { id: 'object', label: 'Apply as a conscientious objector', hint: 'Alternative service if they believe you. Prison if they do not.' },
@@ -1273,13 +1266,13 @@ export function yearlyPaths(sim: Sim): Card[] {
   // reunification (3 Oct 1990; about 50,000 West Germans moved there to escape the draft). Afterwards Berliners were
   // called up like other Germans until call-ups were suspended on 1 July 2011. Many in a cohort never served — about a
   // quarter of men born in 1982 did military service — so the call-up chance is modelled. Objectors did civilian service
-  // (Zivildienst) instead; service lengths fell to nine and later six months (9 months used here, modelled).
-  if (isDE && serviceRule?.kind === 'conscription' && age === serviceRule.minAge && !berlinDraftExempt && sim.rng.events.chance(0.45)) {
+  // (Zivildienst) instead; the length of service in each year comes from the dated rules.
+  if (isDE && serviceRule?.kind === 'conscription' && age === serviceRule.minAge && s.day >= dayFromIso('1990-10-03') && s.day < dayFromIso('2011-07-01') && sim.rng.events.chance(0.45)) {
     p.flags.push('called_up');
     cards.push(
       systemCard(sim, 'path_wehrdienst', {
         title: 'Call-up papers',
-        body: write(sim, `A letter from the Bundeswehr careers office: after your medical you are fit for service and called up for about ${serviceRule.months ?? 9} months. Until reunification, West Berlin was exempt.`),
+        body: write(sim, `A letter from the Kreiswehrersatzamt: after your medical you are fit for service, and called up to the Bundeswehr for ${serviceRule.months ?? 9} months. Until the Wall came down, nobody in West Berlin got this letter.`),
         choices: [
           { id: 'report', label: 'Report to the barracks', hint: 'Basic military service, then home.' },
           { id: 'refuse', label: 'Refuse to bear arms', hint: 'A written objection, then civilian service in a hospital or care home.' },
@@ -1303,7 +1296,7 @@ function conscript(sim: Sim, days?: number): string {
   }
   const m = p.paths.military;
   m.conscript = true;
-  m.serviceUntil = s.day + termDays + BASIC_TRAINING_DAYS;
+  m.serviceUntil = s.day + termDays;
   m.busy = 'training';
   m.busyUntil = s.day + BASIC_TRAINING_DAYS;
   letter(sim, byRegion(s.region, { uk: 'Ministry of Labour and National Service', us: 'Selective Service System', de: 'Kreiswehrersatzamt' }), 'Enlistment notice', 'You are to report to the training depot on the date shown, with this notice and a travel warrant.');
@@ -1371,7 +1364,7 @@ export function resolvePathChoice(sim: Sim, card: Card, choiceId: string): strin
         return conscript(sim, Math.round((rule?.months ?? 9) * 365.25 / 12));
       }
       sim.state.player.flags.push('conscientious_objector', 'zivildienst');
-      return 'You write down why you will not carry a weapon and post it to the Federal Office for Civilian Service. The answer is a placement: nine months on a hospital ward, emptying bedpans and learning the names of the people who will not leave. It is not nothing.';
+      return 'You write down why you will not carry a weapon and post it to the Federal Office for Civilian Service. The answer is a placement: the best part of a year on a hospital ward, emptying bedpans and learning the names of the people who will not leave. It is not nothing.';
     }
     case 'path_reengage': {
       if (choiceId === 'stay') return 'You sign. Somewhere a clerk files the form, and the next few years are spoken for.';

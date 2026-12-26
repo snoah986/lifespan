@@ -93,6 +93,11 @@ export const HISTORICAL_WAR_ANCHORS: readonly HistoricalWarAnchor[] = [
   },
 ];
 
+const BRIEFS: Record<string, string> = {
+  vietnam_war_1955: 'Advisers first, then divisions. A war with no front line, and a television in every living room at home.',
+  afghanistan_2001: 'Aircraft in the first weeks, and soldiers in the valleys after them. Everybody has a date in mind for coming home.',
+};
+
 export function warHistoryOf(sim: Sim): WarHistoryState {
   const s = sim.state;
   s.warHistory ??= { anchors: {}, changedTimeline: false, newWars: [] };
@@ -116,7 +121,8 @@ function packAnchor(sim: Sim, id: string): HistoricalWarAnchor | undefined {
     endYear: fromPack.to ?? fromPack.from,
     targetId: known?.targetId ?? fromPack.id,
     targetName: target?.name ?? otherSide?.label ?? 'the opposing forces',
-    brief: fromPack.endingNote,
+    // Never the ending: this is read on the day it starts, and it may not end that way here.
+    brief: known?.brief ?? BRIEFS[fromPack.id] ?? `${ownSide?.label ?? 'Your side'} against ${otherSide?.label ?? 'the other'}.`,
     changedGoal: known?.changedGoal ?? 'force_terms',
     changedNote: known?.changedNote ?? `The course of the ${fromPack.name} changes, and the end of the campaign is no longer certain.`,
   };
@@ -240,7 +246,7 @@ const startHistoricalHandler: ActionHandler = (sim, request): ActionOutcome => {
   if (activeWarFor(sim, anchor.targetId)) return refuse('already_at_war', 'There is already a war on that front.');
   history.anchors[anchor.id] = 'fired';
   const war = startWarCampaign(sim, targetFor(anchor));
-  const text = `The ${anchor.title} begins. ${anchor.brief}`;
+  const text = `The ${anchor.title} ${yearOfDay(s.day) > anchor.startYear ? 'is already being fought, and it is yours now' : 'begins'}. ${anchor.brief}`;
   log(sim, { kind: 'milestone', title: `Historical war: ${anchor.title}`, text, significance: 5, eventId: 'war_historical_start' });
   return {
     ok: true,

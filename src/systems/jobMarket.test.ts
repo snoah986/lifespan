@@ -2,14 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { loadContentDir } from '../content/loader';
 import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
-import { multiply } from '../engine/money';
 import { emptySchooling } from '../engine/schooling';
 import type { SchoolLife } from '../engine/state';
 import { careerById } from '../data/careers';
 import { LEVEL_EXPERIENCE_YEARS, assessVacancy, jobMarket } from './jobMarket';
 import { applyPathEffect } from '../paths/effects';
 import { monthlyWork, routineShiftScore, startJob } from './career';
-import { jobMarketAt, sectorPayMultiplier, weeklySalaryEstimate } from '../world/employment';
+import { jobMarketAt, weeklySalaryEstimate } from '../world/employment';
 
 const content = loadContentDir('content');
 
@@ -31,7 +30,7 @@ describe('job market', () => {
     const dated = jobMarketAt(content.worldRules, 'UK', 'factory_worker', 1955)!;
     const expected = weeklySalaryEstimate(content.worldRules, game.sim.economy, 'UK', 'factory_worker', 'entry', 1955, game.state.day)!;
     expect(dated.era.tiers.entry.salaryMultiplier).not.toBe(1);
-    expect(vacancy(game, 'factory_worker', 0).pay).toEqual(multiply(expected, sectorPayMultiplier(content.sectorSeeds, game.state.city, 'factory_worker', 1955)));
+    expect(vacancy(game, 'factory_worker', 0).pay).toEqual(expected);
   });
 
   it('lists vacancies with qualification, route, experience, skills, record check, pay and odds', () => {

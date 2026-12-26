@@ -1,43 +1,12 @@
 import type { Day } from '../engine/calendar';
 import { multiply, type Money } from '../engine/money';
-import type { City, Country, EducationPack, WorldRulesPack } from './historyTypes';
+import type { Country, EducationPack, WorldRulesPack } from './historyTypes';
 import type { Economy } from './economy';
 import { educationFinanceAt } from './historicalRuntime';
-import { sectorSeedAt } from './worldPacks';
-import type { SectorSeedsPack } from '../contracts/worldPacks';
-import { ECONOMY_SECTORS, type EconomySector } from '../contracts/economy';
 
 export type UniversityCourse = NonNullable<EducationPack['courses']>[number];
 export type JobTier = 'entry' | 'mid' | 'senior' | 'executiveSpecialist';
 type JobMarketProfile = NonNullable<WorldRulesPack['jobMarkets']>[number];
-
-const CAREER_SECTORS: Readonly<Record<string, EconomySector>> = {
-  factory_worker: 'manufacturing', shop_assistant: 'retail', office_clerk: 'public', bus_driver: 'transport',
-  nurse: 'health', teacher: 'public', doctor: 'health', engineer: 'construction', analyst: 'finance',
-  programmer: 'tech', journalist: 'media', producer: 'media', electrician: 'construction', mechanic: 'manufacturing',
-  estate_agent: 'property', chef: 'hospitality', security_guard: 'public', accountant: 'finance',
-};
-
-/** City-sector growth moves vacancy odds; an absent city pack leaves the existing national market untouched. */
-export function sectorHiringMultiplier(packs: readonly SectorSeedsPack[], city: City, career: string, year: number): number {
-  const sector = CAREER_SECTORS[career];
-  if (!sector) return 1;
-  const current = sectorSeedAt(packs, city, sector, year);
-  const base = sectorSeedAt(packs, city, sector, 1945);
-  if (!current || !base || base.jobsShareBp <= 0) return 1;
-  return Math.max(0.62, Math.min(1.42, 0.72 + 0.28 * current.jobsShareBp / base.jobsShareBp));
-}
-
-export function sectorPayMultiplier(packs: readonly SectorSeedsPack[], city: City, career: string, year: number): number {
-  const sector = CAREER_SECTORS[career];
-  if (!sector) return 1;
-  const current = sectorSeedAt(packs, city, sector, year);
-  if (current?.wageBp === undefined) return 1;
-  const peers = ECONOMY_SECTORS.map((key) => sectorSeedAt(packs, city, key, year)?.wageBp).filter((value): value is number => value !== undefined);
-  if (!peers.length) return 1;
-  const average = peers.reduce((sum, value) => sum + value, 0) / peers.length;
-  return Math.max(0.78, Math.min(1.35, current.wageBp / average));
-}
 
 export interface AdmissionEvidence {
   intelligence: number;

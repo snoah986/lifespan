@@ -20,54 +20,54 @@
           "officer": false
         },
         {
-          "title": "Feldwebel",
+          "title": "Obergefreiter",
           "tier": 2,
           "officer": false
         },
         {
-          "title": "Oberstabsfeldwebel",
+          "title": "Unteroffizier",
           "tier": 3,
           "officer": false
+        },
+        {
+          "title": "Feldwebel",
+          "tier": 4,
+          "officer": false
+        },
+        {
+          "title": "Hauptfeldwebel",
+          "tier": 4,
+          "officer": false
+        },
+        {
+          "title": "Leutnant",
+          "tier": 0,
+          "officer": true
+        },
+        {
+          "title": "Oberleutnant",
+          "tier": 1,
+          "officer": true
+        },
+        {
+          "title": "Hauptmann",
+          "tier": 2,
+          "officer": true
         },
         {
           "title": "Major",
-          "tier": 4,
-          "officer": true
-        },
-        {
-          "title": "General",
-          "tier": 4,
-          "officer": true
-        },
-        {
-          "tier": 0,
-          "officer": true,
-          "title": "Leutnant"
-        },
-        {
-          "tier": 1,
-          "officer": true,
-          "title": "Oberleutnant"
-        },
-        {
-          "tier": 2,
-          "officer": true,
-          "title": "Hauptmann"
-        },
-        {
           "tier": 3,
-          "officer": true,
-          "title": "Major"
+          "officer": true
         },
         {
+          "title": "Oberstleutnant",
           "tier": 4,
-          "officer": true,
-          "title": "Generalleutnant"
+          "officer": true
         },
         {
+          "title": "Oberst",
           "tier": 4,
-          "officer": true,
-          "title": "General"
+          "officer": true
         }
       ],
       "sources": [
@@ -96,27 +96,57 @@
           "officer": false
         },
         {
-          "title": "Obergefreiter",
+          "title": "Gefreiter",
           "tier": 1,
           "officer": false
         },
         {
-          "title": "Bootsmann",
+          "title": "Obergefreiter",
           "tier": 2,
           "officer": false
         },
         {
-          "title": "Hauptbootsmann",
+          "title": "Maat",
           "tier": 3,
           "officer": false
         },
         {
+          "title": "Bootsmann",
+          "tier": 4,
+          "officer": false
+        },
+        {
+          "title": "Hauptbootsmann",
+          "tier": 4,
+          "officer": false
+        },
+        {
+          "title": "Leutnant zur See",
+          "tier": 0,
+          "officer": true
+        },
+        {
+          "title": "Oberleutnant zur See",
+          "tier": 1,
+          "officer": true
+        },
+        {
+          "title": "Kapitänleutnant",
+          "tier": 2,
+          "officer": true
+        },
+        {
           "title": "Korvettenkapitän",
+          "tier": 3,
+          "officer": true
+        },
+        {
+          "title": "Fregattenkapitän",
           "tier": 4,
           "officer": true
         },
         {
-          "title": "Admiral",
+          "title": "Kapitän zur See",
           "tier": 4,
           "officer": true
         }
@@ -142,27 +172,57 @@
           "officer": false
         },
         {
-          "title": "Hauptgefreiter",
+          "title": "Gefreiter",
           "tier": 1,
           "officer": false
         },
         {
-          "title": "Feldwebel",
+          "title": "Obergefreiter",
           "tier": 2,
           "officer": false
         },
         {
-          "title": "Oberstabsfeldwebel",
+          "title": "Unteroffizier",
           "tier": 3,
           "officer": false
         },
         {
+          "title": "Feldwebel",
+          "tier": 4,
+          "officer": false
+        },
+        {
+          "title": "Hauptfeldwebel",
+          "tier": 4,
+          "officer": false
+        },
+        {
+          "title": "Leutnant",
+          "tier": 0,
+          "officer": true
+        },
+        {
+          "title": "Oberleutnant",
+          "tier": 1,
+          "officer": true
+        },
+        {
+          "title": "Hauptmann",
+          "tier": 2,
+          "officer": true
+        },
+        {
           "title": "Major",
+          "tier": 3,
+          "officer": true
+        },
+        {
+          "title": "Oberstleutnant",
           "tier": 4,
           "officer": true
         },
         {
-          "title": "General",
+          "title": "Oberst",
           "tier": 4,
           "officer": true
         }
@@ -182,11 +242,11 @@
       "id": "bundeswehr_conscription",
       "kind": "conscription",
       "from": 1956,
-      "to": 2011,
+      "to": 1989,
       "minAge": 18,
       "maxAge": 23,
       "months": 15,
-      "note": "Conscription began with the Bundeswehr in 1956. The service term changed several times; this pack keeps a broad early-period length, while the present game does not model each adjustment.",
+      "note": "Conscription began in 1956. The term changed several times: up to 18 months from 1962 to 1972, 15 months from 1973 to September 1990. West Berlin was outside it.",
       "sources": [
         {
           "title": "Ten years ago: Germany suspends conscription",
@@ -197,6 +257,98 @@
           "title": "Establishment of the Bundeswehr",
           "publisher": "Bundeswehr",
           "url": "https://www.bundeswehr.de/en/about-bundeswehr/history/establishment-of-the-bundeswehr"
+        },
+        {
+          "title": "Dauer des Grundwehrdienstes bei der Bundeswehr in Monaten",
+          "publisher": "Statista",
+          "url": "https://de.statista.com/statistik/daten/studie/71965/umfrage/entwicklung-der-dauer-des-grundwehrdienstes"
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "bundeswehr_twelve_months",
+      "kind": "conscription",
+      "from": 1990,
+      "to": 1995,
+      "minAge": 18,
+      "maxAge": 23,
+      "months": 12,
+      "note": "Cut from 15 months to 12 from October 1990. The first Berliners were called up after reunification on 3 October 1990.",
+      "sources": [
+        {
+          "title": "Drucksache 11/7781: Dauer des Grundwehrdienstes und des Zivildienstes",
+          "publisher": "Deutscher Bundestag",
+          "url": "https://dserver.bundestag.de/btd/11/077/1107781.pdf"
+        },
+        {
+          "title": "Dauer des Grundwehrdienstes bei der Bundeswehr in Monaten",
+          "publisher": "Statista",
+          "url": "https://de.statista.com/statistik/daten/studie/71965/umfrage/entwicklung-der-dauer-des-grundwehrdienstes"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "bundeswehr_ten_months",
+      "kind": "conscription",
+      "from": 1996,
+      "to": 2001,
+      "minAge": 18,
+      "maxAge": 23,
+      "months": 10,
+      "note": "Cut to ten months from January 1996.",
+      "sources": [
+        {
+          "title": "Deutschland-Chronik: 1. Januar 1996",
+          "publisher": "Bundeszentrale für politische Bildung",
+          "url": "https://www.bpb.de/themen/zeit-kulturgeschichte/deutschland-chronik/132436/1-januar-1996/"
+        },
+        {
+          "title": "Dauer des Grundwehrdienstes bei der Bundeswehr in Monaten",
+          "publisher": "Statista",
+          "url": "https://de.statista.com/statistik/daten/studie/71965/umfrage/entwicklung-der-dauer-des-grundwehrdienstes"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "bundeswehr_nine_months",
+      "kind": "conscription",
+      "from": 2002,
+      "to": 2010,
+      "minAge": 18,
+      "maxAge": 23,
+      "months": 9,
+      "note": "Nine months from January 2002 to December 2010.",
+      "sources": [
+        {
+          "title": "Dauer des Grundwehrdienstes bei der Bundeswehr in Monaten",
+          "publisher": "Statista",
+          "url": "https://de.statista.com/statistik/daten/studie/71965/umfrage/entwicklung-der-dauer-des-grundwehrdienstes"
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "bundeswehr_six_months",
+      "kind": "conscription",
+      "from": 2011,
+      "to": 2011,
+      "minAge": 18,
+      "maxAge": 23,
+      "months": 6,
+      "note": "Six months from January 2011, until call-ups were suspended on 1 July 2011.",
+      "sources": [
+        {
+          "title": "Dauer des Grundwehrdienstes bei der Bundeswehr in Monaten",
+          "publisher": "Statista",
+          "url": "https://de.statista.com/statistik/daten/studie/71965/umfrage/entwicklung-der-dauer-des-grundwehrdienstes"
+        },
+        {
+          "title": "Ten years ago: Germany suspends conscription",
+          "publisher": "Bundeswehr",
+          "url": "https://www.bundeswehr.de/de/meldungen/vor-zehn-jahren-deutschland-setzt-wehrpflicht-aus-5202688"
         }
       ],
       "confidence": "medium"

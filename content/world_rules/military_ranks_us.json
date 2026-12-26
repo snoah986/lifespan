@@ -15,59 +15,59 @@
           "officer": false
         },
         {
-          "title": "Corporal",
+          "title": "Private First Class",
           "tier": 1,
+          "officer": false
+        },
+        {
+          "title": "Corporal",
+          "tier": 2,
           "officer": false
         },
         {
           "title": "Sergeant",
-          "tier": 2,
+          "tier": 3,
+          "officer": false
+        },
+        {
+          "title": "Staff Sergeant",
+          "tier": 4,
           "officer": false
         },
         {
           "title": "Sergeant Major",
-          "tier": 3,
+          "tier": 4,
           "officer": false
         },
         {
-          "title": "Major",
-          "tier": 4,
-          "officer": true
-        },
-        {
-          "title": "General",
-          "tier": 4,
-          "officer": true
-        },
-        {
+          "title": "Second Lieutenant",
           "tier": 0,
-          "officer": true,
-          "title": "Second Lieutenant"
+          "officer": true
         },
         {
+          "title": "First Lieutenant",
           "tier": 1,
-          "officer": true,
-          "title": "First Lieutenant"
+          "officer": true
         },
         {
+          "title": "Captain",
           "tier": 2,
-          "officer": true,
-          "title": "Captain"
+          "officer": true
         },
         {
+          "title": "Major",
           "tier": 3,
-          "officer": true,
-          "title": "Major"
+          "officer": true
         },
         {
+          "title": "Lieutenant Colonel",
           "tier": 4,
-          "officer": true,
-          "title": "Lieutenant General"
+          "officer": true
         },
         {
+          "title": "Colonel",
           "tier": 4,
-          "officer": true,
-          "title": "General"
+          "officer": true
         }
       ],
       "sources": [
@@ -86,24 +86,54 @@
       "to": 2026,
       "ranks": [
         {
-          "title": "Seaman",
+          "title": "Seaman Recruit",
           "tier": 0,
           "officer": false
         },
         {
-          "title": "Petty Officer Third Class",
+          "title": "Seaman",
           "tier": 1,
           "officer": false
         },
         {
-          "title": "Chief Petty Officer",
+          "title": "Petty Officer Third Class",
           "tier": 2,
           "officer": false
         },
         {
-          "title": "Master Chief Petty Officer",
+          "title": "Petty Officer First Class",
           "tier": 3,
           "officer": false
+        },
+        {
+          "title": "Chief Petty Officer",
+          "tier": 4,
+          "officer": false
+        },
+        {
+          "title": "Master Chief Petty Officer",
+          "tier": 4,
+          "officer": false
+        },
+        {
+          "title": "Ensign",
+          "tier": 0,
+          "officer": true
+        },
+        {
+          "title": "Lieutenant Junior Grade",
+          "tier": 1,
+          "officer": true
+        },
+        {
+          "title": "Lieutenant",
+          "tier": 2,
+          "officer": true
+        },
+        {
+          "title": "Lieutenant Commander",
+          "tier": 3,
+          "officer": true
         },
         {
           "title": "Commander",
@@ -111,7 +141,7 @@
           "officer": true
         },
         {
-          "title": "Admiral",
+          "title": "Captain",
           "tier": 4,
           "officer": true
         }
@@ -132,32 +162,62 @@
       "to": 2026,
       "ranks": [
         {
-          "title": "Airman",
+          "title": "Airman Basic",
           "tier": 0,
           "officer": false
         },
         {
-          "title": "Senior Airman",
+          "title": "Airman",
           "tier": 1,
           "officer": false
         },
         {
-          "title": "Staff Sergeant",
+          "title": "Senior Airman",
           "tier": 2,
           "officer": false
         },
         {
-          "title": "Chief Master Sergeant",
+          "title": "Staff Sergeant",
           "tier": 3,
           "officer": false
         },
         {
-          "title": "Colonel",
+          "title": "Technical Sergeant",
+          "tier": 4,
+          "officer": false
+        },
+        {
+          "title": "Chief Master Sergeant",
+          "tier": 4,
+          "officer": false
+        },
+        {
+          "title": "Second Lieutenant",
+          "tier": 0,
+          "officer": true
+        },
+        {
+          "title": "First Lieutenant",
+          "tier": 1,
+          "officer": true
+        },
+        {
+          "title": "Captain",
+          "tier": 2,
+          "officer": true
+        },
+        {
+          "title": "Major",
+          "tier": 3,
+          "officer": true
+        },
+        {
+          "title": "Lieutenant Colonel",
           "tier": 4,
           "officer": true
         },
         {
-          "title": "General",
+          "title": "Colonel",
           "tier": 4,
           "officer": true
         }

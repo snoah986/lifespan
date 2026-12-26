@@ -217,6 +217,12 @@ export function electionOdds(office: PoliticalOffice, campaign: CampaignState, c
   );
 }
 
+/** The age to stand is not always the age to vote: 21 in the UK until 2006, and the US Constitution's own ladder. */
+export function standingAge(officeId: string, country: PoliticsCountry, year: number, votingAge: number): number {
+  const federal: Record<string, number> = { us_congress: 25, us_senator: 30, us_president: 35 };
+  return federal[officeId] ?? byCountry(country, { UK: year < 2007 ? 21 : 18, US: votingAge, DE: votingAge });
+}
+
 function startCampaignNow(sim: Sim, input: CampaignInput): CampaignState {
   const s = sim.state;
   const p = politicsOf(sim);
@@ -225,7 +231,8 @@ function startCampaignNow(sim: Sim, input: CampaignInput): CampaignState {
   if (office.country !== politicsCountry(s)) throw new Error(`${office.title} is not a seat in this country.`);
   if (office.entry === 'appointment') throw new Error(`${office.title} is an appointment, not an election.`);
   const electionRule = electionRuleAt(sim.content.electionRules, s.country, yearOfDay(s.day));
-  if (electionRule && playerAge(sim) < electionRule.votingAge) throw new Error(`You must be ${electionRule.votingAge} to stand in an election here.`);
+  const oldEnough = standingAge(office.id, politicsCountry(s), yearOfDay(s.day), electionRule?.votingAge ?? 18);
+  if (playerAge(sim) < oldEnough) throw new Error(`You must be ${oldEnough} to stand for this.`);
   const party = p.office?.party ?? 'Independent';
   const held = currentOffice(s);
   if (held && !canMoveTo(held, office)) throw new Error(`You already sit as ${held.title}. Stand for something higher, or resign first.`);
@@ -426,9 +433,7 @@ function contestElectionNow(sim: Sim): ElectionOutcome {
   if (!campaign) throw new Error('No campaign is running.');
   const office = officeFor(campaign, politicsCountry(s));
   const ctx = politicsContext(sim);
-  const rule = electionRuleAt(sim.content.electionRules, s.country, yearOfDay(s.day));
-  const systemLift = rule?.system === 'electoral_college' ? ctx.media / 5000 : 0;
-  const odds = clamp(electionOdds(office, campaign, ctx) + systemLift, 0.06, 0.93);
+  const odds = electionOdds(office, campaign, ctx);
   const won = sim.rng.political.chance(odds);
   if (won) {
     installOffice(sim, office, campaign.party ?? 'Independent');

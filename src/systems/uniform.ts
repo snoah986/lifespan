@@ -220,6 +220,7 @@ export function nextRankLine(sim: Sim): string {
   if (!as) return '';
   const path = s.player.paths[as];
   if (path.rank >= MAX_RANK) return 'There is no rank above this one that they would give you.';
+  if (path.busy === 'training' && path.track !== 'officer') return `Basic training ends on ${formatDate(path.busyUntil ?? s.day, s.region)}. After that you go to a unit, and they start counting.`;
   if (path.busy === 'training') return `${rankTitle(as, { ...path, busy: undefined }, s.region)} is next, on ${formatDate(path.busyUntil ?? s.day, s.region)}, when the course ends.`;
   const title = rankTitle(as, { ...path, rank: path.rank + 1 }, s.region);
   const need = [0, 0, 1, 2, 2, 3][path.rank + 1] ?? 0;

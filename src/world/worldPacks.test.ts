@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadContentDir } from '../content/loader';
-import { sectorHiringMultiplier, sectorPayMultiplier } from './employment';
-import { activeSanctionsAt, cityUnemploymentAt, electionRuleAt, militaryLadderAt, militaryServiceRuleAt, sectorSeedAt, spySettingsAt, warAnchorAt } from './worldPacks';
+import { rankTitle } from '../paths/types';
+import { activeSanctionsAt, electionRuleAt, militaryServiceRuleAt, spySettingsAt, warAnchorAt } from './worldPacks';
 
 const content = loadContentDir('content');
 
@@ -15,10 +15,7 @@ describe('dated world packs', () => {
     expect(electionRuleAt(content.electionRules, 'DE', 1990)?.votingAge).toBe(18);
   });
 
-  it('uses dated rank ladders and service rules, leaving Germany without Bundeswehr ranks before 1955', () => {
-    expect(militaryLadderAt(content.militaryRanks, 'UK', 'army', 1945)?.ranks[0]?.title).toBe('Private');
-    expect(militaryLadderAt(content.militaryRanks, 'DE', 'army', 1949)).toBeUndefined();
-    expect(militaryLadderAt(content.militaryRanks, 'DE', 'army', 1956)?.ranks[0]?.title).toBe('Soldat');
+  it('uses dated service rules', () => {
     expect(militaryServiceRuleAt(content.militaryRanks, 'US', 1968)?.kind).toBe('draft');
     expect(militaryServiceRuleAt(content.militaryRanks, 'US', 1990)?.kind).toBe('volunteer');
     expect(militaryServiceRuleAt(content.militaryRanks, 'UK', 1945)).toBeUndefined();
@@ -33,17 +30,20 @@ describe('dated world packs', () => {
     expect(spySettingsAt(content.spySettings, 'DE', 1970).some((setting) => setting.id === 'berlin_wall_reporting')).toBe(true);
   });
 
-  it('has city-specific sector seeds from the post-war start through 2026', () => {
-    const london1945 = sectorSeedAt(content.sectorSeeds, 'london', 'manufacturing', 1945)!;
-    const london2026 = sectorSeedAt(content.sectorSeeds, 'london', 'manufacturing', 2026)!;
-    const newYork2026 = sectorSeedAt(content.sectorSeeds, 'new_york', 'manufacturing', 2026)!;
-    const berlin2026 = sectorSeedAt(content.sectorSeeds, 'berlin', 'tech', 2026)!;
-    expect(london1945.jobsShareBp).toBeGreaterThan(london2026.jobsShareBp);
-    expect(newYork2026.jobsShareBp).not.toBe(london2026.jobsShareBp);
-    expect(berlin2026.outputBp).toBeGreaterThan(0);
-    expect(cityUnemploymentAt(content.sectorSeeds, 'berlin', 2026)).toBe(600);
-    expect(sectorHiringMultiplier(content.sectorSeeds, 'london', 'factory_worker', 2026)).toBeLessThan(1);
-    expect(sectorHiringMultiplier(content.sectorSeeds, 'london', 'programmer', 2026)).toBeGreaterThan(1);
-    expect(sectorPayMultiplier(content.sectorSeeds, 'new_york', 'nurse', 2026)).toBeGreaterThan(0.75);
+  it('gives nobody made-up city job figures: the sourced national series stay in charge', () => {
+    expect(content.sectorSeeds).toEqual([]);
+  });
+
+  it('keeps German service as long as it really was', () => {
+    const months = (year: number) => militaryServiceRuleAt(content.militaryRanks, 'DE', year)?.months;
+    expect([1992, 1998, 2005, 2011].map(months)).toEqual([12, 10, 9, 6]);
+  });
+
+  it('writes the same ranks in the pack as on the page, one step up at a time', () => {
+    for (const pack of content.militaryRanks) for (const ladder of pack.ladders) for (const track of ['enlisted', 'officer'] as const) {
+      const region = pack.country === 'UK' ? 'uk' : pack.country === 'US' ? 'us' : 'de';
+      const shown = [0, 1, 2, 3, 4, 5].map((rank) => rankTitle('military', { active: true, rank, track, branch: ladder.branch } as never, region));
+      expect(ladder.ranks.filter((r) => r.officer === (track === 'officer')).map((r) => r.title)).toEqual(shown);
+    }
   });
 });

@@ -12,6 +12,8 @@
     { "title": "Trainee solicitor", "step": 0, "from": 1991, "to": 2026, "sources": [{ "title": "Become a solicitor", "publisher": "Solicitors Regulation Authority", "url": "https://www.sra.org.uk/become-solicitor/" }], "confidence": "high" },
     { "title": "Solicitor", "step": 1, "from": 1945, "to": 2026, "sources": [{ "title": "Become a solicitor", "publisher": "Solicitors Regulation Authority", "url": "https://www.sra.org.uk/become-solicitor/" }], "confidence": "high" },
     { "title": "Barrister", "step": 2, "from": 1945, "to": 2026, "sources": [{ "title": "Training to be a barrister", "publisher": "The Bar Council", "url": "https://www.barcouncil.org.uk/becoming-a-barrister.html" }], "confidence": "high" },
-    { "title": "King's Counsel", "step": 3, "from": 1951, "to": 2026, "sources": [{ "title": "King's Counsel", "publisher": "The Bar Council", "url": "https://www.barcouncil.org.uk/becoming-a-barrister/king-s-counsel.html" }], "confidence": "medium" }
+    { "title": "King's Counsel", "step": 3, "from": 1945, "to": 1951, "sources": [{ "title": "King's Counsel", "publisher": "The Bar Council", "url": "https://www.barcouncil.org.uk/becoming-a-barrister/king-s-counsel.html" }], "confidence": "medium" },
+    { "title": "Queen's Counsel", "step": 3, "from": 1952, "to": 2021, "sources": [{ "title": "King's Counsel", "publisher": "The Bar Council", "url": "https://www.barcouncil.org.uk/becoming-a-barrister/king-s-counsel.html" }], "confidence": "medium" },
+    { "title": "King's Counsel", "step": 3, "from": 2022, "to": 2026, "sources": [{ "title": "King's Counsel", "publisher": "The Bar Council", "url": "https://www.barcouncil.org.uk/becoming-a-barrister/king-s-counsel.html" }], "confidence": "medium" }
   ]
 }

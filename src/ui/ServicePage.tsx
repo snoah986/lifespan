@@ -132,7 +132,7 @@ export function ServicePage({ game, onChange, onPlay }: { game: Game; onChange: 
         <p className="service-where">
           {away
             ? `${spy ? 'Under another name in' : 'On a tour in'} ${path.theatre ?? 'a place you are not to name'}. Home on ${back}.`
-            : training ? `At officer school until ${back}. No tours and no courses before then.` : `${spy ? `On ${u.unit}` : u.unit}, at ${u.base}${u.near ? ', close enough to go home' : ''}.`}
+            : training ? `${path.track === 'officer' ? 'At officer school' : 'In basic training'} until ${back}. No tours and no courses before then.` : `${spy ? `On ${u.unit}` : u.unit}, at ${u.base}${u.near ? ', close enough to go home' : ''}.`}
         </p>
         <p className="meta">
           {pay ? `${formatMoney(pay, { date: s.day })} a week` : ''}
@@ -185,6 +185,8 @@ export function ServicePage({ game, onChange, onPlay }: { game: Game; onChange: 
   );
 }
 
+const MISSION_ENDS = { open: '', success: 'It worked.', failed: 'It came to nothing.', exposed: 'They knew who you were.' } as const;
+
 /** Tours, medals, wounds and the people who did not come back. */
 function Record({ game }: { game: Game }) {
   const s = game.state;
@@ -203,6 +205,7 @@ function Record({ game }: { game: Game }) {
       <ul className="path-facts">
         {lines.map((l) => <li key={l}>{l}</li>)}
         {(u?.tours ?? []).map((t) => <li key={t.from}>{t.place}, {yearOfDay(t.from)}{t.to === undefined ? ' to now' : yearOfDay(t.to) !== yearOfDay(t.from) ? `–${yearOfDay(t.to)}` : ''}</li>)}
+        {(i.missionLog ?? []).filter((x) => x.completedDay !== undefined).slice(-6).map((x) => <li key={x.id}>{x.title}, {yearOfDay(x.startedDay)}. {MISSION_ENDS[x.result]}</li>)}
         {(u?.lostIds ?? []).map((id) => s.npcs[id] && <li key={id}><PersonLink id={id}>{s.npcs[id]!.firstName} {s.npcs[id]!.surname}</PersonLink> did not come back.</li>)}
       </ul>
     </Group>

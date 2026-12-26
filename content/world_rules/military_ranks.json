@@ -20,54 +20,54 @@
           "officer": false
         },
         {
-          "title": "Sergeant",
+          "title": "Corporal",
           "tier": 2,
+          "officer": false
+        },
+        {
+          "title": "Sergeant",
+          "tier": 3,
+          "officer": false
+        },
+        {
+          "title": "Staff Sergeant",
+          "tier": 4,
           "officer": false
         },
         {
           "title": "Warrant Officer",
-          "tier": 3,
+          "tier": 4,
           "officer": false
         },
         {
-          "title": "Major",
-          "tier": 4,
-          "officer": true
-        },
-        {
-          "title": "General",
-          "tier": 4,
-          "officer": true
-        },
-        {
+          "title": "Second Lieutenant",
           "tier": 0,
-          "officer": true,
-          "title": "Second Lieutenant"
+          "officer": true
         },
         {
+          "title": "Lieutenant",
           "tier": 1,
-          "officer": true,
-          "title": "Lieutenant"
+          "officer": true
         },
         {
+          "title": "Captain",
           "tier": 2,
-          "officer": true,
-          "title": "Captain"
+          "officer": true
         },
         {
+          "title": "Major",
           "tier": 3,
-          "officer": true,
-          "title": "Major"
+          "officer": true
         },
         {
+          "title": "Lieutenant Colonel",
           "tier": 4,
-          "officer": true,
-          "title": "Lieutenant General"
+          "officer": true
         },
         {
+          "title": "Colonel",
           "tier": 4,
-          "officer": true,
-          "title": "General"
+          "officer": true
         }
       ],
       "sources": [
@@ -86,32 +86,62 @@
       "to": 2026,
       "ranks": [
         {
-          "title": "Able Seaman",
+          "title": "Ordinary Seaman",
           "tier": 0,
           "officer": false
         },
         {
-          "title": "Leading Rating",
+          "title": "Able Seaman",
           "tier": 1,
           "officer": false
         },
         {
-          "title": "Petty Officer",
+          "title": "Leading Seaman",
           "tier": 2,
           "officer": false
         },
         {
-          "title": "Warrant Officer",
+          "title": "Petty Officer",
           "tier": 3,
           "officer": false
         },
         {
+          "title": "Chief Petty Officer",
+          "tier": 4,
+          "officer": false
+        },
+        {
+          "title": "Warrant Officer",
+          "tier": 4,
+          "officer": false
+        },
+        {
+          "title": "Sub-Lieutenant",
+          "tier": 0,
+          "officer": true
+        },
+        {
+          "title": "Lieutenant",
+          "tier": 1,
+          "officer": true
+        },
+        {
+          "title": "Lieutenant Commander",
+          "tier": 2,
+          "officer": true
+        },
+        {
           "title": "Commander",
+          "tier": 3,
+          "officer": true
+        },
+        {
+          "title": "Captain",
           "tier": 4,
           "officer": true
         },
         {
-          "title": "Admiral",
+          "title": "Commodore",
           "tier": 4,
           "officer": true
         }
@@ -137,19 +167,49 @@
           "officer": false
         },
         {
-          "title": "Corporal",
+          "title": "Leading Aircraftman",
           "tier": 1,
           "officer": false
         },
         {
-          "title": "Sergeant",
+          "title": "Corporal",
           "tier": 2,
           "officer": false
         },
         {
-          "title": "Warrant Officer",
+          "title": "Sergeant",
           "tier": 3,
           "officer": false
+        },
+        {
+          "title": "Flight Sergeant",
+          "tier": 4,
+          "officer": false
+        },
+        {
+          "title": "Warrant Officer",
+          "tier": 4,
+          "officer": false
+        },
+        {
+          "title": "Pilot Officer",
+          "tier": 0,
+          "officer": true
+        },
+        {
+          "title": "Flying Officer",
+          "tier": 1,
+          "officer": true
+        },
+        {
+          "title": "Flight Lieutenant",
+          "tier": 2,
+          "officer": true
+        },
+        {
+          "title": "Squadron Leader",
+          "tier": 3,
+          "officer": true
         },
         {
           "title": "Wing Commander",
@@ -157,7 +217,7 @@
           "officer": true
         },
         {
-          "title": "Air Chief Marshal",
+          "title": "Group Captain",
           "tier": 4,
           "officer": true
         }
