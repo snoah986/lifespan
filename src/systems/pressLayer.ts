@@ -113,6 +113,17 @@ export function pressMonthly(sim: Sim): Card[] {
 const RUMOUR_ANGLE: Record<RumourAngle, string> = { money: 'money', work: 'work', private_life: 'private life' };
 
 /** Pay for an unsupported story about a known adult. The rumour is recorded as an action, never as a verified fact. */
+/** Why no story can be planted at the moment, before anybody is chosen (undefined = go ahead). */
+export function rumourBlocker(sim: Sim): string | undefined {
+  if (playerAge(sim) < 18) return 'The papers do not take this sort of tip from a child.';
+  if (!isKnown(sim)) return 'Nobody is watching closely enough for a planted story to travel.';
+  if (sim.state.day - (sim.state.publicLife?.last.rumour_plant ?? -9999) < 180) return 'Give the last story time to settle.';
+  const cost = weeksPay(sim, 2);
+  return sim.state.player.money.units < cost.units ? `The contact wants ${cashText(sim, cost)}. You have not got it.` : undefined;
+}
+/** People a story could be about: living adults you know, the ones you like least first. */
+export const rumourTargets = (sim: Sim): Npc[] => Object.values(sim.state.npcs).filter((n) => isAlive(n) && ageOf(n, sim.state.day) >= 18 && n.tier === 'active').sort((a, b) => b.grudge - a.grudge || a.relationship - b.relationship).slice(0, 12);
+
 export function plantRumour(sim: Sim, targetNpcId: string, angle: RumourAngle): ActionOutcome {
   if (playerAge(sim) < 18) return { ok: false, outcome: 'too_young', text: 'The papers do not take this sort of tip from a child.' };
   if (!isKnown(sim)) return { ok: false, outcome: 'unknown', text: 'Nobody is watching closely enough for a planted story to travel.' };
@@ -121,7 +132,7 @@ export function plantRumour(sim: Sim, targetNpcId: string, angle: RumourAngle): 
     return { ok: false, outcome: 'no_target', text: 'Choose a living adult you know.' };
   }
   const life = publicLife(sim);
-  if (sim.state.day - (life.last.rumour_plant ?? 0) < 180) return { ok: false, outcome: 'cooldown', text: 'Give the last story time to settle.' };
+  if (sim.state.day - (life.last.rumour_plant ?? -9999) < 180) return { ok: false, outcome: 'cooldown', text: 'Give the last story time to settle.' };
   const cost = weeksPay(sim, 2);
   if (sim.state.player.money.units < cost.units) return { ok: false, outcome: 'short', text: `The contact wants ${cashText(sim, cost)}. You have not got it.` };
   addMoney(sim, neg(cost));

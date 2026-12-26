@@ -5,7 +5,8 @@ import { Game } from '../engine/game';
 import { multiply } from '../engine/money';
 import { briefsOnOffer, hearing, incidentOf, lawLadder, lawMonthly, lawRankName, promoteLawyer, startLawCareer, takeCase } from './law';
 import { benchLimitWeeks, benchOffers, ruleCase } from './lawBench';
-import { GRAVEST, LOCAL_MATTERS, rankAt, SLIGHTEST, STEP_PAY, STEP_WORK, stepOf, stepTitle, type LawStep } from './lawLadder';
+import { deathRow, gallows, GRAVEST, LOCAL_MATTERS, rankAt, SLIGHTEST, STEP_PAY, STEP_WORK, stepOf, stepTitle, type LawStep } from './lawLadder';
+import { dayFromIso } from '../engine/calendar';
 import { appealList, decideAppeal, envelopeFor, lawPowers, takeEnvelope, usePower } from './lawPowers';
 import { bringIn } from './lawmaking';
 import { statuteOf } from './statutes';
@@ -84,6 +85,16 @@ describe('a killing', () => {
     const now = murder(1990);
     expect(hearing(now.g.sim, now.c.id, 'fight', false).text).toMatch(/gets life/);
     expect(now.accused.deathDay).toBeUndefined();
+  });
+});
+
+describe('New York and the death penalty', () => {
+  const on = (iso: string) => ({ country: 'US' as const, day: dayFromIso(iso) });
+  it('executed nobody after August 1963, and had an empty threat from 1995 to 2004', () => {
+    expect(gallows(on('1963-08-15'))).toBe(true);
+    expect(gallows(on('1963-08-16'))).toBe(false);
+    expect(['1994-01-01', '1996-01-01', '2004-06-23', '2004-06-24'].map((d) => deathRow(on(d)))).toEqual([false, true, true, false]);
+    expect(deathRow({ country: 'UK', day: dayFromIso('1999-01-01') })).toBe(false);
   });
 });
 

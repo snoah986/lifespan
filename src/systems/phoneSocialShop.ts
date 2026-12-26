@@ -13,6 +13,7 @@ import { buyGood, buyPhone, goodById, goodsNow, repairPhone, shopState, type Goo
 import { platformsNow, type Platform } from './platformRules';
 import { answerDeal } from './publicMoney';
 import { answerScandal, giveInterview, hirePr, plantRumour, type InterviewLine, type ScandalAnswer } from './pressLayer';
+import { securePhone } from './phoneCases';
 import type { RumourAngle } from './fameTypes';
 import { answerDm, applyForBadge, closeAccount, decideBadge, deletePost, deviceAbilities, dropBadge, join, liveAccounts, loanDue, makePost, reply, setQuiet, toTone, waitingReplies, writeTo } from './socialLife';
 
@@ -67,6 +68,7 @@ const HANDLERS = {
   give_interview: (sim, i) => giveInterview(sim, String(i.outlet), String(i.line) as InterviewLine),
   hire_pr: (sim) => hirePr(sim),
   plant_rumour: (sim, i) => plantRumour(sim, String(i.target), String(i.angle) as RumourAngle),
+  secure_phone: (sim) => securePhone(sim),
   toggle_overlay: (sim) => {
     const layer = sim.state.fameLayer;
     if (!layer) return { ok: false, outcome: 'none', text: 'There is nothing to show yet.' };

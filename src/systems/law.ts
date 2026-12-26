@@ -17,7 +17,7 @@ import type { GameState, LawRoute, LawState, LegalCase, LegalCaseKind, LegalPrep
 import type { CourtCase, Incident, IncidentKind } from '../contracts/incidents';
 import { byRegion } from '../world/countries';
 import { evidenceStrength, fileIncident, investigateIncident } from './investigation';
-import { CLIMB, GRAVEST, LOCAL_MATTERS, SLIGHTEST, STEP_PAY, gallows, nextSteps, rankAt, stepOf, stepTitle, type LawStep } from './lawLadder';
+import { CLIMB, GRAVEST, LOCAL_MATTERS, SLIGHTEST, STEP_PAY, deathRow, gallows, nextSteps, rankAt, stepOf, stepTitle, type LawStep } from './lawLadder';
 import { lawPowersMonthly } from './lawPowers';
 import { roomFor } from './week';
 
@@ -488,6 +488,7 @@ export function hearing(sim: Sim, caseId: string, how: 'fight' | 'deal' | 'junio
   if (how === 'deal') weeks = Math.ceil(weeks / 2);
   // Tried and lost while the law still took a life for a life. About half were spared in the last week.
   const condemned = murder && guilty && how !== 'deal' && Boolean(accused) && gallows(s);
+  const row = murder && guilty && how !== 'deal' && !condemned && deathRow(s) && sim.rng.legal.chance(0.2);
   const spared = condemned && sim.rng.legal.chance(0.45);
   const verdict: NonNullable<CourtCase['verdict']> = how === 'deal' ? (money_ ? 'settled' : 'plea') : guilty ? 'guilty' : 'not_guilty';
 
@@ -505,6 +506,7 @@ export function hearing(sim: Sim, caseId: string, how: 'fight' | 'deal' | 'junio
   const fate = money_
     ? guilty ? `${name} has to pay, and will be paying for some time.` : `${name} pays nothing.`
     : condemned ? (spared ? `${name} is sentenced to death, and reprieved with four days to go. It is prison for life instead.` : `${name} is sentenced to death. It is carried out on a Tuesday, at nine, three weeks later.`)
+    : row ? `${name} is sentenced to death. Nobody has been put to death in this state since 1963, and ${name} will not be either. It will take years for a court to say so, and then it will be prison for life.`
     : murder && weeks ? `${name} gets life, and will serve at least ${sentenceText(weeks)}.`
     : weeks ? `${name} gets ${sentenceText(weeks)}.` : guilty ? `${name} is fined and goes home.` : `${name} goes home.`;
   const lead = how === 'deal'

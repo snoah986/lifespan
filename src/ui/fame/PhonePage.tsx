@@ -54,7 +54,7 @@ export function PhonePage({ game, onChange, onPage = () => {} }: { game: Game; o
             <li><b>Condition</b> {phoneWord(phone.condition)}</li>
             {bill && bill.deviceId === phone.deviceId && <li><b>Bill</b> {cash(bill.monthly)} a month{bill.until > s.day ? `, until ${yearOfDay(bill.until)}` : ''}{bill.missed ? `. ${count(bill.missed, 'month')} behind; at three they cut you off` : ''}</li>}
           </ul>
-          <div className="fl-row">{cost && d.kind !== 'landline' && <Do label={`Have it mended, ${cash(cost)}`} reason={locked ?? repairReason(game.sim)} onClick={() => act('repair_phone')} />}<Do label="Look at others" onClick={() => onPage('shop')} /></div>
+          <div className="fl-row">{cost && d.kind !== 'landline' && <Do label={`Have it mended, ${cash(cost)}`} reason={locked ?? repairReason(game.sim)} onClick={() => act('repair_phone')} />}{pocket && !phone.passcodeProtected && <Do label="Put a passcode on it" small="In case you lose it, or somebody takes it." reason={locked} onClick={() => act('secure_phone')} />}<Do label="Look at others" onClick={() => onPage('shop')} /></div>
           {waiting.length > 0 && <><h3>Waiting for an answer</h3><ul className="fl-list">{waiting.map((m) => <li key={m.id}><b>{personName(s, m.npcId)}</b> {m.text}</li>)}</ul></>}
         </div>
       </div>

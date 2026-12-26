@@ -129,7 +129,6 @@ export function resolvePhoneCaseCard(sim: Sim, card: Card, choiceId: string): st
   return result.outcome?.text ?? '';
 }
 
-registerActionHandler('fame', 'secure_phone', (sim) => securePhone(sim));
 registerActionHandler('fame', 'phone_case_choice', (sim, request) => answerPhoneCase(sim, String(request.inputs.caseId ?? ''), String(request.inputs.choice ?? '')));
 
 /** Monthly phone risks use their own seed-derived stream; opening a page or taking another action cannot reroll them. */

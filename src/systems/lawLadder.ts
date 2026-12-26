@@ -4,7 +4,7 @@
  * decides whether the others got it right. `LawState.rank` (training, qualified, senior, bench) still says which kind of
  * lawyer this is; the step says how far up.
  */
-import { yearOfDay } from '../engine/calendar';
+import { dayFromIso, yearOfDay } from '../engine/calendar';
 import type { GameState, LawRoute, LawState } from '../engine/state';
 import type { IncidentKind } from '../contracts/incidents';
 import { byCountry } from '../world/countries';
@@ -74,9 +74,18 @@ export function nextSteps(step: LawStep): LawStep[] {
 /** Whether a killing costs the killer their life if the trial is lost: the law of the day, or one the player brought in. */
 export function gallows(s: Pick<GameState, 'country' | 'day' | 'statutes'>): boolean {
   if (statuteOf(s, 'death_penalty') !== 'as_is') return true;
-  // Britain hanged nobody for murder after the Act of 8 November 1965. New York is not modelled yet: it needs a source.
-  return yearOfDay(s.day) < byCountry(s.country, { UK: 1965, US: 0, DE: 0 });
+  // Britain hanged nobody for murder after the Act of 8 November 1965. New York's last execution was on 15 August 1963
+  // (deathpenaltyinfo.org/state-and-federal-info/state-by-state/new-york).
+  return s.day < byCountry(s.country, { UK: dayFromIso('1965-01-01'), US: dayFromIso('1963-08-16'), DE: 0 });
 }
+
+/**
+ * New York again, from the law of 1995 until its highest court struck it down on 24 June 2004 (People v. LaValle). A few
+ * people were sentenced to death. Nobody was executed, and the last of them had a life sentence by 2007 (same source).
+ * ASSUMED: the start of the law on 1 September 1995, and how often a jury chose it.
+ */
+export const deathRow = (s: Pick<GameState, 'country' | 'day'>): boolean =>
+  byCountry(s.country, { UK: false, US: s.day >= dayFromIso('1995-09-01') && s.day < dayFromIso('2004-06-24'), DE: false });
 
 export interface Matter { kind: IncidentKind; severity: number; summary: string; evidence: readonly [string, string]; from?: number; charge?: string; until?: number }
 
