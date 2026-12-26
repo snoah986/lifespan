@@ -45,16 +45,25 @@ export interface ActionResolution {
   incidents: Incident[];
 }
 
-const handlers = new Map<string, ActionHandler>();
-const keyOf = (system: ActionSystem, kind: string) => `${system}.${kind}`;
+// `events`, `economy` and `lawmaking` register handlers while the engine's import graph is still
+// resolving. `var` is intentional here: module bindings for it exist before dependency evaluation,
+// so registrations in that cycle cannot hit a temporal-dead-zone error.
+var handlers: Map<string, ActionHandler> | undefined;
+function handlerStore(): Map<string, ActionHandler> {
+  handlers ??= new Map<string, ActionHandler>();
+  return handlers;
+}
+function keyOf(system: ActionSystem, kind: string): string {
+  return `${system}.${kind}`;
+}
 
 /** Register the handler for one action kind. Each system calls this once per kind at module load. */
 export function registerActionHandler(system: ActionSystem, kind: string, handler: ActionHandler): void {
-  handlers.set(keyOf(system, kind), handler);
+  handlerStore().set(keyOf(system, kind), handler);
 }
 
 export function hasActionHandler(system: ActionSystem, kind: string): boolean {
-  return handlers.has(keyOf(system, kind));
+  return handlers?.has(keyOf(system, kind)) ?? false;
 }
 
 /** The flow's saved state, created on first use (older saves have none). */
@@ -82,7 +91,7 @@ function queue(sim: Sim, request: QueuedRequest): void {
 }
 
 function resolveNow(sim: Sim, request: QueuedRequest): ActionResolution {
-  const handler = handlers.get(keyOf(request.system, request.kind));
+  const handler = handlers?.get(keyOf(request.system, request.kind));
   if (!handler) throw new Error(`No action handler registered for ${request.system}.${request.kind}`);
   const s = sim.state;
   const flow = actionFlow(sim);
