@@ -8,14 +8,16 @@ import type { BridgeSpec } from '../engine/bridges';
 import type { CourtCase } from '../contracts/incidents';
 import type { GameState, LegalCase } from '../engine/state';
 import { formatDate, yearOfDay } from '../engine/calendar';
-import { formatMoney, multiply } from '../engine/money';
+import { formatMoney, multiply, neg } from '../engine/money';
 import { tooSoon, YEAR } from '../engine/pace';
 import { fullName } from '../engine/sim';
 import {
-  answerComplaint, briefsOnOffer, caseLimit, clearLawCase, feeFor, hearing, hearingDue, incidentOf, lawBlocker, lawPay, lawRankName, lawRoutes, lawTerms, lawView,
-  prepLeft, prepOptions, prepare, promoteLawyer, promotionReady, routeOf, sentenceText, standingWords, startLawCareer, studyBlocker, studyLaw, takeBlocker, takeCase,
+  answerComplaint, briefsOnOffer, caseLimit, clearLawCase, feeFor, hearing, hearingDue, incidentOf, lawBlocker, lawLadder, lawPay, lawRankName, lawRoutes, lawTerms, lawView,
+  prepLeft, prepOptions, prepare, promoteLawyer, routeOf, sentenceText, standingWords, startLawCareer, studyBlocker, studyLaw, takeBlocker, takeCase, weeksMoney,
 } from '../systems/law';
 import { benchLimitWeeks, benchOffers, ruleCase } from '../systems/lawBench';
+import { STEP_WORK, stepOf, stepTitle, type LawStep } from '../systems/lawLadder';
+import { appealList, decideAppeal, envelopeFor, lawPowers, POWER_GROUPS, takeEnvelope, usePower } from '../systems/lawPowers';
 import { byRegion } from '../world/countries';
 import { Action, ButtonRow, Group, LockNote } from './kit';
 import { PersonLink } from './frame/Profiles';
@@ -67,7 +69,9 @@ export function LawPage({ game, onChange, onBridge }: { game: Game; onChange: ()
   const open = files.filter((c) => c.stage === 'review');
   const offers = briefsOnOffer(sim);
   const full = takeBlocker(sim);
-  const next = promotionReady(sim);
+  const ways = lawLadder(sim);
+  const step = stepOf(law);
+  const powers = lawPowers(sim);
   const judge = law.rank >= 3;
   const suspended = (law.suspendedUntil ?? 0) > s.day;
   const complainant = law.complaint ? s.npcs[law.complaint.byId] : undefined;
@@ -78,9 +82,10 @@ export function LawPage({ game, onChange, onBridge }: { game: Game; onChange: ()
         <h2>{lawRankName(s, law.rank)}</h2>
         <p>{judge ? 'You sit alone, slightly higher than everybody else.' : studying && law.route !== 'attorney' ? `Conversion lectures. ${law.firm} has kept you a desk.` : law.rank === 0 && law.route === 'attorney' ? 'Lectures, moot court, and a loan officer who knows your first name.' : `${law.firm}.`}{law.rank > 0 && !judge ? ` ${nameWord(law.reputation)}` : ''}</p>
         <p className="meta">
-          {pay ? `${formatMoney(pay, { date: s.day })} a month${law.route === 'barrister' && law.rank > 0 && !judge ? ', before fees' : ''}.` : law.employed && !suspended ? 'Your firm pays your wage. Each case is paid on top.' : suspended ? `Suspended until ${formatDate(law.suspendedUntil!, s.region)}.` : 'No pay yet.'}
+          {law.own ? `Your own firm.${law.own.last ? ` Last month it ${law.own.last.units < 0n ? `lost ${formatMoney(neg(law.own.last), { date: s.day })}` : `made you ${formatMoney(law.own.last, { date: s.day })}`}.` : ''}` : pay ? `${formatMoney(pay, { date: s.day })} a month${law.route === 'barrister' && law.rank > 0 && !judge ? ', before fees' : ''}.` : law.employed && !suspended ? 'Your firm pays your wage. Each case is paid on top.' : suspended ? `Suspended until ${formatDate(law.suspendedUntil!, s.region)}.` : 'No pay yet.'}
           {law.wins + law.losses > 0 ? ` ${law.wins} won, ${law.losses} lost.` : ''}
         </p>
+        <p>{STEP_WORK[step]}</p>
       </section>
       {said}
 
@@ -124,12 +129,34 @@ export function LawPage({ game, onChange, onBridge }: { game: Game; onChange: ()
 
       {judge && <Bench game={game} locked={locked} actFlow={actFlow} />}
 
-      {law.rank > 0 && !judge && (
-        <Group title={`Becoming ${/^[aeiou]/i.test(next.next) ? 'an' : 'a'} ${next.next}`}>
-          <Action label="Put your name forward" hint={next.needs || 'They take one or two a year. Good results and a clean name help.'} reason={locked ?? (next.ready ? tooSoon(sim, 'law_promotion', YEAR) : next.needs)} onClick={() => act(() => promoteLawyer(sim))} />
-        </Group>
+      {POWER_GROUPS.map((g) => {
+        const here = powers.filter((p) => p.group === g.id);
+        return here.length > 0 && (
+          <Group key={g.id} title={g.title}>
+            <div className="acts">{here.map((p) => <Action key={p.id} label={p.label} hint={p.hint} reason={locked ?? p.reason} onClick={() => act(() => usePower(sim, p.id))} />)}</div>
+          </Group>
+        );
+      })}
+
+      <Ladder s={s} step={step} />
+      {ways.length > 0 && (
+        <div className="acts">
+          {ways.map((w) => <Action key={w.step} label={`Apply to be ${/^[aeiou]/i.test(w.next) ? 'an' : 'a'} ${w.next}`} hint={STEP_WORK[w.step]} reason={locked ?? (w.ready ? tooSoon(sim, 'law_promotion', YEAR) : w.needs)} onClick={() => act(() => promoteLawyer(sim, w.step))} />)}
+        </div>
       )}
     </div>
+  );
+}
+
+/** The whole climb on one line, with where you are on it. */
+function Ladder({ s, step }: { s: GameState; step: LawStep }) {
+  const route = routeOf(s).id;
+  return (
+    <Group title="The climb" meta={`Step ${step + 1} of 10`}>
+      <ol className="law-ladder">
+        {Array.from({ length: 10 }, (_, i) => i as LawStep).map((i) => <li key={i} className={i === step ? 'here' : i < step ? 'done' : ''} aria-current={i === step ? 'step' : undefined}><strong>{stepTitle(s, route, i)}</strong><span>{STEP_WORK[i]}</span></li>)}
+      </ol>
+    </Group>
   );
 }
 
@@ -194,6 +221,7 @@ function Bench({ game, locked, actFlow }: { game: Game; locked?: string; actFlow
   const { sim } = game;
   const s = game.state;
   const waiting = benchOffers(sim).slice(0, 3);
+  const again = appealList(sim);
   const past = (s.courtCases ?? []).filter((c) => c.judgeId === s.player.id).slice(-5).reverse();
   return (
     <>
@@ -202,7 +230,8 @@ function Bench({ game, locked, actFlow }: { game: Game; locked?: string; actFlow
         {waiting.map((c) => {
           const incident = incidentOf(s, c);
           const accused = s.npcs[c.defendantIds[0] ?? ''];
-          const limit = benchLimitWeeks(sim, c.court);
+          const limit = benchLimitWeeks(sim, c.court, incident?.severity);
+          const envelope = envelopeFor(sim, c);
           const civil = incident?.kind === 'negligence' || incident?.kind === 'business_misconduct';
           return (
             <section key={c.id} className="law-offer">
@@ -212,12 +241,31 @@ function Bench({ game, locked, actFlow }: { game: Game; locked?: string; actFlow
               <div className="acts">
                 {SENTENCE_SIZES.map((x) => <Action key={x.share} label={`Guilty: ${sentenceText(Math.max(2, Math.round(limit * x.share)))}`} hint={cap(x.label)} reason={locked} onClick={() => actFlow(() => ruleCase(sim, c.id, 'guilty', Math.max(2, Math.round(limit * x.share))))} />)}
                 <Action label="Not guilty" hint="They go home." reason={locked} onClick={() => actFlow(() => ruleCase(sim, c.id, 'not_guilty'))} />
+                {envelope && <Action label="Take the envelope" hint={`Somebody left ${formatMoney(weeksMoney(sim, envelope), { date: s.day })} in your coat. They would like it to be not guilty.`} reason={locked} onClick={() => actFlow(() => ({ outcome: takeEnvelope(sim, c.id) }))} />}
                 {civil && <Action label="Send them out to settle" hint="They come back in an hour with a number." reason={locked} onClick={() => actFlow(() => ruleCase(sim, c.id, 'settled'))} />}
               </div>
             </section>
           );
         })}
       </Group>
+      {again.length > 0 && (
+        <Group title="People who say the court got it wrong" tone="active">
+          {again.map((c) => {
+            const who = s.npcs[c.defendantIds[0] ?? ''];
+            return (
+              <section key={c.id} className="law-offer">
+                <h4>{who ? fullName(who) : cap(c.charges[0] ?? 'A case')}</h4>
+                <p>{incidentOf(s, c)?.summary} {c.ruling}</p>
+                <ul className="law-papers">{incidentOf(s, c)?.evidence.map((e) => <li key={e.id}>{e.note}</li>)}</ul>
+                <div className="acts">
+                  <Action label="Let them out" hint="The conviction is gone. So is somebody’s reputation." reason={locked} onClick={() => actFlow(() => ({ outcome: decideAppeal(sim, c.id, true) }))} />
+                  <Action label="The conviction stands" hint="They go back." reason={locked} onClick={() => actFlow(() => ({ outcome: decideAppeal(sim, c.id, false) }))} />
+                </div>
+              </section>
+            );
+          })}
+        </Group>
+      )}
       {past.length > 0 && (
         <Group title="What you decided">
           <ul className="law-papers">{past.map((c) => <li key={c.id}>{c.defendantIds.map((id) => (s.npcs[id] ? fullName(s.npcs[id]!) : '')).filter(Boolean).join(', ')}{': '}{c.ruling}</li>)}</ul>
