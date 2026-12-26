@@ -58,7 +58,25 @@ export const VEHICLES: Record<VehicleKind, (ask: VehicleAsk) => BufferGeometry> 
       ...lamps(2.6, -2.6, 0.75, 2.1),
     ]);
   },
-  police: () => melt([box(4.2, 0.7, 1.7, 0, 0.75, 0, '#e9ecec'), box(2.2, 0.6, 1.5, -0.2, 1.4, 0, GLASS), ...wheels(1.3, -1.3, 0.34, 1.7), ...lamps(2.1, -2.1, 0.8, 1.7)]),
+  police: ({ year, style }) => {
+    const old = year < 1985;
+    const paint = style === 'british' ? (year < 1965 ? '#1f2a44' : '#f1eee4') : style === 'german' ? (year < 2005 ? '#2f6b4f' : '#e9ecec') : '#1b1c1f';
+    const bandColour = style === 'british' ? (year < 1965 ? null : '#e8b21e') : style === 'american' ? '#f1eee4' : (year < 2005 ? '#f1eee4' : '#2a4b8d');
+    const lightBefore = year < 1975;
+    return melt([
+      box(old ? 3 : 4.2, 0.55, 1.7, old ? -0.55 : 0, 0.68, 0, paint),
+      ...(old ? [box(1.3, 0.5, 1.2, 1.45, 0.66, 0, paint), box(1.1, 0.14, 1.7, 1.4, 0.68, 0, paint)] : [box(1.2, 0.16, 1.5, 1.4, 1, 0, paint)]),
+      box(2.3, 0.5, 1.5, -0.35, 1.2, 0, GLASS),
+      box(2.1, 0.1, 1.5, -0.35, 1.5, 0, paint),
+      box(0.1, 0.5, 1.54, -0.35, 1.2, 0, paint),
+      box(0.1, 0.14, 1.5, 2.12, 0.48, 0, old ? '#d8dadb' : DARK),
+      box(0.1, 0.14, 1.5, -2.12, 0.48, 0, old ? '#d8dadb' : DARK),
+      ...(lightBefore ? [tube(0.08, 0.1, 0.14, -0.35, 1.62, 0, '#3d7bd9', 10)] : style === 'american' ? [box(0.22, 0.12, 0.55, -0.35, 1.61, -0.275, '#3d7bd9'), box(0.22, 0.12, 0.55, -0.35, 1.61, 0.275, TAIL)] : [box(0.22, 0.12, 1.1, -0.35, 1.61, 0, '#3d7bd9')]),
+      ...(bandColour ? [old ? box(2.8, 0.16, 1.73, -0.55, 0.78, 0, bandColour) : box(3.4, 0.16, 1.73, 0, 0.78, 0, bandColour)] : []),
+      ...wheels(1.35, -1.35, 0.34, 1.7),
+      ...lamps(2.12, -2.12, 0.78, 1.7),
+    ]);
+  },
   ambulance: () => melt([box(4.8, 1.9, 1.9, 0, 1.4, 0, '#f1eee4'), ...wheels(1.5, -1.5, 0.38, 1.9), ...lamps(2.4, -2.4, 0.8, 1.9)]),
   delivery: () => melt([box(4.4, 1.6, 1.8, 0, 1.2, 0, '#e9e4d6'), ...wheels(1.4, -1.4, 0.34, 1.8), ...lamps(2.2, -2.2, 0.7, 1.8)]),
   binlorry: () => melt([box(5.2, 2.2, 2.1, 0, 1.6, 0, '#4d6b52'), ...wheels(1.7, -1.6, 0.45, 2.1), ...lamps(2.6, -2.6, 0.8, 2.1), box(0.1, 0.3, 1.9, 2.6, 0.5, 0, DARK)]),
