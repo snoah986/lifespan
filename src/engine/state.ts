@@ -2,6 +2,7 @@
  * The complete, serialisable state of one save. Everything the simulation knows lives here; the UI only reads it
  * (via view helpers) and calls Game methods. Money is bigint, so saves use the replacer/reviver below.
  */
+import type { TradeState } from '../world/trade/types';
 import type { UniverseState } from '../world/record';
 import type { StatuteId } from '../systems/statutes';
 import type { EchoesState } from '../systems/echoes/coldCases';
@@ -1195,6 +1196,8 @@ export interface BusinessCompany {
   /** Franchise cut taken from gross operating revenue, in basis points. */
   royaltyBp?: number;
   scaleTier?: 'neighbourhood' | 'city' | 'national' | 'global';
+  /** One you run yourself (world/trade): what it sells, who works it and who it is up against. Older firms have none. */
+  trade?: TradeState;
 }
 export interface BusinessExecutive { npcId: string; title: string; competence: number; loyalty: number; scandalRisk: number; }
 export interface PortfolioPosition { id: string; companyId: string; kind: 'public_stock' | 'private_equity' | 'memecoin' | 'index_fund' | 'sector_stock'; equityPct: number; invested: Money; shares: number; currentValue: Money; assetId?: string; }

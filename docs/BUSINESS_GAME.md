@@ -1,4 +1,4 @@
-# Business as a game (plan, not built yet)
+# Business as a game (built: `src/world/trade`, `src/ui/TradeBoard.tsx`)
 
 From the owner's survey answers: a **manager's board**; you **set it up and also decide things every month**; real staff,
 rivals, your own menu or product, doing up and expanding; **ten businesses, each specific and different**, with the depth
