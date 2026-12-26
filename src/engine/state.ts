@@ -1676,6 +1676,12 @@ export function deserialiseState(json: string): GameState {
     position.assetId ??= position.companyId;
     position.shares ??= 1;
     position.currentValue ??= position.invested;
+    // Older saves counted a new company's shares at a price of a penny, and a small stake became billions a month later.
+    const held = state.business.companies.find((c) => c.id === position.companyId);
+    if (held && position.shares > 1000 && position.equityPct > 0) {
+      position.shares = position.equityPct * 10;
+      position.currentValue = { currency: held.valuation.currency, units: (held.valuation.units * BigInt(Math.round(position.equityPct * 100))) / 10_000n };
+    }
   }
   state.politics ??= { bills: [] };
   // Saves from the first syndicate/fraud draft used a different shape; that state is dropped rather than misread.

@@ -15,7 +15,7 @@ import { cityName, countryOfCity, currencyOfCity, currencyOfCountry, neighbourho
 import { neighbourhoodProfile } from './neighbourhoods';
 import { areaNow } from './areas';
 import { creditStop } from '../systems/ordinary/money';
-import { borrowingRoom, companyWorth, isOwnCompany, ownStake, spareCash } from './companyWorth';
+import { borrowingRoom, companyWorth, isOwnCompany, ownStake, SHARES, spareCash } from './companyWorth';
 
 const ledger = (sim: Sim) => (sim.state.business ??= { companies: [], positions: [], marketAssets: [] });
 const currentCurrency = (sim: Sim): Currency => currencyOfCountry(sim.state.country);
@@ -80,6 +80,10 @@ function tickerFor(sim: Sim, companyId: string, name: string): string {
   const stem = safeTicker(name);
   return `${stem.slice(0, 4)}${(parseInt(companyId.replace(/\D/g, '').slice(-1) || '0', 10) + 1) % 10}`;
 }
+
+/** Every company is a thousand shares, so what you paid for a slice says how many you hold, whatever the last price was. */
+const sharesFor = (c: BusinessCompany, paid: Money): number => (c.valuation.units > 0n ? Math.min(SHARES, (Number(paid.units) / Number(c.valuation.units)) * SHARES) : 0);
+const priceOf = (c: BusinessCompany): Money => money(c.valuation.currency, c.valuation.units / BigInt(SHARES) || 1n);
 
 function makeCompany(sim: Sim, name: string, sector: BusinessCompany['sector'], capital: Money, city = sim.state.city, neighbourhood = sim.state.player.neighbourhood, businessType: BusinessCompany['businessType'] = sector === 'franchise' ? 'franchise' : sector === 'property' ? 'property' : 'local'): BusinessCompany {
   const inCompanyCurrency = convert(sim, capital, currencyOfCity(city));
@@ -555,7 +559,7 @@ function buyoutListingCore(sim: Sim, listingId: (typeof BUYOUT_BOARD)[number]['i
   sim.state.player.money = money(sim.state.player.money.currency, sim.state.player.money.units - agreed.units);
   adjustOwnerStress(sim, 2);
   const workingCapital = multiply(agreed, 0.18); const c = makeCompany(sim, listing.name, listing.sector, workingCapital);
-  c.valuation = asking; c.units = listing.units; c.staff = listing.staff; c.reputation = listing.reputation;
+  c.valuation = asking; c.sharePrice = priceOf(c); c.units = listing.units; c.staff = listing.staff; c.reputation = listing.reputation;
   c.weeklyWage = multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), 0.55);
   ledger(sim).companies.push(c);
   if (actionId) recordBusinessEconomyShock(sim, actionId, { city: c.city, sector: c.sector, outputBp: 3 * c.units, jobsBp: 2 * c.staff, confidence: 1, months: 9 });
@@ -571,7 +575,7 @@ function investPrivateVentureCore(sim: Sim, listingId: (typeof VENTURE_BOARD)[nu
   if (!c) {
     const weekly = sim.economy.averageWeeklyEarnings(countryOfCity(listing.city), sim.state.day);
     const valuation = multiply(weekly, listing.weeks); c = makeCompany(sim, listing.name, listing.sector, zero(valuation.currency), listing.city);
-    c.id = companyId; c.valuation = valuation; c.equityPct = 100; c.playerManaged = false; c.reputation = 65;
+    c.id = companyId; c.valuation = valuation; c.sharePrice = priceOf(c); c.equityPct = 100; c.playerManaged = false; c.reputation = 65;
     ledger(sim).companies.push(c);
   }
   const pct = Math.max(1, Math.min(20, stakePct));
@@ -581,7 +585,7 @@ function investPrivateVentureCore(sim: Sim, listingId: (typeof VENTURE_BOARD)[nu
   sim.state.player.money = money(sim.state.player.money.currency, sim.state.player.money.units - cost.units);
   c.equityPct -= pct;
   const inCompanyCurrency = convert(sim, cost, c.valuation.currency);
-  const position: PortfolioPosition = { id: `pos_${sim.state.nextId++}`, companyId: c.id, assetId: c.id, kind: 'private_equity', equityPct: pct, invested: cost, shares: Number(inCompanyCurrency.units) / Math.max(1, Number(c.sharePrice.units)), currentValue: inCompanyCurrency };
+  const position: PortfolioPosition = { id: `pos_${sim.state.nextId++}`, companyId: c.id, assetId: c.id, kind: 'private_equity', equityPct: pct, invested: cost, shares: sharesFor(c, inCompanyCurrency), currentValue: inCompanyCurrency };
   if (!sim.state.player.flags.includes('business_owner')) sim.state.player.flags.push('business_owner');
   ledger(sim).positions.push(position);
   log(sim, { kind: 'milestone', title: `Invested in ${c.name}`, text: `You acquired a ${pct}% private stake.`, significance: 3, eventId: 'private_venture_investment' });
@@ -635,7 +639,7 @@ function ipoCore(sim: Sim, companyId: string, soldPct = 20): void {
   const raise = multiply(companyWorth(c), pct / 100); c.public = true; c.equityPct -= pct; c.publicFloatPct += pct;
   adjustOwnerStress(sim, 3);
   if (!sim.state.player.flags.includes('business_public_company')) sim.state.player.flags.push('business_public_company');
-  c.ticker = tickerFor(sim, c.id, c.name); c.sharePrice = money(c.valuation.currency, c.valuation.units / 1000n || 1n);
+  c.ticker = tickerFor(sim, c.id, c.name); c.sharePrice = priceOf(c);
   c.treasury = add(c.treasury, raise);
   log(sim, { kind: 'milestone', title: `${c.name} lists as ${c.ticker}`, text: `The IPO sold ${pct}% of the company and raised ${formatMoney(raise, { date: sim.state.day })} for expansion.`, significance: 5, eventId: 'business_ipo' });
   notice(sim, 'Exchange listing desk', `${c.name} lists as ${c.ticker}`, `A ${pct}% public float is now available at an indicative price of ${formatMoney(c.sharePrice, { date: sim.state.day })} per share.`);
@@ -668,7 +672,7 @@ function buyPositionCore(sim: Sim, companyId: string, kind: PortfolioPosition['k
     c.auditHeat = clamp(c.auditHeat + (c.clout > 60 ? 6 : 3), 0, 100);
     if (c.auditHeat >= 75) notice(sim, 'Exchange compliance office', 'Trading review opened', `Unusual timing around ${c.ticker ?? c.name} has triggered an insider-dealing review.`);
   }
-  const pos: PortfolioPosition = { id: `pos_${sim.state.nextId++}`, companyId, assetId: companyId, kind, equityPct: stake || acquiredPublicPct, invested: personalCost, shares: Number(cost.units) / Math.max(1, Number(c.sharePrice.units)), currentValue: cost };
+  const pos: PortfolioPosition = { id: `pos_${sim.state.nextId++}`, companyId, assetId: companyId, kind, equityPct: stake || acquiredPublicPct, invested: personalCost, shares: sharesFor(c, cost), currentValue: cost };
   ledger(sim).positions.push(pos); return pos;
 }
 
@@ -765,6 +769,7 @@ function sellPositionCore(sim: Sim, positionId: string, fraction = 1): Money {
   p.currentValue = money(p.currentValue.currency, p.currentValue.units - proceeds.units); p.invested = money(p.invested.currency, p.invested.units - multiply(p.invested, part).units); p.shares = Math.max(0, p.shares - soldShares);
   const c = ledger(sim).companies.find((x) => x.id === p.companyId);
   if (c && p.kind === 'public_stock') { c.publicFloatPct += p.equityPct * part; c.equityPct = Math.max(0, c.equityPct - p.equityPct * part); }
+  p.equityPct *= 1 - part; // What was sold is no longer theirs to sell again.
   if (p.currentValue.units <= 0n || p.shares <= 1e-9) positions.splice(index, 1);
   sim.state.player.money = add(sim.state.player.money, convert(sim, proceeds, sim.state.player.money.currency));
   log(sim, { kind: 'milestone', title: 'Portfolio holding sold', text: `Sale proceeds of ${formatMoney(convert(sim, proceeds, sim.state.player.money.currency), { date: sim.state.day })} returned to personal cash.`, significance: 2, eventId: 'portfolio_sale' });
@@ -944,7 +949,7 @@ function tickBusinessesCore(sim: Sim, rng: RandomStream, _actionId: string, atMo
         continue;
       }
     }
-    c.sharePrice = money(c.valuation.currency, c.valuation.units / 1000n || 1n);
+    c.sharePrice = priceOf(c);
     for (const p of ledger(sim).positions) if (p.companyId === c.id && ['public_stock', 'private_equity'].includes(p.kind)) {
       p.currentValue = multiply(c.sharePrice, p.shares);
     }
