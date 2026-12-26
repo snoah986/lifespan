@@ -124,12 +124,15 @@ export function familyPlanningView(sim: Sim): FamilyPlanningView | undefined {
   };
 }
 
-/** Choose one of the saved suggestions while a baby is expected. */
+/** Any ordinary first name will do, not only the ones suggested. */
+const nameable = (options: readonly string[], name: string): boolean => options.includes(name) || /^\p{Lu}[\p{L}\p{M}]*(?:[ '’-]\p{L}[\p{L}\p{M}]*){0,2}$/u.test(name) && name.length >= 2 && name.length <= 20;
+
+/** Choose a name while a baby is expected, or for a child who has just come home. */
 export function chooseBabyName(sim: Sim, firstName: string, childId?: string): Answer {
   if (childId) {
     const row = sim.state.ordinary?.adopted.find((item) => item.npcId === childId);
     const child = sim.state.npcs[childId];
-    if (!row?.naming || !child || !row.naming.options.includes(firstName)) return no('That name is not on the list.');
+    if (!row?.naming || !child || !nameable(row.naming.options, firstName)) return no('That is not a name a registrar would write down.');
     if (row.naming.selected) return no('You have already chosen a name.');
     const reaction = nameReaction(sim, firstName, row.naming.partnerSuggestions, sim.state.day);
     row.naming.selected = firstName;
@@ -144,7 +147,7 @@ export function chooseBabyName(sim: Sim, firstName: string, childId?: string): A
   const p = partnerState(sim);
   if (!p?.expecting || !p.babyNaming) return no('There is no baby waiting for a name.');
   if (p.babyNaming.selected) return no('You have already chosen a name.');
-  if (!p.babyNaming.options.includes(firstName)) return no('That name is not on the list.');
+  if (!nameable(p.babyNaming.options, firstName)) return no('That is not a name a registrar would write down.');
   const reaction = nameReaction(sim, firstName, p.babyNaming.partnerSuggestions ?? [p.babyNaming.partnerSuggestion], sim.state.day);
   p.babyNaming.selected = firstName;
   return reaction;

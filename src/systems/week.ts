@@ -17,6 +17,7 @@ import { royalJobBlocker, worksForTheCrown } from './court';
 import { officeById } from '../paths/politicsOffices';
 import { rankTitle } from '../paths/types';
 import { careerById } from '../data/careers';
+import { regionTownIn } from '../world/regionTowns';
 import { TERM_DAYS } from '../engine/calendar';
 import { log } from '../engine/events';
 import { clamp, playerAge, type Sim } from '../engine/sim';
@@ -97,7 +98,10 @@ export function commitments(sim: Sim): Commitment[] {
   if (p.job && !(law && p.job.careerId === 'lawyer')) {
     const career = careerById(p.job.careerId);
     const hours = s.sport?.isMainCareer ? Math.min(28, JOB_HOURS[p.job.intensity]) : JOB_HOURS[p.job.intensity];
-    add('job', career?.titles[p.job.level] ?? 'Your job', hours);
+    const regionalHome = regionTownIn(s.city, p.neighbourhood);
+    // Modelled return travel to a London job, five days a week. The fare is a separate weekly household cost.
+    const commuteHours = regionalHome ? Math.ceil((regionalHome.centralMinutes * 10) / 60) : 0;
+    add('job', `${career?.titles[p.job.level] ?? 'Your job'}${regionalHome ? ` · train from ${regionalHome.name}` : ''}`, hours + commuteHours);
   }
   if (law) add('law', 'Your law practice', p.job?.careerId === 'lawyer' ? JOB_HOURS[p.job.intensity] : START_HOURS.law);
   if (p.paths.intelligence.active) add('intelligence', 'Intelligence work', START_HOURS.intelligence);
@@ -282,9 +286,11 @@ export function dropCommitment(sim: Sim, id: string): string | undefined {
 /** The monthly price of an over-full week: tiredness first, then the things you are doing badly. */
 export function weekTick(sim: Sim): void {
   const { total, used, over } = weekView(sim);
-  if (!over || total === 0) return;
+  if (total === 0) return;
   const s = sim.state;
   const p = s.player;
+  if (p.job && regionTownIn(s.city, p.neighbourhood)) p.stress = clamp(p.stress + 0.25, 0, 100);
+  if (!over) return;
   const excess = used - total;
   p.stress = clamp(p.stress + Math.min(5, 1 + Math.floor(excess / 10)), 0, 100);
   if (excess >= 20) p.health = clamp(p.health - 0.5, 0, 100);

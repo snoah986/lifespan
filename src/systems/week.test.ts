@@ -60,6 +60,16 @@ describe('the week', () => {
     expect(jobMarket(g.sim).closedReason).toBeUndefined();
   });
 
+  it('counts the outer-London train journey in the working week and its fatigue', () => {
+    const g = life(30);
+    startJob(g.sim, 'shop_assistant', 0);
+    const calm = g.state.player.stress;
+    g.state.player.neighbourhood = 'Dartford';
+    expect(g.week().items.find((item) => item.kind === 'job')).toMatchObject({ label: expect.stringContaining('train from Dartford'), hours: 47 });
+    weekTick(g.sim);
+    expect(g.state.player.stress).toBeGreaterThan(calm);
+  });
+
   it('only charges an over-full week, and never blocks what life pushes on you', () => {
     const g = life(30);
     startJob(g.sim, 'shop_assistant', 0);

@@ -23,3 +23,9 @@
 .do-said { display: grid; gap: .5rem; padding-inline-start: .9rem; border-inline-start: 3px solid var(--accent); }
 .do-said p { margin: 0; max-width: 64ch; }
 .do-said .no { opacity: .8; }
+.deal-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .6rem; border: 0; margin: 1rem 0; padding: 0; }
+.deal-cards legend { font-weight: 600; margin-bottom: .5rem; }
+.deal-cards label { display: grid; gap: .3rem; padding: .8rem; border-radius: 10px; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); cursor: pointer; }
+.deal-cards label.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.deal-cards input { justify-self: start; }
+.deal-cards small { opacity: .78; }

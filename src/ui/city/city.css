@@ -49,3 +49,9 @@
 .out-cause { padding: 0.2rem 0 1.1rem; }
 .out-cause + .out-cause { border-top: 1px solid var(--line); padding-top: 1rem; }
 .out-cause h3 { margin: 0 0 0.2rem; font-family: var(--serif); font-weight: 500; font-size: 1.25rem; }
+
+.city-map .mine { fill: #e0a92e; stroke: #1d2126; stroke-width: 1.5; }
+.city-door.quiet { bottom: 4rem; padding: 0.4rem 0.9rem 0.4rem 0.45rem; }
+.feed-out { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem 1.4rem; margin: 0 0 1.2rem; padding: 0.9rem 1.2rem; border-radius: 14px; border: 1px solid rgb(240 199 101 / 0.4); background: rgb(240 199 101 / 0.09); }
+.feed-out p { margin: 0; }
+.feed-out strong { display: block; font-size: 1.1rem; }

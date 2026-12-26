@@ -50,6 +50,7 @@ export function CityStage({ brief, title, onDone, onPlace, doorHint, onPerson }:
           onTick: (t) => { setTick(t); if (brief.seconds && t.seconds > allowedRef.current + 25) finish(false); },
           onPlace: (id) => { const text = calls.current.onPlace?.(id); if (text) setSaid({ text, key: performance.now() }); },
           onPerson: (n) => { setSaid({ who: n.name, text: n.line, key: performance.now() }); calls.current.onPerson?.(n); },
+          onLocked: (why) => setSaid({ text: why, key: performance.now() }),
           onArrive: () => finish(true),
         }, { calm: motionReduced() });
       } catch (e) { console.error('The street could not be drawn', e); setFailed(true); }
@@ -73,7 +74,7 @@ export function CityStage({ brief, title, onDone, onPlace, doorHint, onPerson }:
   const metric = byCity(plan.city, { london: false, new_york: false, berlin: true });
   const place = tick?.nearPlace ? plan.places.find((p) => p.id === tick.nearPlace) : undefined;
   const left = brief.seconds ? allowed - (tick?.seconds ?? 0) : undefined;
-  const wheels = brief.mode === 'car' || brief.mode === 'bicycle' || brief.mode === 'moped';
+  const wheels = tick?.driving || brief.mode === 'car' || brief.mode === 'bicycle' || brief.mode === 'moped';
   const map = useMemo(() => ({ min: -165, span: 330 }), []);
 
   // Over everything, the menu and the clock included.
@@ -102,10 +103,13 @@ export function CityStage({ brief, title, onDone, onPlace, doorHint, onPerson }:
             {!brief.to && plan.places.map((p) => <circle key={p.id} cx={p.door.x} cy={p.door.z} r="6" className={brief.shut[p.id] ? 'gone' : p.kind === 'home' ? 'home' : 'door'} />)}
             {!brief.to && brief.neighbours.map((n) => <circle key={n.npcId} cx={n.at.x} cy={n.at.z} r="4.5" className="known" />)}
             {brief.to && <circle cx={brief.to.spot.x} cy={brief.to.spot.z} r="10" className="goal" />}
+            {tick.car && !tick.driving && <rect x={tick.car.x - 5} y={tick.car.z - 5} width="10" height="10" rx="2" className="mine" />}
             <g transform={`translate(${tick.x} ${tick.z}) rotate(${(tick.angle * 180) / Math.PI})`}><path d="M13 0 L-8 8 L-4 0 L-8 -8 Z" className="me" /></g>
           </svg>
           {wheels && <div className="city-speed"><b>{Math.round(tick.speed * (metric ? 3.6 : 2.237))}</b><small>{metric ? 'km/h' : 'mph'}</small></div>}
-          {(place || tick.nearPerson) && !said && !stopped && (
+          {tick.car?.near && !tick.nearPerson && !said && !stopped && <button type="button" className="city-door" onClick={() => city.current?.use()}><kbd>E</kbd><span><strong>Your car</strong><small>Get in and drive</small></span></button>}
+          {tick.driving && brief.car && tick.speed < 2.5 && !said && !stopped && <button type="button" className="city-door quiet" onClick={() => city.current?.use()}><kbd>E</kbd><span><small>Get out</small></span></button>}
+          {(place || tick.nearPerson) && !(tick.car?.near && !tick.nearPerson) && !said && !stopped && (
             <button type="button" className="city-door" onClick={() => city.current?.use()}>
               <kbd>E</kbd>
               <span><strong>{tick.nearPerson?.name ?? place!.name}</strong><small>{tick.nearPerson ? 'Stop and talk' : doorHint?.(place!.id) ?? ''}</small></span>

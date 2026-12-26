@@ -1101,7 +1101,7 @@ export interface GameState {
     currency?: Money['currency'];
     deltas?: { cashDelta?: number; fameDelta?: number; heatDelta?: number; stressDelta?: number; healthDelta?: number };
   }[];
-  creativeProject?: { format: string; genre: string; collaborator: string; rollout: string; deal: string; rights: string; marketing: number; audience: string; pr: string };
+  creativeProject?: { format: string; genre: string; collaborator: string; collaboratorId?: string; rollout: string; deal: string; dealOffer?: string; rights: string; royaltyShareBp?: number; mastersOwner?: 'artist' | 'label'; contractUntil?: Day; platform?: string; marketing: number; marketingWeeks?: number; audience: string; pr: string };
   immigration?: ImmigrationStatus;
   activeLaws: string[];
   policyModifiers: {
@@ -1535,6 +1535,16 @@ export interface UniformState {
   wins?: number;
   /** Set when the career ends. */
   left?: Day;
+  /** Optional unit ledger for the command-board layer; absent in old service saves. */
+  unitState?: {
+    readiness: number;
+    morale: number;
+    supplies: number;
+    discipline: number;
+    lastTickMonth?: number;
+    lastDecisionDay?: Day;
+    decisions: { day: Day; id: string; title: string; note: string }[];
+  };
 }
 
 export interface ServiceState {

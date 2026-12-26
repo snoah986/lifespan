@@ -10,7 +10,9 @@ import { isAlive } from '../engine/sim';
 import { serviceWage, type PathActionView } from '../paths/paths';
 import { branchLabel, serviceEraBlocker, womensCorps, type UniformBranch } from '../paths/serviceRules';
 import { CLEARANCE_LABELS, rankTitle } from '../paths/types';
-import { BRANCHES, askNearerHome, chooseBranch, ensureUniform, nearerHomeBlocker, nextRankLine, servingAs, uniformBranchName } from '../systems/uniform';
+import { BRANCHES, askNearerHome, chooseBranch, commandsForces, ensureUniform, nearerHomeBlocker, nextRankLine, servingAs, uniformBranchName } from '../systems/uniform';
+import { resolveServiceDecision, serviceDecisions, serviceUnitReadout } from '../systems/army/commandBoard';
+import { WAR_PLAN_OPTIONS, commandResult, planCampaign, resolveWarTurn, warSummary } from '../systems/war';
 import { PersonLink } from './frame/Profiles';
 import { Portrait } from './frame/Portrait';
 import { subjectOf } from './frame/YouPanel';
@@ -123,6 +125,17 @@ export function ServicePage({ game, onChange, onPlay }: { game: Game; onChange: 
   const monthly = (spy ? ['intel_assignment', 'intel_vetting', 'intel_desk'] : ['military_deploy', 'military_course']).map(pick).filter((a): a is PathActionView => Boolean(a));
   const leave = pick(spy ? 'intel_resign' : 'military_leave');
   const contacts = u.contactIds.filter(alive);
+  const unit = spy ? undefined : serviceUnitReadout(game.sim);
+  const unitCooldown = u.unitState?.lastDecisionDay !== undefined && s.day - u.unitState.lastDecisionDay < 28
+    ? 'You have made this month’s unit decision. Wait to see what changes.'
+    : undefined;
+  const activeWar = s.world?.wars?.find((war) => war.endedDay === undefined);
+  const campaign = activeWar ? warSummary(game.sim, activeWar.id) : undefined;
+  const decide = async (id: string) => {
+    const result = await resolveServiceDecision(game.sim, id);
+    setNote(result.outcome?.text ?? 'The decision did not go through.');
+    onChange();
+  };
 
   return (
     <div className="service-page">
@@ -174,6 +187,40 @@ export function ServicePage({ game, onChange, onPlay }: { game: Game; onChange: 
           />
         </div>
       </Group>
+
+      {!spy && unit && (
+        <Group title={path.track === 'officer' ? 'Your command' : 'Your unit'} meta={path.track === 'officer' ? 'Choices change how the unit is prepared and how people do.' : 'Small calls change how the unit works.'}>
+          <div className="path-facts" aria-label="Unit condition">
+            <p>Readiness: {unit.readiness} · Team spirit: {unit.morale} · Supplies: {unit.supplies} · Standards: {unit.discipline}</p>
+          </div>
+          <div className="acts">
+            {serviceDecisions(game.sim).map((choice) => (
+              <Action key={choice.id} label={choice.label} hint={choice.hint}
+                reason={locked ?? (away || training ? 'You are away from the unit or still in training.' : unitCooldown)}
+                onClick={() => void decide(choice.id)} />
+            ))}
+          </div>
+        </Group>
+      )}
+
+      {!spy && commandsForces(s) && activeWar && campaign && (
+        <Group title={`Command the front · ${activeWar.targetId.replace(/_/g, ' ')}`} meta={`Turn ${campaign.turn + 1} · ${campaign.regions.filter((region) => region.control === 'taken').length} positions secured`}>
+          <p className="meta">The government sets the war and budget. You set the plan for the forces already sent; your unit’s condition affects the result.</p>
+          <div className="acts">
+            {WAR_PLAN_OPTIONS.filter((plan) => plan.lawful).map((plan) => (
+              <Action key={plan.id} label={plan.label} hint={plan.hint} reason={locked}
+                onClick={() => { const result = planCampaign(game.sim, activeWar.id, plan.id); setNote(result.outcome?.text ?? 'The order was not accepted.'); onChange(); }} />
+            ))}
+            <Action label="Resolve this month’s orders" hint="The front moves, and the people there bear the cost. Your unit files its readiness assessment first." reason={locked}
+              onClick={() => {
+                const command = commandResult(game.sim, activeWar.id);
+                const result = resolveWarTurn(game.sim, activeWar.id);
+                setNote([command.outcome?.text, result.outcome?.text].filter(Boolean).join(' ') || 'The turn did not resolve.');
+                onChange();
+              }} />
+          </div>
+        </Group>
+      )}
 
       <Record game={game} />
       {leave && (

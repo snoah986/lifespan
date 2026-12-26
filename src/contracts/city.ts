@@ -83,6 +83,8 @@ export interface SceneBrief {
   me: { age: number; longHair: boolean };
   /** Dents on the car being driven. */
   marks: number;
+  /** On foot, but with a car of your own at the kerb to get into. `locked` says why you may not drive it. */
+  car?: { marks: number; locked?: string };
 }
 
 export const SceneResultSchema = z.object({

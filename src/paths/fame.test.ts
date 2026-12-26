@@ -8,7 +8,7 @@ import { PATH_SESSIONS } from '../engine/sessions';
 import { startCampaign } from './politics';
 import { foundBusiness } from '../world/business';
 import { listPathActions, resolvePathChoice, runPathAction, tickPaths } from './paths';
-import { LANES, fameIncome, tickFameDepth } from './fame';
+import { LANES, creativeCollaborators, creativeDealOffers, fameIncome, musicReleasePlatforms, resolveCreativeProjectPlan, tickFameDepth } from './fame';
 
 const content = loadContentDir('content');
 
@@ -55,6 +55,45 @@ describe('deep fame: lanes', () => {
 });
 
 describe('deep fame: work, money and press', () => {
+  it('plans a release with a known collaborator, era outlet and plain deal terms through the action flow', () => {
+    const g = star('fame-release-plan', 1, 1995);
+    g.state.player.paths.fame.lane = 'music';
+    const friend = createNpc(g.sim, g.sim.rng.npc, { birthDay: g.state.day - 25 * 365, bond: 'friend', context: 'work', occupation: 'producer', relationship: 60 });
+    const people = creativeCollaborators(g.sim);
+    expect(people.some((person) => person.id === friend.id)).toBe(true);
+    const outlets = musicReleasePlatforms(g.sim);
+    expect(outlets.length).toBeGreaterThan(0);
+    const deals = creativeDealOffers(g.sim);
+    expect(deals.map((deal) => deal.id)).toEqual(['independent', 'local_label', 'major_label']);
+    expect(deals[2]!.royaltyPercent).toBeLessThan(deals[0]!.royaltyPercent);
+    const before = g.state.player.money.units;
+    const text = resolveCreativeProjectPlan(g.sim, {
+      format: 'single', genre: 'rap', collaboratorId: friend.id, rollout: 'underground', deal: 'local_label',
+      platform: outlets[0], marketingWeeks: 2, audience: 'local listeners', pr: 'protect',
+    });
+    expect(text).toContain('Four weeks of pay now');
+    expect(g.state.player.money.units).toBeGreaterThan(before);
+    expect(g.state.creativeProject?.collaboratorId).toBe(friend.id);
+    expect(g.state.creativeProject?.platform).toBe(outlets[0]);
+    expect(g.state.actions?.history.some((row) => row.kind === 'plan_creative_project')).toBe(true);
+    expect(g.state.actions?.inbox.some((item) => item.title === 'Release plan')).toBe(true);
+  });
+
+  it('keeps a big-label release share and master term on the work record', () => {
+    const g = star('fame-major-plan', 1, 1995);
+    g.state.player.paths.fame.lane = 'music';
+    resolveCreativeProjectPlan(g.sim, { format: 'single', genre: 'soul', rollout: 'mainstream', deal: 'major_label', platform: musicReleasePlatforms(g.sim)[0], marketingWeeks: 0, audience: 'radio listeners', pr: 'protect' });
+    runPathAction(g.sim, 'fame_single');
+    const work = g.state.player.paths.fame.works?.[0];
+    expect(work?.mastersOwner).toBe('label');
+    expect(work?.contractUntil).toBeGreaterThan(g.state.day);
+    expect(work?.platform).toBeTruthy();
+    expect(g.state.creativeProject).toBeUndefined();
+    expect(fameIncome(g.sim)).toBeDefined();
+    g.state.day = work!.contractUntil!;
+    expect(fameIncome(g.sim)).toBeUndefined();
+  });
+
   it('lets fame shift campaign support and lift a real company', () => {
     const g = star('fame-public-power', 2);
     const f = g.state.player.paths.fame;
@@ -216,5 +255,22 @@ describe('deep fame: work, money and press', () => {
     expect(g.state.npcs[rival]!.grudge).toBeGreaterThan(0);
     next(g);
     tickPaths(g.sim);
+  });
+});
+
+describe('paying for promotion', () => {
+  it('takes the money for it when the work comes out', () => {
+    const left = (weeks: number) => {
+      const g = star('promo', 2);
+      g.state.player.paths.fame.lane = 'music';
+      g.state.player.money = multiply(g.sim.economy.averageWeeklyEarnings('UK', g.state.day), 100);
+      resolveCreativeProjectPlan(g.sim, { format: 'single', genre: '', rollout: 'underground', deal: 'independent', marketingWeeks: weeks, audience: '', pr: 'protect' });
+      const move = listPathActions(g.sim).find((a) => a.id === 'fame_single' && a.available)!;
+      expect(move).toBeTruthy();
+      runPathAction(g.sim, move.id);
+      expect(g.state.creativeProject).toBeUndefined();
+      return g.state.player.money.units;
+    };
+    expect(left(12)).toBeLessThan(left(0));
   });
 });

@@ -9,6 +9,7 @@ import { serviceEraBlocker, womensCorps } from '../paths/serviceRules';
 import { rankTitle } from '../paths/types';
 import { ServicePage } from './ServicePage';
 import { askNearerHome, chooseBranch, commandsForces, ensureUniform, nearerHomeBlocker, nextRankLine, uniformMonthly } from '../systems/uniform';
+import { startWarCampaign, WAR_COUNTRIES } from '../systems/war';
 
 const content = loadContentDir('content');
 
@@ -81,5 +82,23 @@ describe('life in uniform', () => {
     expect(m).toMatchObject({ active: true, track: 'officer', rank: 5, deployments: 2 });
     expect(commandsForces(loaded.state)).toBe(true);
     expect(serviceWage(loaded.sim)!.units).toBeGreaterThan(0n);
+  });
+
+  it('shows rank-specific unit choices and puts senior campaign command on the service page', () => {
+    const g = recruit('service-board');
+    Object.assign(g.state.player.paths.military, { active: true, track: 'enlisted', rank: 1, standing: 40 });
+    ensureUniform(g.sim);
+    const enlisted = page(g);
+    expect(enlisted).toContain('Your unit');
+    expect(enlisted).toContain('Check everyone’s kit');
+    expect(enlisted).not.toContain('{mate}');
+
+    Object.assign(g.state.player.paths.military, { track: 'officer', rank: 5 });
+    ensureUniform(g.sim);
+    startWarCampaign(g.sim, WAR_COUNTRIES.find((row) => row.id === 'korea')!);
+    const command = page(g);
+    expect(command).toContain('The government sets the war and budget');
+    expect(command).toContain('Resolve this month’s orders');
+    expect(command).toContain('Command the front');
   });
 });

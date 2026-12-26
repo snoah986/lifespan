@@ -180,6 +180,17 @@ function knocks(sim: Sim, bumps: number): string {
   return ` You have caught something on the way. The garage wants ${cash(sim, bill)}.`;
 }
 
+const DRIVE = 'street_drive';
+registerActionHandler('life', DRIVE, (sim, request) => {
+  const text = knocks(sim, Number(request.inputs.bumps ?? 0)).trim();
+  return { ok: true, outcome: text ? 'knocked' : 'clean', text: text || 'You put it back where you found it, more or less.' };
+});
+/** Back from driving about for its own sake. Whatever was hit still has to be paid for. */
+export function finishDrive(sim: Sim, bumps: number): string {
+  if (bumps < 1 || !sim.state.player.assets?.vehicle) return '';
+  return resolveAction(sim, { system: 'life', kind: DRIVE, actor: { type: 'player' }, origin: 'player_choice', stream: 'world', inputs: { bumps } }).outcome?.text ?? '';
+}
+
 const RESULT = 'journey_result';
 registerActionHandler('life', RESULT, (sim, request) => {
   const s = sim.state;

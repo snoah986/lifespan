@@ -6,6 +6,7 @@ import { formatMoney } from '../engine/money';
 import { ageOf } from '../engine/sim';
 import { partnerOf, proposeBlocker, proposeTo, ringCost } from '../systems/dating';
 import { TOGETHER, askWork, breakUp, childrenOpen, counseling, divorce, doTogether, endAffair, howThingsAre, keepShare, moveIn, partnerView, planFamily, refuseWish, setFinances, setPrenup, startAffair, togetherBlocker, togetherPrice, wishText, yearsTogether, type Answer, type Together } from '../systems/partner';
+import { familyPlanningView, resolveBabyName } from '../systems/partner';
 import { partnerWage } from '../systems/partnerWork';
 import { teenOuting, youngCouple } from '../systems/teenLove';
 import { Portrait } from './frame/Portrait';
@@ -72,6 +73,8 @@ export function PartnerPanel({ game, onChange }: { game: Game; onChange: () => v
             </Group>
           )}
 
+          <NameTheBaby game={game} onSaid={(text) => { setNote(text); onChange(); }} />
+
           <Group title="This month, together" meta="One evening a month">
             <div className="acts">
               {(Object.keys(TOGETHER) as Together[]).map((k) => {
@@ -120,5 +123,28 @@ export function PartnerPanel({ game, onChange }: { game: Game; onChange: () => v
         </>
       )}
     </div>
+  );
+}
+
+/** A name for whoever is on the way, or has just come home. */
+export function NameTheBaby({ game, onSaid }: { game: Game; onSaid: (text: string) => void }) {
+  const [own, setOwn] = useState('');
+  const view = familyPlanningView(game.sim);
+  const child = view?.adoption?.childId && !view.adoption.selectedName ? view.adoption : undefined;
+  if (!view || (!child && !(view.expecting && view.nameOptions.length))) return null;
+  if (!child && view.selectedName) return <p className="household-note">The baby will be called {view.selectedName}.</p>;
+  const names = child ? child.nameOptions : view.nameOptions;
+  const theirs = child ? child.partnerSuggestions : view.partnerSuggestions;
+  const pick = (name: string) => { if (name) { setOwn(''); onSaid(resolveBabyName(game.sim, name, child?.childId)); } };
+  return (
+    <Group title={child ? `A name for ${child.childName}` : 'A name for the baby'}>
+      <div className="household-choice" role="group" aria-label="Names">
+        {names.map((n) => <button key={n} data-nav type="button" className="seg" disabled={game.blocked} onClick={() => pick(n)}>{n}{theirs.includes(n) && view.partnerName ? ` (${view.partnerName}’s idea)` : ''}</button>)}
+      </div>
+      <form className="household-choice" onSubmit={(e) => { e.preventDefault(); const n = own.trim(); pick(n.charAt(0).toUpperCase() + n.slice(1)); }}>
+        <input data-nav value={own} maxLength={20} placeholder="Or your own idea" aria-label="Your own idea for a name" onChange={(e) => setOwn(e.target.value)} onKeyDown={(e) => e.stopPropagation()} />
+        <button data-nav type="submit" className="seg" disabled={game.blocked || own.trim().length < 2}>That one</button>
+      </form>
+    </Group>
   );
 }

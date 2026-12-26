@@ -24,6 +24,10 @@ export interface SceneTick {
   road: string;
   nearPlace?: string;
   nearPerson?: SceneNeighbour;
+  /** Behind the wheel now. */
+  driving: boolean;
+  /** Your own car, when there is one at the kerb, and whether it is close enough to get into. */
+  car?: { x: number; z: number; near: boolean };
   bumps: number;
   frameMs: number;
 }
@@ -32,6 +36,8 @@ export interface SceneEvents {
   /** Walked up to a door and used it. */
   onPlace?: (placeId: string) => void;
   onPerson?: (n: SceneNeighbour) => void;
+  /** Tried the door of a car they may not drive. */
+  onLocked?: (why: string) => void;
   onArrive?: (r: { seconds: number; bumps: number }) => void;
 }
 export interface CityScene {
@@ -214,9 +220,9 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
   });
 
   // ---- The player
-  const drives = brief.mode === 'car' || brief.mode === 'moped';
+  let drives = brief.mode === 'car' || brief.mode === 'moped';
   const rides = brief.mode === 'bicycle';
-  const wheels = drives || rides;
+  let wheels = drives || rides;
   const me = new Group();
   const figure = new Figure(matFor, { coat: '#d9a52b', skin: '#dca67f', hair: '#3a2a20', legs: '#2f3b52', long: brief.me.longHair });
   figure.group.scale.setScalar(brief.me.age < 6 ? 0.58 : brief.me.age < 10 ? 0.7 : brief.me.age < 14 ? 0.84 : 1);
@@ -234,6 +240,34 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
     p.x = clamp(p.x, xs[0]! + 2, xs.at(-1)! - 2);
   } // Out of the door, looking down the longer end of the street, or the way they have to go.
   else p.angle = (brief.to ? brief.to.spot.x > p.x : p.x < (xs[0]! + xs.at(-1)!) / 2) ? 0 : Math.PI;
+
+  // ---- Their own car, at the kerb outside
+  const own = !wheels && brief.car ? { x: 0, z: 0, angle: 0, body: new Group() } : undefined;
+  if (own) {
+    const roadZ = zs.reduce((a, z) => (Math.abs(z - p.z) < Math.abs(a - p.z) ? z : a), zs[0]!);
+    const s = p.z >= roadZ ? 1 : -1;
+    const spot = [5, -5, 8, -8].map((o) => p.x + o).find((x) => x > xs[0]! + 9 && x < xs.at(-1)! - 9 && xs.every((r) => Math.abs(r - x) > 8)) ?? p.x + 5;
+    Object.assign(own, { x: spot, z: roadZ + s * (rw / 2 - 0.5), angle: s * keep > 0 ? 0 : Math.PI });
+    const g = carShape(brief.year);
+    const m = new Mesh(g, matFor(brief.car!.marks > 6 ? '#b98a35' : '#e0a92e'));
+    m.castShadow = true;
+    own.body.add(m);
+    owned.push(g);
+    if (look.lamps) { const l = new PointLight('#fff0c8', 0, 24, 1.5); l.position.set(5, 1, 0); own.body.add(l); }
+    scene.add(own.body);
+  }
+  const headlamps = (on: boolean): void => own?.body.children.forEach((c) => { if (c instanceof PointLight) c.intensity = on ? 40 : 0; });
+  const byCar = (): boolean => Boolean(own) && !drives && Math.hypot(own!.x - p.x, own!.z - p.z) < 3.4;
+  const getIn = (): void => { Object.assign(p, { x: own!.x, z: own!.z, angle: own!.angle, v: 0, steer: 0 }); drives = wheels = true; me.visible = false; cam.angle = p.angle; orbit = 0; camera.fov = 58; camera.updateProjectionMatrix(); headlamps(true); };
+  const getOut = (): void => {
+    // Out on whichever side has room, the kerb if there is a choice.
+    Object.assign(own!, { x: p.x, z: p.z, angle: p.angle });
+    const sides = [1, -1].map((d) => ({ x: p.x - Math.sin(p.angle) * 1.7 * d, z: p.z + Math.cos(p.angle) * 1.7 * d }));
+    const free = sides.filter((q) => !blockedAt(q.x, q.z, 0.34));
+    const kerb = (q: { x: number; z: number }): number => Math.min(...xs.map((x) => Math.abs(x - q.x)), ...zs.map((z) => Math.abs(z - q.z)));
+    Object.assign(p, (free.length ? free : sides).sort((a, b) => kerb(b) - kerb(a))[0], { v: 0, steer: 0, swing: 0 });
+    drives = wheels = false; me.visible = true; me.rotation.x = 0; orbit = 0; camera.fov = 54; camera.updateProjectionMatrix(); headlamps(false);
+  };
 
   // ---- Where to go
   const beacon = brief.to ? new Mesh(new CylinderGeometry(2.2, 2.2, 26, 24, 1, true), new MeshBasicMaterial({ color: '#ffcf5c', transparent: true, opacity: 0.34, side: DoubleSide, depthWrite: false, fog: false })) : undefined;
@@ -356,6 +390,7 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
       p.x += Math.cos(p.angle) * p.v * dt;
       p.z += Math.sin(p.angle) * p.v * dt;
       slide(0.34, 0, 0);
+      if (own) { const [f, w] = [(p.x - own.x) * Math.cos(own.angle) + (p.z - own.z) * Math.sin(own.angle), -(p.x - own.x) * Math.sin(own.angle) + (p.z - own.z) * Math.cos(own.angle)]; if (Math.abs(f) < 2.4 && Math.abs(w) < 1.25) { const push = Math.sign(w || 1) * 1.25 - w; p.x -= Math.sin(own.angle) * push; p.z += Math.cos(own.angle) * push; } }
       for (const d of drivers) { const near = Math.hypot(p.x - d.x, p.z - d.z); if (near < 1.6 && near > 0.01) { p.x += ((p.x - d.x) / near) * (1.6 - near); p.z += ((p.z - d.z) / near) * (1.6 - near); } }
       p.swing += p.v * dt * 2.5;
     }
@@ -373,7 +408,7 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
       const fz = Math.sin(d.angle);
       const ahead = (x: number, z: number, width: number, reach: number): boolean => { const f = (x - d.x) * fx + (z - d.z) * fz; return f > 0.5 && f < reach && Math.abs((x - d.x) * -fz + (z - d.z) * fx) < width; };
       const reach = 4.6 + d.v * 0.9;
-      const held2 = ahead(p.x, p.z, wheels ? 1.7 : 1.3, reach) || (d.stuck < 4 && drivers.some((o) => o !== d && ahead(o.x, o.z, 1.6, reach)));
+      const held2 = ahead(p.x, p.z, wheels ? 1.7 : 1.3, reach) || (own && !drives && d.stuck < 4 && ahead(own.x, own.z, 1.3, reach)) || (d.stuck < 4 && drivers.some((o) => o !== d && ahead(o.x, o.z, 1.6, reach)));
       d.stuck = held2 ? d.stuck + dt : d.stuck > 4 ? d.stuck + dt * 0.5 : 0;
       if (d.stuck > 6) d.stuck = 0;
       const want = held2 ? 0 : d.at > 1 ? Math.min(d.pace, 5) : near < 14 ? Math.min(d.pace, 4.5 + near * 0.3) : d.pace;
@@ -407,7 +442,8 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
     me.position.set(p.x, wheels ? 0.02 : onRoad() ? 0.01 : 0.14, p.z);
     me.rotation.y = -p.angle;
     if (rides) { me.rotation.x = p.steer * 0.16 * clamp(p.v / 6, 0, 1); figure.ride(p.swing); } else if (!drives) figure.swing(p.swing, 0.72 * clamp(p.v / 3, 0, 1));
-    if (drives) me.rotation.x = p.steer * 0.03 * clamp(p.v / 10, 0, 1);
+    if (own) { if (drives) Object.assign(own, { x: p.x, z: p.z, angle: p.angle }); own.body.position.set(own.x, 0.02, own.z); own.body.rotation.set(drives ? p.steer * 0.03 * clamp(p.v / 10, 0, 1) : 0, -own.angle, 0); }
+    else if (drives) me.rotation.x = p.steer * 0.03 * clamp(p.v / 10, 0, 1);
     cars.forEach((d, i) => seat(carMesh, i, d.x, d.z, d.angle));
     vans.forEach((d, i) => seat(vanMesh, i, d.x, d.z, d.angle));
     for (const { d, m } of working) { m.position.set(d.x, 0.02, d.z); m.rotation.y = -d.angle; }
@@ -447,7 +483,7 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
     if (!paused && !ended) step(dt);
     draw(dt);
     const near = nearest();
-    if (useNow && !paused) { if (near.person) events.onPerson?.(near.person); else if (near.placeId) events.onPlace?.(near.placeId); }
+    if (useNow && !paused) { if (own && drives) { if (Math.abs(p.v) < 2.5) getOut(); } else if (byCar() && !near.person) { if (brief.car!.locked) events.onLocked?.(brief.car!.locked); else getIn(); } else if (near.person) events.onPerson?.(near.person); else if (near.placeId) events.onPlace?.(near.placeId); }
     useNow = false;
     // Drop detail before dropping frames: 20 ms is the budget.
     frame += (real - frame) * 0.05;
@@ -456,7 +492,7 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
       told = t;
       const road = [...plan.roads].sort((a, b) => Math.abs((a.along === 'x' ? a.z - p.z : a.x - p.x)) - Math.abs((b.along === 'x' ? b.z - p.z : b.x - p.x)))[0]!;
       const to = brief.to?.spot;
-      events.onTick({ seconds: clock, speed: Math.abs(p.v), x: p.x, z: p.z, angle: p.angle, road: road.name, bumps, frameMs: frame, ...(to ? { toGo: Math.hypot(to.x - p.x, to.z - p.z), bearing: wrap(Math.atan2(to.z - p.z, to.x - p.x) - cam.angle - orbit) } : {}), ...(near.placeId ? { nearPlace: near.placeId } : {}), ...(near.person ? { nearPerson: near.person } : {}) });
+      events.onTick({ seconds: clock, speed: Math.abs(p.v), x: p.x, z: p.z, angle: p.angle, road: road.name, driving: drives, ...(own ? { car: { x: own.x, z: own.z, near: byCar() } } : {}), bumps, frameMs: frame, ...(to ? { toGo: Math.hypot(to.x - p.x, to.z - p.z), bearing: wrap(Math.atan2(to.z - p.z, to.x - p.x) - cam.angle - orbit) } : {}), ...(near.placeId ? { nearPlace: near.placeId } : {}), ...(near.person ? { nearPerson: near.person } : {}) });
     }
   };
   raf = requestAnimationFrame(loop);
