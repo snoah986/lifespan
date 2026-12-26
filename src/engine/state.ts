@@ -302,6 +302,8 @@ export interface Heirloom {
   provenance: HeirloomEvent[];
   /** Who the current owner wants it to go to in the will (specific bequest). */
   bequestTo?: string;
+  /** It proves something about a real incident (systems/echoes/keepsakes.ts). */
+  proof?: { incidentId: string; note: string; hidden?: boolean; /** The present owner has looked at it properly. */ seen?: string };
 }
 
 /** Contacts & Leverage book (systems/contacts.ts, A-M2-06). Hidden traits are never stored here. */

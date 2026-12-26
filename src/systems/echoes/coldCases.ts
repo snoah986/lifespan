@@ -13,9 +13,12 @@ import type { AncestorRecord, Card, CardChoice, GameState, JusticeCase, Npc } fr
 import { imprison, inPrison } from '../../paths/paths';
 import { remember } from '../../paths/streetCore';
 import { byRegion } from '../../world/countries';
+import { ensureFamily } from '../family';
 import { evidenceStrength, fileIncident, incidentKindForCrime, investigateIncident } from '../investigation';
 import { bond, cap, charge, feel, he, him, his, paid, pick } from '../ordinary/kit';
 import { offenceWords } from '../youthJustice';
+import type { Story } from './reporter';
+import type { Wrong } from './wrongly';
 import { DATABASE_YEAR, tooLate, wasKilling } from './coldLaw';
 import { logVerdict } from './thread';
 
@@ -24,7 +27,7 @@ export const YEARS_COLD = 8;
 export const YEARS_BETWEEN = 9;
 export const MOST_RETURNS = 2;
 
-export type Spark = 'science' | 'confession' | 'witness' | 'object' | 'memoir';
+export type Spark = 'science' | 'confession' | 'witness' | 'object' | 'memoir' | 'press' | 'conscience';
 export interface ColdCase {
   id: string;
   incidentId: string;
@@ -56,18 +59,23 @@ export interface EchoesState {
   last?: number;
   /** Incidents a trial cleared off the desk without anybody asking about them. */
   loose?: string[];
+  /** Reporters who have looked into you (reporter.ts), and people in prison for what somebody else did (wrongly.ts). */
+  stories?: Story[];
+  wrongs?: Wrong[];
+  /** Incidents that have already left, or not left, something in a drawer (keepsakes.ts). */
+  drawers?: string[];
   /** The parent whose life came before this one, so they are “your mother” and not a name. */
   parent?: { id: string; sex: 'female' | 'male' };
 }
 
 export const echoesOf = (sim: Sim): EchoesState => (sim.state.echoes ??= { cold: [], returns: 0 });
-const roll = (sim: Sim, key: string): RandomStream => createRng(`${sim.state.seed}:echoes:${key}:${sim.state.day}`, 'events');
+export const roll = (sim: Sim, key: string): RandomStream => createRng(`${sim.state.seed}:echoes:${key}:${sim.state.day}`, 'events');
 const incidentOf = (state: GameState, c: ColdCase): Incident | undefined => state.incidents?.find((x) => x.id === c.incidentId);
 const DONE: readonly Incident['status'][] = ['tried', 'closed'];
 /** Street crime is filed as minor whatever was done. Doing it to somebody's face is never minor afterwards. */
-const gravity = (x: Incident): number => Math.max(x.severity, ['robbery', 'violence', 'war_crime'].includes(x.kind) ? 3 : 1);
+export const gravity = (x: Incident): number => Math.max(x.severity, ['robbery', 'violence', 'war_crime'].includes(x.kind) ? 3 : 1);
 /** What happened, without the police's guess at who. */
-const deed = (x: Incident): string => lower(x.summary.replace(/: (reported to police|attempted, and seen)\.?/, '.').split(/(?<=\.)\s+/).filter((s) => !/is said to have/.test(s)).join(' ') || x.summary);
+export const deed = (x: Incident): string => lower(x.summary.replace(/: (reported to police|attempted, and seen)\.?/, '.').split(/(?<=\.)\s+/).filter((s) => !/is said to have/.test(s)).join(' ') || x.summary);
 const threads = (c: ColdCase): string[] => [c.incidentId, ...(c.caseId ? [c.caseId] : [])];
 const lower = (t: string): string => t.replace(/[.\s]+$/, '');
 
@@ -76,7 +84,7 @@ function ledgerFor(sim: Sim, x: Incident): JusticeCase | undefined {
   return (sim.state.justiceLedger ?? []).find((c) => c.year === yearOfDay(x.day) && incidentKindForCrime(c.crimeType) === x.kind && c.perpetratorIds.some((id) => x.offenderIds.includes(id)) && ['unsolved', 'investigating', 'charged'].includes(c.status));
 }
 
-const alive = (sim: Sim, ids: readonly string[]): Npc[] => ids.map((id) => sim.state.npcs[id]).filter((n): n is Npc => n !== undefined && isAlive(n));
+export const alive = (sim: Sim, ids: readonly string[]): Npc[] => ids.map((id) => sim.state.npcs[id]).filter((n): n is Npc => n !== undefined && isAlive(n));
 /** The others who were in on it and are still about. */
 const partners = (sim: Sim, x: Incident): Npc[] => alive(sim, x.offenderIds).filter((n) => ageOf(n, sim.state.day) >= 18);
 
@@ -98,13 +106,13 @@ type Candidate = { x: Incident; who: ColdCase['who']; elder?: AncestorRecord };
 const REOPENED = new Set(['burglary', 'car_theft', 'fraud', 'heist']);
 const worthIt = (sim: Sim, x: Incident): boolean => gravity(x) >= 3 || REOPENED.has(ledgerFor(sim, x)?.crimeType ?? '');
 
-export function candidates(sim: Sim): Candidate[] {
+export function candidates(sim: Sim, years = YEARS_COLD): Candidate[] {
   const s = sim.state;
   const me = s.player.id;
-  const used = new Set(echoesOf(sim).cold.map((c) => c.incidentId));
+  const used = new Set([...echoesOf(sim).cold.map((c) => c.incidentId), ...(s.echoes?.wrongs ?? []).filter((w) => w.stage !== 'over').map((w) => w.incidentId)]);
   const loose = new Set(s.echoes?.loose);
   return (s.incidents ?? []).flatMap((x): Candidate[] => {
-    if (used.has(x.id) || (DONE.includes(x.status) && !loose.has(x.id)) || x.status === 'charged' || s.day - x.day < YEARS_COLD * 365.25) return [];
+    if (used.has(x.id) || (DONE.includes(x.status) && !loose.has(x.id)) || x.status === 'charged' || s.day - x.day < years * 365.25) return [];
     if (x.offenderIds.includes(me)) return worthIt(sim, x) ? [{ x, who: 'you' }] : [];
     const elder = (s.ancestors ?? []).find((a) => x.offenderIds.includes(a.id));
     if (elder) return worthIt(sim, x) ? [{ x, who: 'elder', elder }] : [];
@@ -121,7 +129,7 @@ export function reopen(sim: Sim, pickOne: Candidate, spark: Spark, sourceId?: st
   const old = pickOne.who === 'done_to_you' ? undefined : ledgerFor(sim, pickOne.x);
   const c: ColdCase = {
     id: newId(sim, 'cold'), incidentId: pickOne.x.id, spark, who: pickOne.who, stage: 'asking', day: sim.state.day, due: sim.state.day,
-    strength: Math.min(90, evidenceStrength(pickOne.x)) * 0.6 + { science: 45, confession: 40, witness: 35, object: 25, memoir: 45 }[spark],
+    strength: Math.min(90, evidenceStrength(pickOne.x)) * 0.6 + { science: 45, confession: 40, witness: 35, object: 25, memoir: 45, press: 45, conscience: 90 }[spark],
     ...(pickOne.who !== 'elder' && tooLate(sim, pickOne.x) ? { late: true } : {}), ...(old ? { caseId: old.caseId } : {}), ...(pickOne.elder ? { elderId: pickOne.elder.id } : {}), ...(sourceId ? { sourceId } : {}),
   };
   pickOne.x.evidence.push(newProof(sim, c, rng));
@@ -142,6 +150,8 @@ function newProof(sim: Sim, c: ColdCase, rng: RandomStream): Evidence {
     case 'confession': return { ...base, kind: 'confession', strength: rng.int(50, 75), note: `${from ? fullName(from) : 'Somebody who was there'} told the whole of it, years later.` };
     case 'witness': return { ...base, kind: 'witness', strength: rng.int(45, 70), note: `${from ? fullName(from) : 'A witness'} finally said what they saw.` };
     case 'memoir': return { ...base, kind: 'document', strength: rng.int(55, 75), note: 'Your own book, with one page marked.' };
+    case 'press': return { ...base, kind: 'document', strength: rng.int(50, 70), note: 'A newspaper, and the notebook behind it.' };
+    case 'conscience': return { ...base, kind: 'confession', strength: 90, note: 'You came in by yourself, and said it.' };
     case 'object': return { ...base, kind: 'forensic', strength: rng.int(35, 60), note: 'Something found years later, still in its bag.' };
   }
 }
@@ -160,6 +170,8 @@ function why(sim: Sim, c: ColdCase, x: Incident): string {
       return `${fullName(from)} has been to the ${c.late ? 'papers' : 'police'}. ${old ? `${cap(he(from))} is ill, and says ${he(from)} would like to go tidily.` : `${cap(he(from))} was there. ${cap(he(from))} says ${he(from)} is tired of being the only one who remembers.`}`;
     case 'witness': return from ? `${fullName(from)} saw it, and said nothing for ${yearOfDay(sim.state.day) - yearOfDay(x.day)} years. Now ${he(from)} has said it, slowly, to a ${c.late ? 'reporter' : 'detective'} who takes it down by hand.` : 'A witness has spoken at last.';
     case 'memoir': return 'It was in your book. A detective bought it in paperback, and turned down the corner of one page.';
+    case 'press': return 'It was in the paper. Detectives take the paper.';
+    case 'conscience': return 'You rang them yourself.';
     case 'object':
       if (c.who === 'done_to_you') return rng.pick(['A shed was cleared after a funeral. Something of yours was in it, with your name still inside.', 'A dealer looked twice at something in a box of odds and ends, and rang the number on the back. It was yours.', 'They searched a flat about something else, and found a drawer of other people’s things. One of them is yours.']);
       return rng.pick([`Builders took a floor up${x.place.neighbourhood ? ` in ${x.place.neighbourhood}` : ''} and found a bag. Somebody was careful once. Somebody else has been careful since.`, 'The canal was drained for repairs. There were eleven bicycles, and one other thing.', 'A lock-up was sold with everything in it. The new owner opened one box, and shut it, and rang the police.']);
@@ -307,6 +319,14 @@ function answerYou(sim: Sim, c: ColdCase, x: Incident, choice: string): string {
 
 /** The charge, or the letter that says there will not be one. */
 function decide(sim: Sim, c: ColdCase, x: Incident): Card | undefined {
+  // They search the house first. What is in the drawer is in the drawer.
+  const item = (sim.state.heirlooms ?? []).find((h) => h.ownerId === sim.state.player.id && h.proof?.incidentId === x.id && !h.proof.hidden && !['sold', 'lost'].includes(h.provenance.at(-1)?.kind ?? ''));
+  if (item) {
+    c.strength += 25;
+    item.provenance.push({ day: sim.state.day, kind: 'lost', ownerId: item.ownerId, ownerName: item.ownerName, note: 'taken by the police' });
+    x.evidence.push({ id: newId(sim, 'ev'), kind: 'document', strength: 40, heldBy: 'police', note: `${item.name}, found in your house.` });
+    log(sim, { kind: 'event', title: 'They searched the house', text: `They are careful with the books. They find ${item.name.charAt(0).toLowerCase()}${item.name.slice(1)} in the drawer, and the one who finds it does not call out. She just stops moving.`, significance: 4, eventId: `${ECHO_CARD}search`, threads: threads(c) });
+  }
   if (c.strength < 55) {
     end(c, 'Not enough to charge anybody.');
     x.status = 'reported';
@@ -342,9 +362,8 @@ function answerTrial(sim: Sim, c: ColdCase, x: Incident, choice: string): string
   return text;
 }
 
-function name(sim: Sim, by: number, tag?: string): void {
-  const f = sim.state.family;
-  if (!f) return;
+export function name(sim: Sim, by: number, tag?: string): void {
+  const f = ensureFamily(sim.state);
   f.reputation = clamp(f.reputation + by, 0, 100);
   if (tag && !f.tags.includes(tag)) f.tags.push(tag);
 }
@@ -417,12 +436,16 @@ function answerDone(sim: Sim, c: ColdCase, x: Incident, choice: string): { text:
   return { text: `You say yes before they have finished asking. ${them.firstName} is charged on a Tuesday, in front of people who had thought ${him(them)} a quiet neighbour.` };
 }
 
+/** Whether anything from the past is in the middle of happening. */
+export const coldLive = (state: GameState): boolean => (state.echoes?.cold ?? []).some((c) => c.stage !== 'over');
+
 /** One question at a time, and an old case is never the next thing after another one. */
 export function echoesMonthly(sim: Sim): Card[] {
   const s = sim.state;
   if (s.ended) return [];
   const live = s.echoes?.cold.find((c) => c.stage !== 'over');
   if (live) return follow(sim, live);
+  if (somethingElse(s)) return [];
   const e = s.echoes;
   if (playerAge(sim) < 20 || inPrison(sim) || !s.incidents?.length || (e?.returns ?? 0) >= MOST_RETURNS || (e?.last !== undefined && s.day - e.last < YEARS_BETWEEN * 365.25)) return [];
   const rng = roll(sim, 'month');
@@ -435,6 +458,8 @@ export function echoesMonthly(sim: Sim): Card[] {
   const spark = rng.weighted(one.sparks.map((y) => ({ item: y, weight: y.weight })));
   return [reopen(sim, one.x, spark.spark, spark.sourceId)];
 }
+
+const somethingElse = (s: GameState): boolean => (s.echoes?.stories ?? []).some((x) => x.stage !== 'over') || (s.echoes?.wrongs ?? []).some((w) => w.who === 'you' && w.stage !== 'over');
 
 function follow(sim: Sim, c: ColdCase): Card[] {
   const x = incidentOf(sim.state, c);
@@ -478,6 +503,15 @@ export function resolveEcho(sim: Sim, card: Card, choice: string): { text: strin
   return answerDone(sim, c, x, choice);
 }
 
+/** You walk in and say so, with nobody asking. */
+export function ownUp(sim: Sim, x: Incident, note: string): string {
+  const c: ColdCase = { id: newId(sim, 'cold'), incidentId: x.id, spark: 'conscience', who: 'you', stage: 'asking', day: sim.state.day, due: sim.state.day, strength: 100 };
+  x.evidence.push(newProof(sim, c, roll(sim, `own:${x.id}`)));
+  echoesOf(sim).cold.push(c);
+  feel(sim, { stress: -20 });
+  return convict(sim, c, x, 0.5, note);
+}
+
 /** Your own book can do it. Says whether there was anything in it to find. */
 export function bookReopens(sim: Sim): Card | undefined {
   const worst = candidates(sim).filter((y) => y.who === 'you').sort((a, b) => b.x.severity - a.x.severity)[0];
@@ -491,8 +525,9 @@ export function inheritEchoes(state: GameState): EchoesState {
   const parent = { id: state.player.id, sex: state.player.sex };
   if (!old) return { cold: [], returns: 0, parent };
   // Anything never settled is left out, so it can come back as a question about a parent.
+  // Stories and prison terms were about the one who died. What is in the drawers is still in the drawers.
   const cold = old.cold.filter((c) => { const x = incidentOf(state, c); return c.stage === 'over' && x !== undefined && DONE.includes(x.status); }).map((c) => ({ ...c }));
-  return { cold: cold.slice(-20), returns: 0, parent, ...(old.last !== undefined ? { last: old.last } : {}), ...(old.loose ? { loose: old.loose } : {}) };
+  return { cold: cold.slice(-20), returns: 0, parent, ...(old.last !== undefined ? { last: old.last } : {}), ...(old.loose ? { loose: old.loose } : {}), ...(old.drawers ? { drawers: old.drawers } : {}) };
 }
 
 /** For the page: what is open, in one line each. */

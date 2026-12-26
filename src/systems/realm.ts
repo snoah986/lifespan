@@ -136,7 +136,7 @@ export function reasons(s: GameState, r: RealmState, id: string): { text: string
   add(recent(r, s, 5), 'they are proud of what you built', '');
   if (s.politics?.regime) add(s.politics.regime.martialLaw ? -10 : -4, '', s.politics.regime.martialLaw ? 'there are soldiers on the corner' : 'nobody asked them');
   // Anger the wider game already carries, apart from what this put there itself.
-  add(clamp(-((s.policyModifiers.unrestBp - (r.applied.unrestBp ?? 0)) / 220), -9, 5), 'people are calm', 'people are angry with the government');
+  add(clamp(-((s.policyModifiers.unrestBp - (r.applied.unrestBp ?? 0)) / 220), -9, 5), 'nobody is stirring them up', 'people are angry with the government');
   return list.sort((a, b) => Math.abs(b.points) - Math.abs(a.points));
 }
 export type Temper = 'good' | 'fine' | 'uneasy' | 'angry' | 'riot';

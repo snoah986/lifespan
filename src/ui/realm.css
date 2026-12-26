@@ -52,7 +52,7 @@
 .realm-line i { display: block; height: 100%; background: #3f86a8; border-right: 3px solid #fff; transition: width .6s; }
 .realm-latest { border-top: 1px solid var(--line); padding-top: .8rem; display: grid; gap: .5rem; }
 .realm-latest h4 { margin: 0; }
-.realm .realm-news li { color: var(--ink); display: grid; grid-template-columns: 8.5rem 1fr; }
+.realm .realm-news li { color: var(--ink); display: grid; grid-template-columns: 10rem 1fr; gap: .6rem; }
 .realm-news time { color: var(--ink-dim); font-size: .9rem; }
 .realm-news .bad time { color: var(--bad); } .realm-news .good time { color: var(--good); }
 .realm .acts { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }

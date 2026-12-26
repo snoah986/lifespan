@@ -9,6 +9,7 @@ import { household, placeOf } from '../../systems/homeState';
 import { neighbourhoodProfile } from '../../world/neighbourhoods';
 import { areaNow } from '../../world/areas';
 import { Facts } from '../kit';
+import { Keepsakes } from './Keepsakes';
 import { Portrait } from '../frame/Portrait';
 import { subjectOf } from '../frame/YouPanel';
 import { useProfiles } from '../frame/Profiles';
@@ -92,6 +93,7 @@ export function HomeLifeTab({ game, say }: { game: Game; say: Say }) {
           <ul className="let-notes">{[...s.home!.past!].reverse().map((p, i) => <li key={i}><span>{yearOfDay(p.from)}{yearOfDay(p.to) !== yearOfDay(p.from) ? `–${yearOfDay(p.to)}` : ''}</span> {p.address}, {p.area}. {kindName(p, yearOfDay(p.from))}.</li>)}</ul>
         </section>
       )}
+      <Keepsakes game={game} say={say} />
     </div>
   );
 }

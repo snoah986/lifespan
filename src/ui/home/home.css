@@ -99,3 +99,9 @@
 .auction-bid { margin: 0; font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .auction-room { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin: 0.2rem 0; padding: 0; }
 .auction-room .out { color: var(--ink-dim); text-decoration: line-through; }
+.keepsakes { grid-column: 1 / -1; }
+.keepsakes article + article { margin-top: 1.4rem; }
+.keepsakes h4 { margin: 0; font-size: 1.05rem; }
+.keepsakes article > p { margin: 0.2rem 0 0.6rem; max-width: 64ch; }
+.leave-to select { margin-left: 0.3rem; }
+.keepsakes .deal-row { margin-bottom: 0.9rem; }

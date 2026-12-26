@@ -5,7 +5,7 @@ import type { BridgeSpec, CaseMode } from '../engine/bridges';
 import { formatMoney } from '../engine/money';
 import { fullName } from '../engine/sim';
 import type { GameState, JusticeCase } from '../engine/state';
-import { coldLines } from '../systems/echoes/coldCases';
+import { pastLines } from '../systems/echoes';
 import { cityName } from '../world/countries';
 import { Action, ButtonRow, Group } from './kit';
 import { PersonLink } from './frame/Profiles';
@@ -16,12 +16,12 @@ export const casesAgainstYou = (s: GameState): JusticeCase[] => (s.justiceLedger
 export function YourCase({ game, onBridge, onAutoBridge }: { game: Game; onBridge: (spec: BridgeSpec) => void; onAutoBridge: (spec: BridgeSpec) => void }) {
   const s = game.state;
   const cases = casesAgainstYou(s).slice().reverse();
-  const old = coldLines(s).slice().reverse();
+  const old = pastLines(s).slice().reverse();
   if (!cases.length && !old.length) return <p>There is no case against you.</p>;
   return (
     <div className="law-page">
       {old.length > 0 && (
-        <Group title="Old cases" tone={old.some((c) => c.open) ? 'active' : undefined}>
+        <Group title="What comes back" tone={old.some((c) => c.open) ? 'active' : undefined}>
           {old.map((c) => <p key={c.id}><strong>{c.title}.</strong> {c.text}</p>)}
         </Group>
       )}

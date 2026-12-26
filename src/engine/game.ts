@@ -10,7 +10,7 @@ import { lawsYearly } from '../systems/lawmaking';
 import { RULER_CARD, resolveRuler, rulerMonthly } from '../systems/rulerEvents';
 import { REALM_CARD, realmMonthly, resolveRealm } from '../systems/realm';
 import '../systems/fronts';
-import { ECHO_CARD, echoesMonthly, resolveEcho } from '../systems/echoes/coldCases';
+import { isPastCard, pastMonthly, resolvePast } from '../systems/echoes';
 import { threaded } from '../systems/echoes/thread';
 import { ORDINARY_CARD, ordinaryMonthly, resolveOrdinary } from '../systems/ordinary';
 import type { MenuEntry, Step } from '../systems/interact/types';
@@ -921,7 +921,7 @@ export class Game {
       this.push(...ordinaryMonthly(sim));
       this.push(...cityMonthly(sim));
       this.push(...othersAct(sim));
-      this.push(...echoesMonthly(sim));
+      this.push(...pastMonthly(sim));
       this.push(...rulerMonthly(sim));
       this.push(...realmMonthly(sim));
       if (!inPrison(sim)) this.push(...tickDailyPulse(sim, monthIndex(from) + m + 1));
@@ -1280,8 +1280,8 @@ export class Game {
           this.push(...(told.cards ?? []));
           return told.text;
         }
-        if (card.eventId.startsWith(ECHO_CARD)) {
-          const told = resolveEcho(sim, card, choiceId);
+        if (isPastCard(card)) {
+          const told = resolvePast(sim, card, choiceId);
           this.push(...(told.cards ?? []));
           return told.text;
         }

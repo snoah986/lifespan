@@ -1,8 +1,14 @@
 # Nothing stays buried: the plan for seven features
 
-Status: **steps one and two are built** (25 December 2026, owner: "Yeah", "do next tasks"). Steps three to five are not started.
+Status: **steps one and two are built** (25 December 2026, owner: "Yeah", "do next tasks"). Steps three and four were
+added on 26 December 2026. Step five is not started.
 Step two: `src/systems/echoes/coldCases.ts` (what can come back, the three versions, the too-late version) and `coldLaw.ts`
 (time limits and DNA dates by country, with sources). Charges are now heard on their day (`hearingDay` in `localJustice.ts`).
+Step three: `reporter.ts` (a named reporter speaks to the people who really know; friends keep quiet, enemies do not).
+Step four: `keepsakes.ts` (a letter, tape or phone from a real incident, on Home under Life at home) and `wrongly.ts`
+(somebody inside for what you did, or you for what they did) with `wrongLaw.ts` (what each country pays, with sources).
+`index.ts` runs all of them, one big thing at a time. In 40-year test lives a quiet person sees about 0.1 of these and
+somebody with three serious crimes behind them about two.
 Step one: `src/systems/echoes/thread.ts` (each big moment keeps the ids of its incidents and case files), verdicts now
 written into the life story, "How did this happen?" in Life story, and full chains under "What came back" in the
 Chronicle. Older saves show chains only for what happens from now on.
