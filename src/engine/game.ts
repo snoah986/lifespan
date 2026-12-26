@@ -1108,7 +1108,7 @@ export class Game {
       const id = `media_hook_${hook.id}`;
       if (s.firedHistory.includes(id)) continue;
       s.firedHistory.push(id);
-      log(sim, { kind: 'history', title: hook.title, text: hook.note ?? `The media landscape shifts: ${hook.title.toLowerCase()}.`, eventId: id, significance: 2 });
+      log(sim, { kind: 'history', title: hook.title, text: hook.note ?? `The media landscape shifts: ${hook.title}.`, eventId: id, significance: 2 });
     }
   }
 

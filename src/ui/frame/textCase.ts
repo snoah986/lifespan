@@ -17,10 +17,17 @@ const KEEP = new Set([
   'Mum', 'Dad', 'Nan', 'Gran', 'God',
 ]);
 
+/** Small words that stay lower case even in a Title Case Title. */
+const SMALL = new Set(['with', 'from', 'into', 'over', 'under', 'onto', 'than', 'that', 'upon', 'your', 'until', 'after', 'before', 'through', 'without', 'between', 'about']);
+
+/** "Queen and Mitterrand open rail link" is a sentence already: whatever has a capital in it is somebody's name. */
+const alreadySentence = (title: string): boolean => (title.match(/(?<=\s)\p{Ll}[\p{L}’'-]{3,}/gu) ?? []).some((w) => !SMALL.has(w));
+
 /** `proper`: words that are names in this title (a football club's, say) and keep their capitals. */
 export function sentenceCaseTitle(title: string, proper?: ReadonlySet<string>): string {
   const trimmed = title.trim();
   if (!trimmed) return title;
+  if (alreadySentence(trimmed)) return trimmed;
   let first = true;
   let colon = false;
   return trimmed
