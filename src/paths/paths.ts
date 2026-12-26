@@ -22,7 +22,7 @@ import { breakAnchor as breakWorldAnchor } from '../engine/anchors';
 import { anchorDomain, crackdownActive } from '../engine/worldView';
 import { openCases, recordCrimeCase, setCaseStatus } from '../engine/justiceLedger';
 import { addFine } from '../systems/fines';
-import { facingCase, offenceName } from '../systems/youthJustice';
+import { crimeOnFile, facingCase, offenceName } from '../systems/youthJustice';
 import { pathEducationBoost } from '../engine/pipelines';
 import { fameDeepActions, payFameIncome, resolveFameChoice, scandalShield, tickFameDepth } from './fame';
 import { launderingRate } from './crimeScale';
@@ -31,7 +31,7 @@ import { CLEARANCE_LABELS, MAX_RANK, PATH_LABELS, rankTitle, type PathId, type P
 import { byCountry, byRegion, cityName, type Region } from '../world/countries';
 import { registerActionHandler, resolveAction } from '../engine/actions';
 import { logVerdict, threadsOf, tie } from '../systems/echoes/thread';
-import { evidenceFromClues, fileIncident, incidentKindForCrime } from '../systems/investigation';
+import { crimeOfIncident, evidenceFromClues, evidenceStrength, fileIncident, incidentKindForCrime } from '../systems/investigation';
 import { acquittalOdds, besideYou, canCharge, closeIncidents, confiscationShare, evidenceAgainst, hearingDay, lawfulSentence, noteQuestioned, triedAsYouth, youthCourt, youthDisposal } from '../systems/localJustice';
 import { climbBlocker, firstJobHint, firstJobLabel, firstJobScene } from './street';
 import { resolveStreetCard, streetLifeActions, tickStreetLife } from './streetLife';
@@ -1017,7 +1017,10 @@ export function arrest(sim: Sim): Card {
     noteQuestioned(sim);
     return card(sim, 'path_questioned', 'Helping with enquiries', 'Eleven hours in a room with a clock that has stopped. They know roughly what you do and can prove none of it, and both sides of the table are aware of that. You are let go before breakfast, without your shoelaces.', { significance: 2, interrupt: 'danger' });
   }
-  const linkedCase = basis.item;
+  // Some things reach the police without anybody having opened a case file. Open it now, so the charge has a name.
+  let linkedCase = basis.item;
+  const worst = [...basis.incidents].sort((a, b) => evidenceStrength(b) - evidenceStrength(a))[0];
+  if (!linkedCase && worst) { linkedCase = recordCrimeCase(sim, { crimeType: crimeOfIncident(worst), perpetratorIds: [s.player.id], witnessIds: worst.witnessIds }); linkedCase.year = yearOfDay(worst.day); }
   if (linkedCase) setCaseStatus(sim, linkedCase.caseId, 'charged');
   const kind = incidentKindForCrime(linkedCase?.crimeType ?? '');
   const openIncident = basis.incidents.find((item) => !item.caseId && item.kind === kind) ?? basis.incidents.find((item) => !item.caseId);
@@ -1334,6 +1337,12 @@ export function resolvePathChoice(sim: Sim, card: Card, choiceId: string): strin
   if (street !== undefined) return street;
   switch (card.eventId) {
     case 'path_arrest': {
+      const { crime } = sim.state.player.paths;
+      if (!crime.active && crime.joinedDay === undefined && !facingCase(sim) && !crimeOnFile(sim)) {
+        // A card from an older save with nothing behind it.
+        crime.charge = undefined;
+        return 'Somebody reads the file, and then reads it again. There is nothing in it. They drive you home, and nobody can tell your family what it was about.';
+      }
       const text = resolveArrest(sim, choiceId);
       // Keep the arrest, trial and later vetting tied to one case file, even on older saves where the
       // original crime did not create one. A charge can exist without proof; a conviction cannot.

@@ -8,7 +8,7 @@
  * Pure.
  */
 import { searchFactor, sentenceFactor, statuteOf } from './statutes';
-import { yearOfDay } from '../engine/calendar';
+import { formatDate, yearOfDay } from '../engine/calendar';
 import { log } from '../engine/events';
 import { openCases, setCaseStatus } from '../engine/justiceLedger';
 import { clamp, playerAge, type Sim } from '../engine/sim';
@@ -80,6 +80,15 @@ export function evidenceAgainst(sim: Sim): CaseBasis {
   const fromCase = item ? weight(item) : 0;
   const fromIncident = incidents.reduce((best, x) => Math.max(best, evidenceStrength(x)), 0);
   return { strength: Math.min(160, Math.max(fromCase, fromIncident)), item: fromCase > 0 || !incidents.length ? item : mine.find((x) => x.status === 'charged') ?? item, incidents };
+}
+
+/** What it is about, so nobody is ever charged without knowing which night they mean. */
+export function aboutCharge(sim: Sim, item?: JusticeCase): string {
+  const kind = item && incidentKindForCrime(item.crimeType);
+  const list = evidenceAgainst(sim).incidents.filter((x) => x.actionId !== 'arrest');
+  const x = [...list].sort((a, b) => Number(b.kind === kind) - Number(a.kind === kind) || evidenceStrength(b) - evidenceStrength(a))[0];
+  if (x && (!kind || x.kind === kind)) return ` It is about ${formatDate(x.day, sim.state.region)}. ${x.summary}${x.evidence[0]?.note ? ` ${x.evidence[0].note}` : ''}`;
+  return item && item.year !== yearOfDay(sim.state.day) ? ` It goes back to ${item.year}.` : '';
 }
 
 /** Enough to charge on. */

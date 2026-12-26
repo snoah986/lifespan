@@ -11,6 +11,7 @@ import { areaNow } from '../world/areas';
 import { createNpc, birthDayForAge, clamp, playerAge, type Sim } from '../engine/sim';
 import { systemCard } from '../engine/events';
 import { createRng } from '../engine/rng';
+import { recordCrimeCase } from '../engine/justiceLedger';
 import type { Card } from '../engine/state';
 import { ymdFromDay } from '../engine/calendar';
 import { cellById, cellsOf } from '../world/crews';
@@ -83,7 +84,7 @@ function rideoutCard(sim: Sim, feud: PostcodeFeud): Card {
     body: `Your phone, or a stone at the window: they are ${local(sim).out} tonight, to ${feud.rivalArea}, and there is a space for you. Nobody says what happens when you get there. Somebody has brought a bag he will not open.`,
     category: 'crime', interrupt: 'danger', significance: 4,
     choices: [
-      { id: 'go', label: 'Go with them', hint: 'If somebody is hurt, you were there.' },
+      { id: 'go', label: 'Go with them', hint: 'If somebody is hurt you were there, and you can be charged for it.' },
       { id: 'stay_back', label: 'Stay back', hint: 'They will go anyway.' },
       { id: 'cool_it', label: 'Try to cool it down', hint: 'Somebody has to say it first.' },
     ],
@@ -239,6 +240,7 @@ export function resolvePostcodeFeudChoice(sim: Sim, card: Card, choiceId: string
   if (rideout && record?.feudId === feud?.id && resolution.incidents[0]) {
     if (record) record.incidentId = resolution.incidents[0].id;
     feud?.incidentIds.push(resolution.incidents[0].id);
+    if (record?.sloppy) recordCrimeCase(sim, { crimeType: 'gang_conflict', perpetratorIds: [sim.state.player.id] }).status = 'investigating';
   }
   return resolution.outcome?.text ?? '';
 }
