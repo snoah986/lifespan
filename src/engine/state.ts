@@ -99,6 +99,28 @@ export interface CareState {
   /** Off sick or away being treated until this day. */
   awayUntil?: Day;
 }
+
+/** Saved episodes from the broad health-condition pack; optional for older lives. */
+export interface HealthEpisode {
+  id: string;
+  conditionId: string;
+  startedDay: Day;
+  /** Absent for a long-term condition. */
+  recoveryDay?: Day;
+  workUntilDay: Day;
+  sportUntilDay: Day;
+  treatment?: 'rest' | 'clinic' | 'hospital';
+  managed: boolean;
+  lastingEffect: 'none' | 'pain' | 'mobility' | 'breathing' | 'energy' | 'vision' | 'hearing' | 'sensation' | 'mood';
+  resolvedDay?: Day;
+}
+
+export interface HealthModelState {
+  episodes: HealthEpisode[];
+  /** The last 28-day health check. */
+  lastCheckDay?: Day;
+  nextId: number;
+}
 export type TalkTopic = 'work' | 'loss' | 'habit' | 'home' | 'self';
 
 export interface ViceState {
@@ -1043,6 +1065,8 @@ export interface GameState {
   vice?: ViceState;
   /** Doctor, treatment and talking to someone. */
   care?: CareState;
+  /** Broad conditions and recovery, absent in saves made before the health pack. */
+  healthModel?: HealthModelState;
   /** Status purchases, hidden cash and private parties. */
   lifestyle?: LifestyleState;
   /** Late-game stakes, monthly beats and their cool-downs (engine/depth.ts and the systems it calls). */
