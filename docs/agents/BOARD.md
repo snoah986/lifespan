@@ -127,7 +127,7 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 |----|-----------|------|-------|--------|-------------|
 | X-FM-01 | Fame | X | Contracts: fame layer, device and platform packs, social model, item and shop packs, press model + schemas | DONE | |
 | A-FM-02 | Fame | A | Fame layer engine: reach by area, audiences, love / heat, decay; event â†’ fame mapping; move fame path onto it | DONE | fameLayer.ts |
-| A-FM-03 | Fame | A | Phones: ownership routes, era devices, ageing and lag, theft / hack / search risks, contracts and bills | PARTIAL | left: hacking, police search, lag, leaks from a stolen phone |
+| A-FM-03 | Fame | A | Phones: ownership routes, era devices, ageing and lag, theft / hack / search risks, contracts and bills | DONE | phoneCases.ts; B-FM-01 screen details remain with UI lane |
 | A-FM-04 | Fame | A | Social engine: posts, comments (NPCs + crowd), DMs, followers, algorithm, trends, collabs, beefs, money, consequences | DONE | socialLife.ts |
 | A-FM-05 | Fame | A | Shops by era and neighbourhood, online shopping, inventory with effects and wear, status and style | DONE | goods.ts |
 | A-FM-06 | Fame | A | Press engine: outlets by era, headlines from events, interviews, scandal lifecycle, PR team | PARTIAL | left: rumour planting, phone-hacking plots |

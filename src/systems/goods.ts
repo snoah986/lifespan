@@ -16,6 +16,7 @@ import type { ShopState } from '../engine/state';
 import type { MoneyAmount } from '../world/historyTypes';
 import { publicLife, sideRng } from './fameLayer';
 import { weeksPay } from './publicMoney';
+import { recordStolenPhone } from './phoneCases';
 
 export type Device = DevicesPack['devices'][number];
 export type Good = ItemsPack['items'][number];
@@ -252,6 +253,7 @@ export function goodsMonthly(sim: Sim): void {
   if (!POCKET.has(d.kind)) return;
   const exposure = neighbourhoodProfile(s.city, s.player.neighbourhood, yearOfDay(s.day), s.activeLaws, undefined, areaNow(sim, s.player.neighbourhood)).crimeExposureBp;
   if (sideRng(sim, `theft:${s.day}`).chance(clamp(0.0025 + exposure / 500_000, 0.001, 0.01))) {
+    recordStolenPhone(sim, d.id, Boolean(phone.passcodeProtected));
     delete s.phone;
     publicLife(sim).phoneGone = s.day;
     s.player.stress = clamp(s.player.stress + 3, 0, 100);
