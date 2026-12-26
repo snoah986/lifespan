@@ -341,6 +341,12 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
 
   const resultSound = (score: number) => playSfx(score >= 0.5 ? 'win' : 'lose');
 
+  const found = jobSceneOf(s);
+  const sceneKey = found && `${found.id}:${found.rank}:${found.bench ?? ''}`;
+  // The same object while the job stays the same, so the picture is painted once. Above the minigames' returns, as every hook must be.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const scene = useMemo(() => found, [sceneKey]);
+
   if (moment) {
     const { input, rng } = moment.session;
     return (
@@ -457,12 +463,6 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'later' && <LaterInLife items={later} age={game.age} />}
     </>
   );
-
-  const found = jobSceneOf(s);
-  const sceneKey = found && `${found.id}:${found.rank}:${found.bench ?? ''}`;
-  // The same object while the job stays the same, so the picture is painted once.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const scene = useMemo(() => found, [sceneKey]);
 
   return (
     <ProfilesProvider game={game} onOpenChange={setDrawerOpen}>

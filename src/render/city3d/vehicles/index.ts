@@ -1,0 +1,65 @@
+/**
+ * Working vehicles in the traffic (owned by Freebuff: docs/agents/FREEBUFF_VEHICLES.md). Every one is a function that
+ * returns one coloured shape: wheels on the ground at 0,0, nose towards +x, one unit is a metre. No textures, no state.
+ */
+import type { BufferGeometry } from 'three';
+import { box, melt, tube } from '../shapes';
+import type { Style } from '../look';
+
+export const VEHICLE_KINDS = ['bus', 'taxi', 'police', 'ambulance', 'delivery', 'binlorry'] as const;
+export type VehicleKind = (typeof VEHICLE_KINDS)[number];
+export interface VehicleAsk { year: number; style: Style }
+
+const GLASS = '#36444f';
+const DARK = '#24262a';
+const LAMP = '#fff1c4';
+const TAIL = '#c0322c';
+
+/** Four wheels: how far forward each pair is, how big, and how far apart. */
+const wheels = (front: number, back: number, radius: number, width: number): BufferGeometry[] =>
+  [front, back].flatMap((x) => [-1, 1].flatMap((side) => [
+    tube(radius, radius, 0.24, 0, 0, 0, '#1b1c1f', 14).rotateX(Math.PI / 2).translate(x, radius, side * (width / 2 - 0.1)),
+    tube(radius * 0.5, radius * 0.5, 0.26, 0, 0, 0, '#b9bcbe', 10).rotateX(Math.PI / 2).translate(x, radius, side * (width / 2 - 0.09)),
+  ]));
+/** Two headlamps at the nose and two red lamps at the tail. */
+const lamps = (nose: number, tail: number, y: number, width: number): BufferGeometry[] =>
+  [-1, 1].flatMap((side) => [box(0.06, 0.18, 0.24, nose, y, side * (width / 2 - 0.25), LAMP), box(0.06, 0.18, 0.2, tail, y, side * (width / 2 - 0.22), TAIL)]);
+
+export const VEHICLES: Record<VehicleKind, (ask: VehicleAsk) => BufferGeometry> = {
+  taxi: ({ year, style }) => {
+    const paint = style === 'british' ? '#1b1c1f' : style === 'german' ? '#e8dcc0' : '#e8b21e';
+    const old = year < 1985;
+    return melt([
+      box(old ? 3 : 4.2, 0.55, 1.7, old ? -0.55 : 0, 0.68, 0, paint),
+      ...(old ? [box(1.3, 0.5, 1.2, 1.45, 0.66, 0, paint), box(1.1, 0.14, 1.7, 1.4, 0.68, 0, paint)] : [box(1.2, 0.16, 1.5, 1.4, 1, 0, paint)]),
+      box(2.3, 0.5, 1.5, -0.35, 1.2, 0, GLASS),
+      box(2.1, 0.1, 1.5, -0.35, 1.5, 0, paint),
+      box(0.1, 0.5, 1.54, -0.35, 1.2, 0, paint),
+      box(0.2, 0.16, 0.6, -0.1, 1.63, 0, '#f3e2a0'),
+      box(0.1, 0.14, 1.5, 2.12, 0.48, 0, old ? '#d8dadb' : DARK),
+      box(0.1, 0.14, 1.5, -2.12, 0.48, 0, old ? '#d8dadb' : DARK),
+      ...wheels(1.35, -1.35, 0.34, 1.7),
+      ...lamps(2.12, -2.12, 0.78, 1.7),
+    ]);
+  },
+  bus: ({ year, style }) => {
+    const double = style === 'british';
+    const paint = double ? '#b3262a' : style === 'german' ? '#e6b522' : year < 1980 ? '#4d6b52' : '#e9ecec';
+    const top = double ? 3.9 : 2.7;
+    return melt([
+      box(5.2, 0.95, 2.1, 0, 0.9, 0, paint),
+      box(5.1, 0.65, 2, 0, 1.7, 0, GLASS),
+      box(5.2, 0.3, 2.1, 0, 2.15, 0, paint),
+      ...(double ? [box(5.2, 0.35, 2.1, 0, 2.45, 0, paint), box(5.1, 0.65, 2, 0, 2.95, 0, GLASS), box(5.2, 0.3, 2.1, 0, 3.4, 0, paint)] : []),
+      box(5, 0.1, 1.9, 0, top - 0.35, 0, '#e9e4d6'),
+      ...[-1.7, -0.85, 0, 0.85, 1.7].flatMap((x) => (double ? [1.7, 2.95] : [1.7]).map((y) => box(0.08, 0.66, 2.08, x, y, 0, paint))),
+      box(0.04, 0.28, 1.2, 2.61, top - 0.6, 0, DARK),
+      ...wheels(1.6, -1.6, 0.45, 2.1),
+      ...lamps(2.6, -2.6, 0.75, 2.1),
+    ]);
+  },
+  police: () => melt([box(4.2, 0.7, 1.7, 0, 0.75, 0, '#e9ecec'), box(2.2, 0.6, 1.5, -0.2, 1.4, 0, GLASS), ...wheels(1.3, -1.3, 0.34, 1.7), ...lamps(2.1, -2.1, 0.8, 1.7)]),
+  ambulance: () => melt([box(4.8, 1.9, 1.9, 0, 1.4, 0, '#f1eee4'), ...wheels(1.5, -1.5, 0.38, 1.9), ...lamps(2.4, -2.4, 0.8, 1.9)]),
+  delivery: () => melt([box(4.4, 1.6, 1.8, 0, 1.2, 0, '#e9e4d6'), ...wheels(1.4, -1.4, 0.34, 1.8), ...lamps(2.2, -2.2, 0.7, 1.8)]),
+  binlorry: () => melt([box(5.2, 2.2, 2.1, 0, 1.6, 0, '#4d6b52'), ...wheels(1.7, -1.6, 0.45, 2.1), ...lamps(2.6, -2.6, 0.8, 2.1), box(0.1, 0.3, 1.9, 2.6, 0.5, 0, DARK)]),
+};

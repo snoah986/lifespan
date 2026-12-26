@@ -8,6 +8,8 @@ import {
 } from 'three';
 import type { SceneBrief, SceneNeighbour } from '../../contracts/city';
 import { bicycleShape, carShape } from './car';
+import { styleOf } from './look';
+import { VEHICLES, VEHICLE_KINDS } from './vehicles';
 import { Crowd, Figure, HAIR, SKINS } from './person';
 import { steady } from './shapes';
 import { buildStreet, sideOf, type Solid } from './street';
@@ -160,7 +162,17 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
     return m;
   };
   const vans = drivers.filter((_, i) => i % 5 === 4);
-  const cars = drivers.filter((_, i) => i % 5 !== 4);
+  // One in five is at work: a bus, a taxi, the bin lorry. Which ones changes from street to street, never within a scene.
+  const first = Math.floor(roll() * VEHICLE_KINDS.length);
+  const working = drivers.filter((_, i) => i % 5 === 1).map((d, i) => {
+    const g = VEHICLES[VEHICLE_KINDS[(first + i) % VEHICLE_KINDS.length]!]({ year: brief.year, style: styleOf(plan.city) });
+    const m = new Mesh(g, matFor('#ffffff'));
+    m.castShadow = m.receiveShadow = true;
+    scene.add(m);
+    owned.push(g);
+    return { d, m };
+  });
+  const cars = drivers.filter((_, i) => i % 5 !== 4 && i % 5 !== 1);
   const carMesh = fleet(false, cars.length + parked.length);
   const vanMesh = fleet(true, vans.length);
   const M = new Matrix4();
@@ -398,6 +410,7 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
     if (drives) me.rotation.x = p.steer * 0.03 * clamp(p.v / 10, 0, 1);
     cars.forEach((d, i) => seat(carMesh, i, d.x, d.z, d.angle));
     vans.forEach((d, i) => seat(vanMesh, i, d.x, d.z, d.angle));
+    for (const { d, m } of working) { m.position.set(d.x, 0.02, d.z); m.rotation.y = -d.angle; }
     if (carMesh) carMesh.instanceMatrix.needsUpdate = true;
     if (vanMesh) vanMesh.instanceMatrix.needsUpdate = true;
     people.forEach((w, i) => { const a = round(w.r, w.t); const angle = a.angle + (w.v < 0 ? Math.PI : 0); crowd.place(i, { x: a.x + Math.sin(a.angle) * -w.out, z: a.z + Math.cos(a.angle) * w.out, angle, swing: w.swing, height: w.height }); });

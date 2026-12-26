@@ -144,7 +144,7 @@ export function autoPathPerformance(sim: Sim, actionId: string, pathId: PathId, 
   return { score: result.score, completed: result.completed, played: false, masteryGain: result.masteryGain, incidents: result.incidents };
 }
 
-const GRADE_WORDS: Record<Grade, string> = { fail: 'a disaster', poor: 'poorly', fair: 'fairly', good: 'well', excellent: 'superbly' };
+const GRADE_WORDS: Record<Grade, string> = { fail: 'disastrously', poor: 'poorly', fair: 'fairly', good: 'well', excellent: 'superbly' };
 
 /** Record a session; played ones are also written to the life log, and notable ones reach the Desk. */
 export function recordSession(sim: Sim, rec: Omit<SessionRecord, 'day'>): void {

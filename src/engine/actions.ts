@@ -10,6 +10,8 @@
  *   5. keeps a bounded history record.
  * Queued actions resolve in (day, id) order from Game.advance via runDueActions().
  */
+import { actionHandler, hasActionHandler, type QueuedRequest } from './actionRegistry';
+export { hasActionHandler, registerActionHandler, type ActionHandler, type QueuedRequest } from './actionRegistry';
 import {
   ActionOutcomeSchema,
   ActionRequestSchema,
@@ -33,9 +35,6 @@ export const ACTION_HISTORY_CAP = 2000;
 /** Safety valve: never resolve more than this many queued actions in one advance. */
 export const MAX_DUE_PER_ADVANCE = 500;
 
-export type QueuedRequest = ParsedActionRequest & { id: string; day: Day };
-export type ActionHandler = (sim: Sim, request: QueuedRequest, rng: RandomStream) => import('../contracts/actions').ActionOutcome;
-
 export interface ActionResolution {
   id: string;
   /** True when the request was for a future day and is waiting in the queue. */
@@ -43,18 +42,6 @@ export interface ActionResolution {
   outcome?: ParsedActionOutcome;
   inbox?: InboxEntry;
   incidents: Incident[];
-}
-
-const handlers = new Map<string, ActionHandler>();
-const keyOf = (system: ActionSystem, kind: string) => `${system}.${kind}`;
-
-/** Register the handler for one action kind. Each system calls this once per kind at module load. */
-export function registerActionHandler(system: ActionSystem, kind: string, handler: ActionHandler): void {
-  handlers.set(keyOf(system, kind), handler);
-}
-
-export function hasActionHandler(system: ActionSystem, kind: string): boolean {
-  return handlers.has(keyOf(system, kind));
 }
 
 /** The flow's saved state, created on first use (older saves have none). */
@@ -82,7 +69,7 @@ function queue(sim: Sim, request: QueuedRequest): void {
 }
 
 function resolveNow(sim: Sim, request: QueuedRequest): ActionResolution {
-  const handler = handlers.get(keyOf(request.system, request.kind));
+  const handler = actionHandler(request.system, request.kind);
   if (!handler) throw new Error(`No action handler registered for ${request.system}.${request.kind}`);
   const s = sim.state;
   const flow = actionFlow(sim);
