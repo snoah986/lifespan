@@ -5,6 +5,7 @@
  * `political` stream and writes an Inbox entry when something happens.
  */
 import { commandsForces } from './uniform';
+import { officeById } from '../paths/politicsOffices';
 import { pace, tooSoon } from '../engine/pace';
 import { registerActionHandler, resolveAction, type ActionHandler } from '../engine/actions';
 import { log } from '../engine/events';
@@ -509,11 +510,18 @@ export function peaceDeal(sim: Sim, warId: string, terms: 'ceasefire' | 'status_
 /** How long talks run before both sides sign a ceasefire by themselves. */
 const TALKS_DAYS = 120;
 
+const led = (s: GameState): boolean => Boolean(s.politics?.regime) || officeById(s.politics?.office?.officeId)?.tier === 'executive';
+
 /** Monthly campaign tick: every active war resolves one turn through the shared action flow. */
 export function warTick(sim: Sim): void {
   for (const war of sim.state.world?.wars ?? []) {
     if (war.endedDay !== undefined) continue;
     const campaign = ensureWarCampaign(sim, war);
+    if (led(sim.state) && !UNLAWFUL_PLANS.includes(campaign.plan ?? 'hold')) {
+      // Whoever runs the country runs it front by front (systems/fronts.ts), talks or no talks.
+      resolveAction(sim, { system: 'war', kind: 'front_month', actor: { type: 'system', name: 'campaign headquarters' }, origin: 'monthly_tick', inputs: { warId: war.id }, stream: 'political' });
+      continue;
+    }
     if (campaign.phase === 'peace_talks') {
       // Talks end with or without the player: a few months, then a ceasefire.
       campaign.talksSince ??= sim.state.day;
@@ -529,6 +537,8 @@ export function warTick(sim: Sim): void {
       inputs: { warId: war.id },
       stream: 'political',
     });
+    // A leader's unlawful order is carried out once. It is not a standing one.
+    if (led(sim.state)) delete campaign.plan;
   }
 }
 

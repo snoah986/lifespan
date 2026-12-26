@@ -239,7 +239,7 @@ export function lawsYearly(sim: Sim): void {
 /** Ways a ruler describes themselves, for pages and papers. */
 export function rulerTitle(state: GameState): string {
   if (state.royalty?.active && state.royalty.rank === 'monarch') return state.royalty.title ?? 'The Crown';
-  return `Ruler of ${countryProfile(state.country).name}`;
+  return `Ruler of ${countryProfile(state.country).name.replace(/^United/, 'the United')}`;
 }
 export const ruledFor = (sim: Sim): number => Math.max(0, yearOfDay(sim.state.day) - yearOfDay(sim.state.politics?.regime?.since ?? sim.state.day));
 export const canBeCalledUp = (sim: Sim): 'men' | 'everyone' | undefined => {

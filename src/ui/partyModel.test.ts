@@ -16,6 +16,7 @@ import {
   partyOf,
 } from '../systems/politicsParty';
 import { PoliticsPanel } from './PoliticsPanel';
+import { RulePanel } from './RulePanel';
 import { PartyPanel } from './PartyPanel';
 import {
   armyLoyaltyWord,
@@ -162,10 +163,13 @@ describe('party and ruler screen model (B-WS-06)', () => {
 
     const rulerHtml = renderToStaticMarkup(createElement(PoliticsPanel, { game: runner, onChange: () => {}, onBridge: () => {}, onAutoBridge: () => {} }));
     expect(rulerHtml).toContain('Your rule');
-    expect(rulerHtml).toContain('Risk of being overthrown');
-    expect(rulerHtml).toContain('Street unrest');
-    expect(rulerHtml).toContain('Army loyalty');
-    expect(rulerHtml).toContain('Open the law book');
+    expect(rulerHtml).toContain('Your country');
+    expect(rulerHtml).toContain('In the bank');
+    const holdHtml = renderToStaticMarkup(createElement(RulePanel, { game: runner, onDone: () => {}, onLaws: () => {} }));
+    expect(holdHtml).toContain('Risk of being overthrown');
+    expect(holdHtml).toContain('Street unrest');
+    expect(holdHtml).toContain('Army loyalty');
+    expect(holdHtml).toContain('Open the law book');
     expect(rulerHtml).not.toContain('Two roads to power');
     expect(rulerHtml).not.toContain('Getting elected');
     expect(rulerHtml).not.toContain('unrestBp');

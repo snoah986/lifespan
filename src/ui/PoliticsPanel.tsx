@@ -41,17 +41,20 @@ import { armyLoyaltyWord } from './partyModel';
 import { lawsInForce, rulerTitle } from '../systems/lawmaking';
 import { BillPanel, billName } from './BillPanel';
 import { WarPanel } from './WarPanel';
+import { RealmPage } from './RealmPage';
+import { leaderKind } from '../systems/realm';
 import type { PageId } from './frame/sections';
 import { formatDate } from '../engine/calendar';
 
-type PoliticsTab = 'seat' | 'laws' | 'people' | 'power';
+type PoliticsTab = 'realm' | 'seat' | 'laws' | 'people' | 'power';
 
 export function PoliticsPanel({ game, war = false, onPage, onChange, onBridge, onAutoBridge }: { game: Game; war?: boolean; onPage?: (page: PageId) => void; onChange: () => void; onBridge: (spec: BridgeSpec) => void; onAutoBridge: (spec: BridgeSpec) => void }) {
   const s = game.state;
   const p = politicsState(s);
   const country = politicsCountry(s);
   const [note, setNote] = useState<string>();
-  const [picked, setPicked] = useState<PoliticsTab>('seat');
+  const leads = game.age >= 18 && Boolean(leaderKind(s));
+  const [picked, setPicked] = useState<PoliticsTab>(leads ? 'realm' : 'seat');
 
   const age = adultReason(game, 18, 'Standing for office');
   const blocked = game.blocked ? 'Answer the card in front of you first.' : undefined;
@@ -71,15 +74,17 @@ export function PoliticsPanel({ game, war = false, onPage, onChange, onBridge, o
   };
 
   const tabs: { id: PoliticsTab | 'war'; label: string }[] = [{ id: 'seat', label: p.regime ? 'Your rule' : office ? 'Your seat' : 'Getting elected' }];
+  if (leads) tabs.unshift({ id: 'realm', label: 'Your country' });
   if (!age && (canBill || p.bills.length > 0)) tabs.push({ id: 'laws', label: drafts.length ? `Laws (${drafts.length})` : 'Laws' });
   if (!age && !p.regime) tabs.push({ id: 'people', label: 'People & deals' });
   if (!age && !p.regime && canAttemptCoup(game.sim)) tabs.push({ id: 'power', label: 'Seizing power' });
-  tabs.push({ id: 'war', label: liveWars.length ? `War (${liveWars.length})` : 'War' });
-  const tab = war ? 'war' : tabs.some((x) => x.id === picked) ? picked : 'seat';
+  // A leader's war is on the map with everything else.
+  if (!leads) tabs.push({ id: 'war', label: liveWars.length ? `War (${liveWars.length})` : 'War' });
+  const tab = war ? (leads ? 'realm' : 'war') : tabs.some((x) => x.id === picked) ? picked : tabs[0]!.id;
 
   return (
     <div className="politics-panel">
-      <SeatCard game={game} />
+      {tab !== 'realm' && <SeatCard game={game} />}
       <div className="family-subtabs" role="tablist" aria-label="Politics">
         {tabs.map((x) => (
           <button key={x.id} data-nav type="button" role="tab" aria-selected={tab === x.id} className={`seg${tab === x.id ? ' active' : ''}`} onClick={() => {
@@ -91,6 +96,7 @@ export function PoliticsPanel({ game, war = false, onPage, onChange, onBridge, o
         ))}
       </div>
       {note && <p className="shift-note" role="status">{note}</p>}
+      {tab === 'realm' && <RealmPage key={String(war)} game={game} lock={lock} war={war} onDone={apply} />}
       {age && tab === 'seat' && <LockNote title="Not yet">{age} Until then, politics is something that happens on the news.</LockNote>}
 
       {tab === 'seat' && !age && campaign && (

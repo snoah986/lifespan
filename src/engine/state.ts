@@ -2,6 +2,7 @@
  * The complete, serialisable state of one save. Everything the simulation knows lives here; the UI only reads it
  * (via view helpers) and calls Game methods. Money is bigint, so saves use the replacer/reviver below.
  */
+import type { RealmState } from '../systems/realmTypes';
 import type { TradeState } from '../world/trade/types';
 import type { UniverseState } from '../world/record';
 import type { StatuteId } from '../systems/statutes';
@@ -1158,6 +1159,8 @@ export interface GameState {
   calledUp?: Record<string, { from: Day; until: Day }>;
   /** The people and unfinished business around somebody who rules without a ballot (systems/rulerEvents.ts). */
   ruler?: RulerState;
+  /** The country you are running, while you run it (systems/realm.ts). */
+  realm?: RealmState;
   /** Minigame sessions (sessions.ts); absent in older saves. */
   sessions?: SessionRecord[];
   /** A path action being played right now (cleared on load: a session never survives a reload). */
@@ -1240,7 +1243,17 @@ export type WarPlan = 'attack' | 'hold' | 'supply' | 'air' | 'sea' | 'target_civ
 export type WarPhase = 'opening' | 'stalemate' | 'advance' | 'retreat' | 'peace_talks' | 'ended';
 export type WarGoal = 'take_region' | 'hold_regions' | 'force_terms' | 'defend_ally';
 export type WarCampaignOutcome = 'victory' | 'defeat' | 'peace' | 'ceasefire';
-export interface WarRegionState { id: string; name: string; control: 'contested' | 'taken' | 'lost'; }
+export type FrontOrder = 'attack' | 'hold' | 'back';
+export interface WarRegionState {
+  id: string; name: string; control: 'contested' | 'taken' | 'lost';
+  /** Where the line is, from −100 (all theirs) to 100 (all yours). Absent until somebody gives this front an order. */
+  line?: number;
+  order?: FrontOrder;
+  /** Most of the army is here. */
+  main?: boolean;
+  /** A region of your own country (systems/realm.ts), once they have landed. */
+  home?: string;
+}
 export interface WarCampaign {
   theatre: string;
   goal: WarGoal;

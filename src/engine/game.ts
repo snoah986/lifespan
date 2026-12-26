@@ -8,6 +8,8 @@
  */
 import { lawsYearly } from '../systems/lawmaking';
 import { RULER_CARD, resolveRuler, rulerMonthly } from '../systems/rulerEvents';
+import { REALM_CARD, realmMonthly, resolveRealm } from '../systems/realm';
+import '../systems/fronts';
 import { ECHO_CARD, echoesMonthly, resolveEcho } from '../systems/echoes/coldCases';
 import { threaded } from '../systems/echoes/thread';
 import { ORDINARY_CARD, ordinaryMonthly, resolveOrdinary } from '../systems/ordinary';
@@ -921,6 +923,7 @@ export class Game {
       this.push(...othersAct(sim));
       this.push(...echoesMonthly(sim));
       this.push(...rulerMonthly(sim));
+      this.push(...realmMonthly(sim));
       if (!inPrison(sim)) this.push(...tickDailyPulse(sim, monthIndex(from) + m + 1));
       this.lifeEventMonthly(monthIndex(from) + m + 1);
     }
@@ -1283,6 +1286,7 @@ export class Game {
           return told.text;
         }
         if (card.eventId.startsWith(RULER_CARD)) return resolveRuler(sim, card, choiceId);
+        if (card.eventId.startsWith(REALM_CARD)) return resolveRealm(sim, card, choiceId);
         if (card.eventId.startsWith(FAME_CARD_PREFIX)) return resolveFameCard(sim, card, choiceId);
         if (DEPTH_CARDS.has(card.eventId)) return resolveDepthChoice(sim, card, choiceId);
         if (POWER_CARDS.has(card.eventId)) return resolvePowerChoice(sim, card, choiceId);

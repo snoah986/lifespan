@@ -1049,10 +1049,12 @@ function declareWarNow(sim: Sim, targetId: string): WarOutcome {
   world.wars.push(war);
   world.tension = clamp((world.tension ?? 20) + 25 + Math.round(target.strength / 4), 0, 100);
   const allies = allianceList(s);
-  if (target.patron) {
-    const index = allies.findIndex((ally) => ally === target.patron);
+  // Nobody recalls an ambassador from themselves.
+  const patron = target.patron === byCountry(s.country, { UK: '', US: 'the United States', DE: '' }) ? undefined : target.patron;
+  if (patron) {
+    const index = allies.findIndex((ally) => ally === patron);
     if (index >= 0) allies.splice(index, 1);
-    sanction(sim, target.patron);
+    sanction(sim, patron);
   }
   if (p.regime) sanction(sim, 'United Nations');
   s.policyModifiers.incomeTaxBp = clamp(s.policyModifiers.incomeTaxBp + 150, -5000, 5000);
@@ -1064,7 +1066,7 @@ function declareWarNow(sim: Sim, targetId: string): WarOutcome {
   p.standing.party = clamp(p.standing.party + 3, 0, 100);
   s.headlines ??= [];
   s.headlines.push({ day: s.day, kind: 'divergence', title: `War with ${target.name}`, text: p.regime ? 'No vote, no debate, no dissent worth the name. The columns move at dawn.' : 'The House votes. The country rallies, for now.' });
-  log(sim, { kind: 'milestone', title: `War declared: ${target.name}`, text: `The order is signed. ${target.patron ? `${target.patron} has already recalled its ambassador.` : 'The first reports are of movement, not casualties.'}`, significance: 5, eventId: 'politics_war' });
+  log(sim, { kind: 'milestone', title: `War declared: ${target.name}`, text: `The order is signed. ${patron ? `${patron.replace(/^the /, 'The ')} has condemned it before you put the pen down.` : 'The first reports are of movement, not casualties.'}`, significance: 5, eventId: 'politics_war' });
   return { ok: true, warId: war.id, text: `The country is at war with ${target.name}.` };
 }
 

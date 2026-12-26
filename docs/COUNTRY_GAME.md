@@ -36,3 +36,12 @@ It builds on the laws, ruler events and wars already in the game, and replaces t
 
 - Neglecting something shows on the map before it brings you down, and every fall can be explained.
 - Hundreds of simulated reigns of each kind, in each country, with no single way of ruling that always works.
+
+## What is built
+
+All five steps, in one screen that replaces "Your seat" as the first thing a leader sees and takes over the War tab.
+
+- Rules: `src/systems/realm.ts` (regions, money, ministers, projects, other countries, the cards), `src/systems/fronts.ts` (war, front by front, and landings at home), data in `src/data/realm.ts`. The map outlines are Natural Earth, made by `tools/shapes/countryShapes.cjs`.
+- Screen: `src/ui/RealmPage.tsx`, inside Politics. Laws keep their own tab; income tax is the same law in both places.
+- `src/systems/realm.test.ts` plays 324 reigns (six ways of leading, three kinds of leader, three countries) and fails if neglect pays, if careful leaders do worse, or if any one way always wins. The pretend leaders are in `src/systems/reigns.ts`.
+- Costs and population shares are round numbers made up for play. Other leaders are invented.
