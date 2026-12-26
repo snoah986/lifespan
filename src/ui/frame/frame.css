@@ -332,7 +332,7 @@ button.portrait { cursor: pointer; }
 .sparkline-fill { fill: var(--accent-soft); }
 .sparkline-label { fill: var(--ink-faint); font-size: 12px; font-family: var(--sans); }
 
-.person-link { display: inline; padding: 0; background: none; border: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.person-link { display: inline-block; min-height: 1.6rem; padding: 0; background: none; border: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .person-link:hover:not(:disabled) { background: none; color: var(--sec-people); text-decoration: underline; text-underline-offset: 3px; }
 button.stat-word { width: 100%; padding: 0.2rem 0.3rem; margin: -0.2rem -0.3rem; background: none; border: 1px solid transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 button.stat-word:hover:not(:disabled) { background: var(--accent-soft); }

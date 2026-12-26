@@ -2872,7 +2872,7 @@ em.down { color: var(--bad); }
 .business-view-heading { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
 .business-view-heading h3 { margin: 0 0 .2rem; }
 .business-view-heading p { margin: 0; }
-.deal-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; align-items: start; max-width: 58rem; }
+.deal-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: .65rem; align-items: start; }
 .deal-card {
   display: grid; gap: .45rem; min-width: 0; padding: .95rem;
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel);

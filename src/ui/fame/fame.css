@@ -93,14 +93,14 @@
 .letters li.mine { padding-left: 1.5rem; color: var(--ink-dim); }
 
 /* The phone in your hand */
-.handset-wrap { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.2rem; align-items: start; }
-.handset { display: grid; gap: 0.5rem; align-content: start; min-height: 22rem; padding: 1.4rem 1.1rem; border-radius: 1.8rem; border: 0.45rem solid #2a2e35; background: linear-gradient(160deg, #1b2430, #0c1015); }
+.handset-wrap { display: grid; grid-template-columns: 22rem minmax(0, 1fr); gap: 1.6rem; align-items: start; }
+.handset { display: grid; gap: 0.5rem; align-content: start; min-height: 38rem; padding: 2rem 1.3rem; border-radius: 1.8rem; border: 0.45rem solid #2a2e35; background: linear-gradient(160deg, #1b2430, #0c1015); }
 .handset-date { color: var(--ink-dim); font-size: 0.82rem; }
 .handset strong { font: 600 1.15rem var(--serif); }
 .handset button { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.55rem 0.7rem; }
-.handset-mobile { min-height: 16rem; border-radius: 1rem; background: #7f8f6d; color: #161c10; border-color: #23262b; }
+.handset-mobile { min-height: 26rem; border-radius: 1rem; background: #7f8f6d; color: #161c10; border-color: #23262b; }
 .handset-mobile .handset-date { color: #333d28; }
-.handset-landline, .handset-pager { min-height: 9rem; border-radius: 0.8rem; }
+.handset-landline, .handset-pager { min-height: 14rem; border-radius: 0.8rem; }
 
 .headline-strip { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0.8rem; background: var(--bg-elev); border-top: 1px solid var(--line-strong); }
 .headline-strip-open { flex: 1; min-width: 0; display: flex; gap: 1.6rem; overflow: hidden; white-space: nowrap; background: transparent; border: 0; text-align: left; padding: 0.35rem 0; color: var(--ink-dim); }

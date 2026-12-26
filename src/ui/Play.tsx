@@ -118,7 +118,6 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   });
-  const [wideBusiness, setWideBusiness] = useState(false);
   const [jumpOpen, setJumpOpen] = useState(false);
   const [actionToast, setActionToast] = useState<string>();
   const [snapshot, setSnapshot] = useState<Snapshot>();
@@ -156,7 +155,6 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   const fameFrame = s.fameLayer?.overlayOn && fameReach >= 25 ? (fameReach >= 75 ? 'fame-frame-3' : fameReach >= 50 ? 'fame-frame-2' : 'fame-frame-1') : '';
   const changePage = (next: PageId | string) => {
     const target = (pages.has(next as PageId) ? next : 'feed') as PageId;
-    setWideBusiness(target === 'business');
     setPage(target);
     playSfx('pageTurn');
     requestAnimationFrame(() => document.querySelector('.frame-page')?.scrollTo({ top: 0 }));
@@ -289,7 +287,6 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
     setActionToast(undefined);
     const result = game.advance(mode);
     setAdvanceNote(advanceSummary(result));
-    if (wideBusiness && game.currentCard) setWideBusiness(false);
     refresh();
   };
   /** One step of a held clock: a month on, unless something needs the player. */
@@ -323,7 +320,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   const railOrder = sections.flatMap((sec) => sec.pages.map((p) => p.id));
   useNav(
     {
-      back: () => (wideBusiness ? setWideBusiness(false) : activePage !== 'feed' ? changePage('feed') : onQuit()),
+      back: () => (activePage !== 'feed' ? changePage('feed') : onQuit()),
       timeAdvance: () => { if (!game.blocked && !card) advance('next'); },
       timeRepeat: () => { holdStep(); },
       bumper: (d) => {
@@ -438,7 +435,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'football' && <FootballPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'sport' && <SportCareerPage game={game} onChange={refresh} onPlay={startSportMoment} />}
               {activePage === 'crime' && <CrimePanel game={game} onChange={refresh} onPlay={startPathSession} />}
-              {activePage === 'business' && <BusinessPanel game={game} wide={wideBusiness} onToggleWide={() => setWideBusiness(true)} onExitWorkspace={() => changePage('feed')} onChange={refresh} />}
+              {activePage === 'business' && <BusinessPanel game={game} onChange={refresh} />}
               {activePage === 'property' && <HomePage game={game} onChange={refresh} />}
               {(activePage === 'politics' || activePage === 'war') && <PoliticsPanel war={activePage === 'war'} onPage={changePage} game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
               {activePage === 'crown' && <CrownPage game={game} onChange={refresh} />}
@@ -459,7 +456,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
 
   return (
     <ProfilesProvider game={game} onOpenChange={setDrawerOpen}>
-    <div className={`frame sec-${section}${TAKEOVER_PAGES.has(activePage) ? ` takeover path-${activePage}` : ''}${wideBusiness && activePage === 'business' ? ' frame-wide' : ''}${card ? ' has-decision' : ''} ${fameFrame}`} data-section={section}>
+    <div className={`frame sec-${section}${TAKEOVER_PAGES.has(activePage) ? ` takeover path-${activePage}` : ''}${activePage === 'business' ? ' frame-wide' : ''}${card ? ' has-decision' : ''} ${fameFrame}`} data-section={section}>
       <Rail
         sections={sections}
         page={activePage}

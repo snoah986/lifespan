@@ -62,7 +62,7 @@ function hypeWord(asset: MarketAsset): { label: string; tone: 'good' | 'warn' | 
   return asset.volatility >= 0.4 ? { label: 'Wild', tone: 'bad' } : asset.volatility >= 0.15 ? { label: 'Hot', tone: 'warn' } : { label: 'Steady', tone: 'good' };
 }
 
-export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onChange }: { game: Game; wide: boolean; onToggleWide: () => void; onExitWorkspace: () => void; onChange: () => void }) {
+export function BusinessPanel({ game, onChange }: { game: Game; onChange: () => void }) {
   const [name, setName] = useState('');
   const [sector, setSector] = useState<BusinessCompany['sector']>('retail');
   const [view, setView] = useState<BusinessTab>('businesses');
@@ -119,27 +119,16 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onCha
 
   return (
     <div className="business-panel">
-      <div className="business-toolbar">
-        <div className="business-toolbar-status">
-          <span className="market-regime-badge">Trading date · {formatDate(s.day, s.region)}</span>
-          <span className="meta">Available cash {cashOf(game, s.player.money)}</span>
-        </div>
-        <div className="business-toolbar-actions">
-          {wide && <button data-nav type="button" onClick={onExitWorkspace}>Return to life view</button>}
-          {!wide && <button data-nav type="button" className="btn-play" aria-pressed={false} onClick={onToggleWide}>Expand workspace</button>}
-        </div>
-      </div>
       <PanelHead kicker="Business" title="Money in motion">
         <Pills>
           <Pill label="Cash" value={cashOf(game, s.player.money)} tone="good" />
           <Pill label="Net worth" value={signed(worth.total)} />
-          <Pill label="Businesses" value={owned.length + (startup ? 1 : 0)} />
           <Pill label="Investments" value={book.positions.length + options.length} />
         </Pills>
       </PanelHead>
       {note && <p className="shift-note business-feedback" role="status" aria-live="polite">{note}</p>}
       <div className="business-tabs" role="tablist" aria-label="Business workspace">
-        {([['businesses', 'My Businesses'], ['deals', 'Deals'], ['stocks', 'Stocks'], ['bag', 'My Bag']] as const).map(([id, label]) => (
+        {([['businesses', 'Your businesses'], ['deals', 'Deals'], ['stocks', 'Stocks'], ['bag', 'What you own']] as const).map(([id, label]) => (
           <button key={id} data-nav type="button" role="tab" aria-selected={view === id} className={view === id ? 'active' : ''} onClick={() => setView(id)}>
             {label}
           </button>
@@ -156,7 +145,7 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onCha
           <div className="business-view-heading">
             <div>
               <h3>Your businesses</h3>
-              <p className="meta">Three quick calls: grow it, squeeze it, or take cash out.</p>
+              {(owned.length > 0 || startup) && <p className="meta">Grow it, squeeze it, or take cash out.</p>}
             </div>
             <span className="market-regime-badge">{owned.length + Number(Boolean(startup))} owned · {cashOf(game, businessValue)} value</span>
           </div>
@@ -190,13 +179,13 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onCha
           <div className="deal-cards">
             <article className="deal-card">
               <span className="panel-kicker">Start</span>
-              <h3>Start a Business</h3>
+              <h3>Start a business</h3>
               <p>Open a small business with a ready-made name and trade.</p>
               <p className="deal-cost">Cost to start <strong>{cashOf(game, personalCapital)}</strong></p>
               <p>Expected profit <strong>{signed(local(previewMonthlyProfit(game.sim, { sector })))}/mo</strong> · Risk <strong>Medium</strong></p>
               {!age ? (
                 <>
-                  <button data-nav type="button" className="primary" disabled={Boolean(lock ?? fundsReason(game, personalCapital))} title={lock ?? fundsReason(game, personalCapital)} onClick={() => run(() => { foundBusiness(game.sim, name.trim() || 'Corner Shop', sector, personalCapital); setName(''); setView('businesses'); }, 'Your business is open.')}>{fundsReason(game, personalCapital) ? 'Need more cash' : 'Start'}</button>
+                  <button data-nav type="button" className="primary" disabled={Boolean(lock ?? fundsReason(game, personalCapital))} title={lock ?? fundsReason(game, personalCapital)} onClick={() => run(() => { foundBusiness(game.sim, name.trim() || 'Corner Shop', sector, personalCapital); setName(''); setView('businesses'); }, 'Your business is open.')}>{fundsReason(game, personalCapital) ? 'You cannot afford this' : 'Start'}</button>
                   <details className="sub-details"><summary data-nav>Details · choose a name or trade</summary>
                     <div className="fields">
                       <Field label="Business name"><input data-nav value={name} onChange={(e) => setName(e.target.value)} placeholder="Corner Shop" maxLength={48} /></Field>
@@ -209,7 +198,7 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onCha
 
             <article className="deal-card">
               <span className="panel-kicker">Franchise</span>
-              <h3>Buy a Franchise</h3>
+              <h3>Buy a franchise</h3>
               <p>Pick a ready-made shop, gym or local service.</p>
               {FRANCHISES.map((f) => {
                 const cost = multiply(awe, f.weeks);
@@ -220,7 +209,7 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onCha
                     <strong>{f.label}</strong>
                     <span>Buy {cashOf(game, cost)} · About {signed(local(profit))}/mo · Risk Low</span>
                     <details className="sub-details"><summary data-nav>Details</summary><span className="meta">Steady demand. The brand owner takes {Math.round(f.royalty * 100)}% of sales.</span></details>
-                    <button data-nav type="button" disabled={Boolean(why)} title={why ?? `Need ${cashOf(game, cost)} to buy.`} onClick={() => run(() => { scaleBusinessToFranchise(game.sim, f.id); setView('businesses'); }, `${f.label} franchise opened.`)}>{why ? 'Need more cash' : 'Buy'}</button>
+                    <button data-nav type="button" disabled={Boolean(why)} title={why ?? `Need ${cashOf(game, cost)} to buy.`} onClick={() => run(() => { scaleBusinessToFranchise(game.sim, f.id); setView('businesses'); }, `${f.label} franchise opened.`)}>{why ? 'You cannot afford this' : 'Buy'}</button>
                   </div>
                 );
               })}
@@ -228,7 +217,7 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onCha
 
             <article className="deal-card">
               <span className="panel-kicker">Buy or back</span>
-              <h3>Buy a Company / Pitch</h3>
+              <h3>Buy a company, or back a new one</h3>
               <p>Buy a small company at its asking price or take a small share in a new team.</p>
               <details className="sub-details deal-list">
                 <summary data-nav>Companies for sale · {BUYOUT_BOARD.length}</summary>
@@ -243,7 +232,7 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onCha
                     <span>Buy {cashOf(game, offer)} · About {signed(local(profit))}/mo · Risk {profit.units < 0n ? 'High' : 'Medium'}</span>
                     {profit.units < 0n && <span className="meta">It loses money as it stands. Jobs would have to go before it paid.</span>}
                     <details className="sub-details"><summary data-nav>Details · {l.units} site{l.units === 1 ? '' : 's'}, {l.staff} staff</summary><span className="meta">{SECTOR_LABELS[l.sector]} · reputation {l.reputation} · you take on the staff and bills, not its debts.</span></details>
-                    <button data-nav type="button" disabled={Boolean(why)} title={why ?? `Need ${cashOf(game, offer)} to buy.`} onClick={() => run(() => { buyoutListing(game.sim, l.id, 1 - buyoutDiscount / 100); setView('businesses'); }, `Company bought for ${cashOf(game, offer)}.`)}>{why ? 'Need more cash' : 'Buy'}</button>
+                    <button data-nav type="button" disabled={Boolean(why)} title={why ?? `Need ${cashOf(game, offer)} to buy.`} onClick={() => run(() => { buyoutListing(game.sim, l.id, 1 - buyoutDiscount / 100); setView('businesses'); }, `Company bought for ${cashOf(game, offer)}.`)}>{why ? 'You cannot afford this' : 'Buy'}</button>
                   </div>
                 );
                 })}
@@ -259,7 +248,7 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onCha
                     <strong>{l.name}</strong>
                     <span>Buy {cashOf(game, cost)} for {ventureStake}% · Risk High</span>
                     <details className="sub-details"><summary data-nav>Details · {SECTOR_LABELS[l.sector]} in {cityName(l.city)}</summary><span className="meta">Worth about {cashOf(game, local(value))}. No profit yet; these shares can be hard to sell.</span></details>
-                    <button data-nav type="button" disabled={Boolean(why)} title={why ?? `Need ${cashOf(game, cost)} to invest.`} onClick={() => run(() => investPrivateVenture(game.sim, l.id, ventureStake), `${ventureStake}% share bought.`)}>{why ? 'Need more cash' : `Buy ${ventureStake}%`}</button>
+                    <button data-nav type="button" disabled={Boolean(why)} title={why ?? `Need ${cashOf(game, cost)} to invest.`} onClick={() => run(() => investPrivateVenture(game.sim, l.id, ventureStake), `${ventureStake}% share bought.`)}>{why ? 'You cannot afford this' : `Buy ${ventureStake}%`}</button>
                   </div>
                 );
                 })}
@@ -281,7 +270,7 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onCha
             <span className={`market-regime-badge ${selectedHype.tone === 'bad' ? 'risk-high' : selectedHype.tone === 'warn' ? 'risk-mid' : 'risk-low'}`}>{selectedHype.label}</span>
           </div>
           <div className="street-buzz">
-            <span className="panel-kicker">Street Buzz / News</span>
+            <span className="panel-kicker">In the news</span>
             <strong>{headline?.title ?? 'No big market story right now'}</strong>
             <p>{headline?.text ?? 'Prices still move with sector mood and the wider economy. No headline means no fresh push.'}</p>
           </div>
@@ -292,7 +281,7 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onCha
                 <p className="meta">Pick an amount. No borrowing, no margin calls.</p>
               </div>
               <div className="order-presets" role="group" aria-label="Amount to invest">
-                {([['100', `${currencySymbol(currency, s.day)}100`], ['1000', `${currencySymbol(currency, s.day)}1,000`], ['10000', `${currencySymbol(currency, s.day)}10,000`], ['max', 'Max Affordable']] as const).map(([preset, label]) => (
+                {([['100', `${currencySymbol(currency, s.day)}100`], ['1000', `${currencySymbol(currency, s.day)}1,000`], ['10000', `${currencySymbol(currency, s.day)}10,000`], ['max', 'All of it']] as const).map(([preset, label]) => (
                   <button key={preset} data-nav type="button" aria-pressed={orderPreset === preset} className={orderPreset === preset ? 'active' : ''} onClick={() => setOrderPreset(preset)}>{label}</button>
                 ))}
               </div>
@@ -347,10 +336,10 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onCha
             )}
             <div className="option-ticket">
               <div className="option-ticket-head">
-                <div><p className="panel-kicker">High-Risk Bet</p><h4>Pick a direction</h4></div>
+                <div><p className="panel-kicker">A risky bet</p><h4>Pick a direction</h4></div>
                 <div className="option-side">
-                  <button data-nav type="button" aria-pressed={optionSide === 'call'} className={optionSide === 'call' ? 'active' : ''} onClick={() => setOptionSide('call')}>Bet Up</button>
-                  <button data-nav type="button" aria-pressed={optionSide === 'put'} className={optionSide === 'put' ? 'active' : ''} onClick={() => setOptionSide('put')}>Bet Down</button>
+                  <button data-nav type="button" aria-pressed={optionSide === 'call'} className={optionSide === 'call' ? 'active' : ''} onClick={() => setOptionSide('call')}>Bet it goes up</button>
+                  <button data-nav type="button" aria-pressed={optionSide === 'put'} className={optionSide === 'put' ? 'active' : ''} onClick={() => setOptionSide('put')}>Bet it goes down</button>
                 </div>
               </div>
               <div className="option-controls">
@@ -363,7 +352,7 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onCha
                 <small>This is a bet, not a savings account. If {selectedAsset.ticker} goes the other way you lose the stake — never more than the stake. The payout shown is a what-if at a {optionSide === 'call' ? '+20%' : '−20%'} move.</small>
               </div>
               <button data-nav type="button" className="primary" disabled={Boolean(lock) || optionPremium.units <= 0n || Boolean(fundsReason(game, local(optionPremium)))} onClick={() => run(() => openOption(game.sim, selectedAsset.id, optionSide, contractCount, strikePercent / 100, expiryMonths), `Bet opened. Maximum loss is your ${cashOf(game, local(optionPremium))} stake.`)}>
-                {optionSide === 'call' ? 'Place Bet Up' : 'Place Bet Down'} · stake {cashOf(game, local(optionPremium))}
+                {optionSide === 'call' ? 'Bet it goes up' : 'Bet it goes down'} · stake {cashOf(game, local(optionPremium))}
               </button>
             </div>
           </section>
@@ -374,7 +363,7 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onCha
         <section className="business-view">
           <div className="business-view-heading">
             <div>
-              <h3>My Bag</h3>
+              <h3>What you own</h3>
               <p className="meta">Everything you own, what it is worth now, and what you have made or lost on it.</p>
             </div>
           </div>
