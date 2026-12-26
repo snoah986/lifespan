@@ -292,3 +292,32 @@ The automated players rarely reach high office, professional football, royalty, 
 - `lx_prison_kitchen_razor_shakedown`
 - `lx_senior_museum_heist_confession`
 - `pillars_tape_threat`
+
+## Follow-up audit (2026-12-26)
+
+The first 20 were checked against their actual pack gates. A focused test builds one matching life for each ID and verifies eligibility and role casting. Daily-pulse and nemesis events have separate dispatchers, so this is a reachability check, not proof that each was emitted by its own dispatcher. It also does not claim that a 200-life sample will contain every narrow historical or household situation.
+
+One real picker bug was found. `bomb_site_adventure` was being classified as an Advent event because the seasonal matcher searched for `advent` as a substring. That restricted a London childhood event to December. Seasonal matching now treats underscores and hyphens as word separators and requires whole words; the event is pickable in its post-war window again. A regression test covers the June event and a real December Advent event.
+
+| Event | Gate that explains its low count |
+|---|---|
+| `ber_raisin_bombers`, `ber_new_money_1948` | Berlin, ages 2–10, 1948–49; both need a living parent to cast. |
+| `ber_june_1953` | Berlin, age 8 or older, in 1953 only. |
+| `ber_breitscheidplatz` | Berlin, age 14 or older, in 2016 only. |
+| `bomb_site_adventure` | London, age 6–12, 1945–62; the seasonal false match is fixed. |
+| `bonfire_night_from_the_back_step` | London, age 2–4, early November, with a living parent; quarterly childhood steps can miss the short date window. |
+| `call_up_papers_on_the_mat` | London boys, age 17, during National Service years 1949–63. |
+| `candles_because_the_power_is_off` | London, age 2–5, during the Three-Day Week years 1970–74. |
+| `daily_mortgage_letter` | Daily-pulse event; a mortgage must be active. |
+| `fin_judge_retires` | A judge must have been bribed; it is intentionally a rare crime-path consequence. |
+| `life_catchment_move` | Since 2020, a child aged 2–5 plus renting or a mortgage. |
+| `life_counselling` | Since 2020, married and happiness at or below 55. |
+| `life_fixed_rate_ending`, `life_variable_rate_squeeze` | Since 2020, an active mortgage of the matching rate type. |
+| `life_second_child` | Since 2020, age 24–44, a partner, and exactly one child. |
+| `life_therapy_waitlist` | Since 2020, happiness at or below 45 and stress at or above 40. |
+| `nemesis_poisoned_reference` | Needs a nemesis; it is resolved by the nemesis reappearance pipeline, not the ordinary content picker. |
+| `nyc_blackout_neighbourhood_1977` | New York adults, 1976–78. |
+| `nyc_sandy_preparedness_2012` | New York, age 18 or older, in 2012 only. |
+| `polio_scare_baths_closed` | London children aged 3–5, 1947–63, with a living parent. |
+
+Verification on this follow-up: the 20 reachability cases and four calendar-season tests pass. The 200-life observer command was started but did not return a report before it was stopped; no new observer frequency claim is made here.
