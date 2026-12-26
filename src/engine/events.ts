@@ -103,7 +103,7 @@ export function inSeasonalWindow(id: string, title: string, day: Day): boolean {
   if (/\bnew[ _-]?year\b|\bhogmanay\b|\bnye\b/.test(text)) return (month === 12 && dom >= 28) || (month === 1 && dom <= 3);
   if (/\bbonfire\b|\bguy fawkes\b|\bfireworks night\b/.test(text)) return month === 11 && dom >= 1 && dom <= 10;
   if (/\bhalloween\b|\btrick or treat\b/.test(text)) return month === 10 && dom >= 20;
-  if (/\bvalentine\b/.test(text)) return month === 2 && dom >= 7 && dom <= 15;
+  if (/\bvalentines?\b/.test(text)) return month === 2 && dom >= 7 && dom <= 15;
   return true;
 }
 

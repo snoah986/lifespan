@@ -7,7 +7,7 @@
  */
 import type { Building, CityPlace, DistrictPlan, PlaceKind, Road, Spot } from '../contracts/city';
 import type { City } from './historyTypes';
-import { byRegion, regionOfCity, type Region } from './countries';
+import { byCity, byRegion, regionOfCity, type Region } from './countries';
 import { LONDON_DISTRICT_ROAD_NAMES } from './map/londonRoadNames';
 
 /** [lat, lon] of each neighbourhood's centre, approximately. */
@@ -114,7 +114,7 @@ export function districtPlan(city: City, district: string): DistrictPlan {
   };
   const xs = lines('x');
   const zs = lines('z');
-  const pool = city === 'london' ? (LONDON_DISTRICT_ROAD_NAMES[district] ?? byRegion(region, ROAD_NAMES)) : byRegion(region, ROAD_NAMES);
+  const pool = byCity(city, { london: LONDON_DISTRICT_ROAD_NAMES[district], new_york: undefined, berlin: undefined }) ?? byRegion(region, ROAD_NAMES);
   const start = seedOf(`${key}:roads`) % pool.length;
   const width = xs[4]! - xs[0]! + roadWidth;
   const depth = zs[4]! - zs[0]! + roadWidth;
