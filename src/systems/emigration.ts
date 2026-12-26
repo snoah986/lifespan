@@ -2,6 +2,7 @@
  * Leaving the country for good: another city, another currency, a rented home there and the job here given up. The visa
  * rules are the real ones for the year (world/migration.ts). Whoever you live with is asked first, and may say no.
  */
+import { bordersClosedTo } from './statutes';
 import { addMoney, ageOf, clamp, isAlive, personSeed, playerAge, type Sim } from '../engine/sim';
 import { crossBorder } from '../engine/events';
 import { openCases } from '../engine/justiceLedger';
@@ -38,6 +39,8 @@ export function tiesHere(sim: Sim): string | undefined {
   if (openCases(sim).some((c) => c.perpetratorIds.includes('player') && c.status === 'charged')) return 'You have been charged. They have your passport.';
   if (p.paths.crime.licence) return 'You are on licence. Leaving the country is a breach.';
   if (serviceWage(sim) !== undefined) return 'You are in uniform. You go where you are sent.';
+  if (s.politics?.regime) return 'You run this country. Give that up first.';
+  if (bordersClosedTo(s)) return 'Nobody is allowed to leave. That is the law here.';
   if (p.office) return 'You hold office here. Resign first.';
   if (s.royalty?.rank === 'monarch') return 'The throne does not travel.';
   const football = footballJob(s);

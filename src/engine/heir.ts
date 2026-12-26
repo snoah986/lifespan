@@ -1,4 +1,5 @@
 import { inheritEchoes } from '../systems/echoes/coldCases';
+import { inheritRule } from '../systems/lawmaking';
 import { yearOfDay } from './calendar';
 import { inheritOrdinary } from '../systems/ordinary/heir';
 import { inheritKin } from '../npc/heredity';
@@ -109,6 +110,7 @@ export function continueAsHeir(state: GameState, heirId: string): GameState {
   };
   next.player = player;
   next.family = legacy.family;
+  inheritRule(next, heirId);
   // A parent's love life does not pass to their child.
   delete next.partner;
   delete next.dateApp;

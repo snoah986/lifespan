@@ -1,6 +1,7 @@
 /**
  * Event engine: eligibility, NPC role casting, card creation, choice resolution and effects.
  */
+import { crossLaws, endRule } from '../systems/lawmaking';
 import { followUps } from '../content/followUps';
 import { applyStat } from './domainHooks';
 import { createRngSet } from './rng';
@@ -682,7 +683,9 @@ export function crossBorder(sim: Sim, to: City, ownMerit = false): boolean {
   convertHeld(s.home, was, convert);
   for (const npc of Object.values(s.npcs)) convertHeld(npc.inheritance ? npc : undefined, was, convert);
   if (s.player.assets) s.player.assets.lastValuationDay = s.day;
+  endRule(sim, 'moved');
   s.city = to;
+  crossLaws(s, s.country, country);
   s.country = country;
   s.region = regionOfCountry(country);
   if (s.travel) Object.assign(s.travel, { hub: cityProfile(to).hub, since: s.day, moves: s.travel.moves + 1, exile: false });

@@ -13,6 +13,7 @@
  *    In prison: keep your head down, join a faction, study, appeal; parole is heard halfway through.
  * Pure: no DOM or React. Rolls use the `events` stream, people come from the `npc` stream.
  */
+import { streetTrade } from '../systems/statutes';
 import { addYears, ymdFromDay, yearOfDay } from '../engine/calendar';
 import { log } from '../engine/events';
 import { add, multiply, money, sub, zero } from '../engine/money';
@@ -153,7 +154,7 @@ function runOperation(sim: Sim, op: OpDef, perf?: PathPerformance): Card[] {
   }
   if (roll(sim, odds, perf)) {
     const weeks = op.take[0] + sim.rng.events.next() * (op.take[1] - op.take[0]);
-    const take = multiply(awe(sim), weeks * yieldOf(perf) * (c.solo ? 1.3 : 1));
+    const take = multiply(awe(sim), weeks * yieldOf(perf) * (c.solo ? 1.3 : 1) * (op.id === 'deal' || op.id === 'supply_line' ? streetTrade(sim.state) : 1));
     addToStash(sim, c, take);
     const clueFound = sim.rng.events.chance(0.55);
     const caseFile = recordCrimeCase(sim, { crimeType: op.id, stolenAmount: take.units, perpetratorIds: [sim.state.player.id, ...crewOf(c).map((m) => m.npcId)], forensicClues: clueFound ? ['trace evidence', `${sim.state.city}_scene`] : [], witnessIds: [] });

@@ -63,6 +63,7 @@ export function CareerPage({ game, onChange, onPage }: { game: Game; onChange: (
           <p className="career-doing">{standing.doing}</p>
           <p>{standing.next}</p>
           <p className="meta">{formatMoney(weeklyWage(sim), { date: s.day })} a week. Your review is every {standing.review}.</p>
+          {s.player.job?.careerId === 'lawyer' && <Action primary label={s.law?.active && s.law.cases?.some((c) => c.stage === 'review') ? 'Open your cases' : 'See the cases going'} hint="Real people from around here, and what they are accused of. You defend them or prosecute them." onClick={() => onPage('law')} />}
         </section>
       ) : (
         !s.player.retired && game.age >= 15 && !footballIsLiving(s) && <Action label="Look for work" hint="What is going, what it pays, and what they want." onClick={() => onPage('market')} />

@@ -6,6 +6,8 @@
  * teenagers, a week for adults, a season in old age). Each step runs, in order: death check → birthdays (ageing, NPC
  * yearly tick, school, retirement) → history → follow-ups → work + money → random content events → karma → job search.
  */
+import { lawsYearly } from '../systems/lawmaking';
+import { RULER_CARD, resolveRuler, rulerMonthly } from '../systems/rulerEvents';
 import { ECHO_CARD, echoesMonthly, resolveEcho } from '../systems/echoes/coldCases';
 import { threaded } from '../systems/echoes/thread';
 import { ORDINARY_CARD, ordinaryMonthly, resolveOrdinary } from '../systems/ordinary';
@@ -881,6 +883,7 @@ export class Game {
       this.push(...tickFines(sim));
       this.push(...ordinaryMonthly(sim));
       this.push(...echoesMonthly(sim));
+      this.push(...rulerMonthly(sim));
       if (!inPrison(sim)) this.push(...tickDailyPulse(sim, monthIndex(from) + m + 1));
       this.lifeEventMonthly(monthIndex(from) + m + 1);
     }
@@ -1033,6 +1036,7 @@ export class Game {
     this.push(...onBirthdayEducation(sim));
     recordEducationChange(sim, eduBefore);
     onEducationTransition(sim, eduBefore);
+    lawsYearly(sim);
     this.push(...yearlyPaths(sim));
     this.push(...footballBirthday(sim));
     tickPolitics(sim);
@@ -1230,6 +1234,7 @@ export class Game {
           this.push(...(told.cards ?? []));
           return told.text;
         }
+        if (card.eventId.startsWith(RULER_CARD)) return resolveRuler(sim, card, choiceId);
         if (card.eventId.startsWith(FAME_CARD_PREFIX)) return resolveFameCard(sim, card, choiceId);
         if (DEPTH_CARDS.has(card.eventId)) return resolveDepthChoice(sim, card, choiceId);
         if (POWER_CARDS.has(card.eventId)) return resolvePowerChoice(sim, card, choiceId);

@@ -101,7 +101,7 @@ export function lawBlocker(sim: Sim, route: LawRoute = defaultRoute(sim.state)):
 /** How long it takes from here, in words, and what it costs. */
 export function lawTerms(sim: Sim, route: LawRoute): string {
   const s = sim.state;
-  if ((lawyerJob(s)?.level ?? 0) > 0) return 'You are qualified already. Take on cases of your own.';
+  if (lawyerJob(s)) return 'You keep your job and your wage, and get paid for each case on top.';
   const { lectures, years } = trainingYears(sim, route);
   if (route === 'attorney') return 'Three years of fees, about twenty weeks’ pay a year.';
   if (lectures) return `A year of conversion lectures without pay, then ${years === 1 ? 'one year' : `${years} years`} in training.`;
@@ -112,7 +112,6 @@ function trainingYears(sim: Sim, route: LawRoute): { lectures: number; years: nu
   const p = sim.state.player;
   const def = LAW_ROUTES.find((r) => r.id === route)!;
   if (route === 'attorney') return { lectures: 3, years: 0 };
-  if (lawyerJob(sim.state)) return { lectures: 0, years: def.years };
   if (p.education.level < 3) return { lectures: 0, years: 5 };
   return { lectures: p.schooling?.major === 'law' ? 0 : 1, years: def.years };
 }
@@ -121,23 +120,67 @@ export function startLawCareer(sim: Sim, route: LawRoute = defaultRoute(sim.stat
   const s = sim.state;
   const why = lawBlocker(sim, route);
   if (why) return no(why);
-  const job = lawyerJob(s);
-  const full = roomFor(sim, 'law', { replaces: job ? 'job' : undefined });
+  if (lawyerJob(s)) return openDesk(sim, route);
+  const full = roomFor(sim, 'law');
   if (full) return no(full);
   const def = LAW_ROUTES.find((r) => r.id === route)!;
-  const qualified = (job?.level ?? 0) > 0;
   const { lectures, years } = trainingYears(sim, route);
   s.law = {
-    active: true, rank: qualified ? 1 : 0, route, firm: def.firm, reputation: 45, ethics: 80, wins: 0, losses: 0, disbarred: false, bribeExposure: 0, cases: [],
-    ...(qualified ? { qualifiedDay: s.day } : { training: { from: s.day, until: addYears(s.day, lectures + years), ...(lectures ? { lectures: addYears(s.day, lectures) } : {}), study: 0, fails: 0 } }),
+    active: true, rank: 0, route, firm: def.firm, reputation: 45, ethics: 80, wins: 0, losses: 0, disbarred: false, bribeExposure: 0, cases: [],
+    training: { from: s.day, until: addYears(s.day, lectures + years), ...(lectures ? { lectures: addYears(s.day, lectures) } : {}), study: 0, fails: 0 },
   };
-  if (job) s.player.job = undefined;
   if (!s.player.flags.includes('lawyer')) s.player.flags.push('lawyer');
-  const text = qualified
-    ? `You keep the desk at ${s.law.firm} and start taking your own cases.`
-    : lectures ? `You start the lectures. ${route === 'attorney' ? 'The first bill arrives before the first book.' : `If you pass, ${s.law.firm} will train you.`}` : `${s.law.firm} takes you on. Your first case is a filing cabinet.`;
-  log(sim, { kind: 'milestone', title: qualified ? 'Your own cases' : 'Went into the law', text, significance: 3, eventId: 'law_start' });
+  const text = lectures ? `You start the lectures. ${route === 'attorney' ? 'The first bill arrives before the first book.' : `If you pass, ${s.law.firm} will train you.`}` : `${s.law.firm} takes you on. Your first case is a filing cabinet.`;
+  log(sim, { kind: 'milestone', title: 'Went into the law', text, significance: 3, eventId: 'law_start' });
   return { ok: true, text };
+}
+
+/** A lawyer by trade has a desk with real cases on it: the job pays the wage, and what comes to court here comes to them. */
+function openDesk(sim: Sim, route: LawRoute): Said {
+  const s = sim.state;
+  const job = lawyerJob(s)!;
+  const old = s.law;
+  s.law = {
+    active: true, employed: true, rank: employedRank(route, job.level), route, firm: LAW_ROUTES.find((r) => r.id === route)!.firm,
+    reputation: old?.reputation ?? 45, ethics: old?.ethics ?? 80, wins: old?.wins ?? 0, losses: old?.losses ?? 0, disbarred: false, bribeExposure: old?.bribeExposure ?? 0, cases: [],
+    ...(old?.opponents ? { opponents: old.opponents } : {}),
+    ...(employedRank(route, job.level) > 0 ? { qualifiedDay: old?.qualifiedDay ?? job.startDay } : {}),
+  };
+  if (!s.player.flags.includes('lawyer')) s.player.flags.push('lawyer');
+  for (let i = briefsOnOffer(sim).length; i < 2; i++) localMatter(sim);
+  const text = `You have a desk at ${s.law.firm}, and the first files are on it.`;
+  log(sim, { kind: 'milestone', title: 'Your own cases', text: `${text} Real people, and what happens to them is partly up to you.`, significance: 3, eventId: 'law_start' });
+  return { ok: true, text };
+}
+
+/** Nobody is hired in New York before the bar exam, so the first rung there is already qualified. */
+const employedRank = (route: LawRoute, level: number) => (route === 'attorney' ? Math.max(1, level) : level);
+
+/** Keep the desk and the job in step: a rise in either is a rise in both, and leaving the job leaves the files. */
+function matchJob(sim: Sim): void {
+  const s = sim.state;
+  const job = lawyerJob(s);
+  const law = s.law;
+  if (!law?.active) {
+    if (job && !s.player.retired && !lawBlocker(sim)) {
+      const said = openDesk(sim, defaultRoute(s));
+      notice(sim, 'Cases on your desk', `${said.text} They are under Government & law, on the Law page.`, 'good');
+    }
+    return;
+  }
+  if (!law.employed) return;
+  if (!job) {
+    for (const c of law.cases ?? []) releaseCase(s, c);
+    law.cases = [];
+    law.active = false;
+    law.employed = false;
+    return;
+  }
+  const rank = Math.max(law.rank, employedRank(law.route ?? defaultRoute(s), job.level));
+  if (rank > law.rank) {
+    if (law.rank === 0) law.qualifiedDay = s.day;
+    law.rank = rank;
+  }
 }
 
 /** Studying for the exam at the end of training: once a month, and four good months are about the limit. */
@@ -197,13 +240,27 @@ export const LOCAL_MATTERS: readonly { kind: IncidentKind; severity: number; sum
   { kind: 'theft', severity: 3, summary: 'A house was emptied while the family was at a funeral. {name} was found with the clock.', evidence: ['The clock', 'A dealer who keeps no records, and says so'] },
   { kind: 'fraud', severity: 4, summary: 'An investment club paid everyone very well until the month it paid nobody. {name} ran it from a spare room.', evidence: ['A spreadsheet with a hidden column', 'Letters from forty-one members'], from: 1985 },
   { kind: 'negligence', severity: 3, summary: 'A care home had two staff on for sixty residents the night of the fire. {name} set the rota.', evidence: ['The rota', 'The fire officer’s report'], from: 1970 },
+  { kind: 'theft', severity: 2, summary: 'Lead has been going from the church roof a sheet at a time. {name} has a ladder and a van.', evidence: ['A scrap dealer’s receipt', 'The verger, who saw a van but not a face'] },
+  { kind: 'theft', severity: 2, summary: 'A lodger moved out, and so did the landlady’s rings. {name} was the lodger.', evidence: ['A pawn ticket', 'The landlady, who liked them and says so'] },
+  { kind: 'violence', severity: 2, summary: 'Two neighbours fell out over a fence, and one of them hit the other with a piece of it. {name} says it was the other way about.', evidence: ['A length of fence', 'A photograph of two people with black eyes'] },
+  { kind: 'violence', severity: 2, summary: 'A bus conductor was pushed off the platform at a stop. {name} had been arguing with him about the fare.', evidence: ['Nine passengers, with nine versions', 'The conductor’s torn jacket'] },
+  { kind: 'violence', severity: 3, summary: 'A wedding ended with the best man in hospital. {name} is the brother of the bride.', evidence: ['A broken bottle with half a fingerprint', 'The band, who kept playing'] },
+  { kind: 'fraud', severity: 2, summary: 'A widow paid three times for one roof. {name} did not repair it any of the three times.', evidence: ['Three invoices', 'The roof'] },
+  { kind: 'fraud', severity: 2, summary: 'Somebody sold the same second-hand car to two people on one afternoon. {name} signed both papers.', evidence: ['Two signed papers', 'A small advertisement in the local paper'] },
+  { kind: 'fraud', severity: 3, summary: 'A payroll clerk had been paying a man who does not exist. {name} was the clerk, and the man had the same address.', evidence: ['Four years of wage slips', 'The bank’s letter'] },
+  { kind: 'negligence', severity: 2, summary: 'Thirty people were ill after a christening tea. {name} did the ham.', evidence: ['The council’s report on the ham', 'A cousin who did not eat it and is fine'] },
+  { kind: 'negligence', severity: 3, summary: 'A boiler blew in a block of flats, and a tenant was badly burned. {name} had said it could wait until spring.', evidence: ['Two letters from the tenant', 'The engineer’s note, with “spring” on it'] },
+  { kind: 'business_misconduct', severity: 3, summary: 'A butcher’s scales had been reading heavy for eleven years. {name} owns the shop.', evidence: ['The scales', 'An inspector who weighed his own chops'] },
+  { kind: 'corruption', severity: 3, summary: 'Market pitches were going to whoever left an envelope. {name} gave out the pitches.', evidence: ['A list with ticks on it', 'A stallholder who stopped paying'] },
 ];
 
 function localMatter(sim: Sim): void {
   const s = sim.state;
-  const recent = new Set((s.incidents ?? []).slice(-6).map((i) => i.summary.slice(0, 24)));
-  const pool = LOCAL_MATTERS.filter((m) => (m.from ?? 0) <= yearOfDay(s.day) && !recent.has(m.summary.slice(0, 24)) && (s.law!.rank > 0 || m.severity <= 2));
-  if (!pool.length) return;
+  const fits = LOCAL_MATTERS.filter((m) => (m.from ?? 0) <= yearOfDay(s.day) && (s.law!.rank > 0 || m.severity <= 2));
+  // Whatever has gone longest unheard: nothing comes round again until most of the others have.
+  const heard = (s.incidents ?? []).map((i) => i.summary.slice(0, 24));
+  const lastHeard = (m: (typeof fits)[number]) => heard.lastIndexOf(m.summary.slice(0, 24));
+  const pool = [...fits].sort((a, b) => lastHeard(a) - lastHeard(b)).slice(0, Math.ceil(fits.length / 3));
   const m = sim.rng.legal.pick(pool);
   const accused = createNpc(sim, sim.rng.npc, { birthDay: birthDayForAge(sim, sim.rng.npc, sim.rng.npc.int(21, 58)), context: 'other', bond: 'acquaintance' });
   accused.tier = 'background';
@@ -530,7 +587,9 @@ function strikeOff(sim: Sim, why: string): void {
   const s = sim.state;
   const law = s.law!;
   law.active = false;
+  law.employed = false;
   law.disbarred = true;
+  if (lawyerJob(s)) s.player.job = undefined;
   for (const c of law.cases ?? []) releaseCase(s, c);
   law.cases = [];
   if (!s.player.flags.includes('disbarred')) s.player.flags.push('disbarred');
@@ -573,7 +632,12 @@ export function promoteLawyer(sim: Sim): Said {
   const law = s.law!;
   if (!sim.rng.legal.chance(clamp(0.35 + (law.reputation - 50) * 0.012, 0.3, 0.9))) return { ok: true, text: `They thank you for applying to be ${withArticle(check.next)}. The letter is two lines long. You can try again next year.` };
   law.rank += 1;
+  const job = law.employed ? lawyerJob(s) : undefined;
+  if (job && law.rank === 2 && job.level < 2) Object.assign(job, { level: 2, levelSince: s.day });
   if (law.rank === 3) {
+    // The bench pays its own salary, and nobody sits on it from a firm.
+    if (job) s.player.job = undefined;
+    law.employed = false;
     for (const c of law.cases ?? []) releaseCase(s, c);
     law.cases = [];
   }
@@ -589,7 +653,7 @@ export function promoteLawyer(sim: Sim): Said {
 export function lawPay(sim: Sim): Money | undefined {
   const law = lawView(sim.state);
   const day = sim.state.day;
-  if (!law || (law.suspendedUntil ?? 0) > day || (law.training?.lectures ?? 0) > day) return undefined;
+  if (!law || law.employed || (law.suspendedUntil ?? 0) > day || (law.training?.lectures ?? 0) > day) return undefined;
   if (law.route === 'attorney' && law.rank === 0) return undefined;
   const weeks = law.route === 'barrister' && law.rank > 0 && law.rank < 3 ? 0.7 : PAY_WEEKS[law.rank]!;
   return weeksMoney(sim, (weeks * 52) / 12);
@@ -614,6 +678,7 @@ registerActionHandler('law', 'notice', (_sim, request) => {
 export function lawMonthly(sim: Sim): void {
   const s = sim.state;
   courtsMonthly(sim);
+  matchJob(sim);
   const law = s.law;
   if (!law?.active) return;
   if (s.player.retired) {
@@ -650,7 +715,7 @@ export function lawMonthly(sim: Sim): void {
 
   const studying = (law.training?.lectures ?? 0) > s.day;
   const waiting = law.rank >= 3 ? openCases(s).length : briefsOnOffer(sim).length;
-  if (!studying && waiting < 2 && sim.rng.legal.chance(law.rank >= 3 ? 0.7 : 0.45)) localMatter(sim);
+  if (!studying && waiting < 2 && (waiting === 0 && !law.cases.some((c) => c.stage === 'review') || sim.rng.legal.chance(law.rank >= 3 ? 0.7 : 0.45))) localMatter(sim);
   law.note = law.cases.some((c) => c.stage === 'review') || law.rank >= 3 || law.training?.lectures && studying ? undefined : sim.rng.text.pick([...QUIET[routeOf(s).id]]);
   law.reputation = clamp(law.reputation + (law.reputation < 45 ? 0.5 : 0), 0, 100);
 }

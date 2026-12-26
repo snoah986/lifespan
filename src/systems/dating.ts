@@ -2,6 +2,7 @@
  * Couples: who you are with, which circles this life moves in, and asking somebody to marry you.
  * Meeting new people is dateApp.ts (18 and over); going out at sixteen and seventeen is teenLove.ts.
  */
+import { statuteOf } from './statutes';
 import { log } from '../engine/events';
 import { multiply, neg, type Money } from '../engine/money';
 import { dayFromYmd } from '../engine/calendar';
@@ -43,6 +44,8 @@ export function availableStatuses(sim: Sim): SocialStatus[] {
 
 /** What the law here and now lets two people of the same sex sign. */
 function sameSexUnion(sim: Sim): 'marriage' | 'partnership' | undefined {
+  const law = statuteOf(sim.state, 'marriage');
+  if (law !== 'as_is') return law === 'anyone' ? 'marriage' : undefined;
   const d = sim.state.day;
   const from = byRegion(sim.state.region, {
     uk: { marriage: dayFromYmd(2014, 3, 29), partnership: dayFromYmd(2005, 12, 5) },

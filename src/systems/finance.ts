@@ -2,6 +2,7 @@
  * Household finance for Milestone 1: weekly income minus living costs, all in exact money.
  * Children live off their parents (no personal finance until 16 or leaving school).
  */
+import { basicIncomeShare, ruling, taxCutShare } from './statutes';
 import { add, compare, min, money, multiply, scale, sub, type Money } from '../engine/money';
 import { dayFromYmd, yearOfDay } from '../engine/calendar';
 import { addMoney, isAlive, netWorth, playerAge, weeklyWage, type Sim } from '../engine/sim';
@@ -22,7 +23,19 @@ import { unsignedRent } from './homeState';
 export function weeklyIncome(sim: Sim): Money {
   const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
   if (inPrison(sim)) return money(awe.currency, 0n);
-  return add(add(add(baseIncome(sim, awe), footballWage(sim.state)), pathExtraIncome(sim)), partnerWeeklyIncome(sim));
+  return lawLines(sim, awe).reduce((sum, line) => add(sum, line.weekly), add(earned(sim, awe), partnerWeeklyIncome(sim)));
+}
+
+const earned = (sim: Sim, awe: Money): Money => add(add(baseIncome(sim, awe), footballWage(sim.state)), pathExtraIncome(sim));
+
+/** Money that is only there because of a law the player made, or because they are the law. */
+function lawLines(sim: Sim, awe: Money): AccountLine[] {
+  if (playerAge(sim) < 18) return [];
+  return [
+    { label: 'The money everyone gets', weekly: multiply(awe, basicIncomeShare(sim.state)) },
+    { label: 'Tax you no longer pay', weekly: multiply(earned(sim, awe), taxCutShare(sim.state)) },
+    { label: 'What the state pays its ruler', weekly: multiply(awe, ruling(sim.state) ? 6 : 0) },
+  ];
 }
 
 /** Wages, service pay or benefits (path royalties and pensions come on top). */
@@ -107,6 +120,7 @@ export function householdAccount(sim: Sim): { in: AccountLine[]; out: AccountLin
     { label: 'Football wage', weekly: footballWage(sim.state) },
     { label: 'Royalties, fees and service pensions', weekly: pathExtraIncome(sim) },
     { label: 'Your partner’s wage', weekly: partnerWeeklyIncome(sim) },
+    ...lawLines(sim, awe),
   ];
   return { in: coming.filter(some), out: costLines(sim, housingWeeklyDue(sim), Boolean(sim.state.home?.dwelling)).filter(some), left: sub(weeklyIncome(sim), weeklyCosts(sim)) };
 }

@@ -2,6 +2,7 @@
  * Careers & work for Milestone 1: job search cards, monthly work sessions (minigame or auto-resolve), promotion,
  * dismissal, retirement. Wages come from the economy (multiples of average weekly earnings).
  */
+import { lawfulRetirement } from './statutes';
 import { athleteJobIsFootball, footballBarsJobs } from './footballPay';
 import { roomFor } from './week';
 import { yearOfDay, yearsBetween } from '../engine/calendar';
@@ -57,6 +58,8 @@ export function eligibleCareers(sim: Sim): CareerDef[] {
 }
 
 export function retirementAge(sim: Sim): number {
+  const law = lawfulRetirement(sim.state);
+  if (law !== undefined) return law;
   const p = sim.state.player;
   const year = yearOfDay(sim.state.day);
   return p.sex === 'female' && year < 2010 ? 60 : 65;

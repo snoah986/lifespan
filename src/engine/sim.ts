@@ -2,6 +2,7 @@
  * The simulation context passed between engine modules: state + content + economy + live RNG streams, plus small
  * helpers for people, ages, data-path resolution and text rendering.
  */
+import { wageFloor } from '../systems/statutes';
 import { ATTRIBUTES, type AttributeId } from './attributes';
 import { addYears, ymdFromDay, yearOfDay, yearsBetween, type Day } from './calendar';
 import { evalCondition, type ConditionScope } from './conditions';
@@ -179,7 +180,9 @@ export function weeklyWage(sim: Sim): Money {
   const career = careerById(job.careerId);
   const mult = career ? career.wage[job.level] : 1;
   const base = money(awe.currency, BigInt(Math.round(Number(awe.units) * mult * (1 + (job.raise ?? 0)))));
-  const paid = scale(base, BigInt(10_000 + sim.state.policyModifiers.wageBp + macroState(sim.state).wageBp), 10_000n);
+  // A lowest wage the player made law lifts the bottom rungs to it.
+  const least = multiply(awe, wageFloor(sim.state));
+  const paid = scale(least.units > base.units ? least : base, BigInt(10_000 + sim.state.policyModifiers.wageBp + macroState(sim.state).wageBp), 10_000n);
   return multiply(paid, youthWageMultiplier(playerAge(sim)));
 }
 

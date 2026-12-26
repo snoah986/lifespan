@@ -52,7 +52,7 @@ export function LawPage({ game, onChange, onBridge }: { game: Game; onChange: ()
         <Group title="Ways in">
           <div className="acts">
             {lawRoutes(s).map((r) => (
-              <Action key={r.id} label={s.player.job?.careerId === 'lawyer' ? 'Take on your own cases' : r.label} hint={`${r.what} ${lawTerms(sim, r.id)}`} reason={locked ?? lawBlocker(sim, r.id)} onClick={() => act(() => startLawCareer(sim, r.id))} />
+              <Action key={r.id} label={s.player.job?.careerId === 'lawyer' ? 'Go to your desk' : r.label} hint={s.player.job?.careerId === 'lawyer' ? `The cases waiting for you. ${lawTerms(sim, r.id)}` : `${r.what} ${lawTerms(sim, r.id)}`} reason={locked ?? lawBlocker(sim, r.id)} onClick={() => act(() => startLawCareer(sim, r.id))} />
             )).slice(0, s.player.job?.careerId === 'lawyer' ? 1 : undefined)}
           </div>
         </Group>
@@ -78,7 +78,7 @@ export function LawPage({ game, onChange, onBridge }: { game: Game; onChange: ()
         <h2>{lawRankName(s, law.rank)}</h2>
         <p>{judge ? 'You sit alone, slightly higher than everybody else.' : studying && law.route !== 'attorney' ? `Conversion lectures. ${law.firm} has kept you a desk.` : law.rank === 0 && law.route === 'attorney' ? 'Lectures, moot court, and a loan officer who knows your first name.' : `${law.firm}.`}{law.rank > 0 && !judge ? ` ${nameWord(law.reputation)}` : ''}</p>
         <p className="meta">
-          {pay ? `${formatMoney(pay, { date: s.day })} a month${law.route === 'barrister' && law.rank > 0 && !judge ? ', before fees' : ''}.` : suspended ? `Suspended without pay until ${formatDate(law.suspendedUntil!, s.region)}.` : 'No pay yet.'}
+          {pay ? `${formatMoney(pay, { date: s.day })} a month${law.route === 'barrister' && law.rank > 0 && !judge ? ', before fees' : ''}.` : law.employed && !suspended ? 'Your firm pays your wage. Each case is paid on top.' : suspended ? `Suspended until ${formatDate(law.suspendedUntil!, s.region)}.` : 'No pay yet.'}
           {law.wins + law.losses > 0 ? ` ${law.wins} won, ${law.losses} lost.` : ''}
         </p>
       </section>

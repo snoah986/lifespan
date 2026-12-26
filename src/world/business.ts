@@ -1,4 +1,5 @@
 /** Persistent enterprise, treasury, and portfolio operations. */
+import { pubTrade } from '../systems/statutes';
 import { roomFor } from '../systems/week';
 import { add, formatMoney, money, multiply, zero, type Currency, type Money } from '../engine/money';
 import { yearOfDay } from '../engine/calendar';
@@ -998,7 +999,7 @@ function operatingFlow(sim: Sim, c: BusinessCompany, disruption: boolean, custod
   const policy = c.sector === 'logistics' || c.sector === 'finance' ? 1 - sim.state.policyModifiers.incomeTaxBp / 50000 : 1;
   const dealReach = (ledger(sim).deals ?? []).filter((deal) => deal.companyId === c.id && deal.status === 'active' && deal.endsDay >= sim.state.day).reduce((sum, deal) => sum + deal.reach, 0);
   const dealFactor = 1 + Math.min(0.25, dealReach / 1000);
-  const revenue = convert(sim, multiply(weekly, 4 * c.units * sectorYield[c.sector] * (c.marginBp / 2800) * (1 + c.marketingBp / 25000) * (0.85 + c.staffMorale / 400) * cloutFactor * dealFactor * sportsBrandFactor * Math.max(0.4, policy) * macro * demand * (disruption ? 0.82 : 1) * custodyFactor), c.treasury.currency);
+  const revenue = convert(sim, multiply(weekly, 4 * c.units * sectorYield[c.sector] * (c.marginBp / 2800) * (1 + c.marketingBp / 25000) * (0.85 + c.staffMorale / 400) * cloutFactor * dealFactor * sportsBrandFactor * Math.max(0.4, policy) * (c.sector === 'hospitality' ? pubTrade(sim.state) : 1) * macro * demand * (disruption ? 0.82 : 1) * custodyFactor), c.treasury.currency);
   const rent = c.sector === 'property' ? zero(c.treasury.currency) : convert(sim, multiply(weekly, 4 * c.units * 0.1 * rentFactor), c.treasury.currency);
   const wageMultiplier = (c.staffAgreement === 'union' ? 1.1 : c.staffAgreement === 'lean' ? 0.92 : 1) * (1 + (sim.state.policyModifiers.businessCostBp ?? 0) / 10_000);
   const wageCost = convert(sim, multiply(c.weeklyWage, c.staff * 4 * wageMultiplier), c.treasury.currency);

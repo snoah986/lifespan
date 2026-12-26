@@ -95,7 +95,7 @@ export function quietPages(s: GameState): Set<PageId> {
   const out = new Set<PageId>();
   if (!s.studio?.active) out.add('studio');
   if (!s.royalty?.active) out.add('crown');
-  if (!s.law?.active) out.add('law');
+  if (!s.law?.active && s.player.job?.careerId !== 'lawyer') out.add('law');
   if (!(s.justiceLedger ?? []).some((c) => (c.status === 'charged' || c.status === 'investigating') && c.perpetratorIds.includes(s.player.id)) && !s.echoes?.cold.length) out.add('cases');
   if (ageOf(s.player, s.day) < 16) out.add('claims');
   return out;

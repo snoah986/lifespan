@@ -5,6 +5,7 @@
  * incident: enough evidence becomes a CourtCase, weak evidence stays under investigation. Handlers and this
  * investigation step both run through the shared action flow, so every case leaves an ActionRecord.
  */
+import { ruling } from './statutes';
 import { registerActionHandler, resolveAction, type QueuedRequest } from '../engine/actions';
 import type { ActionOutcome } from '../contracts/actions';
 import type { CourtCase, Evidence, Incident, IncidentDraft, IncidentKind } from '../contracts/incidents';
@@ -185,6 +186,8 @@ function investigateHandler(sim: Sim, request: QueuedRequest): ActionOutcome {
     return { ok: true, outcome: 'already_filed', text: 'A court case is already open on this incident.', refs: { incidentIds: [incident.id], caseIds: [incident.caseId] }, tags: ['law'] };
   }
   if (incident.status === 'unreported') return { ok: false, outcome: 'not_reported', text: '' };
+  // Nobody charges the person who appoints the prosecutors. The file waits.
+  if (ruling(sim.state) && incident.offenderIds?.includes(sim.state.player.id)) return { ok: false, outcome: 'not_while_ruling', text: 'The file is moved to a drawer. Nobody writes down who moved it.', refs: { incidentIds: [incident.id] }, tags: ['law'] };
   const strength = evidenceStrength(incident);
   if (strength < MIN_EVIDENCE_STRENGTH) {
     incident.status = 'investigating';

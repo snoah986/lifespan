@@ -5,6 +5,8 @@
  * Every roll comes from the `events` stream (gameplay) except flavour picks (`text`). Hidden traits steer some rolls
  * but are never named in any card text (AGENTS.md invariant 6).
  */
+import { capital, ruling, statuteOf } from '../systems/statutes';
+import { canBeCalledUp } from '../systems/lawmaking';
 import { womensCorps } from './serviceRules';
 import { roomFor } from '../systems/week';
 import { scheduleMissionStory } from '../systems/workStories';
@@ -966,17 +968,19 @@ function tickCrime(sim: Sim): Card | undefined {
   }
   const licenceCard = tickLicence(sim);
   if (licenceCard) return licenceCard;
-  if (hearingDay(sim)) return arrest(sim);
+  // Whoever runs the country is not arrested in it. The files stay where they are, and so does the heat.
+  const above = ruling(s);
+  if (!above && hearingDay(sim)) return arrest(sim);
   if (c.heat <= 0 && !c.active) return undefined;
   // A crackdown in this city (a new underworld power: anchors.ts) keeps the police interested for longer.
   const cooling = (crackdownActive(s) ? 0.5 : 1) * (arrestShield(sim) < 1 ? 1.5 : 1);
-  nudge(c, { heat: (c.active ? -2 : -4) * cooling });
+  if (!above) nudge(c, { heat: (c.active ? -2 : -4) * cooling });
   // Arrest: the police catch up with recent work; old heat can still catch up after going straight.
   const pressure = c.heat / 100;
   const arrestChance = (c.active ? pressure * pressure * 0.3 : c.heat >= 30 ? pressure * pressure * 0.1 : 0) * arrestShield(sim);
   const upkeep = c.active ? tickCrimeDepth(sim) : undefined;
   if (upkeep) return upkeep;
-  if (arrestChance > 0 && sim.rng.events.chance(arrestChance)) return arrest(sim);
+  if (!above && arrestChance > 0 && sim.rng.events.chance(arrestChance)) return arrest(sim);
   if (drifted(sim, 'crime')) return undefined;
   if (c.active && c.rank >= 2) {
     // A cut from the organisation's regular business.
@@ -1225,7 +1229,24 @@ export function yearlyPaths(sim: Sim): Card[] {
     }
   }
   if (p.paths.intelligence.active && age >= 60) cards.push(leaveIntelligence(sim, 'age'));
-  if (m.active || inPrison(sim) || p.sex !== 'male' || p.flags.includes('called_up')) return cards;
+  const lawCalls = canBeCalledUp(sim);
+  if (lawCalls && !m.active && !inPrison(sim) && !p.flags.includes('called_up')) {
+    p.flags.push('called_up');
+    cards.push(
+      systemCard(sim, 'path_call_up', {
+        title: 'You are called up',
+        body: `A brown envelope. The law calls up every young ${lawCalls === 'men' ? 'man' : 'person'} at eighteen, and today that is you. Eighteen months in uniform, starting soon.`,
+        choices: [
+          { id: 'report', label: 'Report for duty', hint: 'Eighteen months, then home, or stay on.' },
+          { id: 'defer', label: 'Ask for a deferment', hint: 'Students are usually let off. Other people sometimes are.' },
+        ],
+        category: 'path',
+        interrupt: 'danger',
+      }),
+    );
+    return cards;
+  }
+  if (m.active || inPrison(sim) || p.sex !== 'male' || p.flags.includes('called_up') || statuteOf(s, 'service') !== 'as_is') return cards;
   const serviceRule = militaryServiceRuleAt(sim.content.militaryRanks, s.country, year);
   const callupAge = serviceRule !== undefined && age >= serviceRule.minAge && age <= (serviceRule.maxAge ?? serviceRule.minAge);
   const isUK = byCountry(s.country, { UK: true, US: false, DE: false });
@@ -1343,7 +1364,7 @@ export function resolvePathChoice(sim: Sim, card: Card, choiceId: string): strin
         sim.state.player.flags.push('deferred_service');
         return 'The tribunal accepts that your studies are of national importance, or at least that you are of no great importance to the Army. Deferred.';
       }
-      return (choiceId === 'defer' ? 'Deferment refused. ' : '') + conscript(sim);
+      return (choiceId === 'defer' ? 'Deferment refused. ' : '') + conscript(sim, canBeCalledUp(sim) ? 548 : undefined);
     }
     case 'path_draft': {
       if (choiceId === 'report') return conscript(sim);
@@ -1463,7 +1484,7 @@ function resolveTrial(sim: Sim, choiceId: string): string {
     if (!acquitted) months = months * 1.8 + 6;
     note = acquitted ? 'The key witness develops a sudden and total loss of memory. The case collapses.' : 'The witness talks — to the police, about you, and about the visit. The judge adds a sentence for interfering with the course of justice.';
   }
-  return concludeTrial(sim, months, acquitted, note);
+  return concludeTrial(sim, months, acquitted, note, undefined, choiceId !== 'plead_guilty' && choiceId !== 'deal');
 }
 
 /**
@@ -1490,19 +1511,19 @@ export function resolveTrialSession(sim: Sim, outcome: { verdict: 'acquitted' | 
     return concludeTrial(sim, months, false, 'Halfway through, counsel come back from the corridor with an offer. You take the plea, and the judge takes it into account.', caseId);
   }
   months *= Math.max(1, mult);
-  return concludeTrial(sim, months, false, 'You do what you can from the dock. The jury is out for a day and a half, and comes back with the word you were dreading.', caseId);
+  return concludeTrial(sim, months, false, 'You do what you can from the dock. The jury is out for a day and a half, and comes back with the word you were dreading.', caseId, true);
 }
 
-function concludeTrial(sim: Sim, baseMonths: number, acquitted: boolean, baseNote: string, caseId?: string): string {
+function concludeTrial(sim: Sim, baseMonths: number, acquitted: boolean, baseNote: string, caseId?: string, fought = false): string {
   // Read before the verdict closes the file.
   const threads = threadsOf({ item: facingCase(sim, caseId), incidents: evidenceAgainst(sim).incidents });
   const offence = offenceName(sim, caseId);
-  const text = passSentence(sim, baseMonths, acquitted, baseNote, caseId);
+  const text = passSentence(sim, baseMonths, acquitted, baseNote, caseId, fought);
   logVerdict(sim, { offence, guilty: !acquitted, text, threads });
   return text;
 }
 
-function passSentence(sim: Sim, baseMonths: number, acquitted: boolean, baseNote: string, caseId?: string): string {
+function passSentence(sim: Sim, baseMonths: number, acquitted: boolean, baseNote: string, caseId?: string, fought = false): string {
   const s = sim.state;
   const p = s.player;
   const c = p.paths.crime;
@@ -1512,6 +1533,9 @@ function passSentence(sim: Sim, baseMonths: number, acquitted: boolean, baseNote
   const law = lawfulSentence(sim, baseMonths, basis.item?.crimeType ?? '', youth);
   const months = law.months;
   const note = acquitted ? baseNote : [baseNote, ...law.notes].join(' ');
+  // Fight a killing charge under the player's own death penalty and lose, and the next card is the last but one.
+  const condemned = !acquitted && fought && !youth && capital(s, basis.item?.crimeType ?? '', playerAge(sim));
+  if (condemned) (s.ruler ??= { since: s.day, nextDay: s.day, seen: {}, taken: 0 }).condemned = { day: s.day, offence };
   if (!acquitted && basis.item?.crimeType === 'knife_possession') (sim.state.streets!.knife ??= { carrying: false, convictions: [], victims: [] }).convictions.push(s.day);
   // The file they were tried on is the one that closes, not simply the oldest with their name on it.
   const linkedCase = facingCase(sim, caseId);

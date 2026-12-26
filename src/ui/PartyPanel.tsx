@@ -9,9 +9,6 @@ import type { PartyIdeology } from '../engine/state';
 import {
   attemptPartyCoup,
   contestPartyElection,
-  extendAuthoritarianControl,
-  faceRiskBlocker,
-  faceTheRisk,
   foundParty,
   growParty,
 } from '../systems/politicsParty';
@@ -22,7 +19,6 @@ import {
   growthOptions,
   ideologyOptions,
   partyView,
-  rulerView,
 } from './partyModel';
 import { Action, Facts, Group, Meter } from './kit';
 
@@ -44,7 +40,6 @@ export function PartyPanel({ game, onChange }: { game: Game; onChange: () => voi
   const growth = growthOptions(s);
   const electionLock = electionReason(game.sim);
   const coup = coupView(game.sim);
-  const ruler = rulerView(game.sim);
   const nameReason = name.trim().length < 2 ? 'Give the party a name of at least two letters.' : undefined;
 
   return (
@@ -131,36 +126,6 @@ export function PartyPanel({ game, onChange }: { game: Game; onChange: () => voi
           onClick={() => actFlow(() => attemptPartyCoup(game.sim))}
         />
       </Group>
-
-      {ruler && (
-        <Group title="Ruler’s pressures" meta={s.politics?.regime ? 'You rule without a ballot' : 'Pressures on the regime'} tone="active" collapsible open>
-          <Meter label="Risk of overthrow" value={ruler.risk} tone={ruler.tone} word={ruler.riskWord} />
-          <p className="meta">
-            These pressures are public. Any of them can bring the ruler down, and a yearly check rolls the risk.
-            {ruler.sinceYear !== undefined ? ` In power without a ballot since ${ruler.sinceYear}.` : ''}
-          </p>
-          <div className="mil-meters">
-            {ruler.pressures.map((item) => (
-              <Meter key={item.id} label={item.label} value={item.value} tone={item.tone} word={item.word} />
-            ))}
-          </div>
-          <div className="acts">
-            <Action label="Face the crowd" hint="Settle it today instead of waiting for them. Keep the chair and it stays quiet for a year; lose, and it is over." tag="All or nothing" reason={faceRiskBlocker(game.sim)} onClick={() => actFlow(() => faceTheRisk(game.sim))} />
-          </div>
-          <h4 className="party-sub">Controls</h4>
-          <div className="acts">
-            {ruler.controls.map((control) => (
-              <Action
-                key={control.id}
-                label={control.action}
-                hint={control.hint}
-                tag={control.value > 0 ? `${control.value} of 100` : undefined}
-                onClick={() => actFlow(() => extendAuthoritarianControl(game.sim, control.id))}
-              />
-            ))}
-          </div>
-        </Group>
-      )}
     </div>
   );
 }

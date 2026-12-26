@@ -36,6 +36,8 @@ export function assessMigration(sim: Sim, destination: Country, ownMerit = false
   const year = yearOfDay(sim.state.day);
   const rule = activeRule(sim.content.migrationRules, destination, year);
   if (!rule) return { eligible: false, reason: 'Nobody is being let in this year.' };
+  // A ruler thrown out this month is let in by somebody who would like them to be grateful.
+  if (sim.state.ruler?.fallen) return { eligible: true, reason: 'They will have you, quietly.', route: 'exceptional_ability', ruleId: rule.id };
   const age = yearsBetween(sim.state.player.birthDay, sim.state.day);
   if (age < rule.minimumAge) return { eligible: false, reason: `You have to be ${rule.minimumAge}.`, ruleId: rule.id };
   const route = routeFor(sim, ownMerit ? rule.routes.filter((r) => r !== 'family') : rule.routes, rule.familyRouteRequiresMarriage, rule.exceptionalAbilityThreshold);

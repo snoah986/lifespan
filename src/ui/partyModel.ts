@@ -8,10 +8,8 @@ import { playerAge, type Sim } from '../engine/sim';
 import type { AuthoritarianState, GameState, PartyAxes, PartyIdeology } from '../engine/state';
 import { canAttemptCoup, coupReadiness } from '../paths/politics';
 import {
-  AUTHORITARIAN_CONTROLS,
   PARTY_IDEOLOGIES,
   authoritarianState,
-  type AuthoritarianControl,
 } from '../systems/politicsParty';
 
 export type PartyFocus = 'members' | 'funds' | 'press' | 'seats';
@@ -220,26 +218,11 @@ export interface PressureView {
   tone: 'good' | 'bad' | 'accent';
 }
 
-export interface ControlView {
-  id: AuthoritarianControl;
-  action: string;
-  hint: string;
-  value: number;
-}
-
-export const CONTROL_WORDS: Record<AuthoritarianControl, { action: string; hint: string }> = {
-  decrees: { action: 'Rule by decree', hint: 'Government without a vote. Each step adds 20 to decrees, up to 100.' },
-  press: { action: 'Tighten the press', hint: 'Censor the press and silence critics. Each step adds 20, up to 100.' },
-  courts: { action: 'Control the courts', hint: 'Judges who do as they are told. Each step adds 20, up to 100.' },
-  police: { action: 'Build a political police', hint: 'A loyal police force and a grip on the street. Each step adds 20, up to 100.' },
-};
-
 export interface RulerView {
   risk: number;
   riskWord: string;
   tone: 'good' | 'bad' | 'accent';
   pressures: PressureView[];
-  controls: ControlView[];
   sinceYear?: number;
 }
 
@@ -248,7 +231,7 @@ function pressureTone(value: number, highIsGood: boolean): 'good' | 'bad' | 'acc
   return value >= 45 ? 'bad' : value < 20 ? 'good' : 'accent';
 }
 
-/** The ruler's visible pressures and controls, or undefined when nobody rules without a ballot. */
+/** The ruler's visible pressures, or undefined when nobody rules without a ballot. */
 export function rulerView(sim: Sim): RulerView | undefined {
   const auth = authoritarianState(sim);
   if (!auth) return undefined;
@@ -264,7 +247,6 @@ export function rulerView(sim: Sim): RulerView | undefined {
       { id: 'economy', label: 'Economy', value: pr.economy, word: economyWord(pr.economy), tone: pressureTone(pr.economy, true) },
       { id: 'foreignPressure', label: 'Foreign pressure', value: pr.foreignPressure, word: foreignPressureWord(pr.foreignPressure), tone: pressureTone(pr.foreignPressure, false) },
     ],
-    controls: AUTHORITARIAN_CONTROLS.map((id) => ({ id, ...CONTROL_WORDS[id], value: auth.controls[id] })),
     ...(sim.state.politics?.authoritarian?.since !== undefined ? { sinceYear: yearOfDay(sim.state.politics.authoritarian.since) } : {}),
   };
 }

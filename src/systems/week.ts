@@ -96,7 +96,7 @@ export function commitments(sim: Sim): Commitment[] {
     const hours = s.sport?.isMainCareer ? Math.min(28, JOB_HOURS[p.job.intensity]) : JOB_HOURS[p.job.intensity];
     add('job', career?.titles[p.job.level] ?? 'Your job', hours);
   }
-  if (law) add('law', 'Your law practice', START_HOURS.law);
+  if (law) add('law', 'Your law practice', p.job?.careerId === 'lawyer' ? JOB_HOURS[p.job.intensity] : START_HOURS.law);
   if (p.paths.intelligence.active) add('intelligence', 'Intelligence work', START_HOURS.intelligence);
   else if (p.paths.military.active) add('military', 'The armed forces', START_HOURS.military);
   if (s.venture?.active) add('founder', s.venture.name, START_HOURS.founder);
@@ -240,7 +240,7 @@ export function dropCommitment(sim: Sim, id: string): string | undefined {
       text = `You hand in your notice as ${c.label.toLowerCase()}, work it, and give back the key.`;
       break;
     case 'law':
-      if (s.law) s.law.active = false;
+      if (s.law) Object.assign(s.law, { active: false, employed: false });
       if (p.job?.careerId === 'lawyer') p.job = undefined;
       text = 'You give up your practice. Somebody else inherits the files.';
       break;

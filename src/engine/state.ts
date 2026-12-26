@@ -2,6 +2,7 @@
  * The complete, serialisable state of one save. Everything the simulation knows lives here; the UI only reads it
  * (via view helpers) and calls Game methods. Money is bigint, so saves use the replacer/reviver below.
  */
+import type { StatuteId } from '../systems/statutes';
 import type { EchoesState } from '../systems/echoes/coldCases';
 import type { OrdinaryState } from '../systems/ordinary/types';
 import type { KinState } from '../npc/heredity';
@@ -1073,6 +1074,12 @@ export interface GameState {
     welfareBp: number;
   };
   lawOverrides: Record<string, 'on' | 'off'>;
+  /** Laws the player has made, by the country that has them (systems/statutes.ts, systems/lawmaking.ts). */
+  statutes?: Partial<Record<Country, Partial<Record<StatuteId, StatuteEntry>>>>;
+  /** Children sent into uniform by one of those laws. */
+  calledUp?: Record<string, { from: Day; until: Day }>;
+  /** The people and unfinished business around somebody who rules without a ballot (systems/rulerEvents.ts). */
+  ruler?: RulerState;
   /** Minigame sessions (sessions.ts); absent in older saves. */
   sessions?: SessionRecord[];
   /** A path action being played right now (cleared on load: a session never survives a reload). */
@@ -1206,8 +1213,37 @@ export interface CampaignState {
 export interface PoliticalTerm { officeId: string; party: string; from: Day; to?: Day; }
 export interface HeldOffice { officeId: string; party: string; from: Day; portfolio?: Portfolio; /** When an elected seat is next fought (paths/politics.ts). */ nextVote?: Day; }
 export interface PoliticsStanding { credibility: number; approval: number; party: number; scandal: number; rivals: number; }
-export interface PoliticsForces { troops: number; readiness: number; morale: number; /** How much the officer corps would follow an unlawful order. */ loyalty: number; /** Defence budget in weeks of average earnings. */ budgetWeeks: number; }
+export interface PoliticsForces { troops: number; readiness: number; morale: number; /** How much the officer corps would follow an unlawful order. */ loyalty: number; /** Defence budget in weeks of average earnings. */ budgetWeeks: number; /** The day each kind of order was last given. */ ordered?: Partial<Record<string, Day>>; }
 export interface RegimeState { kind: 'dictatorship'; since: Day; martialLaw: boolean; purges: number; }
+/** A law in force that the player made. */
+export interface StatuteEntry {
+  to: string;
+  since: Day;
+  by: 'vote' | 'decree';
+  /** What was on the books before a decree wrote over it; it comes back when the ruler goes. */
+  was?: string;
+  /** Exactly what it moved, so taking it off the books puts everything back. */
+  applied: Partial<GameState['policyModifiers']>;
+}
+export interface RulerState {
+  since: Day;
+  /** The person who commands the army, and the one who runs the office. */
+  generalId?: string;
+  deputyId?: string;
+  /** The child who takes over if you die in the chair. */
+  heirId?: string;
+  nextDay: Day;
+  /** The last day each event came up. */
+  seen: Record<string, Day>;
+  /** Weeks of average pay taken out of the treasury. */
+  taken: number;
+  double?: boolean;
+  statue?: boolean;
+  /** How it ended, until the player has answered for it. */
+  fallen?: { day: Day; treason: boolean; purges: number };
+  /** Sentenced to death, with one letter left to write. */
+  condemned?: { day: Day; offence: string };
+}
 export interface BillRecord {
   id: string;
   title: string;
@@ -1220,6 +1256,8 @@ export interface BillRecord {
   approval: number;
   status: 'draft' | 'passed' | 'failed';
   day: Day;
+  /** A law from the statute book (systems/statutes.ts): what passes is this setting, not a nudge. */
+  law?: { id: StatuteId; to: string };
   /** How the vote was carried (paths/politics.ts whipBill). */
   whip?: 'whip' | 'deal' | 'free';
 }
@@ -1317,6 +1355,8 @@ export interface LawState {
   rank: number;
   firm: string;
   route?: LawRoute;
+  /** On a firm's wage through the ordinary lawyer's job: the job pays and promotes, the desk is this one. */
+  employed?: boolean;
   /** Until you qualify. `lectures` ends the unpaid part: a conversion year or law school. */
   training?: { from: Day; until: Day; lectures?: Day; study: number; fails: number };
   qualifiedDay?: Day;

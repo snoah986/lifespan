@@ -122,6 +122,8 @@ describe('own party, elections, coup and authoritarian rule (A-WS-10)', () => {
     expect(after.controls.police).toBe(20);
 
     const surviveSpy = vi.spyOn(g.sim.rng.political, 'next').mockReturnValue(0.99);
+    // The yearly check leaves a new ruler alone for two years.
+    politicsOf(g.sim).regime!.since -= 3 * 365;
     authoritarianTick(g.sim);
     surviveSpy.mockRestore();
     expect(politicsOf(g.sim).regime?.kind).toBe('dictatorship');

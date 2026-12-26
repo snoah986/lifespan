@@ -3,6 +3,8 @@
  * grow it, contest elections or attempt a coup, then rule authoritatively with visible pressures and a random risk of
  * overthrow. All actions resolve through the shared action flow under the `politics` system and file Inbox entries.
  */
+import { endRule } from './lawmaking';
+import { statuteOf } from './statutes';
 import { roomFor } from './week';
 import { registerActionHandler, resolveAction, type ActionHandler } from '../engine/actions';
 import { log } from '../engine/events';
@@ -76,15 +78,25 @@ function ensureAuthoritarian(sim: Sim): AuthoritarianState {
 function refreshPressures(sim: Sim, auth: AuthoritarianState): void {
   const s = sim.state;
   const p = politicsOf(sim);
-  const c = auth.controls;
+  // What the laws already do counts for as much as anything ordered on top of them (systems/statutes.ts).
+  const signed = Object.values(s.statutes?.[s.country] ?? {}).filter((x) => x.by === 'decree').length;
+  const c = {
+    decrees: Math.max(auth.controls.decrees, Math.min(100, signed * 6)),
+    press: Math.max(auth.controls.press, { licensed: 50, state: 100 }[statuteOf(s, 'press')] ?? 0),
+    courts: auth.controls.courts,
+    police: Math.max(auth.controls.police, statuteOf(s, 'police') === 'total' ? 100 : 0),
+  };
   const unrest = clamp(Math.round(s.policyModifiers.unrestBp / 70 + c.decrees * 0.25 + c.police * 0.12 - c.courts * 0.08 + 10), 0, 100);
   const eliteSplit = clamp(Math.round(p.standing.rivals * 8 + (100 - p.forces.loyalty) * 0.3 + c.decrees * 0.18 - c.courts * 0.12), 0, 100);
   const armyLoyalty = clamp(Math.round(p.forces.loyalty + c.police * 0.08 - c.decrees * 0.05), 0, 100);
   const economy = clamp(Math.round(35 + (s.worldEconomy?.shocks.length ?? 0) * 2 + (s.policyModifiers.unrestBp > 500 ? 15 : 0) - p.forces.readiness * 0.08), 0, 100);
-  const foreignPressure = clamp(Math.round((s.world?.tension ?? 20) * 0.55 + (s.world?.sanctions?.length ?? 0) * 12 + c.decrees * 0.1), 0, 100);
+  const foreignPressure = clamp(Math.round((s.world?.tension ?? 20) * 0.55 + (s.world?.sanctions?.length ?? 0) * 12 + c.decrees * 0.1 + c.press * 0.08), 0, 100);
   auth.pressures = { unrest, eliteSplit, armyLoyalty, economy, foreignPressure };
   auth.risk = clamp(Math.round(unrest * 0.25 + eliteSplit * 0.25 + (100 - armyLoyalty) * 0.2 + economy * 0.15 + foreignPressure * 0.15 - (facedLately(sim, auth) ? FACED_RELIEF : 0)), 0, 100);
 }
+
+/** A new ruler has this long before the yearly check can end them. */
+export const SETTLING_DAYS = 2 * 365;
 
 /** Facing the crowd and keeping the chair quiets things for a year. */
 const FACED_DAYS = 365;
@@ -198,6 +210,7 @@ const electionHandler: ActionHandler = (sim, request): ActionOutcome => {
   const party = p.party;
   if (!party) return refuse('no_party', 'You do not lead a party.');
   if (playerAge(sim) < 18) return refuse('too_young', 'You must be 18 to stand for office.');
+  if (p.regime) return refuse('no_elections', 'There are no elections. You saw to that.');
   if (p.office) return refuse('already_in_office', 'You already hold office. Stand for something higher through your party or resign first.');
   let officeId = String(request.inputs.officeId ?? '').trim();
   if (!officeId) {
@@ -309,14 +322,12 @@ const checkHandler: ActionHandler = (sim, request, rng): ActionOutcome => {
   if (why) return refuse('too_soon', why);
   const auth = ensureAuthoritarian(sim);
   refreshPressures(sim, auth);
-  const odds = clamp(auth.risk / 400, 0.03, 0.35);
+  // It takes people a while to get organised, unless you go out and ask them.
+  const odds = byChoice || s.day - p.regime.since >= SETTLING_DAYS ? clamp(auth.risk / 400, 0.03, 0.35) : 0;
   const overthrown = rng.next() < odds;
   const pr = auth.pressures;
   if (overthrown) {
-    p.regime = undefined;
-    auth.active = false;
-    if (p.office) p.office = undefined;
-    if (s.player.office) s.player.office = undefined;
+    endRule(sim, 'fallen');
     addHeadline(sim, {
       kind: 'divergence',
       title: 'The regime falls',

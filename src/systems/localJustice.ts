@@ -7,6 +7,7 @@
  *
  * Pure.
  */
+import { searchFactor, sentenceFactor, statuteOf } from './statutes';
 import { yearOfDay } from '../engine/calendar';
 import { log } from '../engine/events';
 import { openCases, setCaseStatus } from '../engine/justiceLedger';
@@ -173,6 +174,14 @@ export function lawfulSentence(sim: Sim, months: number, crimeType: string, yout
     const rule = justiceRule(sim, 'three_strikes');
     if (rule?.minimumTermMonths) floor(rule.minimumTermMonths, `With your record the ${rule.label} rule applies.`);
   }
+  // The player's own laws come last, because they came after the judge's.
+  if (!youth && DRUG.has(crimeType)) {
+    const law = statuteOf(sim.state, 'drugs');
+    if (law === 'legal' && m > 0) { m = Math.min(m, 3); notes.push('Selling is legal now. What is left is selling without a licence, and that is worth three months at most.'); }
+    if (law === 'harsh') floor(120, 'Ten years for dealing. The law gives the judge no say in it.');
+  }
+  const terms = sentenceFactor(sim.state);
+  if (terms !== 1) { m *= terms; notes.push(terms < 1 ? 'The new law halves it.' : 'The new law very nearly doubles it.'); }
   return { months: m, notes };
 }
 
@@ -189,7 +198,7 @@ export function searchChance(sim: Sim, extra = 0): number {
   const area = areaNow(sim, sim.state.player.neighbourhood);
   const rate = (justiceRule(sim, 'stop_and_search')?.searchRateBp ?? justiceRule(sim, 'clan_policing')?.searchRateBp ?? 350) / 10_000;
   const young = age <= 25 ? 1 : age <= 32 ? 0.4 : 0.12;
-  return clamp(rate * 0.18 * young * ((area?.policingBp ?? 4_000) / 5_000) * (0.4 + (area?.violenceBp ?? 2_000) / 5_000) + extra, 0, 0.4);
+  return clamp(rate * 0.18 * young * ((area?.policingBp ?? 4_000) / 5_000) * (0.4 + (area?.violenceBp ?? 2_000) / 5_000) * searchFactor(sim.state) + extra, 0, 0.4);
 }
 
 /** A child found running for a crew: a victim where the law has a word for it. */
