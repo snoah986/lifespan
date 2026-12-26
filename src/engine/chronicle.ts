@@ -4,6 +4,7 @@
  *
  * This is the ONLY place hidden traits are revealed (AGENTS.md invariant 6).
  */
+import { lovesTold } from '../npc/loves';
 import { carriedInWords } from '../npc/heredity';
 import { fameRecord } from '../systems/fameLegacy';
 import { HIDDEN_ATTRIBUTE_IDS, attributeLabel } from './attributes';
@@ -40,6 +41,10 @@ export interface Chronicle {
   timeline: { year: number; age: number; kind: LogEntry['kind']; title: string; text: string }[];
   memoryCards: MemoryCard[];
   hiddenTraits: { id: string; label: string; value: number }[];
+  /** What made them happy, the ones nobody knew included. */
+  loves: { id: string; label: string; fed: string; dark: boolean }[];
+  /** Said instead, when there was nothing. */
+  noLoves?: string;
   causality: ChronicleLink[];
   /** Dead ancestors' key events and causes, carried across generations (A-M2-07). */
   ancestors?: AncestorRecord[];
@@ -257,6 +262,13 @@ export function buildChronicle(state: GameState): Chronicle {
 
   const hiddenTraits = HIDDEN_ATTRIBUTE_IDS.map((id) => ({ id, label: attributeLabel(id), value: p.attributes[id] }));
 
+  const loves = lovesTold(state, p);
+  const dark = state.ordinary?.dark?.victims ?? [];
+  if (dark.length) {
+    const names = dark.map((v) => state.npcs[v.npcId]).filter((n) => n !== undefined).map(fullName);
+    sections.push({ heading: 'What nobody knew', paragraphs: [`${names.join(', ')}. ${names.length === 1 ? 'One person' : `${names.length} people`}, and everybody who had been waiting up for them. ${state.ordinary!.dark!.caught !== undefined ? 'It was found out, in the end.' : 'It was never found out. It is written down here because it ought to be written down somewhere.'}`] });
+  }
+
   const people = npcs
     .filter((n) => n.relation || n.bond !== 'acquaintance' || n.nemesis || state.memory.some((m) => m.npcId === n.id))
     .map((n) => ({ name: fullName(n), relation: relationOf(n), alive: isAlive(n), opinion: n.relationship, nemesis: n.nemesis }));
@@ -293,6 +305,8 @@ export function buildChronicle(state: GameState): Chronicle {
       .map((l) => ({ year: yearOfDay(l.day), age: l.age, kind: l.kind, title: l.title, text: l.text })),
     memoryCards: p.memoryCards,
     hiddenTraits,
+    loves,
+    ...(p.loves && !loves.length ? { noLoves: p.loves.empty === 'cold' ? 'Nothing ever moved them, and they worked hard at hiding it.' : p.loves.empty === 'easy' ? 'Nothing in particular, and it never bothered them.' : 'They never did find it.' } : {}),
     causality,
     ...(ancestors.length ? { ancestors } : {}),
     people,
@@ -322,6 +336,7 @@ export function chronicleToText(c: Chronicle): string {
   }
   out.push('', '## Who they really were');
   for (const t of c.hiddenTraits) out.push(`${t.label.padEnd(24)} ${t.value}`);
+  if (c.loves.length || c.noLoves) out.push('', '## What made them happy', ...(c.loves.length ? c.loves.map((l) => `${l.label}. ${l.fed}.`) : [c.noLoves!]));
   out.push('', `Chronicle Score: ${c.score.total}`);
   return out.join('\n');
 }

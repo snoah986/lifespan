@@ -16,6 +16,7 @@ import { stepOf, stepTitle } from './lawLadder';
 import { royalJobBlocker, worksForTheCrown } from './court';
 import { officeById } from '../paths/politicsOffices';
 import { rankTitle } from '../paths/types';
+import { LOVES } from '../npc/lovesPool';
 import { careerById } from '../data/careers';
 import { regionTownIn } from '../world/regionTowns';
 import { TERM_DAYS } from '../engine/calendar';
@@ -27,7 +28,7 @@ const SIDE_NAME = { stall: 'Market stall', boot: 'Second-hand dealing', minicab:
 
 export type CommitmentKind =
   | 'school' | 'club' | 'band' | 'team' | 'earning' | 'football' | 'sport' | 'football_post' | 'course'
-  | 'job' | 'military' | 'intelligence' | 'law' | 'founder' | 'studio' | 'politics' | 'fame' | 'crime' | 'royalty' | 'business' | 'hustle';
+  | 'job' | 'military' | 'intelligence' | 'law' | 'founder' | 'studio' | 'politics' | 'fame' | 'crime' | 'royalty' | 'business' | 'hustle' | 'pastime';
 
 export interface Commitment {
   /** Unique in a week: the kind, or `club:<id>`. */
@@ -40,7 +41,7 @@ export interface Commitment {
 /** Hours a week each new commitment asks for when it starts. */
 export const START_HOURS = {
   club: 2, band: 5, team: 4, earning: 6, football: 6, sport: 8, course: 8,
-  job: 40, military: 50, intelligence: 45, law: 45, founder: 45, studio: 30, politics: 15, fame: 6, crime: 15, royalty: 20, business: 10, football_post: 40, hustle: 8,
+  job: 40, military: 50, intelligence: 45, law: 45, founder: 45, studio: 30, politics: 15, fame: 6, crime: 15, royalty: 20, business: 10, football_post: 40, hustle: 8, pastime: 3,
 } as const satisfies Record<Exclude<CommitmentKind, 'school'>, number>;
 
 export const JOB_HOURS: Record<Intensity, number> = { minimal: 28, standard: 40, intense: 52 };
@@ -94,6 +95,7 @@ export function commitments(sim: Sim): Commitment[] {
   if (post?.contract) add('football_post', post.role === 'manager' ? 'Managing the club' : 'Coaching the under-18s', post.role === 'manager' ? 50 : 40);
 
   if (s.ordinary?.hustle) add('hustle', SIDE_NAME[s.ordinary.hustle.kind], START_HOURS.hustle);
+  for (const t of s.ordinary?.inner?.time ?? []) add('pastime', LOVES[t.id].time?.label ?? LOVES[t.id].label, START_HOURS.pastime, `pastime:${t.id}`);
   const law = Boolean(s.law?.active);
   if (p.job && !(law && p.job.careerId === 'lawyer')) {
     const career = careerById(p.job.careerId);
@@ -249,6 +251,9 @@ export function dropCommitment(sim: Sim, id: string): string | undefined {
       // A club is not a chapter of a life: no entry in the life story.
       return `You stop going to ${c.label === 'The band' ? 'band practice' : c.label.toLowerCase()}. What you learned stays with you.`;
     }
+    case 'pastime':
+      s.ordinary!.inner!.time = s.ordinary!.inner!.time.filter((t) => `pastime:${t.id}` !== c.id);
+      return `You let it go: ${c.label.toLowerCase()}. Nobody rings to ask where you are.`;
     case 'course':
       p.schooling!.adultCourse = undefined;
       text = `You give up ${c.label}. The fee is not refunded.`;

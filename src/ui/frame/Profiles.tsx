@@ -109,6 +109,12 @@ function PersonFile({ game, id }: { game: Game; id: string }) {
           </div>
         ))}
       </dl>
+      {d.loves.length > 0 && (
+        <section>
+          <h3>What makes them happy</h3>
+          {d.loves.map((x) => <p key={x}>{x}</p>)}
+        </section>
+      )}
       {d.impressions.length > 0 && (
         <section>
           <h3>Your impression</h3>

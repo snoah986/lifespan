@@ -158,7 +158,7 @@ function rate(c: Ill, sex: Sex, age: number, year: number): number {
   return (sex === 'female' ? r.f : r.m) * Math.exp(r.b * (age - 60)) * era;
 }
 /** What the player's own life adds or takes away. */
-export interface Habits { drink?: number; fitness: number; stress?: number; guard?: boolean; surgery?: boolean; scoped?: boolean; warned?: boolean }
+export interface Habits { drink?: number; fitness: number; stress?: number; guard?: boolean; surgery?: boolean; scoped?: boolean; warned?: boolean; /** Going without what makes them happy. */ without?: boolean }
 /** The chance that a person falls ill with a thing in a year of their life. */
 export function onset(c: Ill, g: Genes, sex: Sex, age: number, year: number, how: Habits): number {
   if (c === 'cystic') return affected(g, 'cf', sex) ? 1 : 0;
@@ -172,6 +172,7 @@ export function onset(c: Ill, g: Genes, sex: Sex, age: number, year: number, how
   if (c === 'heart' || c === 'diabetes') h *= Math.exp((10 - how.fitness) * 0.05);
   if ((how.drink ?? 0) >= 40 && ['pressure', 'breast', 'bowel', 'depression'].includes(c)) h *= 1.4;
   if ((how.stress ?? 0) >= 65 && ['heart', 'depression'].includes(c)) h *= 1.3;
+  if (how.without && c === 'depression') h *= 1.7;
   if (how.guard && c === 'heart') h *= fh ? 0.3 : 0.65;
   if (how.surgery && (c === 'breast' || c === 'ovary')) h *= 0.07;
   if (how.scoped && c === 'bowel') h *= 0.45;
@@ -460,14 +461,14 @@ const habits = (s: GameState, k: KinState): Omit<Habits, 'fitness'> => ({
 /** The people whose good days and bad days the player would hear about. */
 export const near = (n: Npc): boolean => n.relation === 'mother' || n.relation === 'father' || n.relation === 'sibling' || n.relation === 'child' || n.bond === 'spouse' || n.bond === 'partner';
 
-export function kinYear(sim: Sim, p: Person, age: number): void {
+export function kinYear(sim: Sim, p: Person, age: number, without = false): void {
   const s = sim.state;
   const k = s.kin;
   const rec = k?.people[p.id];
   if (!k || !rec) return;
   const you = p.id === s.player.id;
   for (let a = rec.upTo + 1; a <= age; a++) {
-    for (const c of yearOfHealth(k.root, rec, { sex: p.sex, birthDay: p.birthDay, fitness: p.attributes.fitness }, a, you ? habits(s, k) : {}, s.day)) {
+    for (const c of yearOfHealth(k.root, rec, { sex: p.sex, birthDay: p.birthDay, fitness: p.attributes.fitness }, a, you ? habits(s, k) : { without }, s.day)) {
       const il = rec.ill[c]!;
       if (you) { delete il.known; delete il.hush; continue; }
       p.health = clamp(p.health - (SERIOUS.includes(c) ? 6 : 2), 5, 100);

@@ -8,6 +8,7 @@ import type { RandomStream } from '../engine/rng';
 import { ageOf, clamp, isAlive, type Sim } from '../engine/sim';
 import type { Person } from '../engine/state';
 import { fateOf, kinYear, settleKin } from '../npc/heredity';
+import { lovesYear, moodBase } from '../npc/loves';
 import { baseAnnualMortality, causesAt } from './mortality';
 
 export { baseAnnualMortality, eraFactor } from './mortality';
@@ -36,10 +37,10 @@ export function ageHealth(p: Person, age: number, rng: RandomStream): void {
     const decline = (age - 30) / 25 + (p.stress > 60 ? 1 : 0) - p.attributes.fitness / 20;
     p.health = clamp(p.health - Math.max(0, Math.round(decline + rng.next() * 1.5)), 0, 100);
   }
-  // Mood regresses towards its baseline.
+  // Mood drifts back to their own middle, which is set by whether they get what makes them happy (npc/loves.ts).
   p.stress = clamp(Math.round(p.stress + (28 - p.stress) * 0.25), 0, 100);
   // Nobody stays elated for long under real strain.
-  const settled = 58 - Math.max(0, p.stress - 50) * 0.6;
+  const settled = moodBase(p, age) - Math.max(0, p.stress - 50) * 0.6;
   p.happiness = clamp(Math.round(p.happiness + (settled - p.happiness) * 0.2), 0, 100);
 }
 
@@ -53,9 +54,10 @@ export function tickNpcsYearly(sim: Sim): string[] {
     if (!isAlive(npc)) continue;
     const age = ageOf(npc, s.day);
     if (age < 0) continue;
+    const without = lovesYear(s, npc, age);
     ageHealth(npc, age, sim.rng.npc);
     // Family falls ill, or does not, by what was handed down; everybody else dies by the table.
-    kinYear(sim, npc, age);
+    kinYear(sim, npc, age, without);
     const fate = fateOf(sim, npc.id, annualMortality(npc, year, age), age, year);
     if (sim.rng.health.chance(fate.q)) {
       npc.deathDay = s.day;

@@ -98,12 +98,49 @@ function Streets({ view }: { view: StreetView }) {
     <section className="street-part" aria-label="Where">
       <h3>Where</h3>
       {view.where.map((line) => <p key={line}>{line}</p>)}
+      {view.crews.length > 0 && (
+        <>
+          <h4>Crews round here</h4>
+          <ul className="street-people">
+            {view.crews.map((x) => <li key={x.name}><strong>{x.name}</strong><span>{x.ground}</span><span className="meta">{x.how}</span></li>)}
+          </ul>
+        </>
+      )}
       {view.news.length > 0 && (
         <>
           <h4>What people are saying</h4>
           <ul className="street-news">{view.news.map((n) => <li key={n}>{n}</li>)}</ul>
         </>
       )}
+    </section>
+  );
+}
+
+/** Who has hurt whom. Told in words, because it is not a game to anybody in it. */
+function Beef({ view, children }: { view: StreetView; children?: ReactNode }) {
+  if (!view.beef.length) return null;
+  return (
+    <section className="street-part" aria-label="Beef">
+      <h3>Beef</h3>
+      {view.beef.map((b) => (
+        <div key={b.name}>
+          <h4>{b.name}</h4>
+          <p>{b.score}</p>
+          {b.said.map((x) => <p key={x} className="meta">{x}</p>)}
+        </div>
+      ))}
+      {children}
+    </section>
+  );
+}
+
+function Lines({ view, children }: { view: StreetView; children?: ReactNode }) {
+  if (!view.lines.length && !children) return null;
+  return (
+    <section className="street-part" aria-label="Out of the city">
+      <h3>Out of the city</h3>
+      {view.lines.map((x) => <p key={x}>{x}</p>)}
+      {children}
     </section>
   );
 }
@@ -120,7 +157,9 @@ export function CrimePanel({ game, onChange, onPlay }: { game: Game; onChange: (
 
   const wayOut = actions.filter((a) => a.group === 'Another way' || isWayOut(a.id));
   const running = c.active && c.rank >= 2 ? RUNNING.map((r) => ({ ...r, list: actions.filter((a) => a.group === r.group) })).filter((r) => r.list.length) : [];
-  const grouped = new Set<string>([...RUNNING.map((r) => r.group), 'Another way']);
+  const grouped = new Set<string>([...RUNNING.map((r) => r.group), 'Another way', 'Beef', 'A line']);
+  const beef = actions.filter((a) => a.group === 'Beef');
+  const lines = actions.filter((a) => a.group === 'A line');
   // Taking somebody on is street work too: a beginner sees it once it is possible.
   const early = c.rank < 2 ? actions.filter((a) => a.id === 'crime_recruit' && a.available) : [];
   const offers = [...actions.filter((a) => !grouped.has(a.group ?? '') && !isWayOut(a.id)), ...early];
@@ -197,6 +236,8 @@ export function CrimePanel({ game, onChange, onPlay }: { game: Game; onChange: (
         </div>
         <div>
           {(view.inLife || view.people.length > 0) && <People view={view} />}
+          <Beef view={view}>{!inside && beef.length > 0 && <Moves {...common} actions={beef} />}</Beef>
+          <Lines view={view}>{!inside && lines.length > 0 ? <Moves {...common} actions={lines} /> : undefined}</Lines>
           <Streets view={view} />
           {view.against && (
             <section className={view.against.hot ? 'street-part street-hot' : 'street-part'} aria-label="What is against you">

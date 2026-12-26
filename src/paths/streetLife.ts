@@ -11,10 +11,13 @@ import { ensureStreets } from '../world/streets';
 import { resolveErrand, resolveGroom, tickBelonging } from './belonging';
 import { knifeActions, resolveKnifeOffer, resolveRow, tickKnife } from './knife';
 import { musicActions, releaseHow, resolvePull, resolveRelease, tickMusic } from './musicExit';
+import { beefActions, resolveBeef, tickBeef } from './beef';
+import { lineActions, resolveLine, tickLines } from './countyLines';
+import { resolveMoment, tickMoments } from './streetMoments';
 import type { ActionDef } from './paths';
 import { adoptCareer, crewProgress, crewShare, streetActions, syncRivals, tidyTie } from './street';
 
-export const streetLifeActions = (): ActionDef[] => [...streetActions(), ...knifeActions(), ...musicActions()];
+export const streetLifeActions = (): ActionDef[] => [...streetActions(), ...knifeActions(), ...musicActions(), ...beefActions(), ...lineActions()];
 
 /** One month. At most one card, and most months none. */
 export function tickStreetLife(sim: Sim): Card | undefined {
@@ -26,7 +29,7 @@ export function tickStreetLife(sim: Sim): Card | undefined {
   adoptCareer(sim);
   syncRivals(sim);
   crewShare(sim);
-  return tickBelonging(sim, st) ?? crewProgress(sim) ?? tickMusic(sim, st) ?? tickKnife(sim, st);
+  return tickLines(sim, st) ?? tickBelonging(sim, st) ?? tickBeef(sim, st) ?? crewProgress(sim) ?? tickMusic(sim, st) ?? tickKnife(sim, st) ?? tickMoments(sim, st);
 }
 
 /** Bring an older save's crime career up to date on loading, so its page names real people and places at once. */
@@ -40,6 +43,9 @@ export function wakeStreets(sim: Sim): void {
 export function resolveStreetCard(sim: Sim, card: Card, choiceId: string, scene?: SceneResult): string | undefined {
   const id = card.eventId;
   if (id.startsWith('path_groom_')) return resolveGroom(sim, card, choiceId);
+  if (id.startsWith('path_line_')) return resolveLine(sim, card, choiceId);
+  if (id.startsWith('path_beef_') || id.startsWith('path_ride')) return resolveBeef(sim, card, choiceId);
+  if (id.startsWith('path_moment_')) return resolveMoment(sim, card, choiceId);
   if (id === 'path_errand') return resolveErrand(sim, choiceId, childFoundAs(sim));
   if (id === 'path_knife') return resolveKnifeOffer(sim, choiceId);
   if (id === 'path_row') return resolveRow(sim, choiceId, scene);

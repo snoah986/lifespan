@@ -151,7 +151,7 @@ export function hearingDay(sim: Sim): boolean {
 // Sentence
 
 const DRUG = new Set(['deal', 'supply_line', 'smuggling', 'trafficking', 'conspiracy_to_supply']);
-const GRAVE = new Set(['armed_robbery', 'gang_conflict', 'joint_enterprise', 'knife_attack']);
+const GRAVE = new Set(['armed_robbery', 'gang_conflict', 'joint_enterprise', 'knife_attack', 'murder']);
 /** The packs give the real statutory floors for serious quantities; an ordinary player's case is the small end of them. */
 const SMALL_CASE = 0.5;
 

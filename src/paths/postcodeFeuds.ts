@@ -15,7 +15,7 @@ import { recordCrimeCase } from '../engine/justiceLedger';
 import type { Card } from '../engine/state';
 import { ymdFromDay } from '../engine/calendar';
 import { cellById, cellsOf } from '../world/crews';
-import { ensureStreets, pushArea } from '../world/streets';
+import { currentTie, ensureStreets, pushArea } from '../world/streets';
 import type { PostcodeFeud, RideoutRecord, StreetChatAction, StreetGroupChat } from '../world/streetState';
 
 /** When boys fighting over a few streets became a thing with a name here, and what people called a night like that. */
@@ -191,7 +191,8 @@ export function tickPostcodeFeuds(sim: Sim): Card | undefined {
   if (!feud || feud.status === 'ended') return undefined;
   const ageLong = sim.state.day - feud.startedDay;
   if (feud.status === 'tension' && ageLong >= 180) feud.status = 'feud';
-  if (feud.playerStance === 'involved' && age >= 14 && feud.status === 'feud' && sim.state.day - (feud.lastIncidentDay ?? feud.startedDay) >= 120 && rng.chance(0.08)) {
+  // Somebody who has joined a crew gets asked by the crew instead (beef.ts), never by both.
+  if (!currentTie(st) && feud.playerStance === 'involved' && age >= 14 && feud.status === 'feud' && sim.state.day - (feud.lastIncidentDay ?? feud.startedDay) >= 120 && rng.chance(0.08)) {
     return rideoutCard(sim, feud);
   }
   // A feud can cool without another player prompt. It remains in the record for later callbacks.
