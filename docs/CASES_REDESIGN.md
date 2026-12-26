@@ -1,7 +1,9 @@
 # Nothing stays buried: the plan for seven features
 
-Status: **steps one and two are built** (25 December 2026, owner: "Yeah", "do next tasks"). Steps three and four were
-added on 26 December 2026. Step five is not started.
+Status: **all five steps are built** (one and two on 25 December 2026, owner: "Yeah", "do next tasks"; three to five on
+26 December 2026).
+Step five: `aftermath.ts` (one unlawful order on a war tour, how the people beside you carry it, a family from there) and
+`inquiry.ts` (three days of evidence, then a report that may say who lied).
 Step two: `src/systems/echoes/coldCases.ts` (what can come back, the three versions, the too-late version) and `coldLaw.ts`
 (time limits and DNA dates by country, with sources). Charges are now heard on their day (`hearingDay` in `localJustice.ts`).
 Step three: `reporter.ts` (a named reporter speaks to the people who really know; friends keep quiet, enemies do not).

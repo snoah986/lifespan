@@ -17,6 +17,8 @@ import { ensureFamily } from '../family';
 import { evidenceStrength, fileIncident, incidentKindForCrime, investigateIncident } from '../investigation';
 import { bond, cap, charge, feel, he, him, his, paid, pick } from '../ordinary/kit';
 import { offenceWords } from '../youthJustice';
+import type { HomeFromWar } from './aftermath';
+import type { Inquiry } from './inquiry';
 import type { Story } from './reporter';
 import type { Wrong } from './wrongly';
 import { DATABASE_YEAR, tooLate, wasKilling } from './coldLaw';
@@ -62,6 +64,9 @@ export interface EchoesState {
   /** Reporters who have looked into you (reporter.ts), and people in prison for what somebody else did (wrongly.ts). */
   stories?: Story[];
   wrongs?: Wrong[];
+  /** Inquiries you were called to (inquiry.ts), and what came back from a war with you (aftermath.ts). */
+  inquiries?: Inquiry[];
+  home?: HomeFromWar;
   /** Incidents that have already left, or not left, something in a drawer (keepsakes.ts). */
   drawers?: string[];
   /** The parent whose life came before this one, so they are “your mother” and not a name. */
@@ -459,7 +464,7 @@ export function echoesMonthly(sim: Sim): Card[] {
   return [reopen(sim, one.x, spark.spark, spark.sourceId)];
 }
 
-const somethingElse = (s: GameState): boolean => (s.echoes?.stories ?? []).some((x) => x.stage !== 'over') || (s.echoes?.wrongs ?? []).some((w) => w.who === 'you' && w.stage !== 'over');
+const somethingElse = (s: GameState): boolean => (s.echoes?.inquiries ?? []).some((q) => q.stage !== 'over') || (s.echoes?.stories ?? []).some((x) => x.stage !== 'over') || (s.echoes?.wrongs ?? []).some((w) => w.who === 'you' && w.stage !== 'over');
 
 function follow(sim: Sim, c: ColdCase): Card[] {
   const x = incidentOf(sim.state, c);
