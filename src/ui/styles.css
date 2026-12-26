@@ -1698,7 +1698,7 @@ details.group:not([open]) > summary {
 .opening-commute {
   margin: 0;
   color: var(--text-muted);
-  font-size: 0.84rem;
+  font-size: 0.9rem;
   line-height: 1.45;
 }
 
