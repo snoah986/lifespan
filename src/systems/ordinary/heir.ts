@@ -1,6 +1,7 @@
 /** What of an ordinary life passes on: nothing of the trouble, and every untold secret. */
 import type { GameState } from '../../engine/state';
 import { inheritGossip } from '../../npc/gossip';
+import { inheritStash } from './stash';
 import { inheritLives } from './lives';
 import { freshOrdinary, type OrdinaryState } from './types';
 
@@ -22,6 +23,8 @@ export function inheritOrdinary(state: GameState, heirId: string): OrdinaryState
   if (talk) next.gossip = talk;
   const others = inheritLives(state, heirId);
   if (others) next.lives = others;
+  const left = inheritStash(state);
+  if (left) { next.found = left; next.tinSet = true; }
   // People you convicted, and the people who had your name, are the parent's business; the furniture insurance is not.
   if (old.insured) next.insured = true;
   next.buried = Object.values(state.npcs).filter((n) => n.deathDay !== undefined).map((n) => n.id);

@@ -935,6 +935,8 @@ export interface Card {
   choices: CardChoice[];
   /** A once-in-a-life shock, called out on the card. */
   wildcard?: boolean;
+  /** Seconds to answer in. The screen counts, can slow or stop, and answers `late` when they run out. */
+  clock?: { seconds: number; late: string; step: number; of: number };
   /** Definition id for a life-event card (its eventId stays the generic `life_event`). */
   lifeEventId?: string;
   /** roleId → npcId */

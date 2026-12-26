@@ -851,3 +851,12 @@ button.stat-word:hover:not(:disabled) { background: var(--accent-soft); }
 .notice-more { background: var(--bg-raised); }
 @keyframes notice-in { from { opacity: 0; transform: translateX(1.5rem); } }
 @media (prefers-reduced-motion: reduce) { .notice { animation: none; } }
+
+.bad-minute { margin: 1.6rem 0 -0.8rem; max-width: 50rem; }
+.bad-bar { height: 0.5rem; border-radius: 1rem; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.bad-bar i { display: block; height: 100%; background: #e0a24c; transform-origin: left; transition: transform 0.1s linear; }
+.bad-minute.last .bad-bar i { background: #d8434f; }
+.bad-minute p { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.1rem; margin: 0.6rem 0 0; }
+.bad-minute p span { flex: 1; color: var(--ink-dim, #a9a59b); }
+.bad-minute strong { min-width: 6.5rem; font-variant-numeric: tabular-nums; }
+.bad-minute button[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }

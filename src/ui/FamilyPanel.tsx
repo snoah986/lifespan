@@ -58,7 +58,7 @@ export function FamilyPanel({ game, onChange }: { game: Game; onChange: () => vo
       {shown === 'dating' && <DatingPage game={game} onChange={onChange} />}
       {shown === 'partner' && <PartnerPanel game={game} onChange={onChange} />}
       {shown === 'children' && <ChildrenPanel game={game} onChange={onChange} />}
-      {shown === 'kin' && <Topics game={game} ids={['parents', 'secrets', 'adoption']} onChange={onChange} />}
+      {shown === 'kin' && <Topics game={game} ids={['parents', 'inlaws', 'secrets', 'stash', 'adoption']} onChange={onChange} />}
       {shown === 'will' && familyDebt(s).units > 0n && (
         <Group title="What the family still owes" meta={money(familyDebt(s))} collapsible open>
           <p className="meta">It came with the name. The creditors take a twentieth of your cash each month until it is gone.</p>

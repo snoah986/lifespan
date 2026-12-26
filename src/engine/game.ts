@@ -1291,7 +1291,8 @@ export class Game {
         }
         if (card.eventId.startsWith(ORDINARY_CARD)) {
           const told = resolveOrdinary(sim, card, choiceId);
-          this.push(...(told.cards ?? []));
+          if (told.now) this.state.queue.splice(1, 0, ...(told.cards ?? []));
+          else this.push(...(told.cards ?? []));
           return told.text;
         }
         if (isPastCard(card)) {

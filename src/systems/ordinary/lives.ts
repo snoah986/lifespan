@@ -4,7 +4,7 @@
  * noticed by their friends, and by the people who cannot stand them. The stories are in data/lives.ts.
  */
 import { ageOf, fullName, isAlive, type Sim } from '../../engine/sim';
-import type { Card, GameState, Npc } from '../../engine/state';
+import type { Card, CardChoice, GameState, Npc } from '../../engine/state';
 import { LIVES, type LifeStory, type LifeWay } from '../../data/lives';
 import { circle } from '../../npc/gossip';
 import { pace, tooSoon } from '../../engine/pace';
@@ -124,6 +124,19 @@ function take(sim: Sim, r: LifeRun, w: LifeWay | undefined): string {
   return tell(w.text, n, m);
 }
 
+/** What there is left to do about it. */
+function endings(n: Npc, well: boolean): CardChoice[] {
+  if (!isAlive(n)) return [pick('speak', 'Say something at the funeral', 'You have written it on your hand.'), pick('back', 'Sit at the back', 'Near the door.')];
+  return well ? [pick('round', `Go round with a bottle`, 'And stay too late.'), pick('home', 'Be glad, from here')] : [pick('write', `Write to ${n.firstName}`, 'You will never know if it was read.'), pick('home', 'Leave it')];
+}
+const LEFT: Record<string, (n: Npc) => string> = {
+  speak: (n) => `You get as far as the second line. Then you tell them about the time ${n.firstName} got locked in the library, and the whole room laughs, and it is all right.`,
+  back: () => 'There are more people than you had expected. Every one of them seems to have known somebody slightly different.',
+  round: (n) => `You stay too late. ${n.firstName} walks you half of the way home, and then you walk ${him(n)} half of the way back.`,
+  write: (n) => `It takes three goes. The one that you post is the shortest. ${n.firstName}, it says, I was thinking about you.`,
+  home: () => 'You think about it, on and off, for the rest of the week.',
+};
+
 /** How it turned out. Mostly their doing; partly yours. */
 export function finish(sim: Sim, r: LifeRun, well = rngOf(sim, `end:${r.id}`).chance(Math.max(0.05, Math.min(0.95, 0.36 + r.push / 100)))): Card | undefined {
   const l = of(sim);
@@ -150,9 +163,10 @@ export function finish(sim: Sim, r: LifeRun, well = rngOf(sim, `end:${r.id}`).ch
   if (end.after === 'leaves' || end.after === 'gone_quiet') { l.away[n.id] = { why: 'far' }; n.tier = 'background'; }
   if (end.after === 'jail') l.away[n.id] = { why: 'prison', until: s.day + rngOf(sim, `jail:${n.id}`).int(400, 900) };
   note(sim, tell(x.title, n, m), text, { weight: end.after === 'dies' ? 4 : 3, people: [n.id, ...(m ? [m.id] : [])] });
-  return deal(sim, 'lives:end', tell(x.title, n, m), text, [pick('ok', well ? 'Be glad' : 'Think about it for a while')], { friend: n.id, ...(m ? { friend_too: m.id } : {}) });
+  return deal(sim, 'lives:end', tell(x.title, n, m), text, endings(n, well), { friend: n.id, ...(m ? { friend_too: m.id } : {}) });
 }
 
+export const mournLater = (sim: Sim, id: string): void => { (of(sim).mourn ??= []).push(id); };
 /** People who died in their own stories since last asked, for the game to grieve. */
 export function takeDeaths(sim: Sim): string[] {
   const l = sim.state.ordinary?.lives;
@@ -285,7 +299,13 @@ export const lives: Chapter = {
     return undefined;
   },
   answer(sim, what, choice, card) {
-    if (what !== 'part') return { text: choice === 'ok' ? 'It is late. You put the light out.' : '' };
+    if (what !== 'part') {
+      const n = sim.state.npcs[card.roles.friend ?? ''];
+      if (!n) return { text: '' };
+      if (choice === 'round' || choice === 'write') bond(sim, n.id, { liking: 6 });
+      if (choice === 'speak') feel(sim, { happiness: 4 });
+      return { text: LEFT[choice]?.(n) ?? '' };
+    }
     const id = card.eventId.split('lives:part:')[1];
     const r = of(sim).running.find((q) => q.id === id);
     if (!r) return { text: 'It has settled itself, one way or the other.' };

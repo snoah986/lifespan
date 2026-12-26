@@ -17,6 +17,9 @@ import { jury } from './jury';
 import { ORDINARY_CARD, ordOf, rngOf, shuffled, type Chapter, type Told, type Topic, type TopicId } from './kit';
 import { look } from './look';
 import { kin } from './kin';
+import { emergency } from './emergency';
+import { inlaws } from './inlaws';
+import { stash } from './stash';
 import { lives } from './lives';
 import { luck } from './luck';
 import { debt, relatives } from './money';
@@ -30,7 +33,7 @@ import { work } from './work';
 
 export { ORDINARY_CARD, type Deed, type Topic, type TopicId } from './kit';
 
-const CHAPTERS: readonly Chapter[] = [claims, suits, victim, jury, protection, work, hustles, driving, debt, luck, relatives, kin, elders, secrets, adoption, street, look, cult, talk, lives];
+const CHAPTERS: readonly Chapter[] = [claims, suits, victim, jury, protection, work, hustles, driving, debt, luck, relatives, kin, elders, secrets, adoption, street, look, cult, talk, lives, inlaws, stash, emergency];
 const BY_ID = new Map<string, Chapter>(CHAPTERS.map((c) => [c.id, c]));
 /** Something out of nowhere at most this often, so a life is not one thing after another. */
 const BREATHER = 75;
@@ -45,6 +48,8 @@ function changeMoney(sim: Sim, o: OrdinaryState): void {
   if (o.shark) o.shark.owed = at(o.shark.owed);
   if (o.cult) o.cult.given = at(o.cult.given);
   if (o.bonds) o.bonds = at(o.bonds);
+  if (o.tin) o.tin = at(o.tin);
+  if (o.found?.money) o.found.money = at(o.found.money);
 }
 
 export function ordinaryMonthly(sim: Sim): Card[] {

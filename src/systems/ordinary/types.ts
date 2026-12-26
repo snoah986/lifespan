@@ -146,7 +146,18 @@ export interface LivesState {
   spoke?: Day;
 }
 
+export interface InLaws { childId: string; mateId: string; bossId?: string; crewId: string; stage: 'met' | 'married' | 'over'; next: Day; owed: number }
+
 export interface OrdinaryState {
+  inlaws?: InLaws;
+  /** Money and a book under the floorboards, and what somebody before you left there. */
+  tin?: Money;
+  diary?: boolean;
+  tinSet?: boolean;
+  found?: { from: string; money?: Money; diary?: boolean };
+  emergency?: { id: string; npcId: string; good: number };
+  emergencies?: string[];
+  lastEmergency?: Day;
   lives?: LivesState;
   claims: Claim[];
   past: { day: Day; text: string; won: boolean }[];

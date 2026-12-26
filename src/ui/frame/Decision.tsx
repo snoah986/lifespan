@@ -12,6 +12,7 @@ import { turningPoint } from '../../engine/earlyLife';
 import { fullName } from '../../engine/sim';
 import { feltMood } from '../../engine/stateWords';
 import { OutcomeTags } from '../kit';
+import { BadMinute } from './BadMinute';
 import { StreetBackdrop } from './StreetBackdrop';
 import { Portrait } from './Portrait';
 import { subjectOf } from './YouPanel';
@@ -165,7 +166,8 @@ export function Decision({
               Continue
             </button>
           </section>
-        ) : deciding ? (
+        ) : deciding ? (<>
+          {card.clock && <BadMinute key={card.id} clock={card.clock} onLate={() => onChoose(card.clock!.late)} />}
           <ol className="decision-choices">
             {card.choices.map((c, i) => (
               <li key={c.id}>
@@ -184,7 +186,7 @@ export function Decision({
               </li>
             ))}
           </ol>
-        ) : (
+        </>) : (
           <button data-nav data-autofocus className="decision-continue" onClick={onContinue}>
             {card.eventId === 'death' ? 'Read the Chronicle' : 'Continue'}
           </button>

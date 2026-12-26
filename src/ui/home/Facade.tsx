@@ -5,6 +5,9 @@
  */
 import type { ReactNode } from 'react';
 import type { Dwelling } from '../../systems/homeTypes';
+import { byCity } from '../../world/countries';
+
+const cityIs = (d: Pick<Dwelling, 'city'>) => byCity(d.city, { london: { ny: false, berlin: false }, new_york: { ny: true, berlin: false }, berlin: { ny: false, berlin: true } });
 
 const W = 128;
 const GROUND = 84;
@@ -23,14 +26,15 @@ export type Style = 'terrace' | 'semi' | 'plain' | 'estate' | 'new' | 'brownston
 /** What was being put up, there and then. */
 export function styleOf(d: Pick<Dwelling, 'kind' | 'city' | 'builtYear'>): Style {
   const y = d.builtYear;
+  const { ny, berlin } = cityIs(d);
   const house = d.kind === 'house' || d.kind === 'big_house' || d.kind === 'shared_house';
   if (house) {
-    if (d.city === 'new_york') return y < 1925 ? 'brownstone' : y < 1995 ? 'clapboard' : 'new';
-    if (d.city !== 'berlin' && y < 1919) return 'terrace';
+    if (ny) return y < 1925 ? 'brownstone' : y < 1995 ? 'clapboard' : 'new';
+    if (!berlin && y < 1919) return 'terrace';
     return y < 1946 ? 'semi' : y < 1974 ? 'plain' : y < 2002 ? 'estate' : 'new';
   }
-  if (d.city === 'new_york' && y < 1935) return 'tenement';
-  if (d.city === 'berlin' && y < 1935) return 'altbau';
+  if (ny && y < 1935) return 'tenement';
+  if (berlin && y < 1935) return 'altbau';
   // Rooms and flats over shops in old London streets are the old houses, cut up.
   if (y < 1919) return d.kind === 'two_bed' ? 'mansion' : 'terrace';
   return y < 1950 ? 'deco' : y < 1981 ? 'tower' : y < 2003 ? 'lowrise' : 'glass';
@@ -112,7 +116,7 @@ export function Facade({ d, lit }: { d: Dwelling; lit?: boolean }): ReactNode {
       case 'mansion': return <g><rect x={20} y={14} width={88} height={GROUND - 14} fill={wall} />{[20, 78].map((x) => <g key={x}><path d={`M${x} 14L${x + 15} 2L${x + 30} 14Z`} fill={wall} /><path d={`M${x} 14L${x + 15} 2L${x + 30} 14`} stroke={FRAME} strokeWidth={1.4} fill="none" /></g>)}{[29, 45, 61].map((y) => <path key={y} d={`M20 ${y}h88`} stroke={FRAME} strokeWidth={1.8} />)}{grid(25, 16, 6, 3, 14, 16, 8, 11, 'sash')}{pane(25, 65, 10, 13)}{pane(39, 65, 10, 13)}{pane(80, 65, 10, 13)}{pane(94, 65, 10, 13)}{step(59, 11, 19)}</g>;
       case 'deco': return <g><rect x={18} y={20} width={92} height={GROUND - 20} fill="#d3cbb8" /><rect x={55} y={8} width={18} height={GROUND - 8} fill="#c2b99f" /><path d="M58 12h12M58 15h12" stroke="#8f8772" strokeWidth={1} />{[36, 52, 68].map((y) => <path key={y} d={`M18 ${y}h92`} stroke={wall} strokeWidth={2} />)}{[0, 1, 2, 3].map((r) => [22, 38, 77, 93].map((x) => pane(x, 23 + r * 16, 12, 10, r === roll(4), 'metal')))}{[24, 38, 52].map((y) => <rect key={y} x={61} y={y} width={6} height={9} fill={glow} opacity={0.55} />)}{shop ? shopFront(18, 36) : step(58.5, 11, 17)}</g>;
       case 'tower': {
-        const slab = d.city === 'berlin' || roll(2) === 0;
+        const slab = cityIs(d).berlin || roll(2) === 0;
         const x = slab ? 14 : 40;
         const cols = slab ? 9 : 4;
         return <g><rect x={x} y={4} width={cols * 11 + 4} height={GROUND - 4} fill={tired ? '#6e706c' : '#9a9c96'} /><rect x={x + 8} y={0} width={13} height={5} fill="#7e807b" />{Array.from({ length: 7 }, (_, r) => <path key={r} d={`M${x} ${14 + r * 9.4}h${cols * 11 + 4}`} stroke="#6f716d" strokeWidth={1.2} />)}{grid(x + 3, 6.5, cols, 7, 11, 9.4, 8.4, 5.4, 'none')}{shop ? shopFront(x, 40) : <><rect x={x} y={72} width={cols * 11 + 4} height={12} fill="#5d5f5b" /><rect x={x + 18} y={74} width={12} height={10} fill={glow} opacity={0.7} /></>}{Array.from({ length: cols }, (_, c) => (c % 3 === 1 ? Array.from({ length: 7 }, (_, r) => <rect key={`${c}-${r}`} x={x + 2 + c * 11} y={11.4 + r * 9.4} width={10} height={2.6} fill={['#4f7a80', '#b0642c', '#8b8f5a'][roll(1) + (d.builtYear % 3)]} />) : null))}</g>;
