@@ -19,6 +19,7 @@ import { partnerWeeklyIncome } from './partnerWork';
 import { officeIsJob, officeShare } from '../data/pay';
 import { footballIsLiving, footballWage } from './footballPay';
 import { offSick, sickPay } from './doctor';
+import { streetInjuryStopsWork } from './injuries';
 import { unsignedRent } from './homeState';
 
 export function weeklyIncome(sim: Sim): Money {
@@ -51,7 +52,7 @@ function lawLines(sim: Sim, awe: Money): AccountLine[] {
 /** Wages, service pay or benefits (path royalties and pensions come on top). */
 function baseIncome(sim: Sim, awe: Money): Money {
   const p = sim.state.player;
-  if (p.job) return offSick(sim) ? multiply(weeklyWage(sim), sickPay(sim)) : weeklyWage(sim);
+  if (p.job) return offSick(sim) || streetInjuryStopsWork(sim) ? multiply(weeklyWage(sim), sickPay(sim)) : weeklyWage(sim);
   const service = serviceWage(sim);
   if (service) return service;
   // Football pays its own wage; the state only tops up a part-timer who earns less than the dole.

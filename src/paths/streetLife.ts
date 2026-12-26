@@ -5,6 +5,7 @@
 import type { Card } from '../engine/state';
 import type { Sim } from '../engine/sim';
 import { childFoundAs } from '../systems/localJustice';
+import { resolveStreetInjuryChoice } from '../systems/injuries';
 import { ensureStreets } from '../world/streets';
 import { resolveErrand, resolveGroom, tickBelonging } from './belonging';
 import { knifeActions, resolveKnifeOffer, resolveRow, tickKnife } from './knife';
@@ -41,6 +42,7 @@ export function resolveStreetCard(sim: Sim, card: Card, choiceId: string): strin
   if (id === 'path_errand') return resolveErrand(sim, choiceId, childFoundAs(sim));
   if (id === 'path_knife') return resolveKnifeOffer(sim, choiceId);
   if (id === 'path_row') return resolveRow(sim, choiceId);
+  if (id.startsWith('path_street_injury_')) return resolveStreetInjuryChoice(sim, card, choiceId);
   if (id === 'path_pull') return resolvePull(sim, choiceId);
   if (id === 'path_release') {
     sim.state.queue.splice(1, 0, releaseHow(sim, choiceId));

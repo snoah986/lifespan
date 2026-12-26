@@ -112,6 +112,18 @@ export interface RideoutRecord {
   outcome: 'stood_back' | 'cooled_down' | 'no_incident' | 'incident_reported';
 }
 
+/** Lasting harm and the early recovery window after a serious street injury. */
+export interface LastingStreetInjury {
+  id: string;
+  kind: 'limited_breathing' | 'ongoing_pain' | 'stoma';
+  day: Day;
+  /** Days when work and sport are medically off limits, even if the wound looks closed. */
+  recoveryUntilDay: Day;
+  /** Kept as a plain reminder, never shown as a diagnosis score. */
+  followUp: 'due' | 'kept' | 'missed';
+  lastCheckDay?: Day;
+}
+
 export interface StreetState {
   city: City;
   /** Calendar year the areas and crews were last brought up to. */
@@ -162,6 +174,8 @@ export interface StreetState {
   /** Optional for saves made before postcode feuds were modelled. */
   postcodeFeuds?: PostcodeFeud[];
   rideouts?: RideoutRecord[];
+  /** Optional so older street saves have no migration requirement. */
+  lastingInjuries?: LastingStreetInjury[];
 }
 
 export const districtKey = (city: City, district: string): string => `${city}:${district}`;

@@ -72,6 +72,11 @@ describe('postcode feuds and rideouts', () => {
       // Continue until the deterministic action stream produces a violent, sloppy outcome.
       const card = { ...systemCard(game.sim, 'path_postcode_rideout', { title: 'Rideout', body: '', choices: [] }), eventId: `path_postcode_rideout_${feudId}` };
       resolvePostcodeFeudChoice(game.sim, card, 'go');
+      const followUp = game.state.queue.find((queued) => queued.eventId === `path_postcode_rideout_followup_${feudId}`);
+      expect(followUp?.choices.map((choice) => choice.id)).toEqual(['leave_now', 'stay_near', 'call_for_help']);
+      if (!followUp) continue;
+      game.state.queue = game.state.queue.filter((queued) => queued !== followUp);
+      resolvePostcodeFeudChoice(game.sim, followUp, 'stay_near');
       const record = game.state.streets?.rideouts?.at(-1);
       if (!record?.incidentId || !record.sloppy) chosen = undefined;
     }

@@ -83,12 +83,27 @@ function rideoutCard(sim: Sim, feud: PostcodeFeud): Card {
     body: `Your phone, or a stone at the window: they are ${local(sim).out} tonight, to ${feud.rivalArea}, and there is a space for you. Nobody says what happens when you get there. Somebody has brought a bag he will not open.`,
     category: 'crime', interrupt: 'danger', significance: 4,
     choices: [
-      { id: 'go', label: 'Go with them', hint: 'If somebody is hurt, you were there.' },
       { id: 'stay_back', label: 'Stay back', hint: 'They will go anyway.' },
       { id: 'cool_it', label: 'Try to cool it down', hint: 'Somebody has to say it first.' },
+      { id: 'go', label: 'Go with them', hint: 'You can still leave. Being there may be remembered.' },
     ],
   });
   card.eventId = `path_postcode_rideout_${feud.id}`;
+  return card;
+}
+
+function rideoutFollowUpCard(sim: Sim, feud: PostcodeFeud): Card {
+  const card = systemCard(sim, 'path_postcode_rideout_followup', {
+    title: 'The street gets loud',
+    body: `People are shouting in ${feud.rivalArea}. You can leave, keep your distance, or call for help. No one can promise what the others will do.`,
+    category: 'crime', interrupt: 'danger', significance: 4,
+    choices: [
+      { id: 'leave_now', label: 'Leave now', hint: 'Go home before the argument turns into something worse.' },
+      { id: 'stay_near', label: 'Keep your distance', hint: 'Stay out of the argument, but remain where people can see you.' },
+      { id: 'call_for_help', label: 'Call for help', hint: 'Get an adult or emergency help involved.' },
+    ],
+  });
+  card.eventId = `path_postcode_rideout_followup_${feud.id}`;
   return card;
 }
 
@@ -134,11 +149,13 @@ export function tickPostcodeFeuds(sim: Sim): Card | undefined {
   return undefined;
 }
 
-function resolveFeudAction(sim: Sim, request: import('../engine/actions').QueuedRequest, rng: RandomStream): ActionOutcome {
+function resolveFeudAction(sim: Sim, request: import('../engine/actions').QueuedRequest, _rng: RandomStream): ActionOutcome {
   const feud = feudById(sim, String(request.inputs.feudId ?? ''));
   const choice = String(request.inputs.choice ?? '');
   const st = sim.state.streets;
   if (!feud || !st) return { ok: false, outcome: 'feud_missing', text: 'That dispute has passed.' };
+  // Each rideout gets its own saved-seed stream; resolving this card cannot move another gameplay roll.
+  const rng = createRng(`${sim.state.seed}:postcode-rideout:${request.id}`, 'world');
   st.rideouts ??= [];
   if (request.kind === 'postcode_school_choice') {
     if (choice === 'stay_out') {
@@ -162,27 +179,41 @@ function resolveFeudAction(sim: Sim, request: import('../engine/actions').Queued
   }
 
   if (request.kind !== 'postcode_rideout_choice') return { ok: false, outcome: 'choice_unknown', text: '' };
-  feud.rideoutCount++;
-  feud.lastIncidentDay = sim.state.day;
   if (choice === 'stay_back') {
+    feud.rideoutCount++;
+    feud.lastIncidentDay = sim.state.day;
     const record: RideoutRecord = { id: `rideout_${st.nextId++}`, feudId: feud.id, day: sim.state.day, joined: false, sloppy: false, outcome: 'stood_back' };
     st.rideouts.push(record);
     feud.intensity = Math.min(100, feud.intensity + 2);
     return { ok: true, outcome: 'stayed_back', text: 'You stay in and watch something without following it. In the morning they are all still alive, and none of them looks at you.', inbox: { title: 'They went without you', text: `The ${local(sim).feud} goes on. You were not there.`, tone: 'neutral', importance: 2 } };
   }
   if (choice === 'cool_it') {
+    feud.rideoutCount++;
+    feud.lastIncidentDay = sim.state.day;
     feud.status = 'cooling';
     feud.intensity = Math.max(0, feud.intensity - 20);
     feud.playerStance = 'mediating';
     st.rideouts.push({ id: `rideout_${st.nextId++}`, feudId: feud.id, day: sim.state.day, joined: false, sloppy: false, outcome: 'cooled_down' });
     return { ok: true, outcome: 'cooled_it', text: 'You say what two of them were already thinking. The bag goes back under a bed. Nobody ever says you were right.', inbox: { title: 'Nobody went anywhere', text: 'You talked them out of it, for tonight.', tone: 'good', importance: 3 } };
   }
-  if (choice !== 'go') return { ok: false, outcome: 'choice_unknown', text: '' };
+  if (choice === 'go') {
+    feud.playerStance = 'involved';
+    feud.status = 'feud';
+    return { ok: true, outcome: 'rideout_started', text: `You go with them. There is still time to leave before anyone gets hurt.`, tags: ['crime', 'street'] };
+  }
+  if (!['leave_now', 'stay_near', 'call_for_help'].includes(choice)) return { ok: false, outcome: 'choice_unknown', text: '' };
 
-  const violence = rng.chance(0.46);
-  const sloppy = violence && rng.chance(0.56);
-  feud.playerStance = 'involved';
-  feud.status = 'feud';
+  feud.rideoutCount++;
+  feud.lastIncidentDay = sim.state.day;
+  if (choice === 'call_for_help') {
+    feud.status = 'cooling';
+    feud.playerStance = 'mediating';
+    st.rideouts.push({ id: `rideout_${st.nextId++}`, feudId: feud.id, day: sim.state.day, joined: true, sloppy: false, outcome: 'cooled_down' });
+    return { ok: true, outcome: 'called_for_help', text: 'You call for help and leave the argument to the adults who arrive. Nobody thanks you. The group chat goes quiet for a few days.', inbox: { title: 'Help called', text: 'A trusted adult and emergency help were brought in before anyone was badly hurt.', tone: 'good', importance: 3 }, tags: ['crime', 'street', 'safety'] };
+  }
+  const violence = rng.chance(choice === 'leave_now' ? 0.14 : 0.38);
+  const sloppy = violence && rng.chance(choice === 'leave_now' ? 0.25 : 0.52);
+  feud.playerStance = choice === 'stay_near' ? 'involved' : feud.playerStance;
   feud.intensity = Math.min(100, feud.intensity + (violence ? 14 : 5));
   let incidents: import('../contracts/incidents').IncidentDraft[] = [];
   if (violence) {
@@ -196,7 +227,7 @@ function resolveFeudAction(sim: Sim, request: import('../engine/actions').Queued
     incidents = [{
       kind: 'violence', place: { where: sim.state.city, neighbourhood: feud.homeArea, country: sim.state.country },
       offenderIds: [sim.state.player.id], victimIds: [victim.id], severity: 2,
-      summary: `Two groups met at the edge of ${feud.homeArea}. ${victim.firstName} ${victim.surname}, who was only walking home, was hurt.`,
+      summary: `Two groups met at the edge of ${feud.homeArea}. ${victim.firstName} ${victim.surname}, who was walking home, was hurt.`,
       evidence,
     }];
     for (const e of incidents[0]!.evidence ?? []) if (!e.note) e.note = e.kind === 'recording' ? 'A recording shows a group running. One face is clear.' : 'A woman at a bus stop picked one face out of the group.';
@@ -210,8 +241,8 @@ function resolveFeudAction(sim: Sim, request: import('../engine/actions').Queued
     ok: true,
     outcome: violence ? (sloppy ? 'rideout_evidence_left' : 'rideout_incident') : 'rideout_no_incident',
     text: violence
-      ? (sloppy ? 'It lasts under a minute. When it stops there is somebody on the ground who was not with either side. You run. Somebody has had a good look at you.' : 'It lasts under a minute. When it stops there is somebody on the ground who was not with either side. You run, and nobody shouts your name.')
-      : 'There is a lot of shouting across a road, and then a bus comes between you, and everybody goes home having won.',
+      ? (sloppy ? 'It turns into a brief fight. A person who was not with either group is hurt. A witness has given the police a description.' : 'The argument turns into a brief fight. Someone is hurt, but no witness can say who did what.')
+      : 'A bus comes between the groups. The argument carries on online, but everyone gets home.',
     incidents,
     ...(violence ? { inbox: { title: 'Somebody was hurt', text: sloppy ? 'The police have a description, and it is not a bad one.' : 'The police are asking on the street. So far nobody saw anything.', tone: sloppy ? 'warning' as const : 'neutral' as const, importance: sloppy ? 4 : 3 } } : {}),
     tags: ['crime', 'street', 'justice'],
@@ -225,9 +256,11 @@ registerActionHandler('crime', 'postcode_rideout_choice', resolveFeudAction);
 export function resolvePostcodeFeudChoice(sim: Sim, card: Card, choiceId: string): string | undefined {
   const schoolPrefix = 'path_postcode_school_';
   const rideoutPrefix = 'path_postcode_rideout_';
-  const rideout = card.eventId.startsWith(rideoutPrefix);
+  const followUpPrefix = 'path_postcode_rideout_followup_';
+  const followUp = card.eventId.startsWith(followUpPrefix);
+  const rideout = followUp || card.eventId.startsWith(rideoutPrefix);
   if (!rideout && !card.eventId.startsWith(schoolPrefix)) return undefined;
-  const feudId = card.eventId.slice(rideout ? rideoutPrefix.length : schoolPrefix.length);
+  const feudId = card.eventId.slice(followUp ? followUpPrefix.length : rideout ? rideoutPrefix.length : schoolPrefix.length);
   const resolution = resolveAction(sim, {
     system: 'crime', kind: rideout ? 'postcode_rideout_choice' : 'postcode_school_choice',
     actor: { type: 'player' }, origin: 'story_card',
@@ -235,6 +268,9 @@ export function resolvePostcodeFeudChoice(sim: Sim, card: Card, choiceId: string
     refs: { npcIds: card.roles.peer ? [card.roles.peer] : [], places: [sim.state.player.neighbourhood] },
   });
   const feud = feudById(sim, feudId);
+  if (!followUp && rideout && choiceId === 'go' && feud) {
+    sim.state.queue.splice(1, 0, rideoutFollowUpCard(sim, feud));
+  }
   const record = sim.state.streets?.rideouts?.at(-1);
   if (rideout && record?.feudId === feud?.id && resolution.incidents[0]) {
     if (record) record.incidentId = resolution.incidents[0].id;
