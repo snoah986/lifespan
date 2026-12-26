@@ -1585,7 +1585,9 @@ export interface PartnerState {
   plan?: 'trying' | 'wait' | 'done';
   expecting?: { due: Day; otherId: string };
   /** Stable name ideas and the choice made while a baby is expected; optional for saves made before family planning. */
-  babyNaming?: { options: string[]; partnerSuggestion: string; selected?: string; due: Day };
+  babyNaming?: { options: string[]; partnerSuggestion: string; partnerSuggestions?: string[]; selected?: string; due: Day };
+  /** Next occasional update while both partners are trying, rather than a monthly interruption. */
+  nextTryNoticeDay?: Day;
   affair?: { npcId: string; since: Day };
 }
 

@@ -5,8 +5,9 @@
 import { MONTH, pace, tooSoon } from '../../engine/pace';
 import { ageOf, birthDayForAge, clamp, createNpc, fullName, isAlive, playerAge, type Sim } from '../../engine/sim';
 import { playerGeneration } from '../../engine/state';
+import { addCorrespondence, correspondenceKind } from '../../engine/desk';
 import { byRegion } from '../../world/countries';
-import { expectBaby } from '../partner';
+import { expectBaby, familyNameIdeas, resolveBabyName } from '../partner';
 import { adult, bond, charge, deal, family, feel, give, he, his, knack, note, ordOf, ordView, partner, person, pick, price, rngOf, short, yearNow, type Chapter, type Deed, until } from './kit';
 
 /** Joint adoption by two people of the same sex: New York 1995, England and Wales 30 December 2005, Germany October 2017. */
@@ -37,7 +38,7 @@ function clinicBar(sim: Sim): string | undefined {
   return undefined;
 }
 
-function place(sim: Sim, age: number, seed: string): string {
+function place(sim: Sim, age: number, seed: string): { text: string; kid: ReturnType<typeof createNpc> } {
   const s = sim.state;
   const rng = rngOf(sim, seed);
   const kid = createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, age), surname: s.player.surname, relation: 'child', bond: 'family', context: 'family', relationship: age === 0 ? 55 : 15 });
@@ -45,12 +46,19 @@ function place(sim: Sim, age: number, seed: string): string {
   s.legacy.push({ id: kid.id, name: fullName(kid), relation: 'child', generation: playerGeneration(s) + 1, birthDay: kid.birthDay, parentId: s.player.id });
   const o = ordOf(sim);
   o.adoption = undefined;
-  o.adopted.push({ npcId: kid.id, day: s.day, ...(age >= 4 ? { told: true } : {}) });
+  const mate = partner(sim);
+  const ideas = familyNameIdeas(sim, mate ?? s.player, kid.birthDay);
+  o.adopted.push({
+    npcId: kid.id,
+    day: s.day,
+    ...(age >= 4 ? { told: true } : {}),
+    naming: { options: ideas.options, partnerSuggestions: mate ? ideas.partnerSuggestions : [] },
+  });
   if (age < 4) o.secrets.push({ id: `secret_adopted_${kid.id}`, kind: 'adopted', holderId: s.player.id, holder: s.player.firstName, year: yearNow(sim), clues: 0, mine: true, otherId: kid.id });
   feel(sim, { happiness: 14, stress: 8 });
   const text = age === 0 ? `${fullName(kid)} is three weeks old, and is handed to you in a car park, with a bag. You drive home at eleven miles an hour.` : `${fullName(kid)} is ${age}. ${he(kid) === 'she' ? 'She' : 'He'} has one bag, and asks which bed is ${kid.sex === 'female' ? 'hers' : 'his'}, and does not unpack for a month.`;
   note(sim, `${kid.firstName} came home`, text, { weight: 5, people: [kid.id] });
-  return text;
+  return { text, kid };
 }
 
 export const adoption: Chapter = {
@@ -127,6 +135,7 @@ export const adoption: Chapter = {
       a.nextDay = sim.state.day + rng.int(60, 500);
       feel(sim, { happiness: 8 });
       note(sim, 'Approved', 'You are allowed to be somebody’s parent. Most people are not asked.', { weight: 4 });
+      addCorrespondence(sim, { kind: correspondenceKind(sim), sender: 'Mrs Fenn', subject: 'Approved to adopt', body: 'The checks are finished. You are approved, and the next call may be about a child who needs a home.' });
       return undefined;
     }
     // Babies were many before about 1970, and have been few ever since.
@@ -148,7 +157,28 @@ export const adoption: Chapter = {
     const o = ordOf(sim);
     const n = card.roles.child ? sim.state.npcs[card.roles.child] : undefined;
     const rng = rngOf(sim, `adoption:${what}:${choice}`);
-    if (what === 'match') { if (choice === 'no') { if (o.adoption) { o.adoption.turned++; if (o.adoption.turned > 2) o.adoption = undefined; } return { text: 'There is a pause on the line. “Of course,” says Mrs Fenn.' }; } return { text: place(sim, Number(choice.split('_')[1] ?? 0), 'placed') }; }
+    if (what === 'match') {
+      if (choice === 'no') {
+        if (o.adoption) { o.adoption.turned++; if (o.adoption.turned > 2) o.adoption = undefined; }
+        return { text: 'There is a pause on the line. “Of course,” says Mrs Fenn.' };
+      }
+      const placed = place(sim, Number(choice.split('_')[1] ?? 0), 'placed');
+      const row = o.adopted.find((item) => item.npcId === placed.kid.id)!;
+      const options = row.naming!.options;
+      const mate = partner(sim);
+      const suggestions = row.naming!.partnerSuggestions;
+      const detail = mate && suggestions.length ? `${mate.firstName} has put forward ${suggestions.join(' and ')}.` : 'There is time to choose a name together.';
+      const nameCard = deal(
+        sim,
+        `adoption:name_${placed.kid.id}`,
+        `A name for ${placed.kid.firstName}`,
+        `${detail} Choose one for the family record.`,
+        options.map((name) => pick(name, name, suggestions.includes(name) ? `${mate?.firstName}’s suggestion` : undefined)),
+        { child: placed.kid.id },
+      );
+      return { text: `${placed.text} ${mate ? `${mate.firstName} has two names in mind.` : 'You can choose a name for the family record.'}`, cards: [nameCard] };
+    }
+    if (what.startsWith('name_')) return { text: resolveBabyName(sim, choice, what.slice('name_'.length)) };
     if (!n) { return { text: '' }; }
     if (what === 'stay') {
       o.fostered = undefined;

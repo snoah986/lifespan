@@ -2,12 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { loadContentDir } from '../content/loader';
 import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
+import { bearChild } from '../engine/events';
 import { multiply } from '../engine/money';
+import { createRng } from '../engine/rng';
 import { createNpc } from '../engine/sim';
 import type { Npc } from '../engine/state';
+import { ordOf } from './ordinary/kit';
 import { weeklyIncome } from './finance';
 import { childLife, childrenMonthly, coachChild, tastes, withChild } from './parenting';
-import { askWork, chooseBabyName, doTogether, endAffair, expectBaby, familyPlanningView, howThingsAre, monthlyChance, partnerMonthly, partnerState, planFamily, refuseWish, resolveBabyName, resolveFamilyPlan, startAffair } from './partner';
+import { askWork, chooseBabyName, doTogether, endAffair, expectBaby, familyNameIdeas, familyPlanningView, howThingsAre, monthlyChance, partnerMonthly, partnerState, planFamily, refuseWish, resolveBabyName, resolveFamilyPlan, startAffair } from './partner';
 import { partnerWeeklyIncome } from './partnerWork';
 
 const content = loadContentDir('content');
@@ -83,6 +86,17 @@ describe('a partner', () => {
     expect(view.fears).toContain('Things between you need attention first.');
   });
 
+  it('keeps the family view available to a single adult considering adoption', () => {
+    const g = Game.start(createLifeState('p-single-family', { year: 2005, city: 'london' }, content), content);
+    g.state.queue = [];
+    for (const npc of Object.values(g.state.npcs)) if (npc.bond === 'partner' || npc.bond === 'spouse') npc.bond = 'ex_partner';
+    const view = familyPlanningView(g.sim)!;
+    expect(view.plan).toBe('undecided');
+    expect(view.partnerName).toBeUndefined();
+    expect(view.expecting).toBe(false);
+    expect(view.wants).toContain('on your own');
+  });
+
   it('routes family plans and baby names through the shared action flow', () => {
     const { g, partner } = couple('p-family-actions');
     expect(resolveFamilyPlan(g.sim, 'trying')).toContain('agree to try');
@@ -92,6 +106,37 @@ describe('a partner', () => {
     expect(resolveBabyName(g.sim, suggested)).toContain('chosen');
     expect(g.state.actions?.history.some((row) => row.kind === 'family_name')).toBe(true);
     expect(g.state.actions?.inbox.some((item) => item.title === 'A name for the baby')).toBe(true);
+    expect(g.state.inbox.some((item) => item.subject === 'A baby on the way')).toBe(true);
+    expect(familyPlanningView(g.sim)!.partnerSuggestions).toHaveLength(2);
+  });
+
+  it('occasionally tells the couple when another month passes without a pregnancy', () => {
+    const { g, partner } = couple('p-not-this-month');
+    const p = partnerState(g.sim)!;
+    p.plan = 'trying';
+    let day = g.state.day + 30;
+    while (createRng(`${g.state.seed}:conceive:${day}`, 'npc').chance(0.17)) day += 30;
+    g.state.day = day;
+    p.nextTryNoticeDay = day;
+    partnerMonthly(g.sim);
+    expect(partner.bond).toBe('spouse');
+    expect(g.state.inbox.filter((item) => item.subject === 'Not this month')).toHaveLength(1);
+    expect(p.nextTryNoticeDay).toBeGreaterThan(day);
+  });
+
+  it('lets a couple choose a name for an adopted child and records their reaction', () => {
+    const { g, partner } = couple('p-adopt-name');
+    const child = bearChild(g.sim, partner.id);
+    const ideas = familyNameIdeas(g.sim, partner, child.birthDay);
+    ordOf(g.sim).adoption = { stage: 'approved', since: g.state.day, nextDay: g.state.day + 90, turned: 0 };
+    ordOf(g.sim).adopted.push({ npcId: child.id, day: g.state.day, told: true, naming: { options: ideas.options, partnerSuggestions: ideas.partnerSuggestions } });
+    expect(familyPlanningView(g.sim)?.adoption?.partnerSuggestions).toHaveLength(2);
+    const name = ideas.partnerSuggestions[0]!;
+    expect(resolveBabyName(g.sim, name, child.id)).toContain('smiles');
+    expect(child.firstName).toBe(name);
+    expect(g.state.legacy.find((row) => row.id === child.id)?.name).toBe(`${name} ${child.surname}`);
+    expect(g.state.actions?.history.some((row) => row.kind === 'family_name')).toBe(true);
+    expect(g.state.inbox.some((item) => item.subject === 'A name for the new arrival')).toBe(true);
   });
 
   it('uses the chosen name in the birth record and notice', () => {
