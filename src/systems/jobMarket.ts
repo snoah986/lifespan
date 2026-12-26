@@ -8,6 +8,7 @@
  * and promotions alike: two years for the middle rung, six for the top. A good degree or internships (careerDoor's
  * start level) count as the experience for the middle rung.
  */
+import { referenceOdds } from './workLife';
 import { lookPenalty } from './ordinary/look';
 import { athleteJobIsFootball, footballBarsJobs } from './footballPay';
 import { roomFor } from './week';
@@ -138,6 +139,7 @@ export function assessVacancy(sim: Sim, c: CareerDef, level: 0 | 1 | 2): Vacancy
     odds = 0.55 + 0.05 * (skill - bar) - 0.08 * level + 0.03 * Math.min(4, Math.max(0, years - needYears));
     if (c.opens && door.open) odds += 0.1;
     if (p.job?.careerId === c.id) odds += 0.08; // known to the trade
+    odds += referenceOdds(s);
     odds -= barrier.barrierBp / 10_000;
     if (barrier.reviewRequired && record && !recordSpent) odds -= 0.05;
     odds *= 1 + s.policyModifiers.employmentAccessBp / 10_000;
