@@ -105,13 +105,13 @@ export function jobSearchCard(sim: Sim): Card | undefined {
   });
 }
 
-export function startJob(sim: Sim, careerId: string, atLevel?: 0 | 1 | 2): string {
+export function startJob(sim: Sim, careerId: string, atLevel?: 0 | 1 | 2, workplace?: string): string {
   const s = sim.state;
   const c = careerById(careerId);
   if (!c) return '';
   if (s.player.job) closeEmployment(sim, 'resigned');
   const level = atLevel ?? careerDoor(sim, c).startLevel;
-  s.player.job = { careerId, level, startDay: s.day, levelSince: s.day, performance: 0.5, mastery: 0, intensity: 'standard', monthsPoor: 0, reviews: 0 };
+  s.player.job = { careerId, level, ...(workplace ? { workplace } : {}), startDay: s.day, levelSince: s.day, performance: 0.5, mastery: 0, intensity: 'standard', monthsPoor: 0, reviews: 0 };
   // A boss and a couple of colleagues — future karma.
   const rng = sim.rng.npc;
   const boss = createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, rng.int(35, 58)), context: 'work', isBoss: true, occupation: 'Team supervisor' });

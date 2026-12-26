@@ -440,7 +440,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'today' && <TodayPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'clubs' && <ClubsPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'market' && <JobMarketPage game={game} onChange={refresh} onPage={changePage} />}
-              {activePage === 'career' && <CareerPage game={game} onChange={refresh} onPage={changePage} />}
+              {activePage === 'career' && <CareerPage game={game} onChange={refresh} onPage={changePage} onStartShift={shiftModule ? startShift : game.hardShiftReady ? () => { if (game.takeHardShift()) refresh(); } : undefined} />}
               {activePage === 'fame' && <PublicLifePanel game={game} onChange={refresh} onPlay={startPathSession} onPage={changePage} />}
               {activePage === 'phone' && <PhonePage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'social' && <SocialPage game={game} onChange={refresh} onPage={changePage} />}

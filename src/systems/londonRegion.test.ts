@@ -4,6 +4,7 @@ import { loadContentDir } from '../content/loader';
 import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
 import { dwellingPrice, listings, typicalDwelling } from './homeMarket';
+import { weeklyCosts } from './finance';
 import { weekView } from './week';
 
 const content = loadContentDir('content');
@@ -41,5 +42,12 @@ describe('London region towns', () => {
     const game = workingLondonLife();
     const job = weekView(game.sim).items.find((item) => item.kind === 'job');
     expect(job).toMatchObject({ label: 'Junior clerk · train from Watford', hours: 46 });
+  });
+
+  it('does not charge a London rail fare for work in the town where the character lives', () => {
+    const game = workingLondonLife();
+    const townJobCost = weeklyCosts(game.sim);
+    game.state.player.job!.workplace = 'Watford';
+    expect(weeklyCosts(game.sim).units).toBeLessThan(townJobCost.units);
   });
 });

@@ -108,7 +108,7 @@ function costLines(sim: Sim, housing: Money, signed: boolean): AccountLine[] {
   const vehicleCost = multiply(awe, vehicle);
   const carCost = assets?.vehicle ? add(assets.vehicle.weeklyPayment, assets.vehicle.weeklyUpkeep) : money(awe.currency, 0n);
   const regionalHome = regionTownIn(sim.state.city, p.neighbourhood);
-  const commute = p.job && regionalHome
+  const commute = p.job && regionalHome && p.job.workplace !== regionalHome.name
     ? sim.economy.convert(multiply(sim.economy.averageWeeklyEarnings('UK', sim.state.day), regionalHome.weeklyFareShareBp / 10_000), awe.currency, sim.state.day)
     : money(awe.currency, 0n);
   const taxBp = Math.max(0, sim.state.policyModifiers.incomeTaxBp + hubTaxReliefBp(sim));

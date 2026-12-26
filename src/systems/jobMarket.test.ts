@@ -54,6 +54,35 @@ describe('job market', () => {
     expect(vacancy(game, 'security_guard', 0).shiftStartMinute).toBe(1320);
   });
 
+  it('lists nearby work for each London commuter town with a short local journey', () => {
+    const townJobs = [
+      ['Dartford', 'postal_worker'],
+      ['Basildon', 'factory_worker'],
+      ['Watford', 'shop_assistant'],
+      ['Luton', 'warehouse_worker'],
+    ] as const;
+    for (const [town, careerId] of townJobs) {
+      const game = worker(`jm-local-${town}`, 25, 3, {}, 2025);
+      game.state.player.neighbourhood = town;
+      const local = jobMarket(game.sim).vacancies.find((v) => v.localToHome && v.workplace === town && v.career.id === careerId);
+      expect(local, `${careerId} should be listed in ${town}`).toBeDefined();
+      expect(local!.distanceKm).toBeLessThan(2);
+      expect(local!.commuteOptions.some((option) => option.minutes <= 20 && !option.reason)).toBe(true);
+      expect(local!.listingId).toBe(`${careerId}:${town}`);
+    }
+  });
+
+  it('keeps a local workplace on a successful local job offer', () => {
+    const game = worker('jm-local-hire', 25, 3, {}, 2025);
+    game.state.player.neighbourhood = 'Dartford';
+    for (const key of Object.keys(game.state.player.attributes) as (keyof typeof game.state.player.attributes)[]) game.state.player.attributes[key] = 20;
+    const local = jobMarket(game.sim).vacancies.find((v) => v.localToHome && v.career.id === 'shop_assistant')!;
+    expect(local.eligible).toBe(true);
+    const result = game.applyForJob(local.career.id, local.level, local.workplace);
+    expect(result).toMatch(/Offer accepted/);
+    expect(game.state.player.job?.workplace).toBe('Dartford');
+  });
+
   it('offers varied everyday jobs with age and qualification gates', () => {
     const young = worker('jm-everyday-young', 15, 0, {}, 2025);
     const olderTeen = worker('jm-everyday-teen', 16, 0, {}, 2025);

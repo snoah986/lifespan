@@ -9,6 +9,7 @@ import { workBoss } from '../systems/career';
 import { careerById } from '../data/careers';
 import { noticeView, workHistory, workLifecycleAction } from '../systems/workLife';
 import { CAREER_MOVES, careerMoveBlocker, careerPowerMove, workStanding, workingLife, workmates, type CareerMove } from '../systems/careerOverview';
+import { jobRoutineBlocker, jobRoutineChoices, resolveJobRoutine } from '../systems/jobRoutine';
 import { footballIsLiving, footballIsMain, footballJob, footballWage } from '../systems/footballPay';
 import { officeWage } from '../systems/finance';
 import { mainOffice } from '../systems/week';
@@ -36,7 +37,7 @@ function FootballWork({ game, onPage }: { game: Game; onPage: (page: PageId) => 
 
 const feeling = (n: number) => (n >= 50 ? 'On your side.' : n >= 15 ? 'You get on.' : n > -15 ? 'Civil, no more than that.' : n > -45 ? 'Does not trust you.' : 'Would be glad to see you go.');
 
-export function CareerPage({ game, onChange, onPage }: { game: Game; onChange: () => void; onPage: (page: PageId) => void }) {
+export function CareerPage({ game, onChange, onPage, onStartShift }: { game: Game; onChange: () => void; onPage: (page: PageId) => void; onStartShift?: () => void }) {
   const [note, setNote] = useState<string>();
   const { sim } = game;
   const s = game.state;
@@ -87,7 +88,15 @@ export function CareerPage({ game, onChange, onPage }: { game: Game; onChange: (
 
       {standing && (
         <div className="career-cols">
-          <Group title="This month" meta="One of these a month">
+          <Group title="Your shift" meta="Five choices made for your job">
+            <div className="acts">
+              {jobRoutineChoices(sim).map((choice) => (
+                <Action key={choice.kind} label={choice.label} hint={choice.hint} reason={locked ?? jobRoutineBlocker(sim)} onClick={() => { setNote(resolveJobRoutine(sim, choice.kind)); onChange(); }} />
+              ))}
+              {onStartShift && <Action primary label="Take charge of a hard shift" hint="Play the work challenge for this job. You can always leave it to the monthly work check instead." reason={locked} onClick={onStartShift} />}
+            </div>
+          </Group>
+          <Group title="Career moves" meta="One a month · pay talk once a year" collapsible>
             <div className="acts">
               {(['overtime', 'cover', 'take_credit', 'raise'] as const).map((id) => (
                 <Action key={id} label={label[id]} hint={CAREER_MOVES[id].hint} reason={locked ?? careerMoveBlocker(sim, id)} onClick={() => { setNote(careerPowerMove(sim, id)); onChange(); }} />

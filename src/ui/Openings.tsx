@@ -86,8 +86,8 @@ export function JobMarket({ game, onChange }: { game: Game; onChange: () => void
   const open = vacancies.filter((v) => v.eligible);
   const shown = showAll ? vacancies : open.length ? open : vacancies.slice(0, 4);
   const gate = market.closedReason ?? (game.blocked ? 'Answer the card first' : market.waitDays > 0 ? `Next application in ${market.waitDays} day${market.waitDays === 1 ? '' : 's'}` : undefined);
-  const apply = (careerId: string, level: 0 | 1 | 2) => {
-    const text = game.applyForJob(careerId, level);
+  const apply = (careerId: string, level: 0 | 1 | 2, workplace: string) => {
+    const text = game.applyForJob(careerId, level, workplace);
     if (text) {
       setNote(text);
       onChange();
@@ -102,16 +102,16 @@ export function JobMarket({ game, onChange }: { game: Game; onChange: () => void
       <ul className="openings">
         {shown.map((v) => (
           <Opening
-            key={v.career.id}
+            key={v.listingId}
             title={v.title}
-            sub={`${formatMoney(v.pay, { date: s.day })} a week · ${v.career.advert}`}
+            sub={`${formatMoney(v.pay, { date: s.day })} a week${v.localToHome ? ' · near home' : ''} · ${v.career.advert}`}
             location={`${v.workplace} · about ${v.distanceKm.toFixed(1)} km away · shift starts ${shiftTime(v.shiftStartMinute)}`}
             commute={v.commuteOptions.filter((o) => !o.reason).map((o) => `${o.label} ${o.minutes} min${o.fare.units > 0n ? ` · ${formatMoney(o.fare, { date: s.day })} each way` : ''}`).join(' · ')}
             odds={v.odds}
             reqs={v.requirements}
             button="Apply"
             reason={v.current ? 'Your current job' : v.odds === 0 ? 'Requirements not met' : gate}
-            onApply={() => apply(v.career.id, v.level)}
+            onApply={() => apply(v.career.id, v.level, v.workplace)}
           />
         ))}
       </ul>
