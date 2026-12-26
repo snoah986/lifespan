@@ -20,37 +20,8 @@ import type { SocialClass } from '../../data/london';
 import { rentFor } from '../../systems/housing';
 import { fnv } from '../../render/portrait';
 import { neighbourhoodsOf } from '../../world/countries';
+import { COORDS } from '../../world/places';
 import { districtStreets } from './streetLayer';
-
-/** [lat, lon] of each neighbourhood's centre, approximately. */
-const COORDS: Record<City, Record<string, [number, number]>> = {
-  london: {
-    Bermondsey: [51.498, -0.064], 'Bethnal Green': [51.527, -0.055], Deptford: [51.478, -0.026], Walworth: [51.488, -0.093],
-    Hackney: [51.545, -0.055], Stepney: [51.517, -0.046], Peckham: [51.474, -0.069], Battersea: [51.47, -0.17], Brixton: [51.461, -0.115],
-    Poplar: [51.508, -0.017], Camberwell: [51.474, -0.093], Tottenham: [51.6, -0.068], Lewisham: [51.461, -0.01], Walthamstow: [51.584, -0.02],
-    Ealing: [51.513, -0.305], Croydon: [51.372, -0.1], 'Wood Green': [51.597, -0.11], Streatham: [51.428, -0.131], Finchley: [51.6, -0.19],
-    Catford: [51.445, -0.02], Eltham: [51.451, 0.052], Wembley: [51.555, -0.296], Hampstead: [51.556, -0.178], Chelsea: [51.487, -0.168],
-    Kensington: [51.499, -0.193], Dulwich: [51.445, -0.085], Richmond: [51.461, -0.303], Highgate: [51.571, -0.147], Blackheath: [51.466, 0.009],
-    Barnes: [51.472, -0.245],
-  },
-  new_york: {
-    'East Harlem': [40.795, -73.939], Brownsville: [40.663, -73.91], 'Bedford-Stuyvesant': [40.687, -73.941], 'Lower East Side': [40.715, -73.984],
-    'South Bronx': [40.816, -73.917], 'Sunset Park': [40.645, -74.01], 'Red Hook': [40.676, -74.01], 'Crown Heights': [40.669, -73.944],
-    Astoria: [40.764, -73.923], 'Jackson Heights': [40.756, -73.883], 'Forest Hills': [40.719, -73.845], 'Bay Ridge': [40.626, -74.03],
-    'Park Slope': [40.671, -73.977], Flushing: [40.767, -73.833], 'Rego Park': [40.726, -73.862], 'Washington Heights': [40.84, -73.94],
-    'Upper East Side': [40.774, -73.957], 'Brooklyn Heights': [40.696, -73.994], Riverdale: [40.89, -73.912], 'Carnegie Hill': [40.785, -73.955],
-    'Cobble Hill': [40.686, -73.996], 'Upper West Side': [40.787, -73.975], Tribeca: [40.716, -74.009], 'Sutton Place': [40.758, -73.961],
-  },
-  // From each locality's English Wikipedia coordinates (Dec 2026).
-  berlin: {
-    Kreuzberg: [52.4875, 13.3833], Wedding: [52.55, 13.3425], Moabit: [52.5333, 13.3333], Neukölln: [52.483, 13.45], 'Märkisches Viertel': [52.6, 13.3583],
-    Schöneberg: [52.4861, 13.3556], Steglitz: [52.4569, 13.3206], Tempelhof: [52.4667, 13.3833], Mariendorf: [52.4333, 13.3667], Friedenau: [52.4722, 13.3297],
-    Lichterfelde: [52.4333, 13.3167], Spandau: [52.55, 13.2], Reinickendorf: [52.567, 13.333], Dahlem: [52.4581, 13.2875], Grunewald: [52.4833, 13.2658],
-    Zehlendorf: [52.433, 13.2], Frohnau: [52.6333, 13.3], Westend: [52.5167, 13.2833], Wannsee: [52.4167, 13.15], Charlottenburg: [52.5167, 13.3],
-    Wilmersdorf: [52.4833, 13.3167], Gesundbrunnen: [52.5486, 13.3903], Rixdorf: [52.4776, 13.4421], Siemensstadt: [52.5406, 13.2631],
-    'Prenzlauer Berg': [52.5392, 13.4242], Friedrichshain: [52.5158, 13.4542],
-  },
-};
 
 /** Rivers as [lat, lon] polylines, drawn over the districts. */
 export const RIVERS: Record<City, [number, number][][]> = {

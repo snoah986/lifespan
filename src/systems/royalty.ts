@@ -7,6 +7,7 @@
  * their own; legitimacy then has to be bought, performed or enforced. Background succession and palace checks run on
  * the isolated `royalty` stream.
  */
+import { endRule } from './lawmaking';
 import { pace, tooSoon, YEAR } from '../engine/pace';
 import { UK_HOUSE, accede, courtYearly, foundCourt, kinPerson, monarchName, putOut, successionLine, syncLine } from './court';
 import { log } from '../engine/events';
@@ -253,7 +254,7 @@ export function claimThrone(sim: Sim, house = sim.state.player.surname): { ok: b
   const legitimacy = Math.round(clamp(28 + p.standing.approval * 0.3 + p.forces.loyalty * 0.26 + weeks / 10 + p.standing.party * 0.18 + (p.regime ? 8 : 0), 0, 100));
   const odds = clamp(0.2 + legitimacy / 170 + (p.regime ? 0.12 : 0), 0.08, 0.92);
   if (!sim.rng.royalty.chance(odds)) {
-    p.regime = undefined;
+    endRule(sim, 'fallen');
     p.office = undefined;
     p.standing.scandal = clamp(p.standing.scandal + 20, 0, 100);
     s.player.flags.push('crowned_and_deposed');
@@ -320,6 +321,7 @@ export function suspendParliament(sim: Sim): { ok: boolean; text: string; tags: 
   }
   r.powers = 'ruling';
   r.autocracy = { sinceDay: s.day, parliamentSuspended: true };
+  p.regime ??= { kind: 'dictatorship', since: s.day, martialLaw: false, purges: 0 };
   r.publicApproval = clamp(r.publicApproval - 8, 0, 100);
   r.republicanPressure = clamp(r.republicanPressure + 22, 0, 100);
   r.loyalistPressure = clamp(r.loyalistPressure + 10, 0, 100);
@@ -406,6 +408,7 @@ function leaveThrone(sim: Sim, how: 'abdication' | 'removed'): void {
   if (!r.court) foundCourt(sim);
   const court = r.court!;
   if (!court.out.includes(sim.state.player.id)) court.out.push(sim.state.player.id);
+  endRule(sim, how === 'removed' ? 'fallen' : 'given');
   accede(sim, how);
   syncLine(sim.state);
 }

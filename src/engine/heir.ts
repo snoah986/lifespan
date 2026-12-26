@@ -1,4 +1,8 @@
+import { inheritEchoes } from '../systems/echoes/coldCases';
+import { inheritRule } from '../systems/lawmaking';
 import { yearOfDay } from './calendar';
+import { inheritOrdinary } from '../systems/ordinary/heir';
+import { inheritKin } from '../npc/heredity';
 import { createRngSet } from './rng';
 import { ageOf } from './sim';
 import { add, zero, type Money } from './money';
@@ -89,6 +93,7 @@ export function continueAsHeir(state: GameState, heirId: string): GameState {
     health: child.health,
     happiness: child.happiness,
     stress: child.stress,
+    ...(child.parentIds ? { parentIds: child.parentIds } : {}),
     socialClass: state.player.socialClass,
     neighbourhood: state.player.neighbourhood,
     money,
@@ -105,16 +110,26 @@ export function continueAsHeir(state: GameState, heirId: string): GameState {
   };
   next.player = player;
   next.family = legacy.family;
+  inheritRule(next, heirId);
   // A parent's love life does not pass to their child.
   delete next.partner;
   delete next.dateApp;
   delete next.sport;
+  delete next.sportMarket;
+  delete next.kept;
   delete next.teenLove;
   // Their own book, and their own offers.
   delete next.chapters;
   delete next.doors;
   delete next.paced;
   delete next.uniform;
+  delete next.workLife;
+  // Their claims, debts and tattoos go with them. What they never told anybody stays in the house, to be found.
+  if (next.ordinary) next.ordinary = inheritOrdinary(state, heirId);
+  // Old cases: what was open closed with them. What was never found out can still be asked about.
+  next.echoes = inheritEchoes(state);
+  // The genes they were born with, and what was said about them at home.
+  next.kin = inheritKin(state, heirId);
   // The child is now the player. Other living and dead people remain in the world and memory ledgers.
   delete next.npcs[heirId];
   // Their share of the family companies is now the player's own; brothers and sisters keep theirs.

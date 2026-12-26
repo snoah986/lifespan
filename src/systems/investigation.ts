@@ -5,6 +5,7 @@
  * incident: enough evidence becomes a CourtCase, weak evidence stays under investigation. Handlers and this
  * investigation step both run through the shared action flow, so every case leaves an ActionRecord.
  */
+import { ruling } from './statutes';
 import { registerActionHandler, resolveAction, type QueuedRequest } from '../engine/actions';
 import type { ActionOutcome } from '../contracts/actions';
 import type { CourtCase, Evidence, Incident, IncidentDraft, IncidentKind } from '../contracts/incidents';
@@ -21,6 +22,7 @@ type EvidenceDraft = { kind: Evidence['kind']; strength: number; heldBy: string;
 
 const CHARGE_BY_INCIDENT: Record<IncidentKind, string> = {
   violence: 'assault',
+  robbery: 'robbery',
   theft: 'theft',
   fraud: 'fraud',
   corruption: 'corruption',
@@ -51,15 +53,19 @@ export function incidentKindForCrime(crimeType: string): IncidentKind {
   if (/business_misconduct|antitrust|environmental liability|misconduct/.test(type)) return 'business_misconduct';
   if (/negligence/.test(type)) return 'negligence';
   if (/assault|violence|violent|murder|protection|blackmail|gang_conflict/.test(type)) return 'violence';
-  // Taking something from a person by force or fear is robbery, a crime of violence, not a theft.
-  if (/mugg|robbery/.test(type)) return 'violence';
+  // Taking something from a person by force or fear is robbery, not a theft.
+  if (/mugg|robbery/.test(type)) return 'robbery';
   if (/shoplift|fence|burglary|car_theft|theft|heist|joint_enterprise/.test(type)) return 'theft';
   return 'other';
 }
 
-/** What prosecutors call it: robbery by its own name (the incident contract files it under violence), the rest by kind. */
+const CRIME_BY_INCIDENT: Partial<Record<IncidentKind, string>> = { violence: 'assault', robbery: 'mugging', drugs: 'drug_offence', weapons: 'weapon_possession', corruption: 'bribery', other: 'interfering_with_a_witness' };
+/** The offence a case file should carry for something that so far only exists as an incident. */
+export const crimeOfIncident = (x: Pick<Incident, 'kind'>): string => CRIME_BY_INCIDENT[x.kind] ?? x.kind;
+
+/** What prosecutors call it. Saves from before robbery had its own kind filed it under violence. */
 export function chargeFor(incident: Pick<Incident, 'kind' | 'actionId' | 'summary'>, crimeType?: string): string {
-  if (incident.kind === 'violence' && (incident.actionId === ROBBERY_ACTION || /mugg|robbery/.test(crimeType ?? ''))) return crimeType === 'armed_robbery' ? 'armed robbery' : 'robbery';
+  if (incident.kind === 'robbery' || (incident.kind === 'violence' && (incident.actionId === ROBBERY_ACTION || /mugg|robbery/.test(crimeType ?? '')))) return crimeType === 'armed_robbery' ? 'armed robbery' : 'robbery';
   return CHARGE_BY_INCIDENT[incident.kind];
 }
 const ROBBERY_ACTION = 'modelled_mugging';
@@ -132,7 +138,7 @@ export function modelMugging(sim: Sim, opts: { offenderIds?: string[]; witnessId
   return fileIncident(
     sim,
     {
-      kind: 'violence',
+      kind: 'robbery',
       place: { where: s.city, neighbourhood: p.neighbourhood, country: s.country },
       offenderIds: opts.offenderIds ?? [p.id],
       victimIds: [],
@@ -184,8 +190,11 @@ function investigateHandler(sim: Sim, request: QueuedRequest): ActionOutcome {
     return { ok: true, outcome: 'already_filed', text: 'A court case is already open on this incident.', refs: { incidentIds: [incident.id], caseIds: [incident.caseId] }, tags: ['law'] };
   }
   if (incident.status === 'unreported') return { ok: false, outcome: 'not_reported', text: '' };
+  // Nobody charges the person who appoints the prosecutors. The file waits.
+  if (ruling(sim.state) && incident.offenderIds?.includes(sim.state.player.id)) return { ok: false, outcome: 'not_while_ruling', text: 'The file is moved to a drawer. Nobody writes down who moved it.', refs: { incidentIds: [incident.id] }, tags: ['law'] };
+  // Good evidence that it happened is not evidence of who did it: with nobody named there is nobody to charge.
   const strength = evidenceStrength(incident);
-  if (strength < MIN_EVIDENCE_STRENGTH) {
+  if (strength < MIN_EVIDENCE_STRENGTH || !incident.offenderIds.length) {
     incident.status = 'investigating';
     return {
       ok: false,
@@ -202,7 +211,7 @@ function investigateHandler(sim: Sim, request: QueuedRequest): ActionOutcome {
     incidentId: incident.id,
     court: courtForIncident(sim, incident),
     charges: [charge],
-    defendantIds: incident.offenderIds.length ? incident.offenderIds : [sim.state.player.id],
+    defendantIds: incident.offenderIds,
     status: 'filed',
     filedDay: sim.state.day,
     hearingDay: sim.state.day + 14 + incident.severity * 14,

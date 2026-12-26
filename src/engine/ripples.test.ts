@@ -4,7 +4,8 @@ import { createLifeState } from './creation';
 import { Game, hashPolicy, playToEnd } from './game';
 import { multiply } from './money';
 import { monthlyRipples } from './ripples';
-import { estateValue, recordAnnal } from './annals';
+import { recordAnnal } from './annals';
+import { estateValue } from './worth';
 import { netWorth } from './sim';
 import { foundBusiness } from '../world/business';
 import { startCampaign } from '../paths/politics';
@@ -107,7 +108,7 @@ describe('annals', () => {
   it('estate value includes business equity on top of household net worth', () => {
     const game = withEverything('annals-estate');
     const s = game.state;
-    expect(estateValue(s).units).toBeGreaterThan(netWorth(s.player).units);
+    expect(estateValue(game.sim).units).toBeGreaterThan(netWorth(s.player).units);
     recordAnnal(game.sim, 30);
     recordAnnal(game.sim, 30);
     expect(s.annals!.filter((a) => a.age === 30)).toHaveLength(1);

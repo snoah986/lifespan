@@ -5,7 +5,7 @@
  */
 import { useState } from 'react';
 import type { Game } from '../engine/game';
-import { declareWar, defenceOrder, launchStrike, officePowers, politicsState, type DefenceOrder } from '../paths/politics';
+import { declareWar, defenceOrder, defenceOrderBlocker, launchStrike, officePowers, politicsState, type DefenceOrder } from '../paths/politics';
 import { WAR_COUNTRIES, peaceDeal, planCampaign } from '../systems/war';
 import { peaceOptions, planOptions, warStatus, warViews, type PlanOptionView, type WarView } from './warModel';
 import { Action, ButtonRow, Field, Group, adultReason } from './kit';
@@ -19,6 +19,12 @@ const DEFENCE_ORDERS: { id: DefenceOrder; label: string; hint: string }[] = [
   { id: 'budget_up', label: 'Ask the Treasury for more', hint: 'The party will grumble.' },
   { id: 'budget_down', label: 'Give some back', hint: 'Popular everywhere but the officers’ mess.' },
 ];
+
+/** Nobody has a constituency or a party once there is no vote. */
+const RULER_HINTS: Partial<Record<DefenceOrder, string>> = {
+  domestic: 'Dearer kit, and jobs for people here.',
+  budget_up: 'It comes out of something else, and people will notice.',
+};
 
 const month = (n: number) => (n === 0 ? 'It has only just begun.' : n === 1 ? 'It is a month old.' : n < 24 ? `It is ${n} months old.` : `It is ${Math.floor(n / 12)} years old.`);
 
@@ -98,7 +104,7 @@ export function WarPanel({ game, onChange }: { game: Game; onChange: () => void 
         <Group title="The Ministry" meta={`${forces.troops.toLocaleString('en-GB')} in uniform`} collapsible open={active.length === 0}>
           <p className="meta">{forces.readiness >= 60 ? 'They could go tomorrow.' : forces.readiness >= 35 ? 'They could go, given a few weeks.' : 'Half the vehicles do not start.'} {forces.morale >= 60 ? 'Spirits are good.' : forces.morale >= 35 ? 'Spirits are as you would expect.' : 'They are leaving as fast as they join.'}</p>
           <div className="acts">
-            {DEFENCE_ORDERS.map((o) => <Action key={o.id} label={o.label} hint={o.hint} reason={lock} onClick={() => act(defenceOrder(game.sim, o.id).text)} />)}
+            {DEFENCE_ORDERS.map((o) => <Action key={o.id} label={o.label} hint={(s.politics?.regime && RULER_HINTS[o.id]) || o.hint} reason={lock ?? defenceOrderBlocker(s, o.id)} onClick={() => act(defenceOrder(game.sim, o.id).text)} />)}
           </div>
         </Group>
       )}

@@ -23,3 +23,11 @@ export function markInboxRead(sim: Sim, read: boolean, id?: string): void {
 export function unreadMailCount(sim: Sim): number {
   return sim.state.inbox.reduce((n, item) => n + (item.read ? 0 : 1), 0);
 }
+
+/** Keep a past moment, or let it go. Returns whether it is kept now. */
+export function toggleKept(sim: Pick<Sim, 'state'>, id: string): boolean {
+  const kept = sim.state.kept ?? [];
+  const had = kept.includes(id);
+  sim.state.kept = had ? kept.filter((k) => k !== id) : [...kept, id];
+  return !had;
+}

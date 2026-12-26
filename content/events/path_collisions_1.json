@@ -18,7 +18,7 @@
       "id": "nyc_fame_endorsement_leak", "category": "celebrity", "stages": ["adulthood"], "age": {"min": 18, "max": 80},
       "when": {"all": [{"path":"city.name","op":"==","value":"New York"},{"path":"player.paths.fame.active","op":"==","value":true},{"path":"player.paths.fame.rank","op":">=","value":2}]},
       "oncePerLife": true, "weight": 0.45, "interrupt": "money", "title": "The Endorsement Leak",
-      "body": "A draft endorsement contract has surfaced online. Its private clause offers a bonus if you publicly attack a rival and keep quiet about the payment.",
+      "body": "A draft endorsement contract has found its way to a reporter. Its private clause offers a bonus if you publicly attack a rival and keep quiet about the payment.",
       "choices": [
         {"id":"own_it","label":"Explain the deal and disclose the payment","outcomes":[{"text":"The brand is unhappy about the disclosure; your audience is less surprised than the press expected.","effects":[{"type":"path","path":"fame","reputation":6,"heat":6},{"type":"correspondence","sender":"Brand legal department","subject":"Endorsement withdrawn","body":"The company has withdrawn its offer after the contract terms became public."}]}]},
         {"id":"deny","label":"Say the document is fabricated","outcomes":[{"text":"The denial buys a day. The signatures make the second story worse.","effects":[{"type":"path","path":"fame","reputation":-12,"heat":15},{"type":"correspondence","sender":"Your publicist","subject":"The press is calling","body":"Reporters have the draft contract. We need an agreed response today."}]}]},

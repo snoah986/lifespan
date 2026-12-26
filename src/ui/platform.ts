@@ -15,7 +15,8 @@ interface Bridge {
     write(id: string, json: string): Promise<void>;
     remove(id: string): Promise<void>;
   };
-  toggleFullscreen(): Promise<void>;
+  /** With no argument, the opposite of what it is now. */
+  toggleFullscreen(on?: boolean): Promise<void>;
   quit(): Promise<void>;
   /** Absent in older builds and in the browser. */
   updates?: {
@@ -98,6 +99,11 @@ export const toggleFullscreen = (): void => {
   if (window.lifespan) void window.lifespan.toggleFullscreen();
   else if (document.fullscreenElement) void document.exitFullscreen();
   else void document.documentElement.requestFullscreen().catch(() => undefined);
+};
+/** Ask for one or the other, rather than whichever it is not. */
+export const setFullScreen = (on: boolean): void => {
+  if (window.lifespan) void window.lifespan.toggleFullscreen(on);
+  else if (on !== Boolean(document.fullscreenElement)) toggleFullscreen();
 };
 export const quitGame = (): void => {
   if (window.lifespan) void window.lifespan.quit();

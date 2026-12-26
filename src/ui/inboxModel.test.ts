@@ -1,21 +1,10 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { loadContentDir } from '../content/loader';
-import { unreadActionInboxCount } from '../engine/actions';
+import type { InboxEntry } from '../contracts/actions';
 import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
-import type { InboxEntry } from '../contracts/actions';
-import { InboxPanel } from './InboxPanel';
-import {
-  buildInbox,
-  importanceWord,
-  placeLabel,
-  type InboxItem,
-} from './inboxModel';
-import { SECTIONS } from './frame/sections';
+import { buildFeed } from './frame/feedModel';
+import { feedCount, needsAnswer, placeLabel, refLinks } from './inboxModel';
 
 const content = loadContentDir('content');
 
@@ -91,52 +80,40 @@ function inboxGame() {
   return { game, entry, oldEntry, npc, npcId };
 }
 
-describe('Inbox screen (B-WS-01)', () => {
-  it('merges action results and letters, newest first, with letters as one kind', () => {
-    const { game } = inboxGame();
-    const items = buildInbox(game.state);
-    expect(items.map((i) => i.id)).toContain('inbox-1');
-    expect(items.map((i) => i.id)).toContain('mail-1');
-    for (let i = 1; i < items.length; i++) expect(items[i - 1]!.day).toBeGreaterThanOrEqual(items[i]!.day);
-    const letter = items.find((i) => i.id === 'mail-1')!;
-    expect(letter).toMatchObject({ source: 'letter', group: 'letters', label: 'Bill', sender: 'HMRC', title: 'Your tax bill', read: false });
-    const action = items.find((i) => i.id === 'inbox-1')!;
-    expect(action).toMatchObject({ source: 'action', group: 'politics', label: 'Politics', importance: 5, importanceWord: 'Life-changing', tone: 'warning', read: false });
-    expect(unreadActionInboxCount(game.sim)).toBe(1);
-  });
-
-  it('links people, places, incidents, cases, wars and businesses and skips missing ids', () => {
-    const { game, npc } = inboxGame();
-    const action = buildInbox(game.state).find((i) => i.id === 'inbox-1')!;
-    expect(action.links.find((l) => l.kind === 'person')).toMatchObject({ id: npc.id, label: `${npc.firstName} ${npc.surname}`.trim() });
-    expect(action.links.find((l) => l.kind === 'place' && l.id === 'london')).toMatchObject({ label: 'London', page: 'map' });
-    expect(action.links.find((l) => l.kind === 'place' && l.id === 'falklands')).toMatchObject({ label: 'Falklands' });
-    expect(action.links.find((l) => l.kind === 'incident')).toMatchObject({ id: 'inc-1', label: 'A bike was taken from outside the shop.' });
-    expect(action.links.find((l) => l.kind === 'case')).toMatchObject({ id: 'case-1', label: 'Case: Theft of a bicycle', page: 'cases' });
-    expect(action.links.find((l) => l.kind === 'war')).toMatchObject({ id: 'war-1', label: 'War: Argentina', page: 'war' });
-    expect(action.links.find((l) => l.kind === 'business')).toMatchObject({ id: 'biz-1', label: 'Business: Northside Coffee', page: 'business' });
-    expect(action.links.some((l) => l.id.startsWith('missing'))).toBe(false);
+describe('the feed holds the post and the results of what you did', () => {
+  it('links places, incidents, cases, wars and businesses, and skips missing ids', () => {
+    const { game, entry, npc } = inboxGame();
+    const links = refLinks(game.state, entry.refs);
+    expect(links.find((l) => l.kind === 'person')).toMatchObject({ id: npc.id, label: `${npc.firstName} ${npc.surname}`.trim() });
+    expect(links.find((l) => l.kind === 'place' && l.id === 'london')).toMatchObject({ label: 'London', page: 'map' });
+    expect(links.find((l) => l.kind === 'place' && l.id === 'falklands')).toMatchObject({ label: 'Falklands' });
+    expect(links.find((l) => l.kind === 'incident')).toMatchObject({ id: 'inc-1', label: 'A bike was taken from outside the shop.' });
+    expect(links.find((l) => l.kind === 'case')).toMatchObject({ id: 'case-1', label: 'Case: Theft of a bicycle', page: 'cases' });
+    expect(links.find((l) => l.kind === 'war')).toMatchObject({ id: 'war-1', label: 'War: Argentina', page: 'war' });
+    expect(links.find((l) => l.kind === 'business')).toMatchObject({ id: 'biz-1', label: 'Business: Northside Coffee', page: 'business' });
+    expect(links.some((l) => l.id.startsWith('missing'))).toBe(false);
     expect(placeLabel('new_york')).toBe('New York');
     expect(placeLabel('')).toBe('somewhere');
   });
 
-  it('renders the Inbox screen and wires the page, badge and engine read helpers', () => {
-    const { game, npc } = inboxGame();
-    const html = renderToStaticMarkup(createElement(InboxPanel, { game, onChange: () => {}, onPage: () => {} }));
-    expect(html).toContain('War with Argentina');
-    expect(html).toContain('Your tax bill');
-    expect(html).toContain('To read');
-    expect(html).toContain('War: Argentina');
-    expect(html).toContain(npc.firstName);
-    const feed = SECTIONS.find((s) => s.id === 'feed')!;
-    expect(feed.pages.map((p) => p.id)).toContain('inbox');
-    const play = readFileSync(join(__dirname, 'Play.tsx'), 'utf8');
-    expect(play).toContain('inboxCount(game.sim)');
-    expect(play).toContain('<InboxPanel');
-    const panel = readFileSync(join(__dirname, 'InboxPanel.tsx'), 'utf8');
-    expect(panel).toContain('markActionInboxRead(game.sim');
-    expect(panel).toContain('markInboxRead(game.sim');
-    const items: InboxItem[] = buildInbox(game.state);
-    expect(items.every((i) => i.importanceWord.length > 0 && !/\d/.test(i.importanceWord))).toBe(true);
+  it('shows an action result once: with its own log entry when there is one, by itself when there is not', () => {
+    const { game, entry } = inboxGame();
+    const alone = buildFeed(game.state, 200).filter((i) => i.title === entry.title);
+    expect(alone.length).toBe(1);
+    game.state.log.push({ day: entry.day, age: 5, kind: 'event', title: entry.title, text: entry.text, significance: 2 });
+    const told = buildFeed(game.state, 200).filter((i) => i.title === entry.title);
+    expect(told.length).toBe(1);
+    expect(told[0]!.id).toMatch(/^log-/);
+    expect(told[0]!.links!.map((l) => l.kind)).toContain('war');
+  });
+
+  it('counts unread post and nothing else twice; your own choices are not post', () => {
+    const { game } = inboxGame();
+    game.state.queue = [];
+    const letters = game.state.inbox.filter((i) => !i.read && !/^Household account/.test(i.sender)).length;
+    expect(letters).toBeGreaterThan(0);
+    expect(feedCount(game.sim)).toBe(letters + needsAnswer(game.sim).filter((w) => w.page !== 'feed').length);
+    game.state.inbox.push({ id: 'bill-1', day: game.state.day, kind: 'bill', sender: 'Household accounts', subject: 'Quarterly household account', body: 'Rent.', read: false });
+    expect(feedCount(game.sim)).toBe(letters + needsAnswer(game.sim).filter((w) => w.page !== 'feed').length);
   });
 });

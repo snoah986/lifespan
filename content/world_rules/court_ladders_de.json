@@ -1,0 +1,15 @@
+{
+  "kind": "court_ladders", "id": "german_courts_postwar", "country": "DE",
+  "courts": [
+    { "id": "de_amtsgericht", "level": "magistrates", "name": "Amtsgericht", "from": 1949, "to": 2026, "judgeTitle": "Amtsrichter", "hearsYouth": true, "sources": [{ "title": "Courts and jurisdictions", "publisher": "Federal Ministry of Justice", "url": "https://www.bmj.de/EN/topics/courts_and_judicial_system/courts_and_jurisdictions/courts_and_jurisdictions_node.html" }], "confidence": "high" },
+    { "id": "de_landgericht", "level": "crown", "name": "Landgericht", "from": 1949, "to": 2026, "judgeTitle": "Landrichter", "sources": [{ "title": "Courts and jurisdictions", "publisher": "Federal Ministry of Justice", "url": "https://www.bmj.de/EN/topics/courts_and_judicial_system/courts_and_jurisdictions/courts_and_jurisdictions_node.html" }], "confidence": "medium" },
+    { "id": "de_oberlandesgericht", "level": "appeal", "name": "Oberlandesgericht", "from": 1949, "to": 2026, "judgeTitle": "Richter am Oberlandesgericht", "sources": [{ "title": "Courts and jurisdictions", "publisher": "Federal Ministry of Justice", "url": "https://www.bmj.de/EN/topics/courts_and_judicial_system/courts_and_jurisdictions/courts_and_jurisdictions_node.html" }], "confidence": "high" },
+    { "id": "de_bundesgerichtshof", "level": "supreme", "name": "Bundesgerichtshof", "from": 1950, "to": 2026, "judgeTitle": "Richter am Bundesgerichtshof", "sources": [{ "title": "Federal Court of Justice", "publisher": "Federal Court of Justice", "url": "https://www.bundesgerichtshof.de/EN/Home/home_node.html" }], "confidence": "high" }
+  ],
+  "lawyerTitles": [
+    { "title": "Referendar", "step": 0, "from": 1949, "to": 2026, "sources": [{ "title": "Legal training", "publisher": "Federal Ministry of Justice", "url": "https://www.bmj.de/EN/topics/courts_and_judicial_system/legal_professions/legal_professions_node.html" }], "confidence": "medium" },
+    { "title": "Rechtsanwalt", "step": 1, "from": 1949, "to": 2026, "sources": [{ "title": "Legal professions", "publisher": "Federal Ministry of Justice", "url": "https://www.bmj.de/EN/topics/courts_and_judicial_system/legal_professions/legal_professions_node.html" }], "confidence": "high" },
+    { "title": "Fachanwalt", "step": 2, "from": 1949, "to": 2026, "sources": [{ "title": "Legal professions", "publisher": "Federal Ministry of Justice", "url": "https://www.bmj.de/EN/topics/courts_and_judicial_system/legal_professions/legal_professions_node.html" }], "confidence": "medium" },
+    { "title": "Senior partner", "step": 3, "from": 1949, "to": 2026, "sources": [{ "title": "Legal professions", "publisher": "Federal Ministry of Justice", "url": "https://www.bmj.de/EN/topics/courts_and_judicial_system/legal_professions/legal_professions_node.html" }], "confidence": "low" }
+  ]
+}

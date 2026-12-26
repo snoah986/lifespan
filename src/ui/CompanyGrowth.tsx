@@ -5,6 +5,7 @@ import { formatDate } from '../engine/calendar';
 import { formatMoney, multiply } from '../engine/money';
 import type { BusinessCompany } from '../engine/state';
 import { advanceBusinessScale, assignBusinessManager, businessBuyers, businessDealBlocker, businessDealCandidates, businessDealCost, businessScaleReadiness, sellBusinessOwnership, signBusinessDeal, type BusinessDealTerms } from '../world/business';
+import { companyWorth } from '../world/companyWorth';
 import { ButtonRow, Field } from './kit';
 
 const SIZE: Record<NonNullable<BusinessCompany['scaleTier']>, string> = { neighbourhood: 'A local name', city: 'Known across the city', national: 'Known across the country', global: 'Known around the world' };
@@ -102,9 +103,9 @@ export function CompanyGrowth({ game, c, off, run }: { game: Game; c: BusinessCo
       </div>
       {taker ? (
         <ButtonRow>
-          <button data-nav type="button" disabled={off || share > c.equityPct} onClick={() => run(() => sellBusinessOwnership(sim, c.id, taker.npcId, share), `${taker.name} owns ${share}% now.`)}>Sell {share}% for {m(multiply(c.valuation, share / 100))}</button>
+          <button data-nav type="button" disabled={off || share > c.equityPct} onClick={() => run(() => sellBusinessOwnership(sim, c.id, taker.npcId, share), `${taker.name} owns ${share}% now.`)}>Sell {share}% for {m(multiply(companyWorth(c), share / 100))}</button>
         </ButtonRow>
-      ) : <p className="meta">Nobody you know could pay {m(multiply(c.valuation, share / 100))} for it.</p>}
+      ) : <p className="meta">Nobody you know could pay {m(multiply(companyWorth(c), share / 100))} for it.</p>}
     </details>
   );
 }

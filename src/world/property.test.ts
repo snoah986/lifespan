@@ -144,11 +144,11 @@ describe('property: news, manager and sales', () => {
     }
   });
 
-  it('allows one property purchase in a calendar month', () => {
+  it('allows as many purchases in a month as the money does', () => {
     const g = investor('prop-month-limit');
     g.state.player.money = multiply(g.state.player.money, 10);
     expect(buyProperty(g.sim, 'flat', 'fixed', 'cash')).toMatch(/you buy/i);
-    expect(buyProperty(g.sim, 'flat', 'fixed', 'cash')).toMatch(/already bought one place this month/i);
+    expect(buyProperty(g.sim, 'flat', 'fixed', 'cash')).toMatch(/you buy/i);
     g.state.day += 31;
     expect(buyProperty(g.sim, 'flat', 'fixed', 'cash')).toMatch(/you buy/i);
   });

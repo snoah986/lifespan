@@ -11,6 +11,7 @@
  * Funding is described by era: grants and free tuition in post-war Britain, fees and loans from 1998, £9,000 fees
  * from 2012; tuition and merit, athletic or need-based aid in the US. Rolls use the events stream only.
  */
+import { statuteOf } from '../systems/statutes';
 import { yearOfDay } from './calendar';
 import { addCorrespondence, correspondenceKind } from './desk';
 import { log, systemCard } from './events';
@@ -226,7 +227,7 @@ export function assessCourse(sim: Sim, course: CourseDef): { requirements: Requi
 }
 
 /** Funding attached to an offer: a scholarship where the record earns one, otherwise the era's terms. */
-function fundingFor(sim: Sim, course: CourseDef): NonNullable<UniversityApplication['funding']> {
+export function fundingFor(sim: Sim, course: CourseDef): NonNullable<UniversityApplication['funding']> {
   const sport = bestSportLevel(sim);
   const region = sim.state.region;
   if (sport && sport.level >= 4) {
@@ -237,6 +238,9 @@ function fundingFor(sim: Sim, course: CourseDef): NonNullable<UniversityApplicat
   if (academic >= Math.max(15, eraBar(yearOfDay(sim.state.day)) + 3.5) && course.competition < 0.15) {
     return { kind: 'scholarship', label: byRegion(region, { us: 'A merit scholarship', uk: 'A college scholarship for academic promise', de: 'A Studienstiftung scholarship' }) };
   }
+  const law = statuteOf(sim.state, 'university');
+  if (law === 'free') return { kind: 'grant', label: 'No fees, and a grant to live on. The law says so' };
+  if (law === 'paid') return { kind: 'loan', label: 'A loan for all of it. The law says so' };
   const dated = educationFinanceAt(sim.content.education, sim.state.country, yearOfDay(sim.state.day));
   if (dated) {
     const tuitionOnLoan = dated.tuitionLoanShareBp > 0;

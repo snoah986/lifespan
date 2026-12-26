@@ -2,6 +2,7 @@
  * Depth, as data (docs/UI_DESIGN.md: "a lot of files and details"). Pure builders for a person's profile and a stat's
  * drill-down, so the panels only lay them out. Only visible attributes are ever returned (AGENTS.md invariant 6).
  */
+import { feltMood } from '../../engine/stateWords';
 import { VISIBLE_ATTRIBUTE_IDS, attributeLabel } from '../../engine/attributes';
 import type { Day } from '../../engine/calendar';
 import { yearOfDay } from '../../engine/calendar';
@@ -18,6 +19,9 @@ export function relationLabel(n: Npc): string {
     case 'sibling': return f ? 'Sister' : 'Brother';
     case 'child': return f ? 'Daughter' : 'Son';
     case 'grandparent': return f ? 'Grandmother' : 'Grandfather';
+    case 'grandchild': return f ? 'Granddaughter' : 'Grandson';
+    case 'great_grandchild': return f ? 'Great-granddaughter' : 'Great-grandson';
+    case 'descendant': return 'Family';
   }
   if (n.bond === 'spouse') return f ? 'Wife' : 'Husband';
   if (n.bond === 'partner') return 'Partner';
@@ -167,7 +171,7 @@ export function statDrill(s: GameState, key: StatKey, current: number, nowText?:
   };
   const series = annals.map((a) => ({ age: a.age, value: pick(a) }));
   const scale = STAT_SCALE[key];
-  const w = scale ? statWord(scale, current, STAT_LABEL[key]) : undefined;
+  const w = scale ? statWord(scale, key === 'happiness' ? feltMood({ happiness: current, stress: s.player.stress }) : current, STAT_LABEL[key]) : undefined;
   const lowGood = key === 'stress' || key === 'heat' || key === 'rivals';
   let trend = 'Not enough years yet to call it.';
   if (series.length >= 2) {

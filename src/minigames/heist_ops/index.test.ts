@@ -1,55 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import heistOps from './index';
-import { computeHeistLayout, nodeRect } from './game';
-import { HEIST_SKINS } from './skins';
-import { availableHeistActions, heistActionLabel } from './logic';
+import { play } from '../harness/standard';
+import { MinigameResultSchema } from '../types';
+import heistOps, { HEIST_OPS_ID } from './index';
+import { VENUE_IDS, occasion, seeded } from './testFixtures';
 
-describe('heist module entry', () => {
+describe('break-in module entry', () => {
   it('registers the module and archetype', () => {
-    expect(heistOps.id).toBe('heist_ops');
-    expect(heistOps.archetype).toBe('heist_ops');
-    expect(typeof heistOps.mount).toBe('function');
-    expect(typeof heistOps.autoResolve).toBe('function');
+    expect(heistOps.id).toBe(HEIST_OPS_ID); expect(heistOps.id).toBe('heist_ops'); expect(heistOps.archetype).toBe('heist_ops');
+    expect(MinigameResultSchema.safeParse(heistOps.autoResolve(occasion('house'), seeded(1))).success).toBe(true);
   });
-
-  it('exposes the push action with a readable label', () => {
-    const actions = availableHeistActions();
-    expect(actions).toContain('push');
-    expect(new Set(actions).size).toBe(actions.length);
-    expect(heistActionLabel('push')).toBe('PUSH THE LINE');
-  });
-
-  it('lays out map, side, five actions and crew slots, with nodes inside the map', () => {
-    for (const [w, h] of [[1280, 720], [1024, 640], [360, 280], [1920, 1080], [3840, 2160]] as const) {
-      const layout = computeHeistLayout(w, h);
-      expect(layout.map.w).toBeGreaterThan(0);
-      expect(layout.side.w).toBeGreaterThan(0);
-      expect(layout.map.y + layout.map.h).toBeLessThanOrEqual(layout.footer.y + 0.01);
-      expect(layout.actions).toHaveLength(5);
-      expect(layout.crewSlots).toHaveLength(4);
-      expect(layout.pauseButton.x).toBeGreaterThanOrEqual(layout.header.x);
-      expect(layout.speedButton.x + layout.speedButton.w).toBeLessThanOrEqual(layout.header.x + layout.header.w + 0.01);
-      for (const action of layout.actions) {
-        expect(action.x).toBeGreaterThanOrEqual(layout.footer.x);
-        expect(action.x + action.w).toBeLessThanOrEqual(layout.footer.x + layout.footer.w + 0.01);
-      }
-      for (const node of HEIST_SKINS.syndicate_heist.nodes) {
-        const rect = nodeRect(layout, { ...node, label: node.label, progress: 0, secured: false, collected: false, assignedCrewId: null });
-        expect(rect.x).toBeGreaterThanOrEqual(layout.map.x);
-        expect(rect.y).toBeGreaterThanOrEqual(layout.map.y);
-        expect(rect.x + rect.w).toBeLessThanOrEqual(layout.map.x + layout.map.w + 0.01);
-        expect(rect.y + rect.h).toBeLessThanOrEqual(layout.map.y + layout.map.h + 0.01);
-      }
-      expect(layout.fonts.tiny).toBeGreaterThan(0);
-      expect(layout.fonts.title).toBeGreaterThan(layout.fonts.small);
-      // Five action buttons must stay inside the footer with no horizontal overlap.
-      for (let index = 1; index < layout.actions.length; index += 1) {
-        const previous = layout.actions[index - 1]!;
-        const current = layout.actions[index]!;
-        expect(current.x).toBeGreaterThanOrEqual(previous.x + previous.w - 0.01);
-      }
-      const last = layout.actions[layout.actions.length - 1]!;
-      expect(last.x + last.w).toBeLessThanOrEqual(layout.footer.x + layout.footer.w + 0.01);
-    }
-  });
+  // Every place, moved round the towns and the decades: it draws, it ends, it says little, and its words are words.
+  it.each(VENUE_IDS.map((v, i) => [v, (['london', 'new_york', 'berlin'] as const)[i % 3]!, [1950, 1974, 1996, 2022][i % 4]!] as const))('%s in %s, %i', async (venue, city, year) => {
+    const r = await play(heistOps, occasion(venue, { city, year, targetDurationSec: 20 }), venue.length % 2 ? 'sensible' : 'masher', `${city}-${year}`);
+    expect(r.error).toBeUndefined(); expect(MinigameResultSchema.safeParse(r.result).success).toBe(true); expect(r.elements).toBe(0); expect(r.badWords).toEqual([]); expect(r.hiddenShown).toBe(false); expect(Math.max(...r.words)).toBeLessThanOrEqual(30); expect(r.endedAtMs).toBeLessThan(20_000 * 1.1 + 1600);
+    const m = r.result!; expect(m.incidents.includes('spotted_by_witness')).toBe(m.metrics.seen! > 0); expect(m.metrics).toHaveProperty('loot'); expect(m.metrics).toHaveProperty('noise');
+  }, 60_000);
 });

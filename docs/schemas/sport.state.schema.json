@@ -51,7 +51,17 @@
               "enum": [
                 "GBP",
                 "USD",
-                "DEM"
+                "DEM",
+                "FRF",
+                "JPY",
+                "CNY",
+                "CAD",
+                "AUD",
+                "ITL",
+                "ESP",
+                "BRL",
+                "INR",
+                "NGN"
               ]
             },
             "units": {}
@@ -80,7 +90,17 @@
               "enum": [
                 "GBP",
                 "USD",
-                "DEM"
+                "DEM",
+                "FRF",
+                "JPY",
+                "CNY",
+                "CAD",
+                "AUD",
+                "ITL",
+                "ESP",
+                "BRL",
+                "INR",
+                "NGN"
               ]
             },
             "units": {}
@@ -325,7 +345,17 @@
                   "enum": [
                     "GBP",
                     "USD",
-                    "DEM"
+                    "DEM",
+                    "FRF",
+                    "JPY",
+                    "CNY",
+                    "CAD",
+                    "AUD",
+                    "ITL",
+                    "ESP",
+                    "BRL",
+                    "INR",
+                    "NGN"
                   ]
                 },
                 "units": {}

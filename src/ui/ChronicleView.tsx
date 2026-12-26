@@ -4,11 +4,16 @@
  * file), what came back, the memories, who they really were, and what was left. The only screen that shows hidden
  * traits.
  */
+import { looksOf } from '../systems/ordinary/look';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Game } from '../engine/game';
 import { formatDate, yearOfDay } from '../engine/calendar';
+import { longestThreads } from '../systems/echoes/thread';
+import { Trail } from './HowItHappened';
 import { buildChronicle } from '../engine/chronicle';
 import { ageOf } from '../engine/sim';
+import { NextLife } from './NextLife';
+import { WorldRecord } from './WorldRecord';
 import { focusFirst, useNav } from './nav';
 import { LegacyRecap, lifeSeries } from './Analytics';
 import { Universe } from './frame/Universe';
@@ -26,21 +31,25 @@ const PARTS = [
   ['came-back', 'What came back'],
   ['memories', 'Memories'],
   ['really', 'Who they really were'],
+  ['world', 'The world they left'],
   ['legacy', 'What was left'],
 ] as const;
 
-export function ChronicleView({ game, onDone, onContinueAsHeir }: { game: Game; onDone: () => void; onContinueAsHeir?: (id: string) => void }) {
+type NextLifeProps = Omit<Parameters<typeof NextLife>[0], 'state'>;
+
+export function ChronicleView({ game, onDone, onContinueAsHeir, nextLife }: { game: Game; onDone: () => void; onContinueAsHeir?: (id: string) => void; nextLife?: NextLifeProps }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   return (
     <ProfilesProvider game={game} onOpenChange={setDrawerOpen}>
-      <ChronicleFile game={game} navEnabled={!drawerOpen} onDone={onDone} onContinueAsHeir={onContinueAsHeir} />
+      <ChronicleFile game={game} navEnabled={!drawerOpen} onDone={onDone} onContinueAsHeir={onContinueAsHeir} nextLife={nextLife} />
     </ProfilesProvider>
   );
 }
 
-function ChronicleFile({ game, navEnabled, onDone, onContinueAsHeir }: { game: Game; navEnabled: boolean; onDone: () => void; onContinueAsHeir?: (id: string) => void }) {
+function ChronicleFile({ game, navEnabled, onDone, onContinueAsHeir, nextLife }: { game: Game; navEnabled: boolean; onDone: () => void; onContinueAsHeir?: (id: string) => void; nextLife?: NextLifeProps }) {
   const state = game.state;
   const c = useMemo(() => buildChronicle(state), [state]);
+  const chains = useMemo(() => longestThreads(state), [state]);
   const faces = useMemo(() => facesThroughLife(state), [state]);
   const cast = useMemo(() => chronicleCast(state), [state]);
   const lines = useMemo(() => lifeLines(lifeSeries(state)), [state]);
@@ -79,7 +88,7 @@ function ChronicleFile({ game, navEnabled, onDone, onContinueAsHeir }: { game: G
       <Universe stage="stars" year={yearOfDay(p.deathDay ?? state.day)} />
       <aside className="chron-index">
         <p className="chron-mark">The Chronicle</p>
-        <Portrait who={subjectOf(p, p.deathDay ?? state.day)} size={88} ring="var(--accent)" />
+        <Portrait who={subjectOf(p, p.deathDay ?? state.day, looksOf(state))} size={88} ring="var(--accent)" />
         <p className="chron-index-name">{c.name}</p>
         <p className="meta">{c.lifespan}</p>
         <nav aria-label="The file">
@@ -161,7 +170,6 @@ function ChronicleFile({ game, navEnabled, onDone, onContinueAsHeir }: { game: G
               ))}
             </div>
           )}
-          <LegacyRecap state={state} />
         </section>
 
         <section id="part-timeline" className="chron-part">
@@ -227,7 +235,17 @@ function ChronicleFile({ game, navEnabled, onDone, onContinueAsHeir }: { game: G
 
         <section id="part-came-back" className="chron-part">
           <h2>What came back</h2>
-          {c.causality.length === 0 ? (
+          {chains.length > 0 && (
+            <div className="chron-chains">
+              {chains.map(({ moment, thread }) => (
+                <article key={`${moment.day}-${moment.title}`}>
+                  <h3>{moment.title}, {yearOfDay(moment.day)}</h3>
+                  <Trail state={state} moment={moment} thread={thread} />
+                </article>
+              ))}
+            </div>
+          )}
+          {c.causality.length === 0 ? (chains.length > 0 ? null :
             <p className="meta">Nothing they did found its way back to them. Lucky, or careful.</p>
           ) : (
             <ul className="chron-causes">
@@ -282,6 +300,11 @@ function ChronicleFile({ game, navEnabled, onDone, onContinueAsHeir }: { game: G
           </ul>
         </section>
 
+        <section id="part-world" className="chron-part">
+          <h2>The world they left</h2>
+          <WorldRecord state={state} />
+        </section>
+
         <section id="part-legacy" className="chron-part">
           <h2>What was left</h2>
           {c.legacyMap.length ? (
@@ -299,6 +322,7 @@ function ChronicleFile({ game, navEnabled, onDone, onContinueAsHeir }: { game: G
           ) : (
             <p className="meta">No family records survived.</p>
           )}
+          <LegacyRecap state={state} />
           <h3>Chronicle score · {c.score.total.toLocaleString('en-GB')}</h3>
           <ul className="chron-score-list">
             {c.score.breakdown.map((b) => (
@@ -325,6 +349,7 @@ function ChronicleFile({ game, navEnabled, onDone, onContinueAsHeir }: { game: G
               </div>
             </div>
           )}
+          {nextLife && <NextLife state={state} {...nextLife} />}
           <button data-nav className="primary chron-done" onClick={onDone}>
             Back to the start
           </button>

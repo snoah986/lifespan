@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { feltMood } from '../../engine/stateWords';
 import { ATTRIBUTE, HAPPINESS, HEALTH, HEAT, LEVEL, OPINION, STRESS, bandsFor, statWord, type Band } from './words';
 
 const ALL: [string, readonly Band[]][] = [['health', HEALTH], ['happiness', HAPPINESS], ['stress', STRESS], ['opinion', OPINION], ['attribute', ATTRIBUTE], ['level', LEVEL], ['heat', HEAT]];
@@ -8,6 +9,13 @@ describe('stat words', () => {
     for (const [name, bands] of ALL) {
       for (let i = 1; i < bands.length; i++) expect(bands[i]!.from, name).toBeGreaterThan(bands[i - 1]!.from);
       expect(new Set(bands.map((b) => b.word)).size, name).toBe(bands.length);
+    }
+  });
+
+  it('never calls somebody elated, thriving or happy while they are in crisis (playtest bug 26)', () => {
+    for (let happiness = 0; happiness <= 100; happiness += 5) {
+      expect(['content', 'happy', 'thriving', 'elated']).not.toContain(statWord('happiness', feltMood({ happiness, stress: 95 })).word);
+      expect(feltMood({ happiness, stress: 50 })).toBe(happiness);
     }
   });
 

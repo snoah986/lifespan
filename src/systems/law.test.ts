@@ -5,7 +5,9 @@ import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
 import { multiply } from '../engine/money';
 import type { LawRoute } from '../engine/state';
-import { answerComplaint, briefsOnOffer, hearing, lawBlocker, lawMonthly, lawPay, lawRankName, prepLeft, prepOptions, prepare, promotionReady, startLawCareer, studyLaw, takeBlocker, takeCase } from './law';
+import { answerComplaint, briefsOnOffer, hearing, incidentOf, lawBlocker, lawMonthly, lawPay, lawRankName, prepLeft, prepOptions, prepare, promotionReady, startLawCareer, studyLaw, takeBlocker, takeCase } from './law';
+
+import { quietPages } from '../ui/frame/sections';
 
 const content = loadContentDir(fileURLToPath(new URL('../../content', import.meta.url)));
 
@@ -163,5 +165,52 @@ describe('conduct and getting on', () => {
     expect(promotionReady(g.sim).ready).toBe(false);
     g.state.law!.qualifiedDay = g.state.day - 7 * 366;
     expect(promotionReady(g.sim).ready).toBe(true);
+  });
+});
+
+describe('an ordinary job as a lawyer', () => {
+  const start = (city: 'london' | 'new_york' | 'berlin', level: 0 | 1 | 2) => {
+    const g = Game.start(createLifeState(`job-lawyer-${city}-${level}`, { year: 1980, city }, content), content);
+    const s = g.state;
+    s.player.birthDay = s.day - 32 * 366;
+    s.player.education = { ...s.player.education, stage: 'finished', level: 3 };
+    s.player.job = { careerId: 'lawyer', level, startDay: s.day - 900, levelSince: s.day - 900, performance: 0.5, mastery: 0, intensity: 'standard', monthsPoor: 0, reviews: 0 };
+    return g;
+  };
+
+  it.each([['london', 0], ['new_york', 0], ['berlin', 1], ['london', 2]] as const)('puts real cases on the desk and keeps the wage (%s, level %s)', (city, level) => {
+    const g = start(city, level);
+    const s = g.state;
+    expect(quietPages(s).has('law')).toBe(false);
+    lawMonthly(g.sim);
+    expect(s.player.job?.careerId).toBe('lawyer');
+    expect(s.law).toMatchObject({ active: true, employed: true });
+    const offers = briefsOnOffer(g.sim);
+    expect(offers.length).toBeGreaterThan(0);
+    expect(incidentOf(s, offers[0]!)?.summary).toBeTruthy();
+    const before = s.player.money.units;
+    lawMonthly(g.sim);
+    expect(s.player.money.units).toBe(before); // the job pays; the desk does not pay it twice
+    expect(takeCase(g.sim, briefsOnOffer(g.sim)[0]!.id, 'defence').ok).toBe(true);
+    const file = s.law!.cases![0]!;
+    s.day = file.hearingDay;
+    expect(hearing(g.sim, file.id, 'fight').ok).toBe(true);
+    expect(s.player.money.units).toBeGreaterThan(before);
+    expect(s.courtCases!.find((c) => c.id === file.courtCaseId)?.status).toBe('closed');
+  });
+
+  it('always has something waiting, rises with the job, and is left behind with it', () => {
+    const g = start('london', 0);
+    const s = g.state;
+    for (let i = 0; i < 24; i++) { s.day += 30; lawMonthly(g.sim); expect(briefsOnOffer(g.sim).length, `month ${i}`).toBeGreaterThan(0); }
+    s.player.job!.level = 1;
+    lawMonthly(g.sim);
+    expect(s.law!.rank).toBe(1);
+    takeCase(g.sim, briefsOnOffer(g.sim)[0]!.id, 'defence');
+    const court = s.law!.cases![0]!.courtCaseId;
+    s.player.job = undefined;
+    lawMonthly(g.sim);
+    expect(s.law!.active).toBe(false);
+    expect(s.courtCases!.find((c) => c.id === court)?.defenceId).toBeUndefined();
   });
 });

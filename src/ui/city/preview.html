@@ -1,0 +1,7 @@
+<!doctype html><html><body style="margin:0"><div id="h" style="width:100vw;height:100vh"></div><script type="module">
+import { mountCity } from '../../render/city3d/scene.ts';
+import { districtPlan, placeIn } from '../../world/places.ts';
+window.show = (o) => { window.c?.destroy(); const plan = districtPlan(o.city, o.district); const from = placeIn(plan, 'home').door; const to = o.to && placeIn(plan, o.to);
+ window.t = undefined; window.c = mountCity(document.getElementById('h'), { id:'p', kind: to?'journey':'stroll', plan, year:o.year, weather:o.weather??'clear', season:o.season??'summer', wear:o.wear??0.2, shut:{}, hour:o.hour??13, mode:o.mode??'walk', traffic:0.6, crowds:0.6, from: o.from ?? from, marks:0,me:{age:30,longHair:!!o.long}, neighbours:[{npcId:'a',name:'Ann',at:{x:from.x+2.4,z:from.z},age:60,longHair:true,line:''}], ...(to?{to:{spot:to.door,name:to.name}}:{}) }, { onTick:(t)=>{window.t=t}, onArrive:(r)=>{window.r=r} }); window.plan = plan; if (o.near) { const p = placeIn(plan,o.near).door; const up = plan.buildings.find(b=>b.placeId?.endsWith(o.near)); const s = up ? Math.sign(p.z-up.z) : -1; window.c.put(p.x-(o.dx??7), p.z + s*(o.dz??4), s>0?-0.65:0.65); } };
+window.ready = true;
+</script></body></html>

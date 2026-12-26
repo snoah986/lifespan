@@ -1,286 +1,207 @@
 import { describe, expect, it } from 'vitest';
-import type { RandomStream } from '../../engine/rng';
-import { MinigameResultSchema } from '../types';
-import {
-  advanceOrder,
-  buildResult,
-  computeScore,
-  createOrderConfig,
-  createOrderState,
-  cycleStation,
-  cycleTask,
-  executeSelected,
-  expectedTaskCount,
-  JUGGLE_PACING,
-  MAX_STEP_MS,
-  nextStep,
-  ORDER_JUGGLING_ID,
-  selectedTask,
-  summarize,
-  walkOutSelected,
-  type OrderState,
-} from './logic';
-import { ORDER_SKINS, resolveOrderSkin } from './skins';
-import { sampleInput, seeded } from './testFixtures';
+import { INTENSITIES, MinigameResultSchema } from '../types';
+import { buildResult, computeScore, createRushConfig, emptyTally, incidentsFrom, type RushTally } from './logic';
+import { Pilot } from './pilot';
+import { ask, clickAt, createSim, fallOver, handFor, item, step, use, focusOf, COOK_KEEPS_MS, COOK_MS, type Controls, type Sim } from './sim';
+import { playShift, sampleInput, seeded, venueInput, SKIN_FOR } from './testFixtures';
+import { Nav, blocked } from './nav';
+import { VENUES, VENUE_IDS, goodsOf, venueFor, type VenueId } from './venues';
 
-/** Advance in host-sized frames so MAX_STEP_MS does not swallow the time. */
-function run(state: OrderState, ms: number, rng: RandomStream): void {
-  let left = ms;
-  while (left > 0) {
-    const dt = Math.min(MAX_STEP_MS, left);
-    advanceOrder(state, dt, rng);
-    left -= dt;
-  }
-}
+const STILL: Controls = { mx: 0, my: 0, press: false, release: false, dash: false, drop: false };
+const DT = 1000 / 120;
+const wait = (sim: Sim, ms: number, controls: Partial<Controls> = {}): void => { for (let t = 0; t < ms; t += DT) step(sim, { ...STILL, ...controls }, DT); };
+const open = (venue: VenueId, overrides = {}): Sim => createSim(createRushConfig(venueInput(venue, overrides)), seeded('t'));
+const standAt = (sim: Sim, id: string): number => { const i = sim.venue.stations.findIndex((s) => s.id === id); sim.player.x = sim.venue.stations[i]!.x; sim.player.y = sim.venue.stations[i]!.y; return i; };
 
-function makeState(input = sampleInput(), seed: number | string = 1): { state: OrderState; rng: RandomStream } {
-  const skin = resolveOrderSkin(input);
-  return { state: createOrderState(createOrderConfig(input), skin), rng: seeded(seed) };
-}
-
-/** Work the selected order to completion, waiting out each station cooldown. */
-function serveSelected(state: OrderState, rng: RandomStream): void {
-  const id = state.selectedTaskId;
-  for (let guard = 0; guard < 12; guard++) {
-    const task = state.tasks.find((candidate) => candidate.id === id);
-    if (!task) return;
-    state.selectedTaskId = task.id;
-    const step = nextStep(task);
-    if (!step) return;
-    state.selectedStation = step.station;
-    run(state, state.config.cooldownMs + 20, rng);
-    executeSelected(state);
-  }
-}
-
-describe('order juggling config', () => {
-  it('scales arrival rate, concurrent orders and step count with difficulty', () => {
-    const easy = createOrderConfig(sampleInput({ difficulty: 0.1 }));
-    const hard = createOrderConfig(sampleInput({ difficulty: 0.95 }));
-
-    expect(hard.arrivalIntervalMs).toBeLessThan(easy.arrivalIntervalMs);
-    expect(hard.patienceMs).toBeLessThan(easy.patienceMs);
-    expect(hard.maxActive).toBeGreaterThan(easy.maxActive);
-    expect(hard.stepsPerTask).toBeGreaterThanOrEqual(easy.stepsPerTask);
-    expect(hard.cooldownMs).toBeLessThanOrEqual(easy.cooldownMs);
+describe('which room', () => {
+  it('sends every job to its own room', () => {
+    for (const id of VENUE_IDS) expect(venueFor(venueInput(id))).toBe(id);
+    const by = (id: string, jobId: string, params = {}) => venueFor(sampleInput({ skin: { id, jobId, label: 'x', palette: '1980s' }, params }));
+    expect(by('pub_bar_1950s', 'barmaid')).toBe('pub');
+    expect(by('anything', 'anything')).toBe('cafe');
+    expect(by('hospital_ward_1960s', 'x', { pathAction: 'fame_tour' })).toBe('backstage');
+    expect(by('hospital_ward_1960s', 'x', { pathAction: 'crime_op_deal' })).toBe('corner');
   });
-
-  it('scales the room with intensity', () => {
-    const minimal = createOrderConfig(sampleInput({ intensity: 'minimal' }));
-    const standard = createOrderConfig(sampleInput({ intensity: 'standard' }));
-    const intense = createOrderConfig(sampleInput({ intensity: 'intense' }));
-
-    expect(standard.maxActive).toBeGreaterThan(minimal.maxActive);
-    expect(intense.maxActive).toBeGreaterThan(standard.maxActive);
-    expect(intense.arrivalIntervalMs).toBeLessThan(standard.arrivalIntervalMs);
-    expect(minimal.arrivalIntervalMs).toBeGreaterThan(standard.arrivalIntervalMs);
-    expect(JUGGLE_PACING.intense.slotBonus).toBe(1);
-  });
-
-  it('honours the host session length and expected order count', () => {
-    const short = createOrderConfig(sampleInput({ targetDurationSec: 30 }));
-    const long = createOrderConfig(sampleInput({ targetDurationSec: 150 }));
-    expect(short.sessionSeconds).toBe(30);
-    expect(long.sessionSeconds).toBe(150);
-    expect(expectedTaskCount(long)).toBeGreaterThan(expectedTaskCount(short));
-  });
-
-  it('clamps session length into a playable window', () => {
-    expect(createOrderConfig(sampleInput({ targetDurationSec: 5 })).sessionSeconds).toBe(15);
-    expect(createOrderConfig(sampleInput({ targetDurationSec: 900 })).sessionSeconds).toBe(300);
-  });
-});
-
-describe('order flow', () => {
-  it('spawns the first order after a lead-in and drains its patience', () => {
-    const { state, rng } = makeState();
-    run(state, 1000, rng);
-    expect(state.tasks.length).toBe(0);
-    run(state, 500, rng);
-    expect(state.tasks.length).toBe(1);
-    const task = state.tasks[0]!;
-    const before = task.patienceMs;
-    run(state, 1000, rng);
-    expect(task.patienceMs).toBeLessThan(before);
-    expect(task.steps.length).toBe(state.config.stepsPerTask);
-    expect(task.steps.every((step) => step.station >= 0 && step.station <= 2)).toBe(true);
-  });
-
-  it('never asks for the same station twice in a row', () => {
-    const { state, rng } = makeState(sampleInput({ difficulty: 0.9 }), 4);
-    run(state, 12000, rng);
-    for (const task of state.tasks) {
-      for (let i = 1; i < task.steps.length; i++) {
-        expect(task.steps[i]!.station).not.toBe(task.steps[i - 1]!.station);
+  it('has a floor on which everything can be reached', () => {
+    for (const id of VENUE_IDS) {
+      const v = VENUES[id]; const nav = new Nav(v.solids);
+      expect(blocked(v.solids, v.start.x, v.start.y), id).toBe(false);
+      expect(goodsOf(v).length, id).toBeGreaterThanOrEqual(3);
+      for (const [x, y] of [...v.stations.map((s) => [s.x, s.y] as const), ...v.spots.map((s) => [s.sx, s.sy] as const)]) {
+        expect(blocked(v.solids, x, y), `${id} ${x},${y}`).toBe(false);
+        let at = { x: v.start.x, y: v.start.y };
+        for (let i = 0; i < 80 && Math.hypot(at.x - x, at.y - y) > 1; i++) at = nav.toward(at.x, at.y, x, y);
+        expect(Math.hypot(at.x - x, at.y - y), `${id} ${x},${y}`).toBeLessThan(1);
       }
     }
   });
+});
 
-  it('loses an order when its patience reaches zero', () => {
-    const { state, rng } = makeState(sampleInput({ difficulty: 0.8 }));
-    run(state, 1500, rng);
-    const firstId = state.tasks[0]!.id;
-    run(state, state.config.patienceMs + 3000, rng);
-    expect(state.stats.lost).toBeGreaterThanOrEqual(1);
-    expect(state.tasks.some((task) => task.id === firstId)).toBe(false);
+describe('two hands', () => {
+  it('carries two things and no more', () => {
+    const sim = open('shop'); const tin = standAt(sim, 'tin'); const hat = standAt(sim, 'hat');
+    for (const i of [tin, hat]) use(sim, { kind: 'station', station: i });
+    expect(sim.player.hands.map((h) => h?.good)).toEqual(['tin', 'hat']);
+    standAt(sim, 'kettle');
+    expect(focusOf(sim)).toBeNull();
   });
-
-  it('skips arrivals instead of stacking more orders than the room holds', () => {
-    const { state, rng } = makeState(sampleInput({ difficulty: 0.7 }), 7);
-    run(state, state.config.sessionSeconds * 1000, rng);
-    expect(state.tasks.length).toBeLessThanOrEqual(state.config.maxActive);
-    expect(state.stats.skipped).toBeGreaterThan(0);
+  it('pours well at the line, short before it, and all over the floor past it', () => {
+    const pour = (ms: number): Sim => { const sim = open('pub'); standAt(sim, 'bitter'); step(sim, { ...STILL, press: true }, DT); wait(sim, ms); step(sim, { ...STILL, release: true }, DT); return sim; };
+    expect(pour(1000).player.hands[0]).toMatchObject({ good: 'bitter', quality: 1 });
+    expect(pour(600).player.hands[0]).toMatchObject({ good: 'bitter', quality: 0.5 });
+    const flood = pour(1900);
+    expect(flood.player.hands[0]).toBeNull();
+    expect([flood.tally.spills, flood.puddles.length]).toEqual([1, 1]);
   });
-
-  it('completes a step at the right station and locks it on cooldown', () => {
-    const { state, rng } = makeState();
-    run(state, 1500, rng);
-    const task = selectedTask(state)!;
-    const step = nextStep(task)!;
-    state.selectedStation = step.station;
-    const outcome = executeSelected(state);
-
-    expect(outcome.kind).toBe(task.steps.length === 1 ? 'served' : 'step');
-    expect(state.stats.stepsCompleted).toBe(1);
-    expect(state.stations[step.station]).toBe(state.config.cooldownMs);
-    expect(state.bestStreak).toBe(1);
+  it('cooks while you are away, and spoils if you forget', () => {
+    const sim = open('cafe'); const i = standAt(sim, 'fryup'); use(sim, { kind: 'station', station: i });
+    wait(sim, COOK_MS + 60);
+    expect(sim.stations[i]!.phase).toBe('ready');
+    wait(sim, COOK_KEEPS_MS + 60);
+    expect([sim.stations[i]!.phase, sim.tally.spoiled]).toEqual(['spoilt', 1]);
   });
-
-  it('penalises the wrong station and blocked stations without completing the step', () => {
-    const { state, rng } = makeState();
-    run(state, 1500, rng);
-    const task = selectedTask(state)!;
-    const step = nextStep(task)!;
-    const wrongStation = (step.station + 1) % 3;
-    state.selectedStation = wrongStation;
-    const patience = task.patienceMs;
-
-    const wrong = executeSelected(state);
-    expect(wrong.kind).toBe('wrong');
-    expect(state.stats.wrongStation).toBe(1);
-    expect(task.patienceMs).toBeLessThan(patience);
-    expect(task.stepIndex).toBe(0);
-
-    state.selectedStation = step.station;
-    executeSelected(state);
-    const blocked = executeSelected(state);
-    expect(blocked.kind).toBe('blocked');
-    expect(state.stats.stationBlocked).toBe(1);
+  it('slides a pint along the bar into a waiting hand', () => {
+    const sim = open('pub'); const lane = sim.venue.slide!; const p = sim.people[0]!; const spot = sim.spots[lane.spot]!;
+    p.spot = lane.spot; p.x = spot.x; p.y = spot.y; p.wants = [{ good: 'bitter', bow: false, done: false }];
+    sim.player.x = 300; sim.player.y = 456; sim.player.hands[0] = item('bitter');
+    step(sim, { ...STILL, dash: true }, DT);
+    expect(sim.slides).toHaveLength(1);
+    wait(sim, 3000);
+    expect(p.given).toEqual(['bitter']);
+    expect(sim.tally.served).toBe(1);
   });
-
-  it('serves a whole order and frees its slot', () => {
-    const { state, rng } = makeState();
-    run(state, 1500, rng);
-    const id = state.selectedTaskId;
-    serveSelected(state, rng);
-    expect(state.stats.served).toBe(1);
-    expect(state.tasks.some((task) => task.id === id)).toBe(false);
-    expect(state.stats.patienceSum).toBeGreaterThan(0);
+  it('goes flying when you dash through a puddle, and drops the lot', () => {
+    const sim = open('shop'); sim.player.hands = [item('tin'), item('hat')];
+    fallOver(sim);
+    expect(sim.player.hands).toEqual([null, null]);
+    expect(sim.player.downMs).toBeGreaterThan(0);
   });
-
-  it('cycles the selection and sends orders away', () => {
-    const { state, rng } = makeState(sampleInput({ difficulty: 0.6 }), 3);
-    run(state, 9000, rng);
-    expect(state.tasks.length).toBeGreaterThan(1);
-    const first = state.selectedTaskId;
-    cycleTask(state, 1);
-    expect(state.selectedTaskId).not.toBe(first);
-    cycleTask(state, -1);
-    expect(state.selectedTaskId).toBe(first);
-    cycleStation(state, 1);
-    expect(state.selectedStation).toBe(1);
-    const count = state.tasks.length;
-    expect(walkOutSelected(state)).toBe(true);
-    expect(state.tasks.length).toBe(count - 1);
-    expect(state.stats.walkedOut).toBe(1);
-  });
-
-  it('ends the shift at the session length', () => {
-    const { state, rng } = makeState(sampleInput({ targetDurationSec: 15 }));
-    run(state, 16000, rng);
-    expect(state.finished).toBe(true);
-    expect(state.elapsedMs).toBe(15000);
+  it('wants the bow on when there is a bow in the thought', () => {
+    const sim = open('shop'); const p = sim.people[0]!; p.wants = [{ good: 'hat', bow: true, done: false }]; sim.player.hands[0] = item('hat');
+    expect(handFor(sim, p)).toBe(-1);
+    use(sim, { kind: 'station', station: standAt(sim, 'wrap') });
+    expect(handFor(sim, p)).toBe(0);
   });
 });
 
-describe('scoring', () => {
-  const base = makeState().state;
-
-  function summary(stats: Partial<OrderState['stats']>) {
-    return {
-      stats: { ...base.stats, ...stats },
-      config: base.config,
-      skinId: base.skin.id,
-      bestStreak: 0,
-      elapsedMs: base.config.sessionSeconds * 1000,
+describe('people', () => {
+  it('lets the regular forgive you once', () => {
+    const sim = open('cafe'); const p = sim.people[0]!; expect(p.kind).toBe('regular');
+    p.patience = 1; wait(sim, 20);
+    expect([p.forgave, p.state, sim.tally.lost]).toEqual([true, 'waiting', 0]);
+    p.patience = 1; wait(sim, 20);
+    expect([p.state, p.sad, sim.tally.lost]).toEqual(['leaving', true, 1]);
+  });
+  it('gives every room its own trouble once the first act is over, and none before', () => {
+    for (const id of VENUE_IDS) {
+      let early = 0; let count = 0;
+      playShift(venueInput(id), 'careful', 'p2', (sim) => { if (sim.act === 1) early += sim.trouble.count; count = Math.max(count, sim.trouble.count); });
+      expect(early, id).toBe(0);
+      expect(count, id).toBeGreaterThan(0);
+    }
+  }, 60000);
+  it('turns the shoplifter back when you stand in the doorway', () => {
+    const run = (block: boolean): RushTally => {
+      const sim = open('shop'); sim.ms = sim.durationMs * 0.3;
+      for (let t = 0; t < 16000; t += DT) { if (block) { sim.player.x = sim.venue.door.x - 20; sim.player.y = sim.venue.door.y + 40; } step(sim, STILL, DT); }
+      return sim.tally;
     };
-  }
-
-  it('rewards served orders and punishes idle shifts', () => {
-    const idle = computeScore(summary({}));
-    const good = computeScore(summary({ served: expectedTaskCount(base.config), stepsCompleted: 30, patienceSum: 28, spawned: 30 }));
-    const messy = computeScore(summary({ served: 2, stepsCompleted: 6, wrongStation: 10, stationBlocked: 4, lost: 6 }));
-
-    expect(idle).toBe(0);
-    expect(good).toBeGreaterThan(0.8);
-    expect(good).toBeGreaterThan(messy);
-  });
-
-  it('stays inside 0…1 and never counts walked-out orders as service', () => {
-    const walked = computeScore(summary({ served: 0, walkedOut: 5, stepsCompleted: 3 }));
-    expect(walked).toBeGreaterThanOrEqual(0);
-    expect(walked).toBeLessThanOrEqual(1);
-    expect(computeScore(summary({ served: 500, stepsCompleted: 500, patienceSum: 500 }))).toBeLessThanOrEqual(1);
-  });
-
-  it('builds a schema-valid result with skin-specific attribute gains', () => {
-    const input = sampleInput();
-    const { state, rng } = makeState(input);
-    run(state, 1500, rng);
-    serveSelected(state, rng);
-    const result = buildResult(input, summarize(state), state.skin, {
-      autoResolved: false,
-      durationMs: state.elapsedMs,
-    });
-    expect(() => MinigameResultSchema.parse(result)).not.toThrow();
-    expect(result.score).toBeGreaterThan(0);
-    expect(result.grade).toBe(result.grade.toLowerCase());
-    expect(Object.keys(result.attributeGains)).toEqual(['charisma', 'memory', 'coordination']);
-    expect(result.metrics.ordersServed).toBe(1);
-    expect(result.metrics.sessionSeconds).toBeGreaterThan(0);
-  });
-
-  it('marks a clean run and names the module id', () => {
-    expect(ORDER_JUGGLING_ID).toBe('order_juggling');
-    const summaryClean = summary({ served: 4, stepsCompleted: 12, patienceSum: 3.6 });
-    const result = buildResult(sampleInput(), summaryClean, ORDER_SKINS.retail, { autoResolved: false });
-    expect(result.incidents).toContain('clean_service');
+    expect(run(true).thievesStopped).toBeGreaterThan(0);
+    expect(run(false).stolen).toBeGreaterThan(0);
   });
 });
 
-describe('job skins', () => {
-  const skinFor = (id: string, jobId: string, palette = '1960s') =>
-    resolveOrderSkin(sampleInput({ skin: { id, jobId, label: 'Job', palette } }));
-
-  it('routes hospital shifts to the ward, never the café', () => {
-    const ward = skinFor('hospital_ward_1960s', 'nurse');
-    expect(ward.id).toBe('ward');
-    expect(ward.stationLabels).toEqual(['Vitals', 'Meds', 'Notes']);
-    expect(ward.taskNames.join(' ')).not.toMatch(/table|coffee|tea/i);
-    expect(ward.attributes).toContain('empathy');
+describe('a whole shift', () => {
+  it('deals out bows evenly, whatever the seed', () => {
+    for (const seed of ['a', 'b', 'c', 'd', 'e', 'f']) {
+      const sim = createSim(createRushConfig(venueInput('shop')), seeded(seed)); const p = sim.people[0]!; let bows = 0;
+      for (let i = 0; i < 20; i++) { ask(sim, p, 1); bows += p.wants.filter((w) => w.bow).length; }
+      expect(Math.abs(bows - 8), seed).toBeLessThanOrEqual(1);
+    }
   });
-
-  it('routes shop shifts to the retail counter', () => {
-    const retail = skinFor('shop_counter_1980s', 'shop_assistant', '1980s');
-    expect(retail.id).toBe('retail');
-    expect(retail.stationLabels).toEqual(['Till', 'Stockroom', 'Counter']);
-    expect(retail.attributes).toContain('charisma');
+  it('counts what was half done at the bell for something, but less than finishing', () => {
+    const sim = open('shop'); const p = sim.people[0]!;
+    p.wants = [{ good: 'hat', bow: false, done: true }, { good: 'tin', bow: false, done: false }]; sim.ms = sim.durationMs - 1;
+    step(sim, STILL, DT);
+    expect(sim.over).toBe(true);
+    expect(sim.tally.underway).toBeCloseTo(0.4);
+    expect(sim.tally.served).toBe(0);
   });
-
-  it('falls back to the diner/pub floor and varies the palette by decade', () => {
-    const diner = skinFor('cafe_kitchen_1950s', 'waitress', '1950s');
-    expect(diner.id).toBe('diner');
-    expect(diner.venue).toBe('THE COUNTER');
-    expect(diner.palette.bg).not.toBe(skinFor('cafe_kitchen_2010s', 'waitress', '2010s').palette.bg);
+  it('ends on the dot at every length and intensity, with a result the engine accepts', () => {
+    for (const [i, seconds] of [30, 60, 90, 105, 150].entries()) for (const intensity of INTENSITIES) {
+      const input = venueInput(VENUE_IDS[(i * 3) % 10]!, { targetDurationSec: seconds, intensity });
+      const { sim } = playShift(input, 'idle', 'x');
+      expect(sim.ms).toBeCloseTo(seconds * 1000, 3);
+      expect(() => MinigameResultSchema.parse(buildResult(input, sim.config, sim.tally))).not.toThrow();
+    }
+  }, 60000);
+  it('rewards care and practice in every room, and nothing else', () => {
+    const mean = (id: VenueId, who: 'masher' | 'careful' | 'practised'): number => { const s = ['p1', 'p2', 'p3', 'p4'].map((seed) => playShift(venueInput(id), who, seed).score); return s.reduce((a, b) => a + b, 0) / 4; };
+    let careful = 0; let practised = 0;
+    for (const id of VENUE_IDS) {
+      const c = mean(id, 'careful'); careful += c; practised += mean(id, 'practised');
+      expect(c, id).toBeGreaterThan(0.45); expect(c, id).toBeLessThan(0.92);
+      expect(mean(id, 'masher'), id).toBeLessThan(0.3);
+      expect(playShift(venueInput(id), 'idle').score, id).toBeLessThan(0.1);
+    }
+    expect(practised).toBeGreaterThan(careful + 0.3);
+  }, 120000);
+  it('is the same shift for the same seed and the same buttons', () => {
+    const a = playShift(venueInput('field'), 'careful', 'same'); const b = playShift(venueInput('field'), 'careful', 'same');
+    expect(a.sim.tally).toEqual(b.sim.tally);
+    expect(playShift(venueInput('field'), 'careful', 'other').events).not.toEqual(a.events);
   });
+  it('can be worked with nothing but a mouse', () => {
+    for (const id of VENUE_IDS) {
+      const sim = open(id); const pilot = new Pilot(); let last = -999; let was = '';
+      while (!sim.over) {
+        pilot.observe(sim);
+        const goal = (pilot as unknown as { goal: { key: string; x: number; y: number; press?: string } | null }).goal;
+        let stop = false; let dash = false;
+        const fill = sim.player.fill;
+        if (fill) stop = fill.level >= 0.98;
+        else if (goal && sim.ms - last > 350 && (!sim.errands.length || goal.key !== was)) {
+          if (goal.press === 'alt') dash = true;
+          else if (goal.key.startsWith('drop')) clickAt(sim, sim.player.x, sim.player.y - 80);
+          else {
+            // People are clicked on, tables are clicked on, everything else where it stands.
+            const who = /^give(\d+)/.exec(goal.key); const table = /^clear(\d+)/.exec(goal.key);
+            const p = who ? sim.people.find((q) => q.id === Number(who[1])) : undefined; const spot = table ? sim.spots[Number(table[1])] : undefined;
+            sim.errands = [];
+            if (p) clickAt(sim, p.x, p.y - 80); else if (spot) clickAt(sim, spot.x + 60, spot.y - 60); else clickAt(sim, goal.x, goal.y);
+          }
+          last = sim.ms; was = goal.key;
+        }
+        for (let i = 0; i < 4 && !sim.over; i++) step(sim, { ...STILL, press: stop && i === 0, dash: dash && i === 0 }, DT);
+        sim.events = [];
+      }
+      expect(computeScore(sim.tally, sim.config), id).toBeGreaterThan(0.4);
+    }
+  }, 60000);
+});
+
+describe('score and report', () => {
+  const config = createRushConfig(venueInput('cafe'));
+  it('is mostly people served and how promptly, then mood, then the streak', () => {
+    const perfect = { ...emptyTally(), served: config.target, patience: config.target * 0.8, mood: 1, bestStreak: config.streakTarget };
+    expect(computeScore(perfect, config)).toBe(1);
+    expect(computeScore({ ...perfect, mood: 0 }, config)).toBeCloseTo(0.75);
+    expect(computeScore({ ...perfect, patience: 0 }, config)).toBeCloseTo(0.8);
+    expect(computeScore({ ...perfect, bestStreak: 0 }, config)).toBeCloseTo(0.85);
+    expect(computeScore(emptyTally(), config)).toBe(0);
+    // Spills cost time, never points.
+    expect(computeScore({ ...perfect, spills: 9, spoiled: 9 }, config)).toBe(1);
+  });
+  it('reports what the rest of the game reads', () => {
+    const r = buildResult(venueInput('cafe'), config, { ...emptyTally(), served: 5, lost: 3, bestStreak: 4 });
+    expect(r.metrics).toMatchObject({ served: 5, lost: 3, bestStreak: 4, ordersServed: 5, ordersLost: 3, streakMax: 4 });
+    expect(r.incidents).toEqual(['orders_walked_out']);
+  });
+  it('only reports what happened', () => {
+    expect(incidentsFrom(emptyTally(), config)).toEqual([]);
+    const seen = { ...emptyTally(), seenSelling: 1 };
+    expect(incidentsFrom(seen, config)).toEqual([]);
+    expect(incidentsFrom(seen, createRushConfig(venueInput('corner')))).toEqual(['spotted_by_patrol']);
+  });
+  it('names a skin for every room', () => expect(Object.keys(SKIN_FOR).sort()).toEqual([...VENUE_IDS].sort()));
 });

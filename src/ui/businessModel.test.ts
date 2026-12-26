@@ -34,7 +34,7 @@ describe('business page start-up holding', () => {
   });
 
   it('lists the company in Business by its own name', () => {
-    const html = renderToStaticMarkup(createElement(BusinessPanel, { game: withCompany(), wide: false, onToggleWide: () => undefined, onExitWorkspace: () => undefined, onChange: () => undefined }));
+    const html = renderToStaticMarkup(createElement(BusinessPanel, { game: withCompany(), onChange: () => undefined }));
     expect(html).toContain('Parsnip Systems');
   });
 });

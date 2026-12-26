@@ -76,5 +76,7 @@ describe('calendar and clock (A-PT-04)', () => {
     expect(inSeasonalWindow(ev.id, ev.title, dayFromYmd(2045, 2, 6))).toBe(false);
     s.day = dayFromYmd(2045, 12, 24);
     expect(isPickable(g.sim, ev)).toBe(true); // 24 December is
+    expect(inSeasonalWindow('bomb_site_adventure', 'Behind the corrugated tin', dayFromYmd(1955, 6, 1))).toBe(true);
+    expect(inSeasonalWindow('advent_candles', 'A quiet Advent', dayFromYmd(2045, 12, 1))).toBe(true);
   });
 });

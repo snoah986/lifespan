@@ -3,6 +3,7 @@
  * and once it has hold it costs money, health and people until something is done about it. Paranoia is computed from the
  * life being lived: police heat, public heat, open cases, overwork and the things already leaked about you.
  */
+import { habitFactor } from './statutes';
 import { pace, tooSoon } from '../engine/pace';
 import { ageRuleReason } from '../engine/ageRules';
 import { log } from '../engine/events';
@@ -74,7 +75,7 @@ export function feedHabit(sim: Sim, id: HabitId, amount: number): void {
   const before = habits[id]?.level ?? 0;
   const pull = 0.7 + (sim.state.player.attributes.addictionVulnerability ?? 10) / 33;
   const habit = (habits[id] ??= { level: 0, since: sim.state.day });
-  habit.level = clamp(before + amount * pull, 0, 100);
+  habit.level = clamp(before + amount * pull * habitFactor(sim.state, id), 0, 100);
   if (before < HOLD && habit.level >= HOLD) {
     habit.since = sim.state.day;
     log(sim, { kind: 'milestone', title: `${HABITS[id].label} has become a habit`, text: HABITS[id].lines[0], significance: 3, eventId: `habit_${id}` });
@@ -178,7 +179,7 @@ function habitsMonthly(sim: Sim): void {
         log(sim, { kind: 'event', title: 'A slip', text: `One bad evening, and the ${name} is back as if it had never left.`, significance: 2, eventId: `habit_slip_${id}` });
       }
     }
-    addMoney(sim, neg(multiply(awe(sim), HABITS[id].weekCost * 4 * (habit.level / 100))));
+    addMoney(sim, neg(multiply(awe(sim), HABITS[id].weekCost * 4 * (habit.level / 100) * (id === 'gamble' ? Math.max(0.5, habitFactor(sim.state, id)) : 1))));
   }
   vice.addiction = worst(vice);
 }

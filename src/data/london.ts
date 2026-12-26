@@ -4,6 +4,28 @@ import type { RandomStream } from '../engine/rng';
 export type SocialClass = 'working' | 'middle' | 'upper';
 export const SOCIAL_CLASSES: readonly SocialClass[] = ['working', 'middle', 'upper'];
 
+/** Outer London-region towns offered alongside London homes. Estimates are game tuning, not fare quotations. */
+export interface LondonRegionTown {
+  name: string;
+  county: 'Kent' | 'Essex' | 'Hertfordshire' | 'Bedfordshire';
+  /** Typical one-way rail time into central London; broad estimate, not a timetable. */
+  centralMinutes: number;
+  /** Weekly return fare as a share of the year's UK average weekly earnings. Modelled. */
+  weeklyFareShareBp: number;
+  /** Rent and purchase-price discount against an otherwise similar London home. Modelled. */
+  housingDiscountBp: number;
+  localWork: readonly string[];
+}
+
+export const LONDON_REGION_TOWNS: readonly LondonRegionTown[] = [
+  { name: 'Dartford', county: 'Kent', centralMinutes: 42, weeklyFareShareBp: 760, housingDiscountBp: 2_700, localWork: ['rail and freight', 'warehousing', 'retail'] },
+  { name: 'Basildon', county: 'Essex', centralMinutes: 49, weeklyFareShareBp: 820, housingDiscountBp: 3_100, localWork: ['light manufacturing', 'retail', 'warehousing'] },
+  { name: 'Watford', county: 'Hertfordshire', centralMinutes: 31, weeklyFareShareBp: 690, housingDiscountBp: 2_100, localWork: ['retail', 'health and care', 'office work'] },
+  { name: 'Luton', county: 'Bedfordshire', centralMinutes: 47, weeklyFareShareBp: 850, housingDiscountBp: 3_400, localWork: ['vehicle and engineering work', 'airport services', 'warehousing'] },
+];
+
+export const londonRegionTown = (name: string): LondonRegionTown | undefined => LONDON_REGION_TOWNS.find((town) => town.name === name);
+
 export const LONDON_NEIGHBOURHOODS: Record<SocialClass, readonly string[]> = {
   working: ['Bermondsey', 'Bethnal Green', 'Deptford', 'Walworth', 'Hackney', 'Stepney', 'Peckham', 'Battersea', 'Brixton', 'Poplar', 'Camberwell', 'Tottenham'],
   middle: ['Lewisham', 'Walthamstow', 'Ealing', 'Croydon', 'Wood Green', 'Streatham', 'Finchley', 'Catford', 'Eltham', 'Wembley'],

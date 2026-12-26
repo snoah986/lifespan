@@ -9,6 +9,8 @@ export type UiSize = 'small' | 'medium' | 'large';
 export interface UiSettings {
   size: UiSize;
   reduceMotion: boolean;
+  /** How fast an emergency runs. */
+  clock?: 'full' | 'slow' | 'stopped';
 }
 
 const KEY = 'lifespan-ui-settings';
@@ -22,6 +24,7 @@ export function readUiSettings(): UiSettings {
     return {
       size: parsed.size === 'small' || parsed.size === 'large' ? parsed.size : 'medium',
       reduceMotion: parsed.reduceMotion === true,
+      ...(parsed.clock === 'slow' || parsed.clock === 'stopped' ? { clock: parsed.clock } : {}),
     };
   } catch {
     return { ...DEFAULTS };

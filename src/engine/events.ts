@@ -1,6 +1,8 @@
 /**
  * Event engine: eligibility, NPC role casting, card creation, choice resolution and effects.
  */
+import { crossLaws, endRule } from '../systems/lawmaking';
+import { followUps } from '../content/followUps';
 import { applyStat } from './domainHooks';
 import { createRngSet } from './rng';
 import { addMonths, addYears, dayFromIso, isoFromDay, ymdFromDay, yearOfDay, yearsBetween, type Day } from './calendar';
@@ -94,13 +96,14 @@ export function nextStepDay(from: Day, birthDay: Day, age: number, stage: LifeSt
  * no seasonal words fire all year.
  */
 export function inSeasonalWindow(id: string, title: string, day: Day): boolean {
-  const text = `${id} ${title}`.toLowerCase();
+  // IDs use underscores as word separators too: christmas_eve is seasonal, but adventure is not Advent.
+  const text = `${id} ${title}`.toLowerCase().replace(/[_-]+/g, ' ');
   const { month, day: dom } = ymdFromDay(day);
-  if (/christmas|santa|advent|mistletoe|nativity|boxing day/.test(text)) return month === 12;
-  if (/new[ _-]?year|hogmanay|nye/.test(text)) return (month === 12 && dom >= 28) || (month === 1 && dom <= 3);
-  if (/bonfire|guy fawkes|fireworks night/.test(text)) return month === 11 && dom >= 1 && dom <= 10;
-  if (/halloween|trick or treat/.test(text)) return month === 10 && dom >= 20;
-  if (/valentine/.test(text)) return month === 2 && dom >= 7 && dom <= 15;
+  if (/\bchristmas\b|\bsanta\b|\badvent\b|\bmistletoe\b|\bnativity\b|\bboxing day\b/.test(text)) return month === 12;
+  if (/\bnew[ _-]?year\b|\bhogmanay\b|\bnye\b/.test(text)) return (month === 12 && dom >= 28) || (month === 1 && dom <= 3);
+  if (/\bbonfire\b|\bguy fawkes\b|\bfireworks night\b/.test(text)) return month === 11 && dom >= 1 && dom <= 10;
+  if (/\bhalloween\b|\btrick or treat\b/.test(text)) return month === 10 && dom >= 20;
+  if (/\bvalentines?\b/.test(text)) return month === 2 && dom >= 7 && dom <= 15;
   return true;
 }
 
@@ -301,10 +304,14 @@ function nowOrNever(e: EventDef): number {
   return span === undefined || span > 1 ? 1 : 12;
 }
 
-/** Pick and cast one eligible content event (excluding karma/nemesis, owned by the reappearance engine, and daily, owned by the pulse). */
+/**
+ * Pick and cast one eligible content event (excluding karma/nemesis, owned by the reappearance engine, and daily, owned by
+ * the pulse). The second half of a story never comes up by itself: it waits for the choice that sets it going.
+ */
 export function pickContentEvent(sim: Sim): { ev: EventDef; roles: Record<string, string> } | undefined {
+  const second = followUps(sim.content);
   const pool = [...sim.content.events.values()].filter(
-    (ev) => ev.category !== 'karma' && ev.category !== 'nemesis' && ev.category !== 'daily' && isPickable(sim, ev),
+    (ev) => !second.has(ev.id) && ev.category !== 'karma' && ev.category !== 'nemesis' && ev.category !== 'daily' && isPickable(sim, ev),
   );
   for (let attempt = 0; attempt < 4 && pool.length > 0; attempt++) {
     const ev = sim.rng.events.weighted(pool.map((e) => ({ item: e, weight: e.weight * anchorWeightBoost(sim.state, e.when) * nowOrNever(e) })));
@@ -677,7 +684,9 @@ export function crossBorder(sim: Sim, to: City, ownMerit = false): boolean {
   convertHeld(s.home, was, convert);
   for (const npc of Object.values(s.npcs)) convertHeld(npc.inheritance ? npc : undefined, was, convert);
   if (s.player.assets) s.player.assets.lastValuationDay = s.day;
+  endRule(sim, 'moved');
   s.city = to;
+  crossLaws(s, s.country, country);
   s.country = country;
   s.region = regionOfCountry(country);
   if (s.travel) Object.assign(s.travel, { hub: cityProfile(to).hub, since: s.day, moves: s.travel.moves + 1, exile: false });
@@ -764,6 +773,7 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
           npc.bond = 'family';
           npc.context = 'family';
           npc.birthDay = s.day;
+          npc.parentIds = [s.player.id, ...Object.values(s.npcs).filter((n) => (n.bond === 'spouse' || n.bond === 'partner') && isAlive(n) && n.id !== npc.id && n.sex !== s.player.sex).slice(0, 1).map((n) => n.id)];
           npc.surname = npc.surname || s.player.surname;
           if (!s.legacy.some((member) => member.id === npc.id)) s.legacy.push({ id: npc.id, name: fullName(npc), relation: 'child', generation: playerGeneration(s) + 1, birthDay: npc.birthDay, parentId: s.player.id });
           ensureWill(sim, 'childbirth');

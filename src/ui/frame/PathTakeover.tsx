@@ -3,6 +3,9 @@
  * desk, the trading floor, an empire and the case files each get their own look. The rail folds to a strip, a banner
  * says who you are in that world and what it is costing, and Exit returns to the life.
  */
+import { leaderKind } from '../../systems/realm';
+import { rulerTitle } from '../../systems/lawmaking';
+import { currentOffice } from '../../paths/politics';
 import type { ReactNode } from 'react';
 import type { Game } from '../../engine/game';
 import { rankTitle } from '../../paths/types';
@@ -20,6 +23,8 @@ interface Banner {
   line: string;
   pills: { label: string; value: string; tone?: string }[];
   active: boolean;
+  /** One line high, for a page that needs the room. */
+  slim?: boolean;
 }
 
 const FALLBACK: Record<string, { kicker: string; title: string; line: string }> = {
@@ -37,6 +42,7 @@ export function pathBanner(game: Game, page: PageId): Banner {
   // War is a tab on Politics and wears the same title.
   if (page === 'war') return pathBanner(game, 'politics');
   const base = FALLBACK[page] ?? { kicker: 'A path', title: page, line: '' };
+  if (page === 'politics' && leaderKind(s)) return { ...base, title: s.politics?.regime ? rulerTitle(s) : currentOffice(s)!.title, line: '', pills: [], active: true, slim: true };
   if (page === 'politics' && (s.politics?.office || s.politics?.campaign || s.politics?.regime || s.politics?.party)) return { ...base, pills: [], active: true };
   if (page === 'politics' || page === 'studio' && !s.studio?.active) return { ...base, pills: [], active: false };
   if (page === 'law') return { ...base, pills: [], active: Boolean(s.law?.active) };
@@ -54,7 +60,7 @@ export function pathBanner(game: Game, page: PageId): Banner {
 export function PathTakeover({ game, page, onExit, siblings = [], onPage, children }: { game: Game; page: PageId; onExit: () => void; siblings?: readonly PageDef[]; onPage?: (page: PageId) => void; children: ReactNode }) {
   const b = pathBanner(game, page);
   return (
-    <div className={`takeover-body path-${page}${b.active ? ' path-active' : ''}`}>
+    <div className={`takeover-body path-${page}${b.active ? ' path-active' : ''}${b.slim ? ' path-slim' : ''}`}>
       <header className="takeover-banner">
         <div className="takeover-id">
           <p className="takeover-kicker">{b.kicker}</p>

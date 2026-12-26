@@ -14,6 +14,7 @@ import { dealDwelling, dwellingPrice, dwellingRent, inPurse, monthOf } from '../
 import { completeLet, letQuote, LET_LOANS, type BuyQuote, type Finance } from '../systems/homeMoves';
 import { ensureLet, homeOf, settleHome } from '../systems/homeState';
 import type { Dwelling, DwellingKind } from '../systems/homeTypes';
+import { mortgageRateFor } from '../systems/finance';
 import { MANAGER_FEE, letLoanMonth, letMonth, letRateBp } from '../systems/lettings';
 import { policyRateBp } from './cycles';
 
@@ -125,7 +126,7 @@ export function estimateProperty(sim: Sim, kind: PropertyKind, rateType: 'fixed'
   const { quote, dwelling } = quoteFor(sim, kind, mode);
   const rent = dwellingRent(sim, dwelling);
   return propertyCashflow(sim, {
-    id: 'estimate', kind, value: quote.price, mortgage: quote.loan, rateType, ...(rateType === 'fixed' ? { fixedRateBp: 600 } : {}),
+    id: 'estimate', kind, value: quote.price, mortgage: quote.loan, rateType, ...(rateType === 'fixed' ? { fixedRateBp: mortgageRateFor(sim, 'fixed') } : {}),
     rentWeekly: rent, costsWeekly: multiply(rent, 0.18), bought: sim.state.day,
   });
 }

@@ -62,8 +62,8 @@ const MONO = '"Courier New", "Consolas", monospace';
 const ENAMEL: EraTheme = {
   id: 'enamel',
   decadeLabel: '1950s–60s',
-  lineName: 'QUALITY CONTROL · LINE 4',
-  hint: 'CHECK EVERY UNIT · BAKELITE INSPECTION GATE',
+  lineName: 'LINE 4',
+  hint: 'CHECK GOODS',
   productNames: ['TIN', 'JAR', 'LAMP', 'CABLE', 'RADIO'],
   bg: 0xf1e6c8,
   bgDeep: 0xdccfae,
@@ -100,8 +100,8 @@ const ENAMEL: EraTheme = {
 const STRIP: EraTheme = {
   id: 'strip',
   decadeLabel: '1970s–80s',
-  lineName: 'SHIFT B · PACKING FLOOR',
-  hint: 'STRIP LIGHTS ON · KEEP THE LINE MOVING',
+  lineName: 'SHIFT B',
+  hint: 'KEEP IT MOVING',
   productNames: ['CASSETTE', 'CARTON', 'TAPE', 'BULB', 'MOTOR'],
   bg: 0x3a2415,
   bgDeep: 0x28180e,
@@ -138,8 +138,8 @@ const STRIP: EraTheme = {
 const SCANNER: EraTheme = {
   id: 'scanner',
   decadeLabel: '1990s–2020s',
-  lineName: 'QC-4 · AUTO-INSPECT',
-  hint: 'LASER GATE ARMED · HI-VIS REQUIRED',
+  lineName: 'QC-4',
+  hint: 'SCAN EACH UNIT',
   productNames: ['CHIP', 'MODULE', 'CELL', 'BOARD', 'SENSOR'],
   bg: 0x2b3138,
   bgDeep: 0x1c2126,

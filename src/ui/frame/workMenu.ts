@@ -3,13 +3,14 @@
  * everything that exists. Pages that are open but not part of this life yet stay one step away, under Today.
  * Pure: reads the simulation, no DOM.
  */
+import { jobTitle } from '../../data/bigJobs';
 import { careerById } from '../../data/careers';
 import { playerAge } from '../../engine/sim';
 import type { Game } from '../../engine/game';
 import { joinBlocker } from '../../paths/effects';
 import { currentOffice } from '../../paths/politics';
 import { byRegion } from '../../world/countries';
-import { roomFor, type CommitmentKind } from '../../systems/week';
+import { mainOffice, roomFor, type CommitmentKind } from '../../systems/week';
 import { offeredDoors } from '../../systems/careerDoors';
 import type { PageDef, PageId } from './sections';
 
@@ -17,7 +18,7 @@ import type { PageDef, PageId } from './sections';
 export const COMMITMENT_PAGE: Record<CommitmentKind, PageId> = {
   school: 'school', club: 'clubs', band: 'clubs', team: 'clubs', earning: 'school', football: 'football', sport: 'sport', football_post: 'football', course: 'school',
   job: 'career', military: 'service', intelligence: 'service', law: 'law', founder: 'business', studio: 'studio',
-  politics: 'politics', fame: 'fame', crime: 'crime', royalty: 'crown', business: 'business',
+  politics: 'politics', fame: 'fame', crime: 'crime', royalty: 'crown', business: 'business', hustle: 'today',
 };
 
 /** Careers whose page lives in another section get a link here while they are what you do. */
@@ -47,7 +48,7 @@ export function openDoors(game: Game): Door[] {
   const serving = Boolean(s.player.paths.military.active || s.player.paths.intelligence.active);
   add(!serving && !joinBlocker(sim, 'military'), 'military', { page: 'service', label: 'Join the armed forces', what: 'A uniform, a posting and a pension. It replaces your job.' }, 'job');
   add(age >= 18 && !currentOffice(s) && !s.politics?.campaign && !s.politics?.regime, 'politics', { page: 'politics', label: 'Stand for office', what: 'A council seat is open to anyone who will knock on the doors.' });
-  add(age >= 18 && !s.law?.active && !s.law?.disbarred && !s.player.flags.includes('disbarred'), 'law', { page: 'law', label: 'Go into law', what: 'Years of training, an exam, and then other people’s troubles.' }, s.player.job?.careerId === 'lawyer' ? 'job' : undefined);
+  add(age >= 18 && s.player.job?.careerId !== 'lawyer' && !s.law?.active && !s.law?.disbarred && !s.player.flags.includes('disbarred'), 'law', { page: 'law', label: 'Go into law', what: 'Years of training, an exam, and then other people’s troubles.' });
   add(age >= 18 && !s.venture?.active, 'founder', { page: 'business', label: 'Found a start-up', what: 'A name, a product and about two weeks’ pay to incorporate.' });
   add(age >= 18 && !s.studio?.active, 'studio', { page: 'studio', label: 'Open a label or a studio', what: 'Eight weeks’ pay buys two rooms, a telephone and somebody else’s talent.' });
   add(!joinBlocker(sim, 'fame'), 'fame', { page: 'fame', label: 'Get yourself noticed', what: 'Music, acting, or whatever people will watch this year.' });
@@ -85,7 +86,7 @@ export function workMenu(game: Game, later: readonly string[] = []): WorkMenu {
   else if (sport || (age >= 8 && age <= 35)) more.push({ id: 'sport', label: 'Other sports', hint: sport ? 'Your sporting record.' : 'Boxing, rugby, athletics and more.' });
 
   const careerOpen = !later.includes('career');
-  if (kinds.has('job') && p.job) pages.push({ id: 'career', label: careerById(p.job.careerId)?.titles[p.job.level] ?? 'Your job' });
+  if (kinds.has('job') && p.job) pages.push({ id: 'career', label: jobTitle(s) ?? 'Your job' });
   else if (careerOpen && age >= 16) more.push({ id: 'career', label: 'Work record', hint: 'Every job you have had.' });
 
   const oldEnough = age >= 16;
@@ -96,7 +97,10 @@ export function workMenu(game: Game, later: readonly string[] = []): WorkMenu {
   for (const item of game.week().items) {
     if (!LINKED.includes(item.kind)) continue;
     const id = COMMITMENT_PAGE[item.kind];
-    if (!pages.some((x) => x.id === id)) pages.push({ id, label: item.label });
+    if (pages.some((x) => x.id === id)) continue;
+    // A paid seat is the main job, so it comes straight after Today.
+    if (item.kind === 'politics' && mainOffice(s)) pages.splice(1, 0, { id, label: item.label });
+    else pages.push({ id, label: item.label });
   }
   const offers = offeredDoors(game.sim).length;
   if ((careerOpen && age >= 13 && !p.retired) || offers) pages.push({ id: 'market', label: offers ? `Job market (${offers})` : 'Job market' });
