@@ -1258,6 +1258,8 @@ export interface BillRecord {
   day: Day;
   /** A law from the statute book (systems/statutes.ts): what passes is this setting, not a nudge. */
   law?: { id: StatuteId; to: string };
+  /** The one on your own side who is not sure about it, until somebody talks to them. */
+  doubterId?: string;
   /** How the vote was carried (paths/politics.ts whipBill). */
   whip?: 'whip' | 'deal' | 'free';
 }

@@ -9,7 +9,7 @@ import { createRng } from '../engine/rng';
 import { createNpc, weeklyWage, type Sim } from '../engine/sim';
 import { deserialiseState, serialiseState } from '../engine/state';
 import { COURSES, fundingFor } from '../engine/university';
-import { canLegislate, declareWar, decree, defenceOrder, draftBill, launchStrike, nextVoteDay, officePowers, politicsOf, resignOffice, startCampaign, tableLaw, tickPolitics, whipBill, whipOdds } from '../paths/politics';
+import { canLegislate, declareWar, decree, defenceOrder, draftBill, launchStrike, lobbyGroup, nextVoteDay, officePowers, persuade, politicsOf, resignOffice, startCampaign, tableLaw, tickPolitics, whipBill, whipOdds } from '../paths/politics';
 import { arrest, tickPaths, yearlyPaths } from '../paths/paths';
 import { retirementAge } from './career';
 import { share } from './doctor';
@@ -160,6 +160,21 @@ describe('laws with a vote', () => {
     seat(g, 'uk_councillor');
     expect(() => tableLaw(g.sim, 'income_tax', 'low')).toThrow(/council/);
     expect(tableLaw(g.sim, 'police', 'limited')).toBeTruthy();
+  });
+
+  it.each(CITIES)('can be won by an ordinary member who talks to people first, in %s', (city) => {
+    const g = adult(`talk-${city}`, city);
+    seat(g, MP[city]);
+    politicsOf(g.sim).standing = { credibility: 50, approval: 50, party: 50, scandal: 0, rivals: 0 };
+    const id = tableLaw(g.sim, 'lowest_pay', 'fair');
+    const bill = g.state.politics!.bills.find((b) => b.id === id)!;
+    expect(g.state.npcs[bill.doubterId!]).toBeDefined();
+    const cold = whipOdds(g.sim, id);
+    expect(lobbyGroup(g.sim, id, 'unions').ok).toBe(true);
+    expect(persuade(g.sim, id, 'promise').ok).toBe(true);
+    expect(persuade(g.sim, id, 'listen').ok).toBe(false); // one talk
+    expect(whipOdds(g.sim, id)).toBeGreaterThan(cold + 0.1);
+    expect(whipOdds(g.sim, id)).toBeGreaterThan(0.6);
   });
 
   it('can end the voting, legally', () => {

@@ -135,7 +135,7 @@ export function tableBlocker(state: GameState, id: string, to: string, local: bo
   const law = statuteById(id);
   if (!law || !statuteOption(id, to)) return 'There is no such law.';
   if (statuteOf(state, law.id) === to) return 'That is the law now.';
-  if (local && !law.local) return 'A council cannot touch this. It takes a seat in the national parliament.';
+  if (local && !law.local) return 'A council cannot change this. You need a seat in the national parliament.';
   if (law.executive && !executive) return 'Only the head of the government can ask for that.';
   const bills = state.politics?.bills ?? [];
   if (bills.some((b) => b.status === 'draft' && b.law?.id === id)) return 'There is already a bill on this waiting for its vote.';

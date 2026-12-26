@@ -12,7 +12,7 @@ import { roomFor } from '../systems/week';
 import { registerActionHandler, resolveAction } from '../engine/actions';
 import { yearOfDay, type Day } from '../engine/calendar';
 import { log } from '../engine/events';
-import { clamp, playerAge, type Sim } from '../engine/sim';
+import { birthDayForAge, clamp, createNpc, playerAge, type Sim } from '../engine/sim';
 import type {
   BillRecord,
   CampaignState,
@@ -557,6 +557,11 @@ function draftBillNow(sim: Sim, input: DraftBillInput): string {
     status: 'draft',
     day: s.day,
   };
+  if (input.law) {
+    const doubter = createNpc(sim, sim.rng.npc, { birthDay: birthDayForAge(sim, sim.rng.npc, sim.rng.npc.int(34, 68)), context: 'work', bond: 'acquaintance', occupation: currentOffice(s)?.tier === 'local' ? 'Councillor' : 'Politician' });
+    doubter.tier = 'background';
+    bill.doubterId = doubter.id;
+  }
   p.bills.push(bill);
   return bill.id;
 }
@@ -564,6 +569,7 @@ function draftBillNow(sim: Sim, input: DraftBillInput): string {
 /** Groups that can be courted for a bill. Each one that likes the bill gives the whip more to work with. */
 export const LOBBY_GROUPS = ['unions', 'business', 'press', 'police'] as const;
 export type LobbyGroup = (typeof LOBBY_GROUPS)[number];
+export const GROUP_NAME: Record<LobbyGroup, string> = { unions: 'The unions', business: 'Business owners', press: 'The newspapers', police: 'The police' };
 
 const GROUP_WINNERS: Record<LobbyGroup, string[]> = {
   unions: ['unions, low earners and the public sector', 'patients, carers and health workers', 'renters and tenants'],
@@ -572,7 +578,8 @@ const GROUP_WINNERS: Record<LobbyGroup, string[]> = {
   police: ['homeowners, the tabloids and the police federation'],
 };
 
-function groupBacks(group: string, area: BillArea, direction: BillDirection): boolean {
+/** Whether a group likes what a bill does, so the page can say so before anybody spends a favour. */
+export function groupBacks(group: string, area: BillArea, direction: BillDirection): boolean {
   const effect = billEffect(area, direction);
   return GROUP_WINNERS[group as LobbyGroup]?.includes(effect.winners) ?? false;
 }
@@ -580,11 +587,11 @@ function groupBacks(group: string, area: BillArea, direction: BillDirection): bo
 /** Court a group for a draft bill: favours owed now, a better whip count later. */
 function lobbyGroupNow(sim: Sim, billId: string, group: LobbyGroup): { ok: boolean; text: string } {
   const s = sim.state;
-  if (!canLegislate(s)) return { ok: false, text: 'Only an office holder can work the corridors.' };
+  if (!canLegislate(s)) return { ok: false, text: 'Only somebody who has been elected can do that.' };
   const p = politicsOf(sim);
   const bill = p.bills.find((candidate) => candidate.id === billId);
-  if (!bill || bill.status !== 'draft') return { ok: false, text: 'There is no draft to lobby for.' };
-  if (bill.lobby.includes(group)) return { ok: false, text: `You have already spent that favour with ${group}.` };
+  if (!bill || bill.status !== 'draft') return { ok: false, text: 'There is no vote coming up on that.' };
+  if (bill.lobby.includes(group)) return { ok: false, text: 'You have asked them already.' };
   bill.lobby.push(group);
   const backs = groupBacks(group, bill.area, bill.direction);
   bill.approval = clamp(bill.approval + (backs ? 7 : -4), 0, 95);
@@ -593,10 +600,51 @@ function lobbyGroupNow(sim: Sim, billId: string, group: LobbyGroup): { ok: boole
   return {
     ok: true,
     text: backs
-      ? `${group} are with you, and they will say so where it counts.`
-      : `${group} take the meeting, take the favour, and promise nothing.`,
+      ? `${GROUP_NAME[group]} say they are with you, and they say it loudly.`
+      : `${GROUP_NAME[group]} listen politely, and then tell everybody they are against it.`,
   };
 }
+
+export type Persuasion = 'listen' | 'promise' | 'threaten';
+export const PERSUASIONS: readonly { id: Persuasion; label: string; hint: string; tags: string[] }[] = [
+  { id: 'listen', label: 'Listen to their worries', hint: 'Always helps a little. Costs you nothing but an evening.', tags: ['A few more votes'] },
+  { id: 'promise', label: 'Promise something for their area', hint: 'A new road, a new school. The papers will hear about it.', tags: ['More votes', '−The voters'] },
+  { id: 'threaten', label: 'Threaten their job', hint: 'It works a little more often than not. If it does not, you have made an enemy.', tags: ['A lot more votes', 'Or fewer, and a rival'] },
+];
+
+/** One talk with the doubter on your own side. How it goes moves the vote and what they think of you. */
+function persuadeNow(sim: Sim, billId: string, how: Persuasion): { ok: boolean; text: string } {
+  const p = politicsOf(sim);
+  const bill = p.bills.find((candidate) => candidate.id === billId);
+  if (!canLegislate(sim.state) || !bill || bill.status !== 'draft') return { ok: false, text: 'There is no vote coming up on that.' };
+  if (bill.lobby.includes('backroom')) return { ok: false, text: 'You have had that talk already.' };
+  bill.lobby.push('backroom');
+  const who = bill.doubterId ? sim.state.npcs[bill.doubterId] : undefined;
+  const name = who?.firstName ?? 'They';
+  const feel = (n: number) => { if (who) who.relationship = clamp(who.relationship + n, -100, 100); };
+  const votes = (n: number) => { bill.approval = clamp(bill.approval + n, 0, 95); };
+  if (how === 'listen') {
+    votes(10); feel(12);
+    return { ok: true, text: `${name} talks for two hours, and you take notes. At the end of it you have a vote, and a couple of their friends.` };
+  }
+  if (how === 'promise') {
+    votes(22); feel(8);
+    p.standing.approval = clamp(p.standing.approval - 3, 0, 100);
+    return { ok: true, text: `${name} is with you now, and brings others. The local paper prints what it cost.` };
+  }
+  if (sim.rng.political.chance(0.6)) {
+    votes(34); feel(-25);
+    if (who) who.grudge = clamp(who.grudge + 2, 0, 10);
+    return { ok: true, text: `${name} goes white, and votes how you tell them to. So does everybody they told.` };
+  }
+  votes(-14); feel(-40);
+  if (who) who.grudge = clamp(who.grudge + 4, 0, 10);
+  p.standing.rivals += 1;
+  return { ok: true, text: `${name} repeats every word of it to anyone who will listen. You have lost votes, and made an enemy.` };
+}
+
+/** How many in every hundred would vote for it today. It takes 51, and people do change their minds on the day. */
+export const likelyVotes = (odds: number): number => clamp(Math.round(51 + (odds - 0.5) * 40), 5, 95);
 
 /** How much of a bill's nominal effect actually lands, from its coalition and discipline. */
 export function billWeight(bill: BillRecord): number {
@@ -655,9 +703,9 @@ function applyPolicy(sim: Sim, modifiers: Partial<GameState['policyModifiers']>,
 /** How a vote is carried: the whips, a deal with waverers, or a free vote. */
 export type WhipMode = 'whip' | 'deal' | 'free';
 export const WHIP_MODES: readonly { id: WhipMode; label: string; hint: string; tags: string[] }[] = [
-  { id: 'whip', label: 'Three-line whip', hint: 'Party discipline. A defeat costs you with the party.', tags: ['Full effect', 'Loss: −Party, +Rivals'] },
-  { id: 'deal', label: 'Cut a deal', hint: 'Concessions and a cheque for the waverers.', tags: ['Better odds', 'Watered down', 'Costs 40 weeks or party goodwill'] },
-  { id: 'free', label: 'Free vote', hint: 'Let the chamber decide. Nobody blames you if it falls.', tags: ['Worse odds', 'Pass: +Approval', 'Loss: no party cost'] },
+  { id: 'whip', label: 'Tell your side to vote for it', hint: 'The usual way. If it loses, your own side blames you.', tags: ['Full effect', 'If it loses: −Your party, another rival'] },
+  { id: 'deal', label: 'Buy the last few votes', hint: 'Favours for the ones who are still not sure. They are not cheap.', tags: ['Better chance', 'Watered down', 'Costs 40 weeks’ pay, or −Your party'] },
+  { id: 'free', label: 'Let everybody choose', hint: 'Harder to win. Nobody blames you if it loses.', tags: ['Worse chance', 'If it wins: +The voters'] },
 ];
 const DEAL_WEEKS = 40;
 
@@ -757,8 +805,8 @@ function whipBillNow(sim: Sim, id: string, mode: WhipMode = 'whip', causedBy?: s
       title: `Bill defeated: ${bill.title}`,
       text:
         mode === 'free'
-          ? 'A free vote, and the chamber says no. Nobody blames you; nobody thanks you either.'
-          : `The whip count falls short. ${bill.lobby.join(', ') || 'The party'} will remember who asked them for what.`,
+          ? 'Everybody votes how they like, and most of them say no. Nobody blames you, and nobody thanks you either.'
+          : 'You counted the votes twice beforehand, and both times you were wrong. Your own side will want to know why.',
       significance: 4,
       eventId: 'politics_bill',
     });
@@ -1474,6 +1522,16 @@ registerActionHandler('politics', 'draft_bill', (sim, request) => {
   }
 });
 
+registerActionHandler('politics', 'persuade', (sim, request) => {
+  const result = persuadeNow(sim, inputText(request.inputs.billId), inputText(request.inputs.how) as Persuasion);
+  return { ok: result.ok, outcome: result.ok ? 'persuaded' : 'refused', text: result.text, tags: ['politics', 'persuade'] };
+});
+/** Talk to the doubter on your own side about a law that is waiting for its vote. */
+export function persuade(sim: Sim, billId: string, how: Persuasion): { ok: boolean; text: string } {
+  const outcome = playPolitics(sim, 'persuade', { billId, how });
+  return { ok: outcome?.ok ?? false, text: outcome?.text ?? '' };
+}
+
 registerActionHandler('politics', 'lobby_group', (sim, request) => {
   const billId = inputText(request.inputs.billId);
   const group = inputText(request.inputs.group) as LobbyGroup;
@@ -1484,7 +1542,7 @@ registerActionHandler('politics', 'lobby_group', (sim, request) => {
     outcome: result.ok ? 'lobbied' : 'refused',
     text,
     inbox: {
-      title: result.ok ? `Lobbying: ${group}` : 'Lobbying refused',
+      title: result.ok ? `You asked for help: ${GROUP_NAME[group].toLowerCase()}` : 'Nobody to ask',
       text,
       tone: result.ok ? ('neutral' as const) : ('warning' as const),
       importance: 2,
@@ -1691,7 +1749,7 @@ export function tableLaw(sim: Sim, id: StatuteId, to: string): string {
   const option = statuteOption(id, to);
   // Going back to how it was is argued for by whoever lost the first time.
   const shape = option?.area ? option : now;
-  return draftBill(sim, { title: to === 'as_is' ? `${law.bill} (Repeal)` : law.bill, area: shape?.area ?? 'economy', direction: shape?.direction ?? 'growth', law: { id, to } });
+  return draftBill(sim, { title: to === 'as_is' ? `Undo the ${law.bill}` : law.bill, area: shape?.area ?? 'economy', direction: shape?.direction ?? 'growth', law: { id, to } });
 }
 
 registerActionHandler('politics', 'decree', (sim, request) => {

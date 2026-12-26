@@ -1,60 +1,61 @@
 # Business as a game (plan, not built yet)
 
-Asked for by the owner: every kind of business plays differently, you choose who does which job and what stock to use, and
-profit visibly goes up or down because of it.
+From the owner's survey answers: a **manager's board**; you **set it up and also decide things every month**; real staff,
+rivals, your own menu or product, doing up and expanding; **ten businesses, each specific and different**, with the depth
+of a "design the phone, pick the parts, set the ads and the price, see if it sells" game in every one; and **mergers**, up
+to one of the biggest companies in the world.
 
 ## What is wrong today (`src/world/business.ts`, `operatingFlow`)
 
-- Takings are sites × a number for the trade. **Staff add nothing to them**: a shop with nobody in it earns the same.
-- Raising the margin raises takings in a straight line. No customer ever leaves over a price.
-- All eight trades share one form; only a multiplier differs. The staff are a number, not people.
-- The four franchises (coffee, convenience, gym, parcels) differ only by fee and royalty. There is no fast food.
+- **Staff add nothing.** A coffee franchise in 1998 with nobody in it makes about £1,190 a month; with four staff it loses about £1,800.
+- **Prices have no downside.** Putting them right up about triples the profit, and nobody stops coming.
+- All trades share one form and one sum. There is no product, and no rival.
 
-## The shape of every business
+## The board, the same shape for every business
 
-1. **A floor plan of jobs.** Each trade has 3–6 named posts. You fill them with real people (saved NPCs with visible
-   skills, a wage and a temper), including friends, family and people you have sacked before. Wrong person, wrong post: it shows.
-2. **What goes in.** Two or three choices of stock, supplier or equipment, each with a price, a quality and a risk.
-3. **What you charge.** Customers come or go depending on price, quality, the area and a rival nearby.
-4. **The month in one line of cause.** "Took £9,400. Lost about £1,100 because the queue was too long: one person on the till."
-   Every pound up or down is traced to a choice, a person or something in the world.
-5. **Something happens.** One decision card when there is a reason: an inspector, a walk-out, a rival opening opposite.
+1. **What you sell**: design it, slot by slot. Every slot has a cost, and an effect on quality, speed or risk.
+2. **Who does what**: named posts, filled by real saved people with visible skills, a wage and a temper.
+3. **Who supplies it**: price, quality, how reliable they are, and what they are hiding.
+4. **How people hear about it**: where to advertise and how much to spend.
+5. **What it costs to buy**: customers come or go depending on price, quality, name and the rivals.
+6. **The month**: sold, unsold, turned away, and one plain line for every pound gained or lost and what caused it.
 
-Takings = the smaller of *customers who want to come* and *customers the staff can serve*, × price. That one rule makes
-hiring, stock and price all matter at once.
+Sales are the smaller of *how many want it* and *how many you can make or serve*. Demand comes from price against quality
+against named rivals, not from a single multiplier. Everything keeps running until changed; each month brings the one or two
+decisions that belong to that trade.
 
-## What each trade asks of you
+## The ten
 
-| Trade | Posts | The choice that makes it different | How it goes wrong |
+| Business | What you design | Its own monthly decision | How it goes wrong |
 |---|---|---|---|
-| Fast food franchise | Till, grill, prep, shift manager, cleaner | Approved or cheap meat; menu size against speed; the royalty and the brand's rules | Queues, food poisoning, the brand taking its sign back |
-| Café or pub | Kitchen, bar, floor | Regulars or passing trade; opening hours | A chef who leaves with the recipes |
-| Shop | Till, floor, buyer | What to stock and how much: too much is wasted, too little is an empty shelf | Dead stock, theft, a supermarket opening |
-| Gym | Trainers, desk, cleaner | Memberships sold against room to train | Everybody joins in January and leaves in March |
-| Parcels and haulage | Drivers, sorter, dispatcher | Which contracts and routes, how old the vans are | A crash, a lost contract, fuel prices |
-| Media | Presenter or editor, producer, sales | What to make, and which advertisers to keep happy | A libel letter, a star who walks |
-| Software | Builders, designer, sales | Ship now or fix it; how long the money lasts | Outages, running out of cash |
-| Finance | Advisers, compliance, sales | How much risk to take with other people's money | A crash, the regulator |
-| Property | Agent, repairs | Which building, who to let to, repair or wait | Empty flats, a tenant's claim |
+| Fast food franchise | The menu: meat, bun, sides, deals, how fast | Shifts for the rush, and this month's special | Queues, food poisoning, the brand takes its sign back |
+| Pub, bar or nightclub | The night: drinks, music, door policy, food | Who plays Friday, who is barred | Fights, noise complaints, the licence |
+| Shop | The shelves: lines, quality, own brand | How much to order; what to mark down | Dead stock, theft, a supermarket opposite |
+| Gym | The offer: kit, classes, membership deal | Which classes run, who to chase for fees | Everybody leaves in March, an injury |
+| Phone and computer maker | The device: screen, chip, battery, camera, case, all by era | How many to build before you know if it sells | Unsold boxes, a recall, a rival's launch |
+| Software and apps | The product: features, free or paid, what data you take | Ship it now or fix it | Outages, a leak, running out of money |
+| Clothes label | The collection: cut, cloth, factory, look | What to back for next season | Fashion moves on, a factory scandal |
+| Car maker | The model: engine, body, safety, trim | How many a week; overtime or not | A recall, a strike, fuel prices |
+| Film and game studio | The project: story, stars, effects, length | What to cut when the money runs short | A flop, a star who walks |
+| Airline and haulage | Routes, fleet, seats or loads, service | Which routes to open or drop | Fuel, delays, a crash |
 
-## Growing
+Parts and products follow the year: nobody designs a smartphone in 1985. All makers and rivals are invented names.
 
-One site is run by hand. A second needs a manager you have picked and trust; their skill and honesty then run it. Chains
-are managed through those people, so growing changes the game rather than multiplying it.
+## Rivals and growing
 
-## Links to the rest of the life
-
-Wages and the lowest-wage, drink and rent laws; strikes and unions; people from your past asking for work; crime fronts;
-injury and food claims through Claims & courts; the newspaper; heirs taking over.
+- Two to four named rivals in each trade, run by people. They copy, undercut, poach staff and get into trouble themselves.
+- More sites need managers you picked; their skill and honesty then run them.
+- **Merge or take over:** make an offer, look at the books first (or do not), and pay in cash, shares or debt. Afterwards you
+  choose whose name, bosses and staff stay. Clashing companies lose people and money for a year. A very large merger can be blocked.
+- **The top:** list it, face shareholders, be fired from it, or run one of the biggest companies in the world.
 
 ## Order
 
-1. Customers, posts, stock and price in the shared sums, with old saves given sensible staff.
-2. Fast food franchise, complete, looked at on screen and played through before copying anything.
-3. Café/pub and shop. 4. Gym and parcels. 5. Media, software, finance, property. 6. Managers and chains.
+1. Shared sums, staff, suppliers, rivals and the board, with old saves given sensible staff so nobody's firm breaks.
+2. Fast food franchise and the phone maker, complete: one place you run, one product you design. Played and looked at.
+3. Pub, shop, gym. 4. Clothes, software, studio. 5. Cars, airline and haulage. 6. Mergers and the top of the ladder.
 
 ## It is finished when
 
-- In simulated play, good choices beat careless ones in every trade, and no single choice is always best.
-- No business can be made to print money, and a careless one can fail.
-- Every trade is told apart with its name covered up. Old saves load with their firms intact.
+- In simulated play good choices beat careless ones in every trade, no one choice is always best, and nothing prints money.
+- Every trade can be told apart with its name covered up. Old saves load with their firms intact.

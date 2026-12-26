@@ -26,7 +26,7 @@ export function LawsPanel({ game, lock, onDone }: { game: Game; lock?: string; o
   const shown = groups.some((g) => g.id === group) ? laws : [];
   return (
     <section aria-label="The law book">
-      <p className="meta">{rule ? 'Pick a law and sign it. It is in force the same day, and everybody lives under it, you included.' : local ? 'What a council can change. Table a motion, then win the vote.' : 'Pick a change and put it before the house. If it passes, everybody lives under it, you included.'}</p>
+      <p className="meta">{rule ? 'Pick a law and sign it. It is in force the same day, and everybody lives under it, you included.' : local ? 'These are the things a council can change. Pick one, win people round, then hold the vote.' : 'Pick a change, win people round, then hold the vote. If you win, everybody lives under it, you included.'}</p>
       <div className="family-subtabs" role="tablist" aria-label="Kinds of law">
         {groups.map((g) => <button key={g.id} data-nav type="button" role="tab" aria-selected={group === g.id} className={`seg${group === g.id ? ' active' : ''}`} onClick={() => setGroup(g.id)}>{g.label}</button>)}
       </div>
@@ -43,16 +43,16 @@ export function LawsPanel({ game, lock, onDone }: { game: Game; lock?: string; o
                   key={o.id}
                   label={o.id === 'as_is' ? 'Put it back how it was' : o.label}
                   hint={o.does}
-                  tag={rule ? 'Sign' : 'Table'}
+                  tag={rule ? 'Sign' : 'Put to a vote'}
                   tags={moodTags(s, law.id, o.id)}
                   reason={lock ?? (rule ? decreeBlocker(s, law.id, o.id) : tableBlocker(s, law.id, o.id, local, office?.tier === 'executive'))}
                   onClick={() => {
                     if (rule) return onDone(decree(game.sim, law.id, o.id).text);
                     try {
                       tableLaw(game.sim, law.id, o.id);
-                      onDone(`Tabled: ${law.bill}. It is waiting for its vote at the bottom of this page.`);
+                      onDone(`There will be a vote on it: ${law.title.toLowerCase()}. Win some people round first, at the top of this page.`);
                     } catch (error) {
-                      onDone(error instanceof Error ? error.message : 'That cannot be tabled.');
+                      onDone(error instanceof Error ? error.message : 'That cannot be put to a vote.');
                     }
                   }}
                 />
