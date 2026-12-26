@@ -4,13 +4,14 @@
  * Pure.
  */
 import { createRng, type RandomStream } from '../engine/rng';
+import { registerActionHandler } from '../engine/actions';
 import { clamp, type Sim } from '../engine/sim';
 import type { Card } from '../engine/state';
 import type { MinigameInput } from '../minigames/types';
 import { MANAGER_CARD_IDS, resignPost, resolveManagerChoice, setTactics } from './footballManager';
 import { TRANSFER_CARD_IDS, askTransfer, resolveTransferChoice, type TransferAsk } from './footballTransfers';
 import { CAREER_BEAT_IDS, resolveCareerBeat } from './footballCareer';
-import { football, joinFootball, leaveFootball, resolveFootballChoice, setAttitude, setDoubleUp, setPosition, setTrainingFocus, type TrainingFocus } from './football';
+import { football, joinFootball, leaveFootball, requestFootballTrial, resolveFootballChoice, setAttitude, setDoubleUp, setPosition, setTrainingFocus, type FootballTrialRouteId, type TrainingFocus } from './football';
 import { resolveAfter } from './footballAfter';
 import { momentInput, momentLabel } from './footballMoments';
 import { nudgeClub } from './footballMatch';
@@ -18,7 +19,22 @@ import { sportEvent } from './footballCore';
 import { interviewBlocked } from './footballView';
 import type { Attitude } from './footballTypes';
 
-export type FootballActionId = 'join' | 'focus' | 'attitude' | 'position' | 'double_up' | 'club_only' | 'leave' | 'interview' | 'tactics' | 'resign' | TransferAsk;
+export type FootballActionId = 'join' | 'focus' | 'attitude' | 'position' | 'double_up' | 'club_only' | 'leave' | 'interview' | 'tactics' | 'resign' | 'ask_trial' | TransferAsk;
+
+registerActionHandler('sport', 'request_football_trial', (sim, request) => {
+  const route = request.inputs.route;
+  if (route !== 'open_trial' && route !== 'school_coach' && route !== 'referral') {
+    return { ok: false, outcome: 'unknown_trial_route', text: 'Choose an open trial, a school coach or a trusted contact.', inbox: { title: 'Trial route', text: 'Choose an open trial, a school coach or a trusted contact.', tone: 'warning', importance: 1 } };
+  }
+  const result = requestFootballTrial(sim, route);
+  return {
+    ok: Boolean(result.card),
+    outcome: result.card ? 'trial_invitation' : 'trial_request_answered',
+    text: result.text,
+    ...(result.card ? { data: { card: JSON.stringify(result.card) } } : {}),
+    inbox: { title: result.card ? 'A trial is possible' : 'Trial request', text: result.text, tone: result.card ? 'good' : 'warning', importance: result.card ? 2 : 1 },
+  };
+});
 
 export function footballDo(sim: Sim, action: FootballActionId, arg?: string): string | undefined {
   switch (action) {
@@ -42,6 +58,8 @@ export function footballDo(sim: Sim, action: FootballActionId, arg?: string): st
       return arg ? setTactics(sim, arg) : undefined;
     case 'resign':
       return resignPost(sim);
+    case 'ask_trial':
+      return arg ? requestFootballTrial(sim, arg as FootballTrialRouteId).text : 'Choose a trial route first.';
     default:
       return askTransfer(sim, action);
   }

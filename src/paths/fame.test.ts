@@ -8,7 +8,7 @@ import { PATH_SESSIONS } from '../engine/sessions';
 import { startCampaign } from './politics';
 import { foundBusiness } from '../world/business';
 import { listPathActions, resolvePathChoice, runPathAction, tickPaths } from './paths';
-import { LANES, creativeCollaborators, creativeDealOffers, fameIncome, musicReleasePlatforms, resolveCreativeProjectPlan, tickFameDepth } from './fame';
+import { LANES, creativeCollaborators, creativeDealOffers, fameCareerDealOffers, fameCareerProjects, fameIncome, musicReleasePlatforms, payFameIncome, resolveCreativeProjectPlan, resolveFameCareerPlan, tickFameDepth } from './fame';
 
 const content = loadContentDir('content');
 
@@ -55,6 +55,94 @@ describe('deep fame: lanes', () => {
 });
 
 describe('deep fame: work, money and press', () => {
+  it('runs a book through a month-by-month draft, publisher choice and release, without exposing internal quality', () => {
+    const g = star('author-project-flow', 1);
+    runPathAction(g.sim, 'fame_lane_author');
+    const offers = fameCareerDealOffers(g.sim, 'author');
+    expect(offers.map((offer) => offer.id)).toEqual(['independent', 'small', 'major']);
+    expect(offers[1]!.plain).toMatch(/rights stay yours/);
+    expect(resolveFameCareerPlan(g.sim, { lane: 'author', kind: 'book', subject: 'a family story', deal: 'small' })).toContain('Four weeks');
+    runPathAction(g.sim, 'fame_book');
+    expect(g.state.player.paths.fame.works ?? []).toHaveLength(0);
+    expect(fameCareerProjects(g.sim)).toMatchObject([{ lane: 'author', kind: 'book', stage: 'draft' }]);
+    expect('quality' in fameCareerProjects(g.sim)[0]!).toBe(false);
+    expect(fameCareerProjects(Game.load(g.save(), content).sim)).toEqual(fameCareerProjects(g.sim));
+    expect(g.state.actions?.history.some((row) => row.kind === 'plan_career_project')).toBe(true);
+
+    g.state.day = fameCareerProjects(g.sim)[0]!.nextStepDay;
+    const draft = tickFameDepth(g.sim)!;
+    expect(draft.eventId).toBe('path_book_draft');
+    resolvePathChoice(g.sim, draft, 'submit');
+    g.state.day += 30;
+    const answer = tickFameDepth(g.sim)!;
+    expect(answer.eventId).toBe('path_book_submission');
+    resolvePathChoice(g.sim, answer, 'publisher');
+    g.state.day += 30;
+    tickFameDepth(g.sim);
+    expect(g.state.player.paths.fame.works?.some((work) => work.kind === 'book')).toBe(true);
+    expect(fameCareerProjects(g.sim)).toEqual([]);
+  });
+
+  it('can receive a rare publisher offer and choose rights over an advance', () => {
+    let found: { game: Game; card: ReturnType<typeof tickFameDepth> } | undefined;
+    for (let seed = 0; seed < 40 && !found; seed++) {
+      const g = star(`publisher-call-${seed}`, 1);
+      runPathAction(g.sim, 'fame_lane_author');
+      for (let month = 0; month < 24 && !found; month++) {
+        g.state.day += 31;
+        const offer = tickFameDepth(g.sim);
+        if (offer?.eventId === 'path_fame_career_offer') found = { game: g, card: offer };
+      }
+    }
+    expect(found?.card?.title).toBe('A publisher is interested');
+    resolvePathChoice(found!.game.sim, found!.card!, 'negotiate');
+    expect(fameCareerProjects(found!.game.sim)).toMatchObject([{ lane: 'author', stage: 'draft' }]);
+    expect(found!.game.state.player.paths.fame.careerProjects?.[0]?.mastersOwner).toBe('artist');
+  });
+
+  it('offers acting or writing as main work only after steady income, and reopens the job market if it fades', () => {
+    const g = star('creative-main-work', 1);
+    runPathAction(g.sim, 'fame_lane_author');
+    const weekly = g.sim.economy.averageWeeklyEarnings(g.state.country, g.state.day);
+    g.state.player.paths.fame.works = [{ kind: 'book', title: 'A Long Winter', day: g.state.day, quality: 80, royalty: multiply(weekly, 2) }];
+    for (let month = 0; month < 3; month++) {
+      payFameIncome(g.sim);
+      g.state.day += 31;
+    }
+    const offer = tickFameDepth(g.sim)!;
+    expect(offer.eventId).toBe('path_fame_main_career');
+    resolvePathChoice(g.sim, offer, 'keep_both');
+    expect(g.state.player.paths.fame.mainCareer).toBe('author');
+    g.state.player.paths.fame.works[0]!.royalty = multiply(weekly, 0);
+    for (let month = 0; month < 6; month++) {
+      payFameIncome(g.sim);
+      g.state.day += 31;
+    }
+    expect(g.state.player.paths.fame.mainCareer).toBeUndefined();
+  });
+
+  it('lets film work come from a playable audition/pitch, with production choices and a released credit', () => {
+    let result: ReturnType<typeof runPathAction> = [];
+    let g = star('acting-project-flow-0', 2);
+    for (let i = 0; i < 40; i++) {
+      g = star(`acting-project-flow-${i}`, 2);
+      runPathAction(g.sim, 'fame_lane_acting');
+      result = runPathAction(g.sim, 'fame_film', { score: 1, completed: true, played: true, masteryGain: 0, incidents: [] });
+      if (result.some((item) => item.eventId === 'path_fame_career_offer')) break;
+    }
+    const offer = result.find((item) => item.eventId === 'path_fame_career_offer');
+    expect(offer).toBeDefined();
+    resolvePathChoice(g.sim, offer!, 'accept');
+    expect(fameCareerProjects(g.sim)).toMatchObject([{ lane: 'acting', kind: 'film', stage: 'production' }]);
+    g.state.day += 61;
+    const scene = tickFameDepth(g.sim)!;
+    expect(scene.eventId).toBe('path_acting_scene');
+    resolvePathChoice(g.sim, scene, 'director');
+    g.state.day += 31;
+    tickFameDepth(g.sim);
+    expect(g.state.player.paths.fame.works?.some((work) => work.kind === 'film')).toBe(true);
+  });
+
   it('plans a release with a known collaborator, era outlet and plain deal terms through the action flow', () => {
     const g = star('fame-release-plan', 1, 1995);
     g.state.player.paths.fame.lane = 'music';
@@ -173,6 +261,14 @@ describe('deep fame: work, money and press', () => {
     runPathAction(g.sim, 'fame_lane_author');
     runPathAction(g.sim, 'fame_book');
     const f = g.state.player.paths.fame;
+    g.state.day += 31;
+    const draft = tickFameDepth(g.sim)!;
+    resolvePathChoice(g.sim, draft, 'submit');
+    g.state.day += 31;
+    const submission = tickFameDepth(g.sim)!;
+    resolvePathChoice(g.sim, submission, 'self_publish');
+    g.state.day += 31;
+    tickFameDepth(g.sim);
     expect(f.works).toHaveLength(1);
     const now = fameIncome(g.sim)!.units;
     expect(now).toBeGreaterThan(0n);
@@ -193,19 +289,33 @@ describe('deep fame: work, money and press', () => {
     };
     runPathAction(untrained.sim, 'fame_book');
     runPathAction(trained.sim, 'fame_book');
-    expect(trained.state.player.paths.fame.works![0]!.quality).toBeGreaterThan(untrained.state.player.paths.fame.works![0]!.quality);
+    expect(trained.state.player.paths.fame.careerProjects![0]!.quality).toBeGreaterThan(untrained.state.player.paths.fame.careerProjects![0]!.quality);
   });
 
-  it('contracts pay weekly for a year; an agent takes a cut but gets more', () => {
-    const plain = star('contract', 2);
-    runPathAction(plain.sim, 'fame_lane_acting');
-    runPathAction(plain.sim, 'fame_series');
+  it('series work pays after the project finishes; an agent improves the deal and takes a cut', () => {
+    const makeSeries = (seed: string, withAgent: boolean) => {
+      let game = star(`${seed}-0`, 2);
+      let offer;
+      for (let i = 0; i < 50; i++) {
+        game = star(`${seed}-${i}`, 2);
+        runPathAction(game.sim, 'fame_lane_acting');
+        if (withAgent) runPathAction(game.sim, 'fame_hire_agent');
+        const cards = runPathAction(game.sim, 'fame_series', { score: 1, completed: true, played: true, masteryGain: 0, incidents: [] });
+        offer = cards.find((item) => item.eventId === 'path_fame_career_offer');
+        if (offer) break;
+      }
+      expect(offer).toBeDefined();
+      resolvePathChoice(game.sim, offer!, 'accept');
+      game.state.day += 46;
+      const scene = tickFameDepth(game.sim)!;
+      resolvePathChoice(game.sim, scene, 'director');
+      game.state.day += 31;
+      tickFameDepth(game.sim);
+      return game;
+    };
+    const plain = makeSeries('contract-plain', false);
+    const agented = makeSeries('contract-agent', true);
     const c1 = plain.state.player.paths.fame.contracts![0]!;
-    expect(view(plain, 'fame_series')!.reason).toMatch(/under contract|this month/);
-    const agented = star('contract', 2);
-    runPathAction(agented.sim, 'fame_lane_acting');
-    runPathAction(agented.sim, 'fame_hire_agent');
-    runPathAction(agented.sim, 'fame_series');
     const c2 = agented.state.player.paths.fame.contracts![0]!;
     expect(c2.weekly.units).toBeGreaterThan(c1.weekly.units); // ×1.3 then −15%
     plain.state.day = c1.until + 1;
