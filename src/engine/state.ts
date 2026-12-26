@@ -1530,6 +1530,16 @@ export interface UniformState {
   wins?: number;
   /** Set when the career ends. */
   left?: Day;
+  /** Optional unit ledger for the command-board layer; absent in old service saves. */
+  unitState?: {
+    readiness: number;
+    morale: number;
+    supplies: number;
+    discipline: number;
+    lastTickMonth?: number;
+    lastDecisionDay?: Day;
+    decisions: { day: Day; id: string; title: string; note: string }[];
+  };
 }
 
 export interface ServiceState {
