@@ -10,7 +10,7 @@ export interface Street { group: Group; solids: Solid[]; look: Look; edge: Solid
 
 const pick = <T,>(list: readonly T[], n: number): T => list[Math.abs(Math.floor(n)) % list.length]!;
 /** The floor heights of each place's houses, so a London terrace is not a Berlin block. */
-const TALL: Record<Style, number> = { uk: 1, us: 1.32, de: 1.75 };
+const TALL: Record<Style, number> = { british: 1, american: 1.32, german: 1.75 };
 
 /** Which way a building looks: at the nearer of the two roads that run past it. */
 function facing(b: Building, brief: SceneBrief): 1 | -1 {
@@ -20,7 +20,7 @@ function facing(b: Building, brief: SceneBrief): 1 | -1 {
   return side;
 }
 
-function house(b: Building, side: 1 | -1, brief: SceneBrief, look: Look, place: CityPlace | undefined): BufferGeometry[] {
+export function house(b: Building, side: 1 | -1, brief: SceneBrief, look: Look, place: CityPlace | undefined): BufferGeometry[] {
   const roll = steady(b.seed);
   const style = styleOf(brief.plan.city);
   const h = Math.max(4.6, b.h * (place && place.kind !== 'home' ? Math.min(1.25, TALL[style]) : TALL[style]));

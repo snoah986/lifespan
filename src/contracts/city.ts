@@ -5,6 +5,7 @@
  * THIS FILE IS PURE: types and Zod only. No engine state, DOM, React or Electron.
  */
 import { z } from 'zod';
+import type { City } from '../world/historyTypes';
 
 /** What a door on the street can be. A place keeps its id for as long as the save lasts, whatever trades there. */
 export const PLACE_KINDS = [
@@ -37,7 +38,7 @@ export interface Road { x: number; z: number; length: number; along: 'x' | 'z'; 
 
 /** One district, small enough to walk. The same district is the same plan in 1955 and in 2055. */
 export interface DistrictPlan {
-  city: string;
+  city: City;
   district: string;
   /** Half the width of the playable square, in metres. */
   half: number;
