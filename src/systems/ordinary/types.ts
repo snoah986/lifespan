@@ -106,7 +106,15 @@ export interface ParentCare { npcId: string; need: number; plan: CarePlan; since
 export interface Driving { permit?: Day; lessons: number; theory?: boolean; fails: number; passed?: Day; points: { day: Day; n: number }[]; bannedUntil?: Day }
 
 export interface Adoption { stage: 'checks' | 'approved'; since: Day; nextDay: Day; turned: number; fostering?: boolean }
-export interface AdoptedChild { npcId: string; day: Day; told?: boolean; asked?: boolean; found?: boolean }
+export interface AdoptedChild {
+  npcId: string;
+  day: Day;
+  told?: boolean;
+  asked?: boolean;
+  found?: boolean;
+  /** Saved options let a family page reopen the naming choice; absent on older saves. */
+  naming?: { options: string[]; partnerSuggestions: string[]; selected?: string };
+}
 export interface Fostered { npcId: string; until: Day }
 
 export type TattooPlace = 'arm' | 'back' | 'hand' | 'neck' | 'face';

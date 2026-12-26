@@ -4,12 +4,15 @@
  * room in it, a promise that lapsed, a new baby, a trip. Children come month by month, from the plan the two of you made.
  */
 import { addYears, yearOfDay } from '../engine/calendar';
+import { registerActionHandler, resolveAction } from '../engine/actions';
+import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { bearChild, log } from '../engine/events';
 import { addMoney, ageOf, birthDayForAge, clamp, createNpc, isAlive, playerAge, personSeed, type Sim } from '../engine/sim';
 import { money, multiply, neg, type Money } from '../engine/money';
 import { pace, tooSoon } from '../engine/pace';
 import { createRng, type RandomStream } from '../engine/rng';
 import type { Npc, PartnerState, PartnerWish, Person } from '../engine/state';
+import { givenName } from '../data/names';
 import { settleBusinessDivorce } from '../world/business';
 import { neighbourhoodsOf } from '../world/countries';
 import { inPrison } from '../paths/paths';
@@ -33,6 +36,166 @@ function price(sim: Sim, weeks: number): Money {
 }
 
 const defaults = (): PartnerState => ({ living: 'separate', finances: 'separate', prenup: false, strain: 15 });
+
+export interface FamilyNameIdeas { options: string[]; partnerSuggestion: string; partnerSuggestions: string[] }
+
+/** Generate stable, era-appropriate options and two names from the partner without touching gameplay RNG. */
+export function familyNameIdeas(sim: Sim, partner: Person, due: number): FamilyNameIdeas {
+  const rng = createRng(`${sim.state.seed}:family-names:${personSeed(partner)}:${due}`, 'text');
+  const year = yearOfDay(due);
+  const partnerSuggestions = new Set<string>();
+  for (let i = 0; i < 12 && partnerSuggestions.size < 2; i++) partnerSuggestions.add(givenName(sim.state.region, partner.sex, year, rng, partner.surname));
+  const partnerSuggestion = [...partnerSuggestions][0]!;
+  const options = new Set<string>(partnerSuggestions);
+  for (const sex of ['female', 'male'] as const) {
+    for (let i = 0; i < 3; i++) options.add(givenName(sim.state.region, sex, year, rng, partner.surname));
+  }
+  return { options: [...options], partnerSuggestion, partnerSuggestions: [...partnerSuggestions] };
+}
+
+/** Begin or restore a pregnancy record and give the couple stable name ideas without spending a shared RNG draw. */
+export function expectBaby(sim: Sim, otherId: string, due: number): Answer {
+  const partner = sim.state.npcs[otherId];
+  if (!partner || !isAlive(partner) || partnerOf(sim)?.id !== otherId) return no('The other parent is not here.');
+  const p = recordFor(sim, partner);
+  if (p.expecting) return no('There is one on the way already.');
+  p.expecting = { due, otherId };
+  const ideas = familyNameIdeas(sim, partner, due);
+  p.babyNaming = { ...ideas, due };
+  delete p.nextTryNoticeDay;
+  addCorrespondence(sim, {
+    kind: correspondenceKind(sim), sender: partner.firstName, subject: 'A baby on the way',
+    body: `${partner.firstName} has told you there is a baby on the way. You can talk over names before they arrive.`,
+  });
+  return yes('There is a baby on the way. You can talk over names before they arrive.');
+}
+
+export interface FamilyPlanningView {
+  partnerId?: string;
+  partnerName?: string;
+  plan: 'trying' | 'wait' | 'done' | 'undecided';
+  wants: string;
+  fears: string[];
+  expecting: boolean;
+  nameOptions: string[];
+  partnerSuggestions: string[];
+  partnerSuggestion?: string;
+  selectedName?: string;
+  adoption?: { stage: 'checks' | 'approved'; dueInDays: number; childId?: string; childName?: string; nameOptions: string[]; partnerSuggestions: string[]; selectedName?: string };
+}
+
+/** Plain, screen-ready family summary. It reports known wishes and practical worries, never hidden traits. */
+export function familyPlanningView(sim: Sim): FamilyPlanningView | undefined {
+  const partner = partnerOf(sim);
+  const p = partner ? partnerState(sim) : undefined;
+  const adoption = sim.state.ordinary?.adoption;
+  const adoptedNaming = sim.state.ordinary?.adopted.find((row) => row.naming && !row.naming.selected);
+  const childWish = p?.wishes?.find((wish) => wish.kind === 'child');
+  const plan = p?.plan ?? 'undecided';
+  const wants = !partner
+    ? 'You can build a family on your own, or wait until life changes.'
+    : plan === 'trying' ? 'You both agreed to try.' : plan === 'done' ? 'You agreed your family is complete.' : plan === 'wait' ? 'You agreed to wait for now.' : childWish ? `${partner.firstName} asked to talk about having a child.` : 'You have not settled on a plan.';
+  const fears: string[] = [];
+  if (p && p.strain >= 55) fears.push('Things between you need attention first.');
+  if (sim.state.player.money.units < 0n) fears.push('Money is tight.');
+  if (p?.work?.status === 'full' && youngest(sim) < 5) fears.push('Work and childcare may be hard to balance.');
+  return {
+    ...(partner ? { partnerId: partner.id, partnerName: partner.firstName } : {}),
+    plan,
+    wants,
+    fears,
+    expecting: Boolean(p?.expecting),
+    nameOptions: p?.babyNaming?.options ?? [],
+    partnerSuggestions: p?.babyNaming?.partnerSuggestions ?? (p?.babyNaming ? [p.babyNaming.partnerSuggestion] : []),
+    ...(p?.babyNaming ? { partnerSuggestion: p.babyNaming.partnerSuggestion, ...(p.babyNaming.selected ? { selectedName: p.babyNaming.selected } : {}) } : {}),
+    ...(adoption ? {
+      adoption: {
+        stage: adoption.stage,
+        dueInDays: Math.max(0, adoption.nextDay - sim.state.day),
+        ...(adoptedNaming ? {
+          childId: adoptedNaming.npcId,
+          childName: sim.state.npcs[adoptedNaming.npcId]?.firstName,
+          nameOptions: adoptedNaming.naming!.options,
+          partnerSuggestions: adoptedNaming.naming!.partnerSuggestions,
+          ...(adoptedNaming.naming!.selected ? { selectedName: adoptedNaming.naming!.selected } : {}),
+        } : { nameOptions: [], partnerSuggestions: [] }),
+      },
+    } : {}),
+  };
+}
+
+/** Choose one of the saved suggestions while a baby is expected. */
+export function chooseBabyName(sim: Sim, firstName: string, childId?: string): Answer {
+  if (childId) {
+    const row = sim.state.ordinary?.adopted.find((item) => item.npcId === childId);
+    const child = sim.state.npcs[childId];
+    if (!row?.naming || !child || !row.naming.options.includes(firstName)) return no('That name is not on the list.');
+    if (row.naming.selected) return no('You have already chosen a name.');
+    const reaction = nameReaction(sim, firstName, row.naming.partnerSuggestions, sim.state.day);
+    row.naming.selected = firstName;
+    child.firstName = firstName;
+    const legacy = sim.state.legacy.find((item) => item.id === child.id);
+    if (legacy) legacy.name = `${child.firstName} ${child.surname}`;
+    const line = [...sim.state.log].reverse().find((item) => item.npcIds?.includes(child.id) && item.title.endsWith('came home'));
+    if (line) { line.title = `${child.firstName} came home`; line.text = `${child.firstName} ${child.surname} came home. There is a new name on the family record.`; }
+    addCorrespondence(sim, { kind: correspondenceKind(sim), sender: partnerOf(sim)?.firstName ?? 'Mrs Fenn', subject: 'A name for the new arrival', body: reaction.text });
+    return reaction;
+  }
+  const p = partnerState(sim);
+  if (!p?.expecting || !p.babyNaming) return no('There is no baby waiting for a name.');
+  if (p.babyNaming.selected) return no('You have already chosen a name.');
+  if (!p.babyNaming.options.includes(firstName)) return no('That name is not on the list.');
+  const reaction = nameReaction(sim, firstName, p.babyNaming.partnerSuggestions ?? [p.babyNaming.partnerSuggestion], sim.state.day);
+  p.babyNaming.selected = firstName;
+  return reaction;
+}
+
+function nameReaction(sim: Sim, firstName: string, suggestions: string[], day: number): Answer {
+  const partner = partnerOf(sim);
+  if (!partner) return yes(`${firstName} is the name you have chosen.`);
+  if (suggestions.includes(firstName)) {
+    partner.relationship = clamp(partner.relationship + 2, -100, 100);
+    return yes(`${firstName} is the name you have chosen. ${partner.firstName} smiles; it was one of their suggestions.`);
+  }
+  const rng = createRng(`${sim.state.seed}:family-name-reaction:${personSeed(partner)}:${day}:${firstName}`, 'text');
+  if (rng.chance(0.45)) {
+    partner.relationship = clamp(partner.relationship - 2, -100, 100);
+    const p = partnerState(sim);
+    if (p) p.strain = clamp(p.strain + 1, 0, 100);
+    return yes(`${firstName} is the name you choose. ${partner.firstName} admits they are not keen, but agrees.`);
+  }
+  partner.relationship = clamp(partner.relationship + 1, -100, 100);
+  return yes(`${firstName} is the name you choose. ${partner.firstName} comes round to it.`);
+}
+
+/** Page-facing family-plan choice routed through the shared action flow. */
+export function resolveFamilyPlan(sim: Sim, plan: FamilyPlan): string {
+  const result = resolveAction(sim, { system: 'life', kind: 'family_plan', actor: { type: 'player' }, origin: 'player_choice', inputs: { plan }, stream: 'events' });
+  return result.outcome?.text ?? '';
+}
+
+/** Page-facing name choice routed through the shared action flow. */
+export function resolveBabyName(sim: Sim, firstName: string, childId?: string): string {
+  const result = resolveAction(sim, { system: 'life', kind: 'family_name', actor: { type: 'player' }, origin: 'player_choice', inputs: { firstName, ...(childId ? { childId } : {}) }, stream: 'events' });
+  return result.outcome?.text ?? '';
+}
+
+registerActionHandler('life', 'family_plan', (sim, request) => {
+  const plan = request.inputs.plan;
+  if (plan !== 'trying' && plan !== 'wait' && plan !== 'done') return { ok: false, outcome: 'invalid_plan', text: 'Choose try, wait or stop trying.' };
+  const result = planFamily(sim, plan);
+  const partner = partnerOf(sim);
+  return { ok: result.ok, outcome: result.ok ? 'plan_set' : 'plan_blocked', text: result.text, ...(partner ? { refs: { npcIds: [partner.id] } } : {}), inbox: { title: 'Family plan', text: result.text, tone: result.ok ? 'neutral' : 'warning', importance: 2 } };
+});
+
+registerActionHandler('life', 'family_name', (sim, request) => {
+  const firstName = String(request.inputs.firstName ?? '');
+  const childId = typeof request.inputs.childId === 'string' ? request.inputs.childId : undefined;
+  const result = chooseBabyName(sim, firstName, childId);
+  const partner = partnerOf(sim);
+  const npcIds = [partner?.id, childId].filter((id): id is string => Boolean(id));
+  return { ok: result.ok, outcome: result.ok ? 'name_chosen' : 'name_blocked', text: result.text, ...(npcIds.length ? { refs: { npcIds } } : {}), inbox: { title: childId ? 'A name for your child' : 'A name for the baby', text: result.text, tone: result.ok ? 'good' : 'warning', importance: 2 } };
+});
 
 /** The record of this couple. A new partner starts clean; a baby already on the way is not forgotten. */
 function recordFor(sim: Sim, partner: Npc): PartnerState {
@@ -319,10 +482,12 @@ export function planFamily(sim: Sim, plan: FamilyPlan): Answer {
     if (partner.relationship < 45) return no(`“With things as they are?” says ${partner.firstName}. The answer is no.`);
     if (kids(sim).length >= 3 && partner.relationship < 75) return no(`${partner.firstName} looks at the shoes in the hall. The answer is no.`);
     p.plan = plan;
+    p.nextTryNoticeDay = sim.state.day + createRng(`${sim.state.seed}:family-notice-start:${partner.id}:${sim.state.day}`, 'text').int(150, 210);
     partner.relationship = clamp(partner.relationship + 3, -100, 100);
     return yes('You agree to try. Nobody tells their mother.');
   }
   p.plan = plan;
+  delete p.nextTryNoticeDay;
   const wanted = p.wishes?.some((w) => w.kind === 'child');
   if (wanted) {
     refuseWish(sim, 'child');
@@ -336,8 +501,25 @@ function childrenTick(sim: Sim, partner: Npc | undefined): void {
   const expecting = s.partner?.expecting;
   if (expecting) {
     const mother = s.player.sex === 'female' ? s.player : s.npcs[expecting.otherId];
-    if (!mother || ('deathDay' in mother && mother.deathDay !== undefined)) delete s.partner!.expecting;
-    else if (s.day >= expecting.due) bearChild(sim, expecting.otherId);
+    if (!mother || ('deathDay' in mother && mother.deathDay !== undefined)) {
+      delete s.partner!.expecting;
+      delete s.partner!.babyNaming;
+      delete s.partner!.nextTryNoticeDay;
+    }
+    else if (s.day >= expecting.due) {
+      const selectedName = s.partner?.babyNaming?.selected;
+      const child = bearChild(sim, expecting.otherId);
+      if (selectedName) {
+        child.firstName = selectedName;
+        const legacy = s.legacy.find((row) => row.id === child.id);
+        if (legacy) legacy.name = `${child.firstName} ${child.surname}`;
+        const entry = [...s.log].reverse().find((row) => row.npcIds?.includes(child.id) && row.title === 'A child is born');
+        if (entry) entry.text = `${child.firstName} ${child.surname} was born.`;
+        const notice = [...s.inbox].reverse().find((row) => row.subject === 'A new arrival' && row.body.includes(child.surname));
+        if (notice) notice.body = `The birth of ${child.firstName} ${child.surname} has been entered in the family record.`;
+      }
+      delete s.partner?.babyNaming;
+    }
     return;
   }
   const p = s.partner;
@@ -345,8 +527,20 @@ function childrenTick(sim: Sim, partner: Npc | undefined): void {
   const trying = monthlyChance(ageOf(motherOf(sim, partner)!, s.day));
   // Plans fail: more often before the pill reached everybody.
   const chance = p.plan === 'trying' ? trying : trying * (yearOfDay(s.day) < 1967 ? 0.05 : 0.012) * (p.plan === 'done' ? 0.5 : 1);
-  if (!createRng(`${s.seed}:conceive:${s.day}`, 'npc').chance(chance)) return;
-  p.expecting = { due: s.day + 250, otherId: partner.id };
+  if (!createRng(`${s.seed}:conceive:${s.day}`, 'npc').chance(chance)) {
+    if (p.plan === 'trying') {
+      if (p.nextTryNoticeDay === undefined) p.nextTryNoticeDay = s.day + createRng(`${s.seed}:family-notice-start:${partner.id}:${s.day}`, 'text').int(150, 210);
+      if (s.day >= p.nextTryNoticeDay) {
+        addCorrespondence(sim, {
+          kind: correspondenceKind(sim), sender: partner.firstName, subject: 'Not this month',
+          body: `It has not happened this month. ${partner.firstName} says you can keep trying, or talk about waiting.`,
+        });
+        p.nextTryNoticeDay = s.day + createRng(`${s.seed}:family-notice-next:${partner.id}:${p.nextTryNoticeDay}`, 'text').int(150, 210);
+      }
+    }
+    return;
+  }
+  expectBaby(sim, partner.id, s.day + 250);
   const surprise = p.plan !== 'trying';
   if (!surprise) p.plan = 'wait';
   log(sim, { kind: 'milestone', title: 'A baby on the way', text: `${surprise ? 'It was not the plan. ' : ''}${s.player.sex === 'female' ? `You tell ${partner.firstName} in the kitchen, holding the edge of the sink.` : `${partner.firstName} tells you in the kitchen, holding the edge of the sink.`}`, significance: 4, npcIds: [partner.id], eventId: 'partner_expecting' });
