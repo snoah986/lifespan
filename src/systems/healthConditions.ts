@@ -17,7 +17,8 @@ const model = (sim: Sim): HealthModelState => (sim.state.healthModel ??= { episo
 const packFor = (sim: Sim): HealthConditionsPack | undefined => sim.content.healthConditions.find((pack) => pack.id === HEALTH_PACK_ID) ?? sim.content.healthConditions[0];
 const conditionFor = (sim: Sim, id: string): HealthCondition | undefined => {
   const pack = packFor(sim);
-  return [...(pack?.injuries ?? []), ...(pack?.illnesses ?? [])].find((condition) => condition.id === id);
+  const condition = [...(pack?.injuries ?? []), ...(pack?.illnesses ?? [])].find((item) => item.id === id);
+  return condition && (condition.firstYear ?? 1945) <= yearOfDay(sim.state.day) ? condition : undefined;
 };
 const active = (episode: HealthEpisode): boolean => episode.resolvedDay === undefined;
 
@@ -62,9 +63,10 @@ const effectWords: Record<HealthEpisode['lastingEffect'], string> = {
 
 /** Plain, safe rows for the Health page: no raw severity score or hidden player trait. */
 export function healthConditionRows(sim: Pick<Sim, 'state' | 'content'>): HealthConditionRow[] {
+  const pack = sim.content.healthConditions.find((item) => item.id === HEALTH_PACK_ID) ?? sim.content.healthConditions[0];
+  const conditions = [...(pack?.injuries ?? []), ...(pack?.illnesses ?? [])];
   return healthEpisodes(sim).map((episode) => {
-    const condition = [...(sim.content.healthConditions.find((pack) => pack.id === HEALTH_PACK_ID)?.injuries ?? []), ...(sim.content.healthConditions.find((pack) => pack.id === HEALTH_PACK_ID)?.illnesses ?? [])]
-      .find((item) => item.id === episode.conditionId);
+    const condition = conditions.find((item) => item.id === episode.conditionId);
     const isActive = active(episode);
     const days = Math.max(0, (episode.recoveryDay ?? sim.state.day) - sim.state.day);
     const recovery = !isActive ? 'Recovered' : episode.recoveryDay === undefined ? 'Long-term; managed with care' : days === 0 ? 'Recovery check due' : `About ${Math.ceil(days / 7)} weeks left`;
