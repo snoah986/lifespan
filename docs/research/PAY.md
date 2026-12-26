@@ -51,3 +51,7 @@ Bundestag €11,833.47 a month (Bundestag). Ministers, chancellor, state and dis
 
 Bank rates carry their own sources in the packs. Mortgage rates over the bank rate are **modelled**. After 2025 homes
 follow average earnings, moved by booms, crashes and the pay effects of laws; the size of those moves is **modelled**.
+
+## The forty-four later jobs
+
+Everything in `src/data/moreCareers.ts` is **modelled**: each wage was set beside the sourced jobs above, not looked up.

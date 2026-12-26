@@ -9,7 +9,7 @@ export type StatuteId =
   | 'rent' | 'income_tax' | 'lowest_pay' | 'basic_income' | 'pension_age'
   | 'drugs' | 'death_penalty' | 'sentences' | 'police'
   | 'drink' | 'betting' | 'press' | 'marriage'
-  | 'health_care' | 'university' | 'service' | 'borders' | 'power';
+  | 'health_care' | 'university' | 'service' | 'borders' | 'water' | 'machines' | 'power';
 
 export type StatuteGroup = 'money' | 'crime' | 'life' | 'state';
 type Mods = Partial<GameState['policyModifiers']>;
@@ -30,7 +30,7 @@ export interface StatuteOption {
   readonly area?: BillArea;
   readonly direction?: BillDirection;
 }
-export interface Statute { readonly id: StatuteId; readonly group: StatuteGroup; readonly title: string; readonly bill: string; readonly local?: boolean; readonly executive?: boolean; readonly options: readonly StatuteOption[] }
+export interface Statute { readonly id: StatuteId; readonly group: StatuteGroup; readonly title: string; readonly bill: string; readonly local?: boolean; readonly executive?: boolean; /** Nobody would have thought of it before this year. */ readonly from?: number; readonly options: readonly StatuteOption[] }
 
 export const STATUTE_GROUPS: readonly { id: StatuteGroup; label: string }[] = [
   { id: 'money', label: 'Money and homes' }, { id: 'crime', label: 'Crime and punishment' }, { id: 'life', label: 'How people live' }, { id: 'state', label: 'The state' },
@@ -126,6 +126,17 @@ export const STATUTES: readonly Statute[] = [
   { id: 'borders', group: 'state', title: 'Leaving the country', bill: 'Borders Bill', options: [
     asIs('Anyone with a passport and a fare.'),
     { id: 'closed', label: 'Nobody leaves', does: 'No one can move abroad. The exceptions are whoever runs the country and their luggage.', mods: { employmentAccessBp: -150, marketBp: -300, unrestBp: 500 }, approval: -11, bold: 0.4, winners: 'whoever is in power', losers: 'anyone with a sister abroad', area: 'policing', direction: 'tough' },
+  ] },
+  { id: 'water', group: 'state', title: 'Rising water', bill: 'Flood Defence Bill', local: true, from: 2010, options: [
+    asIs('Sandbags, and a sympathetic visit.'),
+    { id: 'walls', label: 'Build barriers now', does: 'Barriers and marshes go in along the river. It costs 3% on tax and decides what the riverside looks like after 2030.', mods: { incomeTaxBp: 300, employmentAccessBp: 200, businessCostBp: 100 }, approval: 1, bold: 0.12, winners: 'anyone near the river', losers: 'taxpayers on a hill', area: 'economy', direction: 'invest' },
+    { id: 'retreat', label: 'Pay people to move uphill', does: 'The lowest streets are bought up and given back to the water. Cheaper than a wall. Homes get harder to find.', mods: { incomeTaxBp: 120, housingAccessBp: -350, unrestBp: 150 }, approval: -5, bold: 0.14, winners: 'the next generation', losers: 'people who like their street', area: 'housing', direction: 'invest' },
+  ] },
+  { id: 'machines', group: 'state', title: 'Machines at work', bill: 'Automated Work Bill', from: 2015, options: [
+    asIs('Firms buy what they like and let people go.'),
+    { id: 'open', label: 'Let them rip', does: 'Tax breaks for any firm that swaps people for machines. Markets rise and jobs get harder to find.', mods: { marketBp: 400, businessCostBp: -400, employmentAccessBp: -500, unrestBp: 150 }, approval: -4, bold: 0.08, winners: 'whoever owns the machines', losers: 'whoever they replace', area: 'economy', direction: 'growth' },
+    { id: 'shared', label: 'Tax the machines, share it out', does: 'A firm pays for every job it automates, and the money goes to everybody. The machines still come.', mods: { businessCostBp: 350, welfareBp: 600, unrestBp: -250 }, approval: 5, bold: 0.16, winners: 'people whose jobs are going', losers: 'the firms that built them', area: 'economy', direction: 'redistribute' },
+    { id: 'slow', label: 'No machine without a vote of the staff', does: 'The people who do the job decide whether a machine does it. Jobs are safer and pay stands still.', mods: { employmentAccessBp: 450, wageBp: -150, marketBp: -300 }, approval: 3, bold: 0.14, winners: 'anyone doing a job now', losers: 'anyone wanting it cheaper', area: 'economy', direction: 'tenants' },
   ] },
   { id: 'power', group: 'state', title: 'Emergency powers', bill: 'Emergency Powers Bill', executive: true, options: [
     asIs('Votes, courts and an opposition.'),

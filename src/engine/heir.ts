@@ -123,6 +123,7 @@ export function continueAsHeir(state: GameState, heirId: string): GameState {
   delete next.doors;
   delete next.paced;
   delete next.uniform;
+  delete next.workLife;
   // Their claims, debts and tattoos go with them. What they never told anybody stays in the house, to be found.
   if (next.ordinary) next.ordinary = inheritOrdinary(state, heirId);
   // Old cases: what was open closed with them. What was never found out can still be asked about.

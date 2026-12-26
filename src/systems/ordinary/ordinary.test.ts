@@ -16,8 +16,9 @@ import { creditStop } from './money';
 import { hasLicence } from './driving';
 import { openClaim, terms, yearsNeeded } from './claims';
 import { inheritOrdinary } from './heir';
-import { doOrdinary, ordinaryMonthly, topicOf, type TopicId } from './index';
-import { ordOf } from './kit';
+import { doOrdinary, ordinaryMonthly, resolveOrdinary, topicOf, type TopicId } from './index';
+import { deal, ordOf, pick } from './kit';
+import { adoption } from './adoption';
 import { jury } from './jury';
 import { inProtection } from './protection';
 
@@ -80,6 +81,33 @@ describe('jury service', () => {
     const game = life('jury-secret');
     ordOf(game.sim).verdicts.push({ caseId: 'x', defendantId: 'nobody', guilty: true, truth: false, yourVote: true, due: game.state.day + 999 });
     expect(topicOf(game.sim, 'jury')!.lines.join(' ')).not.toMatch(/right|wrong/);
+  });
+});
+
+describe('adoption naming', () => {
+  it('offers a saved family-name card after a match and records the chosen name', () => {
+    const game = life('adoption-name-card');
+    const partner = createNpc(game.sim, game.sim.rng.npc, {
+      sex: game.state.player.sex === 'female' ? 'male' : 'female',
+      birthDay: game.state.player.birthDay,
+      bond: 'spouse',
+      context: 'romance',
+      relationship: 70,
+    });
+    const match = deal(game.sim, 'adoption:match', 'The telephone', 'A baby needs a home.', [pick('yes_0', 'Say yes')]);
+    const placed = resolveOrdinary(game.sim, match, 'yes_0');
+    expect(placed.cards).toHaveLength(1);
+    const nameCard = placed.cards![0]!;
+    expect(nameCard.choices.length).toBeGreaterThanOrEqual(4);
+    expect(nameCard.body).toContain(partner.firstName);
+    const chosen = nameCard.choices[0]!.id;
+    const named = resolveOrdinary(game.sim, nameCard, chosen);
+    const child = Object.values(game.state.npcs).find((npc) => npc.relation === 'child')!;
+    expect(named.text).toContain('chosen');
+    expect(child.firstName).toBe(chosen);
+    expect(game.state.legacy.find((row) => row.id === child.id)?.name).toBe(`${chosen} ${child.surname}`);
+    expect(game.state.actions?.history.some((row) => row.kind === 'family_name')).toBe(true);
+    expect(adoption.topic(game.sim)?.title).toBe('Another way to have children');
   });
 });
 

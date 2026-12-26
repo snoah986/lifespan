@@ -23,7 +23,7 @@ export function looksOf(s: GameState): { ink?: TattooPlace[]; dyed?: string; pie
   if (!o || (!o.tattoos.length && !o.look)) return undefined;
   return { ...(o.tattoos.length ? { ink: [...new Set(o.tattoos.map((t) => t.place))] } : {}), ...(o.look?.hair && HAIR[o.look.hair] ? { dyed: HAIR[o.look.hair]! } : {}), ...(o.look?.piercing ? { pierced: true } : {}) };
 }
-const FRONT = new Set(['office_clerk', 'nurse', 'teacher', 'lawyer', 'doctor', 'analyst', 'estate_agent', 'shop_assistant', 'bus_driver']);
+const FRONT = new Set(['office_clerk', 'nurse', 'teacher', 'lawyer', 'doctor', 'analyst', 'estate_agent', 'shop_assistant', 'bus_driver', 'police_officer', 'airline_pilot', 'cabin_crew', 'waiter', 'bank_teller', 'undertaker', 'dentist', 'midwife', 'social_worker', 'accountant']);
 /** How much a visible tattoo costs at an interview: a lot once, not much now, and never the same in every trade. */
 export function lookPenalty(sim: Sim, careerId: string): number {
   const worst = tattoosOf(sim.state).reduce((m, t) => Math.max(m, PLACES[t.place].shows), 0);

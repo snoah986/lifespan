@@ -3,6 +3,7 @@ import { stripStories } from './HeadlineStrip';
 import { outletById } from '../../systems/fameLayer';
 import type { Game } from '../../engine/game';
 import { formatMoney } from '../../engine/money';
+import type { Money } from '../../engine/money';
 import { formatDate, yearOfDay } from '../../engine/calendar';
 import { belongings, deviceById, goodById, phoneWord, repairCost, repairReason } from '../../systems/goods';
 import { liveAccounts } from '../../systems/socialLife';
@@ -14,7 +15,7 @@ export function PhonePage({ game, onChange, onPage = () => {} }: { game: Game; o
   const s = game.state;
   const phone = s.phone;
   const d = deviceById(game.sim, phone?.deviceId);
-  const cash = (m: { currency: 'GBP' | 'USD' | 'DEM'; units: bigint }) => formatMoney(m, { date: s.day });
+  const cash = (m: Money) => formatMoney(m, { date: s.day });
   if (!phone || !d) return <div className="phone-page"><p className="fl-lede">You haven’t got a phone.</p><button data-nav type="button" onClick={() => onPage('shop')}>See what the shops have</button></div>;
   const bill = s.publicLife?.contract;
   const cost = repairCost(game.sim);

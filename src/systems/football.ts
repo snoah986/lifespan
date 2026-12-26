@@ -35,6 +35,7 @@ import type { Card, CardChoice, FixtureStakes, FootballLife } from '../engine/st
 import { schooling } from '../engine/schooling';
 import { joinFameLane } from '../paths/fame';
 import { inPrison } from '../paths/paths';
+import { streetRecoveryDays } from './injuries';
 
 export { ageBracket, ladderNote, tierLabel, tierPay, type FootballTier } from './footballWords';
 
@@ -233,6 +234,8 @@ export function tickFootball(sim: Sim, days: number): Card[] {
   }
   if (f.me) settleAbroad(sim, f);
   const me = ensureFootball(sim, f);
+  // Serious street injuries take the player out of matches and training for the saved recovery window.
+  f.outDays = Math.max(f.outDays, streetRecoveryDays(sim));
   if (f.doubleUp && !schoolFixturesOpen(sim)) f.doubleUp = false;
 
   const from = s.day - days;

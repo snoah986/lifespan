@@ -1,3 +1,4 @@
+import { dayFromYmd, yearOfDay } from '../engine/calendar';
 import { describe, expect, it } from 'vitest';
 import { loadContentDir } from '../content/loader';
 import { createLifeState } from '../engine/creation';
@@ -53,7 +54,7 @@ describe('the law book', () => {
     const g = rule(adult('reverse'));
     g.state.policyModifiers.unrestBp = 4900; // near the limit, where a careless undo would leave a mark
     const before = { ...g.state.policyModifiers };
-    for (const law of STATUTES.filter((x) => !x.executive)) {
+    for (const law of STATUTES.filter((x) => !x.executive && (x.from ?? 0) <= yearOfDay(g.state.day))) {
       for (const o of law.options) if (o.id !== 'as_is') expect(decree(g.sim, law.id, o.id).ok, `${law.id} ${o.id}`).toBe(true);
       expect(decree(g.sim, law.id, 'as_is').ok).toBe(true);
       expect(g.state.policyModifiers, law.id).toEqual(before);
@@ -187,6 +188,18 @@ describe('laws with a vote', () => {
 });
 
 describe('ruling without a ballot', () => {
+  it('opens laws about new things only once somebody would ask', () => {
+    const g = rule(adult('newlaws'));
+    for (const law of STATUTES.filter((x) => x.from)) {
+      const before = { ...g.state.policyModifiers };
+      g.state.day = dayFromYmd(law.from! - 1);
+      expect(decree(g.sim, law.id, law.options.at(-1)!.id).ok, law.id).toBe(false);
+      g.state.day = dayFromYmd(2030);
+      for (const o of law.options) if (o.id !== 'as_is') expect(decree(g.sim, law.id, o.id).ok, `${law.id} ${o.id}`).toBe(true);
+      expect(decree(g.sim, law.id, 'as_is').ok).toBe(true);
+      expect(g.state.policyModifiers, law.id).toEqual(before);
+    }
+  });
   it.each(CITIES)('needs no votes, has no elections and has every power, whatever seat you held, in %s', (city) => {
     const g = adult(`ruler-${city}`, city);
     seat(g, MP[city]);
@@ -197,7 +210,7 @@ describe('ruling without a ballot', () => {
     expect(canLegislate(g.state)).toBe(true);
     expect(nextVoteDay(g.state)).toBeUndefined();
     expect(() => startCampaign(g.sim, { officeId: PM[city] })).toThrow();
-    for (const law of STATUTES.filter((x) => !x.executive)) expect(decree(g.sim, law.id, law.options.at(-1)!.id).ok, law.id).toBe(true);
+    for (const law of STATUTES.filter((x) => !x.executive && (x.from ?? 0) <= yearOfDay(g.state.day))) expect(decree(g.sim, law.id, law.options.at(-1)!.id).ok, law.id).toBe(true);
     expect(whipOdds(g.sim, draftBill(g.sim, { title: 'x', area: 'economy', direction: 'growth' }))).toBe(1);
     expect(declareWar(g.sim, 'argentina').ok).toBe(true);
     politicsOf(g.sim).forces.readiness = 10;

@@ -6,6 +6,7 @@ import { formatMoney, type Money } from '../engine/money';
 import { fullName, withArticle } from '../engine/sim';
 import { ailmentById, bookBlocker, bookDoctor, doctorWord, offSick, startTalking, stopTalking, takeOffer, talkBlocker, talkCost, talkTopics, talkerWord, topicLabel, treatmentOffers, visitCost, whoPays, yourDoctor } from '../systems/doctor';
 import { HABITS, activeInjuries, awayBlocker, clinicCost, computeParanoia, habitsOf, physioBlocker, physioCost, seePhysio, tackleHabit } from '../systems/vices';
+import { healthConditionRows } from '../systems/healthConditions';
 import { Portrait } from './frame/Portrait';
 import { PersonLink } from './frame/Profiles';
 import { subjectOf } from './frame/YouPanel';
@@ -23,6 +24,7 @@ export function HealthPage({ game, onChange }: { game: Game; onChange: () => voi
   const p = s.player;
   const grown = !youPageAccess(game.age).minor;
   const injuries = activeInjuries(sim);
+  const ill = healthConditionRows(sim).filter((x) => x.status !== 'recovered');
   const worry = grown ? paranoiaLine(computeParanoia(sim)) : undefined;
   const locked = game.blocked || s.ended ? 'Answer the card in front of you first.' : undefined;
   const price = (m: Money) => (m.units > 0n ? formatMoney(m, { date: s.day }) : 'Free');
@@ -49,6 +51,13 @@ export function HealthPage({ game, onChange }: { game: Game; onChange: () => voi
           </div>
         ))}
       </section>
+      {ill.length > 0 && (
+        <Group title="Getting better" meta={ill.some((x) => x.workRestricted) ? 'You are off work' : undefined}>
+          {ill.map((x) => (
+            <p key={x.id}><strong>{x.name}.</strong> {x.recovery}.{x.workRestricted ? ' No work yet.' : ''}{x.sportRestricted ? ' No sport yet.' : ''}</p>
+          ))}
+        </Group>
+      )}
 
       {note && <p className="result-note" role="status">{note}</p>}
 

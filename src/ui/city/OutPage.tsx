@@ -8,6 +8,7 @@ import { strollBrief, wearOf } from '../../systems/city/brief';
 import { causesOpen, deedsFor, dropCause, goodIn, mine, startCause, threatHere, workFor } from '../../systems/city/causes';
 import { HAUNT_KINDS, hauntHere, isHaunt, isRegular, setHabit, visit, visitReason, visitWords } from '../../systems/city/haunts';
 import { chooseWay, finishJourney, journeyBrief, journeyTo, latenessOf, playedThisMonth, wayToWork, workDistrict } from '../../systems/city/journey';
+import { GoOutside } from './GoOutside';
 import { cityView } from '../../systems/city/state';
 import { districtPlan, placeIn } from '../../world/places';
 import type { PageId } from '../frame/sections';
@@ -16,11 +17,6 @@ import { weatherFor } from '../streetView';
 import { CityStage } from './CityStage';
 import './city.css';
 
-/** The page a door leads to, and what the door says. */
-const DOORS: Partial<Record<PlaceKind, { page: PageId; hint: string }>> = {
-  home: { page: 'property', hint: 'Go in' }, work: { page: 'career', hint: 'See how the job is going' }, school: { page: 'school', hint: 'Go in' }, shop: { page: 'shop', hint: 'Go in and shop' },
-  hospital: { page: 'health', hint: 'See somebody' }, police: { page: 'claims', hint: 'Report something, or ask' }, station: { page: 'map', hint: 'Look at the rest of the city' }, garage: { page: 'desk', hint: 'Cars, and what they cost' },
-};
 const CAUSE_NAME = { save_place: 'Keeping it open', watch: 'The neighbourhood watch', youth_team: 'The under-twelves', paper: 'The local paper' } as const;
 const word = (n: number): string => (n >= 85 ? 'You could not ask for more behind it.' : n >= 60 ? 'It has real weight behind it.' : n >= 35 ? 'People have started to take it seriously.' : n >= 15 ? 'It is a few of you in a cold room.' : 'It is hanging on by you alone.');
 
@@ -40,23 +36,7 @@ export function OutPage({ game, onChange, onPage }: { game: Game; onChange: () =
   const late = latenessOf(s);
   const tell = (t: string) => { setNote(t); onChange(); };
 
-  const done = (r: SceneResult) => {
-    const was = scene!;
-    setScene(undefined);
-    if (was.brief.kind === 'journey') tell(finishJourney(sim, was.brief, r));
-    else onChange();
-  };
-  const useDoor = (id: string): string => {
-    const p = plan.places.find((x) => x.id === id)!;
-    const shut = cityView(s).shut[id];
-    if (shut) return `${p.name} is ${shut.now} now. You stand there anyway for a minute.`;
-    if (isHaunt(p.kind)) { const text = visit(sim, p.kind); onChange(); return text; }
-    const to = DOORS[p.kind];
-    if (!to || (p.kind === 'work' && !s.player.job)) return p.kind === 'work' ? 'There are people working in there. You are not one of them.' : 'It is locked.';
-    setScene(undefined);
-    onPage(to.page);
-    return '';
-  };
+  const done = (r: SceneResult) => { const was = scene!; setScene(undefined); tell(finishJourney(sim, was.brief, r)); };
 
   return (
     <div className="out-page">
@@ -65,7 +45,7 @@ export function OutPage({ game, onChange, onPage }: { game: Game; onChange: () =
           <h1>{here}</h1>
           <p>{wear < 0.2 ? 'Swept steps, painted doors, and nothing blowing about.' : wear < 0.42 ? 'It has been worse, and it has been better. Most of the lights work.' : 'There is litter in the gutters, and a shop with its shutter down for good.'}{good > 12 ? ' People here have put work into it, and it shows.' : ''}{threat ? ` There is a notice on the door of ${threat.name}.` : ''}</p>
         </div>
-        <button data-nav type="button" className="out-go" onClick={() => { setNote(undefined); setScene({ brief: strollBrief(sim, weather), title: 'Out for a walk' }); }}>Go outside</button>
+        <GoOutside game={game} onChange={onChange} onPage={onPage} onSaid={setNote} />
       </header>
       {note && <p className="out-note" role="status">{note}</p>}
 
@@ -116,7 +96,7 @@ export function OutPage({ game, onChange, onPage }: { game: Game; onChange: () =
         </div>
       </Group>
 
-      {scene && <CityStage brief={scene.brief} title={scene.title} onDone={done} onPlace={useDoor} doorHint={(id) => { const p = plan.places.find((x) => x.id === id); return !p ? '' : cityView(s).shut[id] ? `It is ${cityView(s).shut[id]!.now} now` : isHaunt(p.kind) ? visitReason(sim, p.kind) ?? visitWords(sim, p.kind).label : DOORS[p.kind]?.hint ?? ''; }} />}
+      {scene && <CityStage brief={scene.brief} title={scene.title} onDone={done} />}
     </div>
   );
 }

@@ -4,6 +4,7 @@
  */
 import type { VisibleAttributeId } from '../engine/attributes';
 import type { MinigameArchetype } from '../minigames/types';
+import { MORE_CAREERS } from './moreCareers';
 
 /** 0 none · 1 O-levels/GCSEs · 2 A-levels · 3 degree */
 export type QualificationLevel = 0 | 1 | 2 | 3;
@@ -23,6 +24,8 @@ export interface CareerDef {
   attributes: readonly VisibleAttributeId[];
   /** Default minigame skin id for the era (Freebuff/content provide the visuals). */
   skin: string;
+  /** Pay in America and Germany against Britain, for the jobs data/pay.ts has no figures for. */
+  abroad?: readonly [us: number, de: number];
   /** Short line for the job advert. */
   advert: string;
   /**
@@ -32,7 +35,7 @@ export interface CareerDef {
   opens?: { majors?: string[]; tracks?: string[]; focus?: string[]; clubs?: string[]; sportLevel?: number };
 }
 
-export const CAREERS: readonly CareerDef[] = [
+const FIRST_CAREERS: readonly CareerDef[] = [
   {
     id: 'factory_worker',
     titles: ['Machine operative', 'Charge hand', 'Foreman'],
@@ -54,72 +57,6 @@ export const CAREERS: readonly CareerDef[] = [
     attributes: ['charisma', 'memory', 'stamina'],
     skin: 'shop_counter',
     advert: 'Smart, honest assistant required. Must be good with customers and quick with change.',
-  },
-  {
-    id: 'cleaner',
-    titles: ['Cleaner', 'Cleaning supervisor', 'Cleaning manager'],
-    minAge: 15,
-    qualification: 0,
-    wage: [0.5, 0.68, 0.9],
-    archetype: 'order_juggling',
-    attributes: ['stamina', 'resilience', 'stressTolerance'],
-    skin: 'hotel_cleaning',
-    advert: 'Cleaner wanted for homes, offices and public buildings. Early starts; steady work.',
-  },
-  {
-    id: 'care_worker',
-    titles: ['Care assistant', 'Senior care worker', 'Care home manager'],
-    minAge: 18,
-    qualification: 0,
-    wage: [0.65, 0.9, 1.2],
-    archetype: 'resource_management',
-    attributes: ['empathy', 'stamina', 'stressTolerance'],
-    skin: 'hospital_ward',
-    advert: 'Care team needs patient people for shifts in homes and local visits. Training provided.',
-  },
-  {
-    id: 'cook',
-    titles: ['Kitchen assistant', 'Cook', 'Head cook'],
-    minAge: 16,
-    qualification: 0,
-    wage: [0.62, 0.92, 1.25],
-    archetype: 'order_juggling',
-    attributes: ['coordination', 'stamina', 'stressTolerance'],
-    skin: 'cafe_kitchen',
-    advert: 'A busy kitchen needs another pair of hands. Meals, prep and a hot pass.',
-  },
-  {
-    id: 'warehouse_worker',
-    titles: ['Warehouse worker', 'Shift leader', 'Warehouse manager'],
-    minAge: 16,
-    qualification: 0,
-    wage: [0.72, 0.98, 1.3],
-    archetype: 'conveyor_rhythm',
-    attributes: ['stamina', 'coordination', 'strength'],
-    skin: 'warehouse_conveyor',
-    advert: 'Warehouse staff wanted. Sorting, loading and keeping the orders straight.',
-  },
-  {
-    id: 'construction_worker',
-    titles: ['Building labourer', 'Skilled builder', 'Site supervisor'],
-    minAge: 16,
-    qualification: 0,
-    wage: [0.82, 1.08, 1.42],
-    archetype: 'training_circuit',
-    attributes: ['strength', 'stamina', 'coordination'],
-    skin: 'building_site',
-    advert: 'Building crew needs a reliable hand. Site training and protective kit provided.',
-  },
-  {
-    id: 'postal_worker',
-    titles: ['Postal worker', 'Delivery supervisor', 'Depot manager'],
-    minAge: 18,
-    qualification: 0,
-    wage: [0.82, 1.05, 1.34],
-    archetype: 'route_optimiser',
-    attributes: ['stamina', 'resilience', 'coordination'],
-    skin: 'postal_round',
-    advert: 'A local delivery depot needs staff. Reliable starts and a route to learn.',
   },
   {
     id: 'office_clerk',
@@ -312,5 +249,7 @@ export const CAREERS: readonly CareerDef[] = [
     advert: 'Negotiator wanted for a busy high-street agency. Commission, a company car and Saturdays.',
   },
 ];
+
+export const CAREERS: readonly CareerDef[] = [...FIRST_CAREERS, ...MORE_CAREERS];
 
 export const careerById = (id: string): CareerDef | undefined => CAREERS.find((c) => c.id === id);

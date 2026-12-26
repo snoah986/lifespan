@@ -7,12 +7,12 @@ import { ruling } from '../systems/statutes';
 import { useState } from 'react';
 import type { Game } from '../engine/game';
 import { paperName } from '../engine/anchors';
-import { dayFromYmd, formatDate, isoFromDay, yearOfDay } from '../engine/calendar';
+import { dayFromYmd, formatDate, yearOfDay } from '../engine/calendar';
 import { formatMoney, type Money } from '../engine/money';
 import { crackdownActive } from '../engine/worldView';
 import { cityName, cityProfile, countryProfile, lawAppliesIn } from '../world/countries';
 import { economyLine } from '../world/cycles';
-import { holderOn } from '../world/offices';
+import { leaderAt } from '../world/future';
 import './newspaper.css';
 
 interface Story { day: number; title: string; text: string }
@@ -41,7 +41,7 @@ export function NewspaperPage({ game }: { game: Game }) {
     if (reign && reign.since <= day && leader === countryProfile(s.country).leader) return [{ title: rulerTitle(s), name: 'You', party: undefined }];
     const mine = s.player.office;
     if (mine?.office === leader.office && mine.from <= day) return [{ title: leader.title, name: 'You', party: mine.party }];
-    const holder = holderOn(game.sim.content.offices, leader.office, isoFromDay(day));
+    const holder = leaderAt(game.sim, leader.office, day);
     return holder ? [{ title: leader.title, name: holder.name, party: holder.party }] : [];
   });
 

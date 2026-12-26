@@ -46,14 +46,17 @@ describe('job market', () => {
     expect(journeyTo(game.sim, workDistrict(game.state)!)).toEqual(listed.commuteOptions);
   });
 
-  it('offers more everyday jobs with age and qualification gates', () => {
+  it('offers varied everyday jobs with age and qualification gates', () => {
     const young = worker('jm-everyday-young', 15, 0, {}, 2025);
+    const olderTeen = worker('jm-everyday-teen', 16, 0, {}, 2025);
     const adult = worker('jm-everyday-adult', 25, 0, {}, 2025);
     const youngIds = new Set(jobMarket(young.sim).vacancies.filter((v) => v.eligible).map((v) => v.career.id));
+    const teenIds = new Set(jobMarket(olderTeen.sim).vacancies.filter((v) => v.eligible).map((v) => v.career.id));
     const adultIds = new Set(jobMarket(adult.sim).vacancies.filter((v) => v.eligible).map((v) => v.career.id));
-    expect(youngIds).toContain('cleaner');
+    expect(youngIds).not.toContain('cleaner');
+    expect(teenIds).toContain('cleaner');
     expect(youngIds).not.toContain('care_worker');
-    for (const id of ['cleaner', 'care_worker', 'cook', 'warehouse_worker', 'construction_worker', 'postal_worker']) {
+    for (const id of ['cleaner', 'care_worker', 'chef', 'warehouse_worker', 'builder', 'postal_worker']) {
       expect(adultIds.has(id), `${id} should be within reach for an adult with no qualifications`).toBe(true);
     }
   });
@@ -71,6 +74,17 @@ describe('job market', () => {
     const doctor = market.vacancies.find((v) => v.career.id === 'doctor')!;
     expect(doctor.odds).toBe(0);
     expect(doctor.requirements.find((r) => r.label === 'Route in')!.met).toBe(false);
+  });
+
+  it('a reference on file moves the odds the way it reads', () => {
+    const game = worker('jm-ref', 30, 0);
+    game.state.policyModifiers.employmentAccessBp = -3000; // hard times, so the odds are not already as good as they get
+    const before = vacancy(game, 'factory_worker', 0).odds;
+    const job = { careerId: 'shop_assistant', startedDay: game.state.day - 900, endedDay: game.state.day - 30 };
+    game.state.workLife = { jobs: [{ ...job, reference: { day: game.state.day, grade: 'strong', text: '' } }] };
+    expect(vacancy(game, 'factory_worker', 0).odds).toBeGreaterThan(before);
+    game.state.workLife = { jobs: [{ ...job, reference: { day: game.state.day, grade: 'poor', text: '' } }] };
+    expect(vacancy(game, 'factory_worker', 0).odds).toBeLessThan(before);
   });
 
   it('senior posts ask for years in the trade', () => {

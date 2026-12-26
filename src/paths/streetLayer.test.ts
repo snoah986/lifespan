@@ -3,7 +3,7 @@ import { loadContentDir } from '../content/loader';
 import { dayFromYmd } from '../engine/calendar';
 import { createLifeState } from '../engine/creation';
 import { Game, hashPolicy, playToEnd } from '../engine/game';
-import { openCases, recordCrimeCase } from '../engine/justiceLedger';
+import { recordCrimeCase } from '../engine/justiceLedger';
 import { serialiseState } from '../engine/state';
 import type { SocialClass } from '../data/london';
 import type { City } from '../world/historyTypes';
@@ -13,7 +13,7 @@ import type { Crew } from '../contracts/crime';
 import { currentTie, ensureStreets } from '../world/streets';
 import { BELONGS_AT, belongingInputs, belongingScore, crewBlocker, joinCrew, resolveGroom, tickBelonging, waysOut } from './belonging';
 import { joinPath } from './effects';
-import { carrying, resolveRow, setCarrying } from './knife';
+import { carrying, caughtLackingRiskBp, resolveRow, setCarrying } from './knife';
 import { musicActions, resolvePull, sceneNow, tickMusic } from './musicExit';
 import { arrest, paths, resolvePathChoice, runPathAction, tickPaths } from './paths';
 import { climbBlocker, foundCrew, isOutsider } from './street';
@@ -180,48 +180,28 @@ describe('crime on the street layer (A-CR-05)', () => {
 });
 
 describe('knives (A-CR-06)', () => {
-  const outcomes = (armed: boolean) => {
-    let hurt = 0; let victims = 0; let cases = 0; const n = 300;
-    for (let i = 0; i < n; i++) {
-      const g = life('knife', { year: 2017, age: 17 });
-      g.state.streets!.ticks = i;
-      if (armed) setCarrying(g.sim, true);
-      const health = g.state.player.health;
-      resolveRow(g.sim, armed ? 'show' : 'walk');
-      if (g.state.streets!.fatal || g.state.player.health < health - 15) hurt++;
-      victims += g.state.streets!.knife?.victims.length ?? 0;
-      cases += openCases(g.sim).length;
-    }
-    return { hurt: hurt / n, victims, cases };
-  };
-
-  it('costs more than it is worth: the ones who take it out are hurt far more often than the ones who walk away', () => {
-    const with_ = outcomes(true);
-    const without = outcomes(false);
-    expect(with_.hurt).toBeGreaterThan(without.hurt * 3);
-    expect(without.victims).toBe(0);
-    expect(with_.victims).toBeGreaterThan(0);
-    expect(with_.cases).toBeGreaterThan(0);
+  it('treats carrying as extra danger while keeping confrontation choices defensive', () => {
+    const g = life('knife-safe-choice', { year: 2017, age: 17 });
+    const unarmedRisk = caughtLackingRiskBp(g.sim, 'run');
+    setCarrying(g.sim, true);
+    expect(caughtLackingRiskBp(g.sim, 'run')).toBeGreaterThan(unarmedRisk);
+    resolveRow(g.sim, 'show'); // Old saves may still submit this id; it now means leave what they carry and back away.
+    expect(g.state.streets?.knife?.carrying).toBe(false);
+    expect(g.state.streets?.knife?.victims).toEqual([]);
+    expect(g.state.incidents?.some((incident) => incident.offenderIds.includes(g.state.player.id)) ?? false).toBe(false);
   });
 
-  it('victims are people who stay in the world, and so are their mothers', () => {
-    for (let i = 0; i < 200; i++) {
-      const g = life('victim', { year: 2017, age: 17 });
-      g.state.streets!.ticks = i;
-      setCarrying(g.sim, true);
-      const text = resolveRow(g.sim, 'show');
-      const v = g.state.streets!.knife!.victims[0];
-      if (!v) continue;
-      const npc = g.state.npcs[v.npcId]!;
-      expect(text).toContain(npc.firstName);
-      const mother = Object.values(g.state.npcs).find((n) => n.surname === npc.surname && n.id !== npc.id && n.sex === 'female' && n.grudge > 0)!;
-      expect(g.state.memory.some((m) => m.npcId === mother.id)).toBe(true);
-      expect(canCharge(evidenceAgainst(g.sim))).toBe(true);
-      const back = Game.load(g.save(), content);
-      expect(back.state.npcs[v.npcId]!.firstName).toBe(npc.firstName);
-      return;
-    }
-    throw new Error('nobody was hurt in 200 tries');
+  it('keeps victim records from older saves without creating a new attack in a defensive encounter', () => {
+    const g = life('victim-record-save', { year: 2017, age: 17 });
+    const person = Object.values(g.state.npcs)[0]!;
+    g.state.streets!.knife = {
+      carrying: false,
+      convictions: [],
+      victims: [{ npcId: person.id, day: g.state.day - 30, died: false, by: 'player', district: g.state.player.neighbourhood }],
+    };
+    const back = Game.load(g.save(), content);
+    expect(back.state.npcs[person.id]?.id).toBe(person.id);
+    expect(back.state.streets?.knife?.victims).toEqual(g.state.streets?.knife?.victims);
   });
 
   it('is a plain choice, on and off, and a second conviction meets the minimum term of the day', () => {

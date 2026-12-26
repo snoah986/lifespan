@@ -24,6 +24,7 @@ import { caseOdds, hearing, hearingBlocker } from '../systems/law';
 import { yearOfDay } from './calendar';
 import { log } from './events';
 import { openCases, setCaseStatus } from './justiceLedger';
+import { canCharge, evidenceAgainst } from '../systems/localJustice';
 import { add, formatMoney, money, multiply, type Money } from './money';
 import { clamp, playerAge, type Sim } from './sim';
 import type { VisibleAttributeId } from './attributes';
@@ -600,8 +601,8 @@ function applyCard(sim: Sim, spec: Extract<BridgeSpec, { kind: 'card' }>, r: Min
   if (spec.eventId === 'path_trial') {
     applyReputation(sim, r.reputationDelta ?? 0);
     const v = verdictOf(r, r.score >= 0.52 ? 'acquitted' : 'convicted');
-    const linked = openCases(sim).find((item) => item.perpetratorIds.includes(s.player.id));
-    const evidence = Boolean(linked && (linked.forensicClues.length > 0 || linked.witnessIds.length > 0));
+    // The same test the police had to pass to charge: a witness on an incident counts as much as one on a case file.
+    const evidence = canCharge(evidenceAgainst(sim));
     return resolveTrialSession(sim, { verdict: v === 'acquitted' ? 'acquitted' : v === 'settled' || v === 'paroled' ? 'settled' : 'convicted', sentenceMultiplier: r.sentenceMultiplier ?? 1 }, evidence);
   }
   if (spec.eventId === 'path_parole') {

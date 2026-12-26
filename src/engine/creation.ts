@@ -113,6 +113,10 @@ export interface CreationOptions {
   socialClass?: SocialClass;
   background?: OriginPreset;
   mode?: 'ironman' | 'free';
+  /** Born into a world somebody has already lived in, so past the last ordinary start year (engine/newLife.ts). */
+  laterWorld?: boolean;
+  /** A family already known here. */
+  familyName?: string;
 }
 
 export interface FamilyMemberPreview {
@@ -191,7 +195,7 @@ function emptyState(seed: string, mode: 'ironman' | 'free', city: City): GameSta
 
 /** Build a complete starting state for one baby. Deterministic in `seed` + options. */
 export function createLifeState(seed: string, opts: CreationOptions, content: LoadedContent, economy?: Economy): GameState {
-  if (opts.year < LEGACY_EARLIEST_YEAR || opts.year > MAX_BIRTH_YEAR) throw new Error(`birth year must be ${LEGACY_EARLIEST_YEAR}–${MAX_BIRTH_YEAR}`);
+  if (opts.year < LEGACY_EARLIEST_YEAR || (opts.year > MAX_BIRTH_YEAR && !opts.laterWorld)) throw new Error(`birth year must be ${LEGACY_EARLIEST_YEAR}–${MAX_BIRTH_YEAR}`);
   const city = opts.city ?? 'london';
   const country: Country = countryOfCity(city);
   const region = regionOfCountry(country);
@@ -213,7 +217,8 @@ export function createLifeState(seed: string, opts: CreationOptions, content: Lo
     ]);
   const year = yearOfDay(birthDay);
   const neighbourhood = r.pick(neighbourhoodsOf(city, year)[socialClass]);
-  const familyName = randomSurname(region, r);
+  const rolledName = randomSurname(region, r);
+  const familyName = opts.familyName ?? rolledName;
 
   const motherAge = r.int(socialClass === 'working' ? 18 : 22, socialClass === 'working' ? 36 : 39);
   const mother = createNpc(sim, r, {

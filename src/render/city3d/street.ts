@@ -1,6 +1,6 @@
 /** Turns a district plan into something to walk through. One mesh to a block, coloured by corner, no textures but the signs. */
 import { CanvasTexture, Color, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry, Quaternion, SRGBColorSpace, Vector3, type BufferGeometry, type Material } from 'three';
-import type { Building, CityPlace, SceneBrief } from '../../contracts/city';
+import type { DistrictPlan, Building, CityPlace, SceneBrief } from '../../contracts/city';
 import { lookFor, sideOf, styleOf, type Look, type Style } from './look';
 import { PROPS, type PropKind } from './props';
 import { blend, box, lump, melt, slab, steady, tube, turned } from './shapes';
@@ -209,7 +209,7 @@ export function buildStreet(brief: SceneBrief): Street {
   // Street furniture, always by the kerb.
   const style = styleOf(plan.city);
   const ask = { year: brief.year, style, lit: look.lamps };
-  const spots: Record<PropKind, { x: number; z: number; turn: number }[]> = { lamp: [], postbox: [], bench: [], bin: [], phone: [], busstop: [], hydrant: [], planter: [] };
+  const spots: Record<PropKind, { x: number; z: number; turn: number }[]> = { lamp: [], postbox: [], bench: [], bin: [], phone: [], busstop: [], hydrant: [], planter: [], newsstand: [], stall: [], bikerack: [], charger: [], camera: [], skip: [] };
   zs.forEach((z, j) => {
     const side = j === zs.length - 1 ? -1 : 1;
     let n = 0;
@@ -218,12 +218,27 @@ export function buildStreet(brief: SceneBrief): Street {
       const kz = z + side * (rw / 2 + 0.55);
       const turn = side > 0 ? Math.PI : 0;
       if (n % 2 === 0) spots.lamp.push({ x, z: kz, turn });
+      else if (n % 6 === 3 && brief.year >= 2014) spots.charger.push({ x, z: kz, turn });
+      else if (n === 1 && brief.wear > 0.45) spots.skip.push({ x, z: kz + side * 0.2, turn });
       else { const kind = pick(['bin', 'bench', 'hydrant', 'postbox', 'planter', 'phone'] as const, n / 2 + j * 2); if (kind !== 'planter' || brief.wear < 0.6) spots[kind].push({ x, z: kz, turn }); }
     }
   });
   const stop = plan.places.find((p) => p.kind === 'station')!;
   spots.busstop.push({ x: stop.door.x + 5, z: stop.door.z, turn: zs.some((z) => z > stop.door.z && z - stop.door.z < 8) ? 0 : Math.PI });
-  for (const k of Object.keys(spots) as PropKind[]) { many(PROPS[k](ask), spots[k]); if (k !== 'lamp') for (const s of spots[k]) solids.push({ x0: s.x - 0.35, x1: s.x + 0.35, z0: s.z - 0.35, z1: s.z + 0.35 }); }
+  // One each by the doors they belong to, on the kerb side of the pavement so the door stays clear.
+  const beside = (door: { x: number; z: number }, along: number): { x: number; z: number; turn: number } => {
+    const road = zs.reduce((a, z) => (Math.abs(z - door.z) < Math.abs(a - door.z) ? z : a));
+    const side = door.z > road ? 1 : -1;
+    return { x: door.x + along, z: road + side * (rw / 2 + 0.75), turn: side > 0 ? Math.PI : 0 };
+  };
+  const doorOf = (kind: 'station' | 'shop' | 'library') => plan.places.find((p) => p.kind === kind);
+  if (brief.year < 2018) spots.newsstand.push(beside(stop.door, -5));
+  const shop = doorOf('shop'); if (shop && brief.hour >= 7 && brief.hour < 18) spots.stall.push(beside(shop.door, 5));
+  const library = doorOf('library'); if (library) spots.bikerack.push(beside(library.door, 4));
+  if (brief.year >= 1994) for (const p of plan.places.filter((p) => p.kind === 'station' || p.kind === 'shop' || p.kind === 'police')) spots.camera.push(beside(p.door, -3));
+  const HALF: Partial<Record<PropKind, [number, number]>> = { newsstand: [0.8, 0.6], stall: [1.1, 0.5], bikerack: [0.7, 0.35], skip: [0.9, 0.5], camera: [0.12, 0.12] };
+  for (const k of Object.keys(spots) as PropKind[]) { const [w, d] = HALF[k] ?? [0.35, 0.35]; spots[k] = spots[k].filter((s) => clearOfDoors({ x0: s.x - w, x1: s.x + w, z0: s.z - d, z1: s.z + d }, plan)); }
+  for (const k of Object.keys(spots) as PropKind[]) { many(PROPS[k](ask), spots[k]); if (k !== 'lamp') for (const s of spots[k]) { const [w, d] = HALF[k] ?? [0.35, 0.35]; solids.push({ x0: s.x - w, x1: s.x + w, z0: s.z - d, z1: s.z + d }); } }
 
   // Litter and boarded corners where nobody has bothered; none where they have.
   const litter: BufferGeometry[] = [];
@@ -236,4 +251,7 @@ export function buildStreet(brief: SceneBrief): Street {
     dispose: () => group.traverse((o) => { if (o instanceof Mesh) { (o.geometry as BufferGeometry).dispose(); for (const m of [o.material].flat() as Material[]) { (m as MeshLambertMaterial).map?.dispose(); m.dispose(); } } }),
   };
 }
+/** Is there still room to walk up to every door with this standing here? */
+export const clearOfDoors = (b: { x0: number; x1: number; z0: number; z1: number }, plan: DistrictPlan): boolean =>
+  plan.places.every((p) => p.door.x + 0.9 < b.x0 || p.door.x - 0.9 > b.x1 || p.door.z + 0.7 < b.z0 || p.door.z - 0.7 > b.z1);
 export { sideOf };

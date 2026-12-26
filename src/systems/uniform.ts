@@ -106,6 +106,7 @@ function postTo(sim: Sim, rng: RandomStream, opts: { near?: boolean } = {}): Uni
     contactIds: before?.contactIds ?? [],
     lostIds: before?.lostIds ?? s.uniform?.lostIds ?? [],
     tours: s.uniform?.tours ?? [],
+    ...(before?.unitState || s.uniform?.unitState ? { unitState: before?.unitState ?? s.uniform?.unitState } : {}),
   };
   return s.uniform;
 }
@@ -124,6 +125,24 @@ export function uniformMonthly(sim: Sim, month: number): void {
     delete s.uniform!.left;
   }
   const u = s.uniform!;
+  if (as === 'military') {
+    u.unitState ??= { readiness: 50, morale: 55, supplies: 55, discipline: 50, decisions: [] };
+    const unit = u.unitState;
+    if (unit.lastTickMonth !== month) {
+      unit.lastTickMonth = month;
+      if (path.busy === 'training') {
+        unit.readiness = Math.min(100, unit.readiness + 2);
+        unit.discipline = Math.min(100, unit.discipline + 2);
+        unit.morale = Math.max(0, unit.morale - 1);
+      } else if (path.busy === 'deployment') {
+        unit.supplies = Math.max(0, unit.supplies - 2);
+        unit.morale = Math.max(0, unit.morale - 1);
+      } else {
+        unit.readiness = Math.min(100, unit.readiness + 1);
+        unit.morale = Math.min(100, unit.morale + 1);
+      }
+    }
+  }
   const away = path.busy === 'deployment' || path.busy === 'assignment';
   const last = u.tours.at(-1);
   if (away && (!last || last.to !== undefined)) u.tours.push({ place: path.theatre ?? 'overseas', from: s.day, war: as === 'military' && path.heat >= 60 });
@@ -180,6 +199,7 @@ export function ensureUniform(sim: Sim): UniformState | undefined {
     postTo(sim, createRngSet(`${s.seed}:uniform:start:${s.player.paths[as].joinedDay ?? s.day}`).npc);
     delete s.uniform!.left;
   }
+  if (as === 'military') s.uniform!.unitState ??= { readiness: 50, morale: 55, supplies: 55, discipline: 50, decisions: [] };
   return s.uniform;
 }
 

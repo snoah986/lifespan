@@ -59,6 +59,10 @@ export function incidentKindForCrime(crimeType: string): IncidentKind {
   return 'other';
 }
 
+const CRIME_BY_INCIDENT: Partial<Record<IncidentKind, string>> = { violence: 'assault', robbery: 'mugging', drugs: 'drug_offence', weapons: 'weapon_possession', corruption: 'bribery', other: 'interfering_with_a_witness' };
+/** The offence a case file should carry for something that so far only exists as an incident. */
+export const crimeOfIncident = (x: Pick<Incident, 'kind'>): string => CRIME_BY_INCIDENT[x.kind] ?? x.kind;
+
 /** What prosecutors call it. Saves from before robbery had its own kind filed it under violence. */
 export function chargeFor(incident: Pick<Incident, 'kind' | 'actionId' | 'summary'>, crimeType?: string): string {
   if (incident.kind === 'robbery' || (incident.kind === 'violence' && (incident.actionId === ROBBERY_ACTION || /mugg|robbery/.test(crimeType ?? '')))) return crimeType === 'armed_robbery' ? 'armed robbery' : 'robbery';
@@ -188,8 +192,9 @@ function investigateHandler(sim: Sim, request: QueuedRequest): ActionOutcome {
   if (incident.status === 'unreported') return { ok: false, outcome: 'not_reported', text: '' };
   // Nobody charges the person who appoints the prosecutors. The file waits.
   if (ruling(sim.state) && incident.offenderIds?.includes(sim.state.player.id)) return { ok: false, outcome: 'not_while_ruling', text: 'The file is moved to a drawer. Nobody writes down who moved it.', refs: { incidentIds: [incident.id] }, tags: ['law'] };
+  // Good evidence that it happened is not evidence of who did it: with nobody named there is nobody to charge.
   const strength = evidenceStrength(incident);
-  if (strength < MIN_EVIDENCE_STRENGTH) {
+  if (strength < MIN_EVIDENCE_STRENGTH || !incident.offenderIds.length) {
     incident.status = 'investigating';
     return {
       ok: false,
@@ -206,7 +211,7 @@ function investigateHandler(sim: Sim, request: QueuedRequest): ActionOutcome {
     incidentId: incident.id,
     court: courtForIncident(sim, incident),
     charges: [charge],
-    defendantIds: incident.offenderIds.length ? incident.offenderIds : [sim.state.player.id],
+    defendantIds: incident.offenderIds,
     status: 'filed',
     filedDay: sim.state.day,
     hearingDay: sim.state.day + 14 + incident.severity * 14,

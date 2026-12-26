@@ -18,7 +18,8 @@ import { addYears, yearOfDay, yearsBetween } from '../engine/calendar';
 import { log } from '../engine/events';
 import { mediaDistributionAt } from '../world/historicalRuntime';
 import { multiply, type Money } from '../engine/money';
-import { birthDayForAge, clamp, createNpc, write, type Sim } from '../engine/sim';
+import { registerActionHandler, resolveAction } from '../engine/actions';
+import { birthDayForAge, clamp, createNpc, isAlive, write, type Sim } from '../engine/sim';
 import { recordCrimeCase, openCases } from '../engine/justiceLedger';
 import { pace, tooSoon } from '../engine/pace';
 import type { AttributeId } from '../engine/attributes';
@@ -42,6 +43,127 @@ export const LANES: Record<FameLane, { label: string; attrs: AttributeId[]; from
 };
 
 const fame = (sim: Sim) => paths(sim).fame;
+
+export type CreativeDealId = 'independent' | 'local_label' | 'major_label';
+export interface CreativeProjectInput {
+  format: string;
+  genre: string;
+  collaboratorId?: string;
+  rollout: 'underground' | 'mainstream' | 'beef' | 'message';
+  deal: CreativeDealId;
+  platform?: string;
+  marketingWeeks: number;
+  audience: string;
+  pr: 'protect' | 'provocative';
+}
+
+const CREATIVE_DEALS: Record<CreativeDealId, { label: string; advanceWeeks: number; royaltyShareBp: number; mastersOwner: 'artist' | 'label'; months: number; plain: string }> = {
+  independent: { label: 'Do it yourself', advanceWeeks: 0, royaltyShareBp: 10_000, mastersOwner: 'artist', months: 0, plain: 'No advance. You pay the costs, keep the recording, and keep the money it earns.' },
+  local_label: { label: 'Take the local label deal', advanceWeeks: 4, royaltyShareBp: 7_000, mastersOwner: 'artist', months: 12, plain: 'Four weeks of pay now. You keep the recording and 70% of its earnings for one year.' },
+  major_label: { label: 'Take the big label deal', advanceWeeks: 12, royaltyShareBp: 3_500, mastersOwner: 'label', months: 60, plain: 'Twelve weeks of pay now. The label owns the recording and you get 35% for five years.' },
+};
+
+export interface CreativeDealOffer {
+  id: CreativeDealId;
+  label: string;
+  cashNow: Money;
+  royaltyPercent: number;
+  mastersOwner: 'You' | 'Label';
+  months: number;
+  plain: string;
+}
+
+/** Plain deal cards with the real advance, share, ownership and term for the current pay level. */
+export function creativeDealOffers(sim: Sim): CreativeDealOffer[] {
+  return (Object.keys(CREATIVE_DEALS) as CreativeDealId[]).map((id) => {
+    const deal = CREATIVE_DEALS[id];
+    return { id, label: deal.label, cashNow: multiply(awe(sim), deal.advanceWeeks), royaltyPercent: deal.royaltyShareBp / 100, mastersOwner: deal.mastersOwner === 'artist' ? 'You' : 'Label', months: deal.months, plain: deal.plain };
+  });
+}
+
+export interface CreativeCollaborator {
+  id: string;
+  name: string;
+  role: string;
+  relationship: number;
+}
+
+/** Only people already known to the character can be named on a release. */
+export function creativeCollaborators(sim: Sim): CreativeCollaborator[] {
+  return Object.values(sim.state.npcs).filter((npc) => isAlive(npc) && npc.metDay <= sim.state.day && npc.relationship >= 0 && /music|rapper|singer|producer|director|actor|artist|engineer/i.test(npc.occupation ?? ''))
+    .sort((a, b) => b.relationship - a.relationship || a.id.localeCompare(b.id))
+    .slice(0, 12)
+    .map((npc) => ({ id: npc.id, name: `${npc.firstName} ${npc.surname}`, role: npc.occupation ?? 'artist', relationship: npc.relationship }));
+}
+
+/** Era-specific release outlets. The content pack stops an old life from offering a modern platform. */
+export function musicReleasePlatforms(sim: Sim): string[] {
+  const yearNow = yearOfDay(sim.state.day);
+  return sim.content.musicScenes.find((pack) => pack.city === sim.state.city)?.scenes.find((scene) => yearNow >= scene.from && yearNow <= (scene.to ?? 9999))?.platforms ?? (yearNow < 1950 ? ['local radio', 'record shops'] : ['local radio', 'record shops']);
+}
+
+const FORMAT_LANES: Record<FameLane, readonly string[]> = {
+  music: ['single', 'mixtape', 'album', 'tour'],
+  acting: ['film', 'TV series'],
+  sports: ['documentary', 'highlight film'],
+  creator: ['creator drop', 'video series'],
+  author: ['book', 'TV series'],
+};
+
+/** What this kind of public life puts out. */
+export const creativeFormats = (sim: Sim): readonly string[] => { const lane = fame(sim).lane; return fame(sim).active && lane ? FORMAT_LANES[lane] : []; };
+
+function applyCreativeProjectPlan(sim: Sim, input: CreativeProjectInput): { ok: boolean; text: string } {
+  const f = fame(sim);
+  if (!f.active || !f.lane) return { ok: false, text: 'Choose a public career first.' };
+  if (!FORMAT_LANES[f.lane].includes(input.format)) return { ok: false, text: 'That project does not fit this career.' };
+  if (!['underground', 'mainstream', 'beef', 'message'].includes(input.rollout) || !['protect', 'provocative'].includes(input.pr)) return { ok: false, text: 'Choose a rollout and press plan from the list.' };
+  if (sim.state.creativeProject) return { ok: false, text: 'Finish or clear the plan already on the desk first.' };
+  const collaborator = input.collaboratorId ? sim.state.npcs[input.collaboratorId] : undefined;
+  if (input.collaboratorId && (!collaborator || !isAlive(collaborator) || collaborator.relationship < 0 || !creativeCollaborators(sim).some((x) => x.id === collaborator.id))) return { ok: false, text: 'Choose somebody you know who is still willing to work with you.' };
+  const platforms = musicReleasePlatforms(sim);
+  if (f.lane === 'music' && input.platform && !platforms.includes(input.platform)) return { ok: false, text: 'That outlet is not around yet.' };
+  const offer = CREATIVE_DEALS[input.deal];
+  if (!offer) return { ok: false, text: 'That deal is not on the table.' };
+  const marketingWeeks = Number.isFinite(input.marketingWeeks) ? Math.round(clamp(input.marketingWeeks, 0, 20)) : 0;
+  const term = offer.months ? sim.state.day + offer.months * 30 : undefined;
+  sim.state.creativeProject = {
+    format: input.format,
+    genre: input.genre.trim().slice(0, 40) || 'your own sound',
+    collaborator: collaborator ? `${collaborator.firstName} ${collaborator.surname}` : '',
+    ...(collaborator ? { collaboratorId: collaborator.id } : {}),
+    rollout: input.rollout,
+    deal: input.deal === 'independent' ? 'independent' : 'label',
+    dealOffer: input.deal,
+    rights: offer.mastersOwner === 'artist' ? 'retain' : 'cash',
+    royaltyShareBp: offer.royaltyShareBp,
+    mastersOwner: offer.mastersOwner,
+    ...(term !== undefined ? { contractUntil: term } : {}),
+    ...(input.platform ? { platform: input.platform } : {}),
+    marketing: 0,
+    marketingWeeks,
+    audience: input.audience.trim().slice(0, 40) || 'people who might listen',
+    pr: input.pr,
+  };
+  const advance = multiply(awe(sim), offer.advanceWeeks);
+  if (advance.units > 0n) pay(sim, advance);
+  const text = `${offer.label}. ${offer.plain}${collaborator ? ` ${collaborator.firstName} ${collaborator.surname} is on the project.` : ''}`;
+  log(sim, { kind: 'milestone', title: 'Release plan agreed', text, significance: 2, eventId: 'creative_project_plan', ...(collaborator ? { npcIds: [collaborator.id] } : {}) });
+  return { ok: true, text };
+}
+
+registerActionHandler('fame', 'plan_creative_project', (sim, request) => {
+  const input = request.inputs as unknown as CreativeProjectInput;
+  const result = applyCreativeProjectPlan(sim, input);
+  return { ok: result.ok, outcome: result.ok ? 'project_planned' : 'project_blocked', text: result.text, inbox: { title: 'Release plan', text: result.text, tone: result.ok ? 'neutral' : 'warning', importance: 2 } };
+});
+
+/** UI-facing planner entry point; saves a durable plan through the shared action flow. */
+export function resolveCreativeProjectPlan(sim: Sim, input: CreativeProjectInput): string {
+  const inputs = Object.fromEntries(Object.entries(input).filter(([, value]) => value !== undefined)) as Record<string, string | number | boolean>;
+  const result = resolveAction(sim, { system: 'fame', kind: 'plan_creative_project', actor: { type: 'player' }, origin: 'player_choice', inputs, stream: 'events' });
+  return result.outcome?.text ?? '';
+}
 const year = (sim: Sim) => yearOfDay(sim.state.day);
 
 const TIERS = ['Unknown', 'Local name', 'Rising name', 'Household name', 'Star', 'Legend'] as const;
@@ -196,7 +318,8 @@ function runMove(sim: Sim, m: MoveDef, perf?: PathPerformance): Card[] {
   f.operations++;
   const project = m.work ? s.creativeProject : undefined;
   const rolloutBoost = project?.rollout === 'mainstream' ? 8 : project?.rollout === 'underground' ? 5 : project?.rollout === 'beef' ? 10 : project?.rollout === 'message' ? 3 : 0;
-  const q = Math.round(clamp(quality(sim, m.lane, perf) + rolloutBoost + Math.min(5, (project?.marketing ?? 0) / 20), 0, 100));
+  const promoBoost = project?.marketingWeeks !== undefined ? Math.min(5, project.marketingWeeks / 4) : Math.min(5, (project?.marketing ?? 0) / 20);
+  const q = Math.round(clamp(quality(sim, m.lane, perf) + rolloutBoost + promoBoost, 0, 100));
   const hit = q >= 75;
   const flop = q < 35;
   const boost = f.agent ? 1.3 : 1;
@@ -210,7 +333,7 @@ function runMove(sim: Sim, m: MoveDef, perf?: PathPerformance): Card[] {
     nudge(f, { standing: 3 });
     return [card(sim, 'path_fame', 'Thank you, we’ll be in touch', 'You read for the part twice, once the way they asked and once the way you think it should be done. They will not be in touch.', { significance: 1 })];
   }
-  const rightsCut = project?.deal === 'label' || project?.deal === 'studio' || project?.deal === 'agency' ? 0.65 : 1;
+  const rightsCut = project?.royaltyShareBp !== undefined ? project.royaltyShareBp / 10_000 : project?.deal === 'label' || project?.deal === 'studio' || project?.deal === 'agency' ? 0.65 : 1;
   const fee = net(f, multiply(awe(sim), m.fee * (f.rank + 1) * boost * (hit ? 1.5 : flop ? 0.5 : 1) * yieldOf(perf) * (project?.deal === 'independent' ? 0.8 : 1) * (project?.rights === 'cash' ? 1.2 : 1)));
   if (fee.units > 0n) pay(sim, fee);
   if (hit) f.successes++;
@@ -241,7 +364,9 @@ function runMove(sim: Sim, m: MoveDef, perf?: PathPerformance): Card[] {
   if (m.work) {
     const title = sim.rng.text.pick(TITLES[m.work.kind] ?? TITLES.single!);
     const royalty = multiply(awe(sim), m.work.royaltyWeeks * (f.rank + 1) * (q / 60) * rightsCut);
-    (f.works ??= []).push({ kind: project?.format ?? m.work.kind, title, day: s.day, quality: q, royalty });
+    (f.works ??= []).push({ kind: project?.format ?? m.work.kind, title, day: s.day, quality: q, royalty,
+      ...(project?.platform ? { platform: project.platform } : {}), ...(project?.collaboratorId ? { collaboratorId: project.collaboratorId } : {}),
+      ...(project?.mastersOwner ? { mastersOwner: project.mastersOwner } : {}), ...(project?.contractUntil ? { contractUntil: project.contractUntil } : {}) });
     if (f.works.length > 60) f.works.splice(0, f.works.length - 60);
     made = ` “${title}”`;
     if (hit) {
@@ -259,10 +384,15 @@ function runMove(sim: Sim, m: MoveDef, perf?: PathPerformance): Card[] {
     f.prepared = perf?.score ?? 0.5;
   }
   if (project) {
-    const spend = multiply(awe(sim), (project.marketing ?? 0) / 100);
-    if (spend.units > 0n && s.player.money.units >= spend.units) pay(sim, spend);
+    const spend = multiply(awe(sim), project.marketingWeeks ?? (project.marketing ?? 0) / 100);
+    if (spend.units > 0n && s.player.money.units >= spend.units) pay(sim, multiply(spend, -1));
     nudge(f, { reputation: project.pr === 'protect' ? 4 : project.rollout === 'beef' ? -5 : 0, heat: project.rollout === 'beef' ? 10 : project.pr === 'protect' ? -3 : 0 });
     if (project.collaborator) made += ` with ${project.collaborator}`;
+    const collaborator = project.collaboratorId ? s.npcs[project.collaboratorId] : undefined;
+    if (collaborator && isAlive(collaborator)) {
+      collaborator.relationship = clamp(collaborator.relationship + (hit ? 8 : flop ? -7 : 2), -100, 100);
+      if (flop) collaborator.grudge = clamp(collaborator.grudge + 1, 0, 100);
+    }
     s.creativeProject = undefined;
   }
   if (m.id === 'fame_collab') nudge(f, { reputation: -5 });
@@ -303,7 +433,13 @@ export function fameDeepActions(): ActionDef[] {
     hint: m.hint,
     // A footballer's matches, contract and transfers are the Football page's business.
     show: (sim: Sim) => active(sim) && !(FOOTBALL_OWNS.has(m.id) && sim.state.player.football?.me) && fame(sim).lane === m.lane && fame(sim).rank >= Math.max(0, m.rank - 1),
-    blocker: (sim: Sim) => (fame(sim).rank < m.rank ? 'Needs a bigger name first.' : m.contract && (fame(sim).contracts ?? []).some((c) => c.kind === m.contract!.kind && c.until > sim.state.day) ? 'Already under contract.' : undefined),
+    blocker: (sim: Sim) => {
+      if (fame(sim).rank < m.rank) return 'Needs a bigger name first.';
+      if (m.contract && (fame(sim).contracts ?? []).some((c) => c.kind === m.contract!.kind && c.until > sim.state.day)) return 'Already under contract.';
+      const promoWeeks = m.work ? sim.state.creativeProject?.marketingWeeks ?? 0 : 0;
+      if (promoWeeks > 0 && sim.state.player.money.units < multiply(awe(sim), promoWeeks).units) return 'There is not enough for the promotion plan.';
+      return undefined;
+    },
     run: (sim: Sim, perf?: PathPerformance) => runMove(sim, m, perf),
   }));
   const business: ActionDef[] = [
@@ -728,6 +864,7 @@ export function fameIncome(sim: Sim): Money | undefined {
     weekly = weekly ? { currency: weekly.currency, units: weekly.units + sim.economy.convert(m, weekly.currency, s.day).units } : m;
   };
   for (const w of f.works ?? []) {
+    if (w.mastersOwner === 'label' && w.contractUntil !== undefined && s.day >= w.contractUntil) continue;
     const decay = Math.pow(0.5, yearsBetween(w.day, s.day) / 2);
     const medium = /film|tv|series|actor/i.test(w.kind) ? 'television' : /video|creator/i.test(w.kind) ? 'internet' : /book/i.test(w.kind) ? 'press' : 'music';
     const distribution = mediaDistributionAt(sim.content.mediaRules, s.country, medium, `${yearOfDay(s.day)}-01-01`);

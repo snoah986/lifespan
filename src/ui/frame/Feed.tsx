@@ -11,6 +11,8 @@ import { formatMoney, sub } from '../../engine/money';
 import { isAlive } from '../../engine/sim';
 import type { GameState } from '../../engine/state';
 import { markInboxRead, toggleKept } from '../../engine/desk';
+import { GoOutside } from '../city/GoOutside';
+import { DoAnything } from '../DoAnything';
 import { spendTime, visitBlocker } from '../../systems/npcMemory';
 import { needsAnswer } from '../inboxModel';
 import { waitingOn } from '../Stage';
@@ -48,7 +50,8 @@ function findable(game: Game, item: FeedItem): string {
   return [item.title, item.text, item.choice, item.outcome, item.label, glyphLabel(itemGlyph(game, item)), ...people, String(yearOfDay(item.day)), item.age === undefined ? '' : `age ${item.age}`].join(' ').toLowerCase();
 }
 
-export function Feed({ game, onPage, onChange, pages, focus, note, extra }: { game: Game; onPage: (p: PageId) => void; onChange?: () => void; pages?: ReadonlySet<PageId>; /** Open this item on arrival (from a pop-up). */ focus?: { id: string }; note?: string; extra?: ReactNode }) {
+export function Feed({ game, onPage, onChange, onTold, pages, focus, note, extra }: { game: Game; onPage: (p: PageId) => void; onChange?: () => void; /** Something was done here and answered here. */ onTold?: () => void; pages?: ReadonlySet<PageId>; /** Open this item on arrival (from a pop-up). */ focus?: { id: string }; note?: string; extra?: ReactNode }) {
+  const [outNote, setOutNote] = useState('');
   const s = game.state;
   const [filter, setFilter] = useState<(typeof FILTERS)[number]['id']>('all');
   const [query, setQuery] = useState('');
@@ -122,6 +125,13 @@ export function Feed({ game, onPage, onChange, pages, focus, note, extra }: { ga
           <h1>{s.player.firstName}&rsquo;s life</h1>
           {note && <p className="feed-note">{note}</p>}
         </header>
+        {game.age >= 5 && (!pages || pages.has('out')) && (
+          <div className="feed-out">
+            <p><strong>Spawn at home</strong>{outNote || (game.state.player.assets?.vehicle ? 'Start at your front door. Your car is parked outside.' : 'Start at your front door and walk about.')}</p>
+            <GoOutside game={game} onChange={() => onChange?.()} onPage={onPage} onSaid={setOutNote} />
+          </div>
+        )}
+        <DoAnything game={game} onChange={() => (onTold ?? onChange)?.()} onPage={onPage} {...(pages ? { pages } : {})} />
         {answers.length + waiting.length > 0 && (
           <ul className="needs-you" aria-label="Needs you">
             {answers.filter((a) => a.page !== 'feed').map((a) => (

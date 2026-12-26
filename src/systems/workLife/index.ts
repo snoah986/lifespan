@@ -3,7 +3,7 @@ import { registerActionHandler, resolveAction } from '../../engine/actions';
 import { log } from '../../engine/events';
 import { fullName, type Sim } from '../../engine/sim';
 import { addCorrespondence, correspondenceKind } from '../../engine/desk';
-import { yearOfDay } from '../../engine/calendar';
+import { formatDate } from '../../engine/calendar';
 import { careerById } from '../../data/careers';
 import type { EmploymentRecord } from '../../engine/state';
 
@@ -26,6 +26,12 @@ function currentRecord(sim: Sim): EmploymentRecord | undefined {
     jobs.push(active);
   }
   return active;
+}
+
+/** What the latest reference on file is worth to the next employer: a warm one opens a door, a poor one half shuts it. */
+export function referenceOdds(state: Sim['state']): number {
+  const grade = [...(state.workLife?.jobs ?? [])].reverse().find((job) => job.reference)?.reference?.grade;
+  return grade === 'strong' ? 0.08 : grade === 'poor' ? -0.08 : 0;
 }
 
 export function workHistory(sim: Sim): readonly EmploymentRecord[] {
@@ -72,7 +78,7 @@ function workDecision(sim: Sim, action: string, recordDay?: number): { ok: boole
     life.notice = { jobStartedDay: job.startDay, givenDay: sim.state.day, lastDay };
     const text = `You give four weeks’ notice. Your last day is in ${NOTICE_DAYS} days.`;
     log(sim, { kind: 'milestone', title: 'Notice given', text, significance: 3, eventId: 'work_notice_given' });
-    addCorrespondence(sim, { kind: correspondenceKind(sim, 'job_notice'), sender: 'Personnel office', subject: 'Notice received', body: `Your last day is ${yearOfDay(lastDay)}. Your final pay and handover are being prepared.` });
+    addCorrespondence(sim, { kind: correspondenceKind(sim, 'job_notice'), sender: 'Personnel office', subject: 'Notice received', body: `Your last day is ${formatDate(lastDay, sim.state.region)}. Your final pay and handover are being prepared.` });
     return { ok: true, outcome: 'notice_given', text, inbox: { title: 'Notice given', text, tone: 'neutral', importance: 3 } };
   }
   if (action === 'request_reference') {
@@ -109,7 +115,7 @@ export function finishNoticeIfDue(sim: Sim): boolean {
   const title = careerById(job.careerId)?.titles[job.level] ?? job.careerId;
   closeEmployment(sim, 'resigned');
   sim.state.player.job = undefined;
-  log(sim, { kind: 'milestone', title: 'Last day', text: `Four weeks’ notice are up. You finish as ${title.toLowerCase()}, hand over the keys, and leave on time.`, significance: 3, eventId: 'work_notice_complete' });
+  log(sim, { kind: 'milestone', title: 'Last day', text: `Your four weeks’ notice is up. You finish as ${title.toLowerCase()}, hand over the keys, and leave on time.`, significance: 3, eventId: 'work_notice_complete' });
   addCorrespondence(sim, { kind: correspondenceKind(sim, 'job_notice'), sender: 'Personnel office', subject: 'Final pay', body: 'Your final pay has been sent. Your reference is available when you need it.' });
   return true;
 }

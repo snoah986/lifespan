@@ -15,10 +15,11 @@ import { haveRound, houseWarming, improveHome, knockNextDoor, marksHere, neighbo
 import { dwellingPrice, dwellingRent, listings, yieldBp } from './homeMarket';
 import { buyToLet, buyToLive, letQuote, liveQuote, moveIntoOwned, rentListing, sellPresentHome } from './homeMoves';
 import { movePlayerHome } from './homeRelocate';
-import { comfortOf, household, placeOf, roomsOf, settleHome } from './homeState';
+import { comfortOf, household, homeOf, placeOf, roomsOf, settleHome } from './homeState';
 import { purchasePlan, rentHome, takeMortgage, tickHousing } from './housing';
 import { ordOf } from './ordinary/kit';
 import { applicantsFor, chooseTenant, giveNotice, raiseRent, repairNow } from './lettings';
+import { householdAccount } from './finance';
 
 const content = loadContentDir('content');
 
@@ -65,6 +66,27 @@ describe('one market for prices and rents', () => {
   it('prices £ homes in whole hundreds or better, never in pennies', () => {
     const g = life('round', 2041 - 20);
     for (const l of listings(g.sim).filter((x) => x.tenure === 'sale')) expect(l.price.units % (4800n * 500n)).toBe(0n);
+  });
+
+  it('adds four commuter towns and fills them into an older cached London market', () => {
+    const g = life('london-region-listings', 2020);
+    const full = listings(g.sim);
+    const regional = full.filter((listing) => ['Dartford', 'Basildon', 'Watford', 'Luton'].includes(listing.dwelling.area));
+    expect(regional).toHaveLength(8);
+    expect(regional.every((listing) => listing.dwelling.kind === 'house')).toBe(true);
+    expect(new Set(regional.map((listing) => listing.dwelling.area)).size).toBe(4);
+    homeOf(g.sim).market = { city: 'london', month: full[0]!.untilMonth - 3, items: full.filter((listing) => listing.slot < 19), taken: [] };
+    expect(listings(g.sim).filter((listing) => ['Dartford', 'Basildon', 'Watford', 'Luton'].includes(listing.dwelling.area))).toHaveLength(8);
+  });
+
+  it('charges train fare only when a London worker lives in a commuter town', () => {
+    const g = life('london-region-fare', 2020);
+    g.state.player.neighbourhood = 'Ealing';
+    expect(householdAccount(g.sim).out.find((line) => line.label === 'Train to work')?.weekly.units ?? 0n).toBe(0n);
+    g.state.player.neighbourhood = 'Dartford';
+    expect(householdAccount(g.sim).out.find((line) => line.label === 'Train to work')?.weekly.units ?? 0n).toBeGreaterThan(0n);
+    g.state.player.job = undefined;
+    expect(householdAccount(g.sim).out.find((line) => line.label === 'Train to work')?.weekly.units ?? 0n).toBe(0n);
   });
 
   it('stays put for the month, survives a save, changes with time, and never moves another roll', () => {

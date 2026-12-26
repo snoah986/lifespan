@@ -6,6 +6,7 @@ import type { GameState, Npc } from '../../engine/state';
 import { areaNow } from '../../world/areas';
 import { chanceOf, districtPlan, placeIn } from '../../world/places';
 import { neighboursOf } from '../homeLife';
+import { licenceReason } from '../ordinary/driving';
 import { goodIn, threatHere } from './causes';
 import { isRegular } from './haunts';
 import { cityView } from './state';
@@ -59,7 +60,9 @@ export function strollBrief(sim: Sim, weather: Sky): SceneBrief {
   const s = sim.state;
   const here = s.player.neighbourhood;
   const base = briefBase(sim, here, weather, 'walk');
-  return { ...base, id: `stroll:${s.day}`, kind: 'stroll', hour: HOURS[Math.floor(chanceOf(`${s.seed}:hour:${s.day}`) * HOURS.length)]!, traffic: 0.4, crowds: 0.6, from: placeIn(base.plan, 'home').door, neighbours: around(sim, here) };
+  const car = s.player.assets?.vehicle;
+  const locked = car && licenceReason(sim);
+  return { ...base, ...(car ? { car: { marks: car.marks ?? 0, ...(locked ? { locked } : {}) } } : {}), id: `stroll:${s.day}`, kind: 'stroll', hour: HOURS[Math.floor(chanceOf(`${s.seed}:hour:${s.day}`) * HOURS.length)]!, traffic: 0.4, crowds: 0.6, from: placeIn(base.plan, 'home').door, neighbours: around(sim, here) };
 }
 
 /** Something urgent. Whoever asks for this says where, how, and how long there is. */

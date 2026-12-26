@@ -19,7 +19,10 @@ import { partnerWeeklyIncome } from './partnerWork';
 import { officeIsJob, officeShare } from '../data/pay';
 import { footballIsLiving, footballWage } from './footballPay';
 import { offSick, sickPay } from './doctor';
+import { streetInjuryStopsWork } from './injuries';
+import { healthConditionStopsWork } from './healthConditions';
 import { unsignedRent } from './homeState';
+import { regionTownIn } from '../world/regionTowns';
 
 export function weeklyIncome(sim: Sim): Money {
   const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
@@ -51,7 +54,7 @@ function lawLines(sim: Sim, awe: Money): AccountLine[] {
 /** Wages, service pay or benefits (path royalties and pensions come on top). */
 function baseIncome(sim: Sim, awe: Money): Money {
   const p = sim.state.player;
-  if (p.job) return offSick(sim) ? multiply(weeklyWage(sim), sickPay(sim)) : weeklyWage(sim);
+  if (p.job) return offSick(sim) || streetInjuryStopsWork(sim) || healthConditionStopsWork(sim) ? multiply(weeklyWage(sim), sickPay(sim)) : weeklyWage(sim);
   const service = serviceWage(sim);
   if (service) return service;
   // Football pays its own wage; the state only tops up a part-timer who earns less than the dole.
@@ -104,6 +107,10 @@ function costLines(sim: Sim, housing: Money, signed: boolean): AccountLine[] {
   const vehicle = p.schooling?.vehicle === 'car' ? 0.07 : p.schooling?.vehicle === 'scooter' ? 0.03 : 0;
   const vehicleCost = multiply(awe, vehicle);
   const carCost = assets?.vehicle ? add(assets.vehicle.weeklyPayment, assets.vehicle.weeklyUpkeep) : money(awe.currency, 0n);
+  const regionalHome = regionTownIn(sim.state.city, p.neighbourhood);
+  const commute = p.job && regionalHome
+    ? sim.economy.convert(multiply(sim.economy.averageWeeklyEarnings('UK', sim.state.day), regionalHome.weeklyFareShareBp / 10_000), awe.currency, sim.state.day)
+    : money(awe.currency, 0n);
   const taxBp = Math.max(0, sim.state.policyModifiers.incomeTaxBp + hubTaxReliefBp(sim));
   const tax = multiply(income, taxBp / 10_000);
   return [
@@ -111,6 +118,7 @@ function costLines(sim: Sim, housing: Money, signed: boolean): AccountLine[] {
     { label: 'Food, bills and everything else', weekly: compare(lifestyle, floor) > 0 ? lifestyle : floor },
     { label: children === 1 ? 'Your child' : 'Your children', weekly: childCost },
     { label: 'The car', weekly: add(vehicleCost, carCost) },
+    { label: 'Train to work', weekly: commute },
     { label: 'Crew, guards and moorings', weekly: statusUpkeep(sim) },
     { label: 'Extra tax', weekly: tax },
   ];

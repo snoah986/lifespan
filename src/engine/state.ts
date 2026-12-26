@@ -2,6 +2,7 @@
  * The complete, serialisable state of one save. Everything the simulation knows lives here; the UI only reads it
  * (via view helpers) and calls Game methods. Money is bigint, so saves use the replacer/reviver below.
  */
+import type { UniverseState } from '../world/record';
 import type { StatuteId } from '../systems/statutes';
 import type { EchoesState } from '../systems/echoes/coldCases';
 import type { CityLife } from '../systems/city/state';
@@ -98,6 +99,28 @@ export interface CareState {
   referred?: boolean;
   /** Off sick or away being treated until this day. */
   awayUntil?: Day;
+}
+
+/** Saved episodes from the broad health-condition pack; optional for older lives. */
+export interface HealthEpisode {
+  id: string;
+  conditionId: string;
+  startedDay: Day;
+  /** Absent for a long-term condition. */
+  recoveryDay?: Day;
+  workUntilDay: Day;
+  sportUntilDay: Day;
+  treatment?: 'rest' | 'clinic' | 'hospital';
+  managed: boolean;
+  lastingEffect: 'none' | 'pain' | 'mobility' | 'breathing' | 'energy' | 'vision' | 'hearing' | 'sensation' | 'mood';
+  resolvedDay?: Day;
+}
+
+export interface HealthModelState {
+  episodes: HealthEpisode[];
+  /** The last 28-day health check. */
+  lastCheckDay?: Day;
+  nextId: number;
 }
 export type TalkTopic = 'work' | 'loss' | 'habit' | 'home' | 'self';
 
@@ -933,6 +956,10 @@ export interface GameState {
   anchorLog?: AnchorRecord[];
   /** Newspaper headlines about the world: divergences and the history that did not happen. */
   headlines?: Headline[];
+  /** What the world remembers from every life lived in it, and the future being worked out (world/record.ts, world/future.ts). */
+  universe?: UniverseState;
+  /** Money borrowed from people you know (systems/interact). */
+  debtsOwed?: { npcId: string; units: string; currency: Money['currency']; due: Day; settled?: boolean }[];
   /** Set once the snitch-risk save migration has run (older saves lack it). */
   snitchRiskMigrated?: boolean;
   /** Downstream world reactions to broken anchors, and the war room (worldView.ts reads them). */
@@ -1043,6 +1070,8 @@ export interface GameState {
   vice?: ViceState;
   /** Doctor, treatment and talking to someone. */
   care?: CareState;
+  /** Broad conditions and recovery, absent in saves made before the health pack. */
+  healthModel?: HealthModelState;
   /** Status purchases, hidden cash and private parties. */
   lifestyle?: LifestyleState;
   /** Late-game stakes, monthly beats and their cool-downs (engine/depth.ts and the systems it calls). */
@@ -1072,7 +1101,7 @@ export interface GameState {
     currency?: Money['currency'];
     deltas?: { cashDelta?: number; fameDelta?: number; heatDelta?: number; stressDelta?: number; healthDelta?: number };
   }[];
-  creativeProject?: { format: string; genre: string; collaborator: string; rollout: string; deal: string; rights: string; marketing: number; audience: string; pr: string };
+  creativeProject?: { format: string; genre: string; collaborator: string; collaboratorId?: string; rollout: string; deal: string; dealOffer?: string; rights: string; royaltyShareBp?: number; mastersOwner?: 'artist' | 'label'; contractUntil?: Day; platform?: string; marketing: number; marketingWeeks?: number; audience: string; pr: string };
   immigration?: ImmigrationStatus;
   activeLaws: string[];
   policyModifiers: {
@@ -1506,6 +1535,16 @@ export interface UniformState {
   wins?: number;
   /** Set when the career ends. */
   left?: Day;
+  /** Optional unit ledger for the command-board layer; absent in old service saves. */
+  unitState?: {
+    readiness: number;
+    morale: number;
+    supplies: number;
+    discipline: number;
+    lastTickMonth?: number;
+    lastDecisionDay?: Day;
+    decisions: { day: Day; id: string; title: string; note: string }[];
+  };
 }
 
 export interface ServiceState {
@@ -1560,6 +1599,10 @@ export interface PartnerState {
   brokenDay?: Day;
   plan?: 'trying' | 'wait' | 'done';
   expecting?: { due: Day; otherId: string };
+  /** Stable name ideas and the choice made while a baby is expected; optional for saves made before family planning. */
+  babyNaming?: { options: string[]; partnerSuggestion: string; partnerSuggestions?: string[]; selected?: string; due: Day };
+  /** Next occasional update while both partners are trying, rather than a monthly interruption. */
+  nextTryNoticeDay?: Day;
   affair?: { npcId: string; since: Day };
 }
 
