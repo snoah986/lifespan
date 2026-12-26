@@ -27,7 +27,7 @@ export const STILL_FAILING: Readonly<Record<string, readonly Rule[]>> = {
   'Track and field': ['alive', 'answers', 'skill'],
   'Team play': ['alive', 'answers', 'skill'],
   'Swipe moment': ['alive', 'skill'],
-  'Factory line': ['answers', 'skill', 'few_words'],
+  'Factory line': [],
   'Packing': ['alive', 'answers', 'not_mashing', 'skill', 'few_words'],
   'Fuse board': ['alive', 'skill', 'few_words'],
   'Driving': [],

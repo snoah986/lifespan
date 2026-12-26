@@ -6,18 +6,21 @@
  */
 import { Application, Container, Graphics, Text, Ticker } from 'pixi.js';
 import type {
+  BotWarning,
   MinigameAction,
   MinigameHandle,
   MinigameInput,
   MinigamePointer,
   MinigameSessionCallbacks,
 } from '../types';
-import { factoryLabel, resolveFactorySkin, type EraTheme } from './skins';
+import { resolveFactorySkin, type EraTheme } from './skins';
 import { codeKey, formatScore } from './format';
 import { computeLayout, type ConveyorLayout, type Rect } from './layout';
 import { CanvasConveyorRenderer, pickRendererBackend, type RendererBackend } from './canvasFallback';
 import {
   MAX_STEP_MS,
+  BOT_WARNING_LEAD_MS,
+  VISUAL_CUE_LEAD_MS,
   advanceConveyor,
   applyConveyorAction,
   buildResult,
@@ -26,6 +29,7 @@ import {
   createConveyorConfig,
   createConveyorState,
   summarize,
+  timeToGateMs,
   windowProgress,
   type ConveyorAction,
   type ConveyorState,
@@ -46,6 +50,11 @@ interface Flyer {
 
 interface Popup {
   readonly view: Text;
+  life: number;
+}
+
+interface Burst {
+  readonly view: Graphics;
   life: number;
 }
 
@@ -99,6 +108,7 @@ export class FactoryConveyorGame implements MinigameHandle {
   private readonly beltLayer = new Graphics();
   private readonly itemLayer = new Container();
   private readonly gateLayer = new Graphics();
+  private readonly warningLayer = new Graphics();
   private readonly buttonLayer = new Graphics();
   private readonly fxLayer = new Container();
   private readonly hudLayer = new Container();
@@ -107,6 +117,9 @@ export class FactoryConveyorGame implements MinigameHandle {
   private readonly itemViews = new Map<number, Container>();
   private flyers: Flyer[] = [];
   private popups: Popup[] = [];
+  private bursts: Burst[] = [];
+  private warnings: BotWarning[] = [];
+  private warnedItems = new Set<number>();
   private texts: HudTexts | null = null;
   private gauges: Graphics | null = null;
   private gaugeRects: GaugeRects = {
@@ -180,6 +193,7 @@ export class FactoryConveyorGame implements MinigameHandle {
       this.beltLayer,
       this.itemLayer,
       this.gateLayer,
+      this.warningLayer,
       this.buttonLayer,
       this.fxLayer,
       this.hudLayer,
@@ -241,7 +255,7 @@ export class FactoryConveyorGame implements MinigameHandle {
       const dt = Math.max(0, Math.min(MAX_STEP_MS, now - this.lastFrame));
       this.lastFrame = now;
       if (!this.paused && !this.finished) {
-        advanceConveyor(this.state, dt, this.callbacks.rng);
+        this.advanceFrame(dt);
         this.callbacks.onProgress?.(
           Math.min(1, this.state.elapsedMs / (this.state.config.sessionSeconds * 1000)),
         );
@@ -311,9 +325,9 @@ export class FactoryConveyorGame implements MinigameHandle {
   }
 
   /** Live read-only view for the shared debug harness. */
-  debugSnapshot(): { score: number; metrics: Record<string, number> } {
+  debugSnapshot(): { score: number; metrics: Record<string, number>; warnings: readonly BotWarning[] } {
     const summary = summarize(this.state);
-    return { score: computeScore(summary), metrics: metricsFrom(summary) };
+    return { score: computeScore(summary), metrics: metricsFrom(summary), warnings: this.warnings };
   }
 
   destroy(): void {
@@ -337,6 +351,9 @@ export class FactoryConveyorGame implements MinigameHandle {
     this.itemViews.clear();
     this.flyers = [];
     this.popups = [];
+    this.bursts = [];
+    this.warnings = [];
+    this.warnedItems.clear();
     this.texts = null;
     this.gauges = null;
 
@@ -415,7 +432,7 @@ export class FactoryConveyorGame implements MinigameHandle {
     if (this.destroyed) return;
     const dt = Math.max(0, Math.min(MAX_STEP_MS, ticker.deltaMS || 0));
     if (!this.paused && !this.finished) {
-      advanceConveyor(this.state, dt, this.callbacks.rng);
+      this.advanceFrame(dt);
       this.callbacks.onProgress?.(
         Math.min(1, this.state.elapsedMs / (this.state.config.sessionSeconds * 1000)),
       );
@@ -423,6 +440,23 @@ export class FactoryConveyorGame implements MinigameHandle {
     }
     this.render(dt);
   };
+
+  private advanceFrame(dt: number): void {
+    advanceConveyor(this.state, dt, this.callbacks.rng);
+    for (const item of this.state.items) {
+      if (item.judged || this.warnedItems.has(item.id)) continue;
+      const untilGate = timeToGateMs(this.state, item);
+      if (untilGate > BOT_WARNING_LEAD_MS || untilGate < 0) continue;
+      this.warnedItems.add(item.id);
+      this.warnings.push({
+        id: `unit-${item.id}`,
+        atMs: this.state.elapsedMs,
+        action: item.kind === 'good' ? 'confirm' : 'left',
+        alternatives: [item.kind === 'good' ? 'left' : 'confirm'],
+      });
+    }
+    if (this.warnings.length > 80) this.warnings.splice(0, this.warnings.length - 80);
+  }
 
   private sort(action: ConveyorAction): void {
     const judgement = applyConveyorAction(this.state, action);
@@ -446,6 +480,7 @@ export class FactoryConveyorGame implements MinigameHandle {
       x: target.x + target.w / 2,
       y: target.y + target.h / 2,
     });
+    this.spawnBurst(x, y, judgement.correct ? this.theme.good : this.theme.bad);
     // One judgement message only: the popup by the crate, never a second copy in the centre.
     this.spawnPopup(judgement);
     this.pressed[action] = 1;
@@ -694,6 +729,25 @@ export class FactoryConveyorGame implements MinigameHandle {
     }
   }
 
+  /** A pulsing amber ring gives the player time to read the item before it reaches inspection. */
+  private drawWarningCues(): void {
+    const g = this.warningLayer;
+    const { belt, scale, itemSize } = this.layout;
+    g.clear();
+    const pulse = 0.72 + 0.28 * Math.sin(this.state.elapsedMs / 85);
+    for (const item of this.state.items) {
+      const untilGate = timeToGateMs(this.state, item);
+      if (item.judged || untilGate < 0 || untilGate > VISUAL_CUE_LEAD_MS) continue;
+      const x = belt.x + belt.w * item.progress;
+      const y = belt.y + belt.h * 0.5;
+      g.circle(x, y, itemSize * (0.74 + pulse * 0.08)).stroke({
+        width: 3 * scale,
+        color: this.theme.warn,
+        alpha: 0.68 + pulse * 0.28,
+      });
+    }
+  }
+
   private drawButtons(): void {
     const g = this.buttonLayer;
     const th = this.theme;
@@ -779,7 +833,7 @@ export class FactoryConveyorGame implements MinigameHandle {
 
     const signSub = add(
       // Full opacity, bold and a size up: the thin faded line was hard to read on the 1950s enamel.
-      this.makeText(`${factoryLabel(this.input)} · ${th.hint}`, fonts.tiny * 1.12, th.signText, {
+      this.makeText(th.hint, fonts.tiny * 1.12, th.signText, {
         font: th.monoFont,
         weight: 'bold',
       }),
@@ -883,7 +937,7 @@ export class FactoryConveyorGame implements MinigameHandle {
 
     // The control legend sits on its own dark plate so it stays legible on cream enamel too.
     const hint = this.makeText(
-      '← / A  REJECT   ·   → / D  ACCEPT   ·   X  PASS   ·   START / P  PAUSE',
+      '← REJECT · → ACCEPT · X PASS',
       fonts.tiny * 1.15,
       th.signText,
       { font: th.monoFont, weight: 'bold', anchor: 0.5 },
@@ -1065,6 +1119,7 @@ export class FactoryConveyorGame implements MinigameHandle {
       view.y = belt.y + belt.h * 0.5;
       view.rotation = Math.sin((this.state.elapsedMs + item.id * 137) / 260) * 0.012;
     }
+    this.drawWarningCues();
     for (const [id, view] of this.itemViews) {
       if (live.has(id)) continue;
       view.destroy({ children: true });
@@ -1091,6 +1146,19 @@ export class FactoryConveyorGame implements MinigameHandle {
       if (t >= 1) {
         flyer.view.destroy({ children: true });
         this.flyers.splice(i, 1);
+      }
+    }
+
+    for (let i = this.bursts.length - 1; i >= 0; i -= 1) {
+      const burst = this.bursts[i];
+      if (!burst) continue;
+      burst.life -= dt / 420;
+      burst.view.alpha = Math.max(0, burst.life);
+      const size = 1 + (1 - burst.life) * 0.6;
+      burst.view.scale.set(size);
+      if (burst.life <= 0) {
+        burst.view.destroy();
+        this.bursts.splice(i, 1);
       }
     }
 
@@ -1161,6 +1229,26 @@ export class FactoryConveyorGame implements MinigameHandle {
     view.position.set(x, y);
     this.fxLayer.addChild(view);
     this.flyers.push({ view, fromX: x, fromY: y, toX: target.x, toY: target.y, t: 0 });
+  }
+
+  private spawnBurst(x: number, y: number, color: number): void {
+    const view = new Graphics();
+    const radius = Math.max(9, this.layout.itemSize * 0.42);
+    for (let i = 0; i < 8; i += 1) {
+      const angle = (i / 8) * Math.PI * 2;
+      const inner = radius * 0.38;
+      const outer = radius * (0.82 + (i % 2) * 0.22);
+      view.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner)
+        .lineTo(Math.cos(angle) * outer, Math.sin(angle) * outer)
+        .stroke({ width: Math.max(2, this.layout.scale * 3), color });
+    }
+    view.position.set(x, y);
+    this.fxLayer.addChild(view);
+    this.bursts.push({ view, life: 1 });
+    if (this.bursts.length > 10) {
+      const old = this.bursts.shift();
+      old?.view.destroy();
+    }
   }
 
   private spawnPopup(judgement: Judgement): void {

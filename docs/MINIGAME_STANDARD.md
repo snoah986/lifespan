@@ -75,7 +75,7 @@ Fit and fun are each the average of their five. **Under 7 on either goes back wi
 | Swipe moment | 11 | The picture is still until you swipe; no warnings for the test players | §13a |
 | Track and field | 10 | Nothing moves; being quicker scores worse | §8b |
 | Team play | 10 | The same stand-in as track and field | §8c |
-| Factory line | 10 | Presses barely show; too many words | §13b |
+| Factory line | **13 of 13** | Rebuilt: spot the fault, catch the beat, keep the line moving | §13b |
 | Fuse board | 10 | A still diagram with 76 words | §13d |
 | Packing | 8 | Mashing scores 0.40; 105 words | §13c |
 | Diagnosis | 8 | 164 words: it is a form | §12 |
