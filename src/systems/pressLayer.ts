@@ -15,6 +15,7 @@ import type { Card, LogEntry, Npc } from '../engine/state';
 import { fameLayer, feedFame, isKnown, outletsNow, publicLife, sideRng, type FameTag, type PressOutlet } from './fameLayer';
 import { cashText, dropCleanDeals, weeksPay } from './publicMoney';
 import type { PublicStory } from './fameTypes';
+import { resolvePhoneCaseCard } from './phoneCases';
 
 export function press(sim: Sim): PressState {
   return (sim.state.press ??= { scandals: [], interviews: [] });
@@ -297,6 +298,7 @@ function priceOfFame(sim: Sim): Card | undefined {
 }
 
 export function resolveFameCard(sim: Sim, card: Card, choiceId: string): string {
+  if (card.eventId.startsWith(`${FAME_CARD_PREFIX}phone_case_`)) return resolvePhoneCaseCard(sim, card, choiceId);
   const s = sim.state;
   const p = s.player;
   const layer = fameLayer(sim);
