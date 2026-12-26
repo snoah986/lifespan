@@ -11,6 +11,7 @@ import type { Condition } from './conditionTypes';
 import { add, compare, money, multiply, scale, type Money } from './money';
 import { createRng, RNG_STREAMS, type RngSet, type RngStreamName, type RandomStream } from './rng';
 import type { GameState, Npc, Person, Player, Pronouns, Sex } from './state';
+import { jobTitle, rungPay } from '../data/bigJobs';
 import { careerById } from '../data/careers';
 import { pathField } from '../paths/types';
 import { worldField } from './worldView';
@@ -178,7 +179,9 @@ export function weeklyWage(sim: Sim): Money {
   const job = sim.state.player.job;
   const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
   if (!job) return money(awe.currency, 0n);
-  return payFor(sim, job.careerId, job.level, job.raise);
+  const pay = payFor(sim, job.careerId, job.level, job.raise);
+  const rung = rungPay(sim.state);
+  return rung === 1 ? pay : multiply(pay, rung);
 }
 
 /** What a job pays the player a week, today, here. The advert and the pay packet are both this. */
@@ -256,7 +259,7 @@ function playerField(sim: Sim, parts: string[]): unknown {
       return p.job?.careerId ?? 'none';
     case 'jobTitle': {
       const c = p.job && careerById(p.job.careerId);
-      return c && p.job ? c.titles[p.job.level] : 'unemployed';
+      return c && p.job ? jobTitle(sim.state) : 'unemployed';
     }
     case 'jobLevel':
       return p.job?.level ?? -1;

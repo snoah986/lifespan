@@ -2,6 +2,7 @@
  * The you-panel beside the feed: your face, where and when you are, and how you are, in words first with the exact
  * number on hover (docs/UI_DESIGN.md). Only visible attributes appear (AGENTS.md invariant 6).
  */
+import { jobTitle } from '../../data/bigJobs';
 import { looksOf } from '../../systems/ordinary/look';
 import { footballIsMain, footballJob, footballWage } from '../../systems/footballPay';
 import type { Game } from '../../engine/game';
@@ -88,7 +89,7 @@ export function YouPanel({ game, onProfile }: { game: Game; onProfile: () => voi
           <p className="meta">
             {stageWord(game.age)}, {game.age} · {p.neighbourhood}
           </p>
-          <p className="meta">{seat ? seat.title : footballIsMain(s) ? `${footballJob(s)?.title}, ${footballJob(s)?.club}` : job && career ? `${career.titles[job.level]}` : p.retired ? 'Retired' : p.education.stage !== 'finished' && p.education.stage !== 'none' ? 'At school' : game.age < 5 ? 'Too young for anything but this' : occupationLine(game.sim) ?? 'Not working'}</p>
+          <p className="meta">{seat ? seat.title : footballIsMain(s) ? `${footballJob(s)?.title}, ${footballJob(s)?.club}` : job && career ? `${jobTitle(s)}` : p.retired ? 'Retired' : p.education.stage !== 'finished' && p.education.stage !== 'none' ? 'At school' : game.age < 5 ? 'Too young for anything but this' : occupationLine(game.sim) ?? 'Not working'}</p>
         </div>
       </div>
       {access.showMoney && (

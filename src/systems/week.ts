@@ -9,6 +9,7 @@
  *
  * No RNG and no money here.
  */
+import { jobTitle } from '../data/bigJobs';
 import { officeIsJob } from '../data/pay';
 import { rulerTitle } from './lawmaking';
 import { closeStudio } from './studio';
@@ -101,7 +102,7 @@ export function commitments(sim: Sim): Commitment[] {
     const regionalHome = regionTownIn(s.city, p.neighbourhood);
     // Modelled return travel to a London job, five days a week. The fare is a separate weekly household cost.
     const commuteHours = regionalHome ? Math.ceil((regionalHome.centralMinutes * 10) / 60) : 0;
-    add('job', `${career?.titles[p.job.level] ?? 'Your job'}${regionalHome ? ` · train from ${regionalHome.name}` : ''}`, hours + commuteHours);
+    add('job', `${jobTitle(s) ?? 'Your job'}${regionalHome ? ` · train from ${regionalHome.name}` : ''}`, hours + commuteHours);
   }
   if (law) add('law', 'Your law practice', p.job?.careerId === 'lawyer' ? JOB_HOURS[p.job.intensity] : START_HOURS.law);
   if (p.paths.intelligence.active) add('intelligence', 'Intelligence work', START_HOURS.intelligence);

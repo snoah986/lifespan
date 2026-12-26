@@ -187,6 +187,35 @@ const PAINT: Record<SceneId, Draw> = {
     </>
   ),
 
+  station: (n) => (
+    <>
+      <Room wall="#2b374a" side="#1c2534" floor="#151b26" ceil="#10151e" box={[380, 180, 1220, 510]} />
+      {/* The board: faces, places, and string between them. More of it the higher you are. */}
+      <rect x="560" y="215" width="480" height="205" fill="#6a5338" stroke="#1a1410" strokeWidth="12" />
+      {range(6 + n * 2).map((i) => { const x = 585 + (i % 7) * 62; const y = 232 + Math.floor(i / 7) * 88 + at(i, 6) * 16; return <g key={i}><rect x={x} y={y} width="44" height="54" fill="#d9d6c8" opacity="0.8" /><circle cx={x + 22} cy={y + 20} r="10" fill="#2b2a2e" /><path d={`M${x + 8} ${y + 46} q14 -20 28 0 Z`} fill="#2b2a2e" />{i > 0 && <path d={`M${x + 22} ${y} L${800 + (at(i, 8) - 0.5) * 300} ${390 - at(i, 9) * 60}`} stroke="#b83a35" strokeWidth="2.5" opacity="0.8" />}</g>; })}
+      {/* Cells to the left, a window with a blue light going round outside to the right. */}
+      <path d="M0 150 L300 215 V640 L0 760 Z" fill="#0c1018" />{range(9).map((i) => <path key={i} d={`M${20 + i * 34} ${154 + i * 7.4} V${752 - i * 13.6}`} stroke="#54627a" strokeWidth={9 - i * 0.6} />)}<path d="M0 440 L300 420" stroke="#54627a" strokeWidth="9" />
+      <path d="M1310 215 L1600 150 V600 L1310 520 Z" fill="#0b1220" /><path d="M1455 182 V560 M1310 365 L1600 372" stroke="#1c2534" strokeWidth="12" /><Glow x={1470} y={470} r={230} c="#4d8dff" o={0.55} />
+      {range(2 + Math.ceil(n / 2)).map((r) => { const y = 560 + r * 92; const k = 1 + r * 0.34; return <g key={r}>{range(4).map((c) => { const x = 800 + (c - 1.5) * 290 * k; return <g key={c}><path d={`M${x - 100 * k} ${y} h${200 * k} v${16 * k} h-${200 * k} Z`} fill="#39424f" /><path d={`M${x - 92 * k} ${y + 16 * k} v${40 * k} M${x + 92 * k} ${y + 16 * k} v${40 * k}`} stroke="#222a35" strokeWidth={8 * k} /><rect x={x - 70 * k} y={y - 16 * k} width={44 * k} height={16 * k} fill="#b9b39d" opacity="0.7" /><Person x={x + 26 * k} y={y - 38 * k} size={1.5 * k} c="#0d1119" /></g>; })}</g>; })}
+      {[600, 1000].map((x) => <g key={x}><rect x={x - 80} y="70" width="160" height="14" fill="#e8f1ff" opacity="0.85" /><Beam x={x} y={84} to={x} w={300} c="#dbe8ff" o={0.08} /></g>)}
+    </>
+  ),
+
+  laboratory: (n) => (
+    <>
+      <Room wall="#3a4d49" side="#263431" floor="#1a2422" ceil="#17201e" box={[400, 180, 1200, 500]} />
+      {[450, 700, 950].map((x) => <g key={x}><rect x={x} y="215" width="200" height="165" fill="#bcd8cf" opacity="0.26" /><path d={`M${x + 100} 215 v165 M${x} 298 h200`} stroke="#263431" strokeWidth="8" /></g>)}<Glow x={800} y={300} r={400} c="#d9fff0" o={0.12} />
+      {/* Shelves of bottles down both walls. */}
+      {[0, 1, 2].map((r) => <g key={r}><path d={`M0 ${250 + r * 130} L370 ${262 + r * 82} M1600 ${250 + r * 130} L1230 ${262 + r * 82}`} stroke="#121a18" strokeWidth="10" />{range(8).map((i) => { const k = 1 - i * 0.06; const y = 250 + r * 130 + (i * 46 * (12 - r * 48)) / 370; const h = (34 + at(i, r + 3) * 34) * k; const c = ['#7fb7a0', '#c08a4d', '#8aa9c9', '#a8b26a'][Math.floor(at(i + r * 9, 5) * 4)]!; return <g key={i} opacity="0.75"><rect x={10 + i * 45} y={y - h - 4} width={24 * k} height={h} rx="4" fill={c} /><rect x={1566 - i * 45} y={y - h - 4} width={24 * k} height={h} rx="4" fill={c} /></g>; })}</g>)}
+      {range(2 + Math.ceil(n / 2)).map((r) => { const y = 560 + r * 98; const k = 1 + r * 0.36; return <g key={r}>
+        <path d={`M${800 - 440 * k} ${y} h${880 * k} l${20 * k} ${26 * k} h-${920 * k} Z`} fill="#5b6f69" /><rect x={800 - 450 * k} y={y + 26 * k} width={900 * k} height={56 * k} fill="#1f2b28" />
+        {range(5).map((c) => { const x = 800 + (c - 2) * 170 * k; const f = ['#8ef0b4', '#f0c46a', '#79b9f2'][Math.floor(at(c + r * 5, 11) * 3)]!; return <g key={c}><path d={`M${x - 9 * k} ${y - 58 * k} h${18 * k} v${22 * k} l${20 * k} ${36 * k} h-${58 * k} l${20 * k} -${36 * k} Z`} fill="#dcefe9" opacity="0.28" stroke="#dcefe9" strokeWidth="2.5" /><path d={`M${x - 21 * k} ${y - 18 * k} h${42 * k} l${9 * k} ${18 * k} h-${60 * k} Z`} fill={f} opacity="0.75" /></g>; })}
+        {range(3).map((c) => <Person key={c} x={800 + (c - 1) * 300 * k + 80 * k} y={y - 52 * k} size={1.7 * k} c="#c9d8d2" />)}
+      </g>; })}
+      {[560, 1040].map((x) => <rect key={x} x={x - 100} y="80" width="200" height="14" fill="#effff8" opacity="0.8" />)}
+    </>
+  ),
+
   newsroom: (n) => (
     <>
       <Room wall="#28313c" side="#1b222b" floor="#14181e" ceil="#101318" box={[340, 170, 1260, 500]} />

@@ -3,6 +3,7 @@
  * everything that exists. Pages that are open but not part of this life yet stay one step away, under Today.
  * Pure: reads the simulation, no DOM.
  */
+import { jobTitle } from '../../data/bigJobs';
 import { careerById } from '../../data/careers';
 import { playerAge } from '../../engine/sim';
 import type { Game } from '../../engine/game';
@@ -85,7 +86,7 @@ export function workMenu(game: Game, later: readonly string[] = []): WorkMenu {
   else if (sport || (age >= 8 && age <= 35)) more.push({ id: 'sport', label: 'Other sports', hint: sport ? 'Your sporting record.' : 'Boxing, rugby, athletics and more.' });
 
   const careerOpen = !later.includes('career');
-  if (kinds.has('job') && p.job) pages.push({ id: 'career', label: careerById(p.job.careerId)?.titles[p.job.level] ?? 'Your job' });
+  if (kinds.has('job') && p.job) pages.push({ id: 'career', label: jobTitle(s) ?? 'Your job' });
   else if (careerOpen && age >= 16) more.push({ id: 'career', label: 'Work record', hint: 'Every job you have had.' });
 
   const oldEnough = age >= 16;

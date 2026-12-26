@@ -55,3 +55,7 @@ follow average earnings, moved by booms, crashes and the pay effects of laws; th
 ## The forty-four later jobs
 
 Everything in `src/data/moreCareers.ts` is **modelled**: each wage was set beside the sourced jobs above, not looked up.
+
+## The rungs of the big jobs
+
+What each rung adds to its grade in `src/data/bigJobs/` (senior posts, directors, heads of a service) is **modelled**.

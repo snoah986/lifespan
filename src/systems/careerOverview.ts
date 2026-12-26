@@ -11,6 +11,7 @@ import { clamp, isAlive, playerAge, withArticle, type Sim } from '../engine/sim'
 import { registerActionHandler, resolveAction } from '../engine/actions';
 import { createRng } from '../engine/rng';
 import type { Npc } from '../engine/state';
+import { rungOf } from '../data/bigJobs';
 import { careerById } from '../data/careers';
 import { offSick } from './doctor';
 import { LEVEL_EXPERIENCE_YEARS, PROMOTION_MIN_YEARS, PROMOTION_THRESHOLD, peopleAtWork, workBoss } from './career';
@@ -37,7 +38,8 @@ export function workStanding(sim: Sim): WorkStanding | undefined {
       : job.performance >= 0.3 ? `You are getting by. ${them} ${boss ? 'has' : 'have'} started checking your work.`
         : `It is going badly. ${job.monthsPoor >= 3 ? 'You could lose the job over it.' : 'People have noticed.'}`;
   let next: string;
-  if (job.level >= 2) next = 'There is no higher job than this one here.';
+  if (rungOf(s) !== undefined) next = 'How you rise is further down, on the ladder.';
+  else if (job.level >= 2) next = 'There is no higher job than this one here.';
   else {
     const title = career.titles[(job.level + 1) as 1 | 2].toLowerCase();
     const trade = LEVEL_EXPERIENCE_YEARS[(job.level + 1) as 1 | 2] - (s.player.experience?.[job.careerId] ?? 0) / 12;

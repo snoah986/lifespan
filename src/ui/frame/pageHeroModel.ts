@@ -3,6 +3,7 @@
  * things stand, a row of facts in words (the number on hover) and, where people matter, their faces. Pure, so each
  * page's summary is tested headlessly. Only visible facts appear: no hidden traits (AGENTS.md invariant 6).
  */
+import { jobTitle as titleOf } from '../../data/bigJobs';
 import { officeWage } from '../../systems/finance';
 import { mainOffice, occupationLine } from '../../systems/week';
 import { placeOf } from '../../systems/homeState';
@@ -65,7 +66,7 @@ export function pageHero(sim: Sim, page: PageId): PageHero | undefined {
   const age = ageOf(p, s.day);
   const job = p.job;
   const career = job ? careerById(job.careerId) : undefined;
-  const jobTitle = job && career ? career.titles[job.level] : undefined;
+  const jobTitle = job && career ? titleOf(s) : undefined;
   const people = living(s);
 
   switch (page) {

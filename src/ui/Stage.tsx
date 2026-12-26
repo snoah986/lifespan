@@ -4,6 +4,7 @@
  * watch, and the time controls with the next milestone. Reads state only; every action routes to an existing engine
  * call (advance, a tab, a minigame) so nothing here changes the rules.
  */
+import { jobTitle } from '../data/bigJobs';
 import { offenceWords } from '../systems/youthJustice';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { formatDate, seasonOf, yearOfDay } from '../engine/calendar';
@@ -394,7 +395,7 @@ export function IdentityLine({ game }: { game: Game }) {
       <Pill value={stageWord(game.age)} tone="accent" />
       <Pill label="Age" value={game.age} />
       <Pill value={cityName(s.city)} />
-      {career && job && <Pill value={career.titles[job.level]} />}
+      {career && job && <Pill value={jobTitle(s) ?? ''} />}
     </Pills>
   );
 }

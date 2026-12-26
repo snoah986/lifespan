@@ -1,4 +1,5 @@
 /** Out and about: walk your own streets, get to work, keep going to the same café, and look after the place. */
+import { jobTitle } from '../../data/bigJobs';
 import { useMemo, useState } from 'react';
 import type { PlaceKind, SceneBrief, SceneResult } from '../../contracts/city';
 import type { Game } from '../../engine/game';
@@ -55,7 +56,7 @@ export function OutPage({ game, onChange, onPage }: { game: Game; onChange: () =
       {s.player.job && way && where && (
         <Group title="Getting to work" meta={where === here ? 'Round the corner' : where}>
           <p className="out-lead">
-            {careerById(s.player.job.careerId)?.titles[s.player.job.level]} in {where}. Pick a way in and go.
+            {jobTitle(s)} in {where}. Pick a way in and go.
             {late.count > 0 && ` ${late.suspended ? 'You have been suspended for lateness once. There will not be a second time.' : late.warned ? 'You have had a written warning about the time.' : late.count === 1 ? 'You have been late once lately, and it was noticed.' : 'You have been late more than once lately, and it was noticed.'}`}
           </p>
           <div className="out-doors">

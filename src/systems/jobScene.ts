@@ -2,20 +2,21 @@
  * The place a big job happens in, for the scene painted behind every page. `rank` grows from 0 (the bottom of the job)
  * to 4 (the top), and the picture grows with it. Pure: the drawing is ui/frame/JobScene.tsx.
  */
+import { rungOf } from '../data/bigJobs';
 import { careerById } from '../data/careers';
 import type { GameState } from '../engine/state';
 import { footballIsMain } from './footballPay';
 import { stepOf } from './lawLadder';
 import { worksForTheCrown } from './court';
 
-export type SceneId = 'court' | 'parliament' | 'palace' | 'throne' | 'pitch' | 'arena' | 'hospital' | 'school' | 'newsroom' | 'trading' | 'stage' | 'army' | 'spies' | 'boardroom';
+export type SceneId = 'court' | 'parliament' | 'palace' | 'throne' | 'pitch' | 'arena' | 'hospital' | 'school' | 'newsroom' | 'trading' | 'stage' | 'army' | 'spies' | 'boardroom' | 'station' | 'laboratory';
 export type SceneRank = 0 | 1 | 2 | 3 | 4;
 export interface JobScene { id: SceneId; rank: SceneRank; /** Seen from the judge's chair. */ bench?: boolean }
 
 const rank = (n: number): SceneRank => Math.max(0, Math.min(4, Math.round(n))) as SceneRank;
 const BY_CAREER: Readonly<Record<string, SceneId>> = {
   lawyer: 'court', doctor: 'hospital', nurse: 'hospital', teacher: 'school', journalist: 'newsroom', analyst: 'trading', producer: 'stage', athlete: 'arena', coach: 'arena',
-  midwife: 'hospital', paramedic: 'hospital', dentist: 'hospital', pharmacist: 'hospital', accountant: 'boardroom',
+  bank_teller: 'trading', police_officer: 'station', scientist: 'laboratory', midwife: 'hospital', paramedic: 'hospital', dentist: 'hospital', pharmacist: 'hospital', accountant: 'boardroom',
 };
 /** Whatever is not named here is a cabinet seat. */
 const SEAT_RANK: Readonly<Record<string, SceneRank>> = {
@@ -38,8 +39,9 @@ export function jobSceneOf(s: GameState): JobScene | undefined {
   if (s.sport?.isMainCareer && s.sport.career?.stage !== 'retired') return { id: 'arena', rank: s.sport.career?.stage === 'professional' ? 3 : 1 };
   if (worksForTheCrown(s)) return { id: 'throne', rank: 4 };
   if (s.studio?.active) return { id: 'stage', rank: 3 };
+  const rung = rungOf(s);
   const scene = p.job && BY_CAREER[p.job.careerId];
-  if (scene && careerById(p.job!.careerId)) return { id: scene, rank: rank(p.job!.level * 2) };
+  if (scene && careerById(p.job!.careerId)) return { id: scene, rank: rank(rung === undefined ? p.job!.level * 2 : rung * 2 / 3) };
   if (p.paths.fame.active && p.paths.fame.rank >= 1) return { id: 'stage', rank: rank(p.paths.fame.rank) };
   const firms = (s.business?.companies ?? []).filter((c) => c.playerManaged && c.status === 'operating');
   if (s.venture?.active || firms.length) return { id: 'boardroom', rank: rank(firms.length + (firms.some((c) => c.public) ? 2 : 0)) };

@@ -19,3 +19,7 @@
 .law-ladder .done { color: var(--ink-dim); }
 .law-ladder .here { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
 @media (max-width: 1100px) { .law-ladder { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.big-job .law-ladder { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+
+.law-page .act-hint { -webkit-line-clamp: unset; line-clamp: unset; }
+.big-job > p { margin: 0; max-width: 60rem; line-height: 1.5; }

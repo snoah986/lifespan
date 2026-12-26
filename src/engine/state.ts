@@ -417,6 +417,23 @@ export interface MemoryEntry {
   resurfaced: number;
 }
 
+export interface CallingState {
+  careerId: string;
+  /** 0–6, always inside the grade in `player.job.level`. */
+  rung: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  since: Day;
+  /** What the trade thinks of you, and what would come out if somebody looked. 0–100. */
+  name: number;
+  dirt: number;
+  /** Things settled on this rung. */
+  settled: number;
+  matter?: { id: string; npcId: string; day: Day };
+  /** When each kind of matter last came up. */
+  seen: Record<string, Day>;
+  rivalId?: string;
+  pupilId?: string;
+}
+
 export interface Job {
   careerId: string;
   level: 0 | 1 | 2;
@@ -1028,6 +1045,8 @@ export interface GameState {
   royalty?: RoyaltyState;
   /** Legal career and the case on the desk (systems/law.ts). */
   law?: LawState;
+  /** The rung held in a big job (data/bigJobs, systems/bigJobs.ts). */
+  calling?: CallingState;
   /** The shared action flow: queued actions, recent history and the Inbox (engine/actions.ts). */
   actions?: ActionFlowState;
   /** Unlawful things that happened in the world, with evidence; Law turns them into cases (contracts/incidents.ts). */

@@ -18,6 +18,8 @@ describe('the scene behind the pages', () => {
     startJob(g.sim, 'doctor');
     expect(jobSceneOf(g.state)).toEqual({ id: 'hospital', rank: 0 });
     g.state.player.job!.level = 2;
+    expect(jobSceneOf(g.state)).toEqual({ id: 'hospital', rank: 2 });
+    g.state.calling = { careerId: 'doctor', rung: 6, since: 0, name: 90, dirt: 0, settled: 0, seen: {} };
     expect(jobSceneOf(g.state)).toEqual({ id: 'hospital', rank: 4 });
   });
 

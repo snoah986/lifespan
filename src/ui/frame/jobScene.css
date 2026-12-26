@@ -24,4 +24,6 @@
 .scene-stage { --job-accent: #f090ac; --job-raised: #1b101c; --job-elev: #281829; --job-sunk: #0f0811; }
 .scene-army { --job-accent: #c0c983; --job-raised: #191c13; --job-elev: #23281b; --job-sunk: #0e100a; }
 .scene-spies { --job-accent: #74c5dc; --job-raised: #0f171d; --job-elev: #17222b; --job-sunk: #070c10; }
+.scene-station { --job-accent: #8db4ee; --job-raised: #121826; --job-elev: #1b2434; --job-sunk: #090d16; }
+.scene-laboratory { --job-accent: #9fdcae; --job-raised: #111c1a; --job-elev: #1a2927; --job-sunk: #08110f; }
 .scene-boardroom { --job-accent: #e3b36c; --job-raised: #171419; --job-elev: #221e25; --job-sunk: #0d0b0f; }

@@ -17,6 +17,7 @@ import type { PageId } from './frame/sections';
 import { Portrait } from './frame/Portrait';
 import { PersonLink } from './frame/Profiles';
 import { subjectOf } from './frame/YouPanel';
+import { BigJob } from './BigJob';
 import { Action, Group } from './kit';
 import './career.css';
 
@@ -85,6 +86,8 @@ export function CareerPage({ game, onChange, onPage, onStartShift }: { game: Gam
       )}
 
       {note && <p className="result-note" role="status">{note}</p>}
+
+      {standing && <BigJob game={game} {...(locked ? { locked } : {})} say={(text) => { setNote(text); onChange(); }} />}
 
       {standing && (
         <div className="career-cols">
