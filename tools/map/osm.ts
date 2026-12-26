@@ -72,7 +72,7 @@ export function bake(city: City, elements: readonly OsmElement[], within: Box): 
       const line = metres(e.geometry); if (line.length < 2) continue;
       const one = t.oneway === 'yes' || t.oneway === '1' || t.junction === 'roundabout' || t.highway === 'motorway'; const lanes = num(t.lanes);
       const w = num(t.width) ?? (lanes ? Math.max(road[1] * (one ? 0.6 : 1), lanes * 3.2) : road[1] * (one && !t.highway!.endsWith('_link') ? 0.7 : 1));
-      for (const s of touching(line)) for (const part of cutLine(line, box(s))) s.roads.push({ c: road[0], w: Math.round(w * 10), p: flat(simplify(part, 0.35), s), ...(t.name ? { n: t.name } : {}), ...(one ? { one: 1 as const } : {}), ...(t.bridge && t.bridge !== 'no' ? { bridge: 1 as const } : {}) });
+      for (const s of touching(line)) for (const part of cutLine(line, box(s))) s.roads.push({ c: road[0], w: Math.round(w * 10), p: flat(simplify(part, 0.35), s), ...(t.name ? { n: t.name } : {}), ...(t.ref && t.highway !== 'service' ? { ref: t.ref.split(';')[0]! } : {}), ...(one ? { one: 1 as const } : {}), ...(t.bridge && t.bridge !== 'no' ? { bridge: 1 as const } : {}) });
       continue;
     }
     const outlines = e.type === 'relation' ? rings((e.members ?? []).filter((m) => m.role === 'outer').map((m) => metres(m.geometry))) : rings([metres(e.geometry)]);
@@ -88,5 +88,9 @@ export function bake(city: City, elements: readonly OsmElement[], within: Box): 
       } else { const k = groundOf(t); if (k) for (const s of touching(ring)) { let p = simplifyRing(cutRing(ring, box(s)), 0.8); if (p.length < 3 || Math.abs(area(p)) < 25) continue; if (area(p) < 0) p = p.reverse(); s.ground.push({ k, p: flat(p, s) }); } }
     }
   }
+  // A stand or a roof drawn as a building of its own inside a stadium is part of the stadium, which is already there.
+  const grounds = elements.filter((e) => e.tags?.building === 'stadium' && !SKIP.has(e.id)).flatMap((e) => (e.type === 'relation' ? rings((e.members ?? []).filter((m) => m.role === 'outer').map((m) => metres(m.geometry))) : rings([metres(e.geometry)])));
+  for (const s of out.values()) s.buildings = s.buildings.filter((b) => { if (b.k === 'stadium') return true; const p: P[] = []; for (let i = 0; i < b.p.length; i += 2) p.push([s.x * CHUNK + b.p[i]! / 10, s.z * CHUNK + b.p[i + 1]! / 10]); const m = middle(p); return !grounds.some((g) => isIn(g, m)); });
   return out;
 }
+const isIn = (p: readonly P[], [x, z]: P): boolean => { let on = false; p.forEach((a, i) => { const b = p[(i + 1) % p.length]!; if (a[1] > z !== b[1] > z && x < ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]) + a[0]) on = !on; }); return on; };

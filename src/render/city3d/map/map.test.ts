@@ -3,10 +3,11 @@ import { bake, type OsmElement } from '../../../../tools/map/osm';
 import { CHUNK, squareKey, squaresNear, toLatLon, toMetres, type MapSquare } from '../../../world/map/chunk';
 import { landmarksIn } from '../../../world/map/landmarks';
 import type { Look } from '../look';
+import { MeshLambertMaterial } from 'three';
 import { squareMeshes } from './square';
 import { Streamer } from './stream';
 
-const look = { road: '#555555', pavement: '#aaaaaa', grass: '#66aa55', line: '#ffffff', glass: '#334455', lit: '#ffdd88', lamps: false, doors: ['#224455'], leaves: ['#558844'], trunk: '#664433', walls: ['#aa5544'], trims: ['#eeeeee'], roofs: ['#555566'], signs: ['#223344'] } as unknown as Look;
+const look = { road: '#555555', pavement: '#aaaaaa', grass: '#66aa55', line: '#ffffff', glass: '#334455', lit: '#ffdd88', lamps: false, doors: ['#224455'], leaves: ['#558844'], trunk: '#664433', walls: ['#aa5544'], trims: ['#eeeeee'], roofs: ['#555566'], signs: ['#223344'], kerb: '#999999', cars: ['#112233'] } as unknown as Look;
 const at = (x: number, z: number) => { const [lat, lon] = toLatLon('london', x, z); return { lat, lon }; };
 const ring = (x: number, z: number, w: number, d: number) => [at(x, z), at(x + w, z), at(x + w, z + d), at(x, z + d), at(x, z)];
 const ways: OsmElement[] = [
@@ -33,7 +34,7 @@ describe('the real map', () => {
     for (let i = 0; i < p.count; i++) { expect(Number.isFinite(n.getX(i))).toBe(true); expect(n.getY(i)).toBeGreaterThan(-0.01); if (Math.abs(n.getY(i)) < 0.01 && p.getY(i) < 5) expect((p.getX(i) - 44) * n.getX(i) + (p.getZ(i) - 65.5) * n.getZ(i)).toBeGreaterThan(0); }
   });
   it('holds a handful of squares however far you go, and lets go of the rest', async () => {
-    const asked: string[] = []; const s = new Streamer(look, 2020, async (k) => { asked.push(k); return { ...baked.get('0_0')!, x: 0, z: 0 }; }); let most = 0; let megabytes = 0;
+    const asked: string[] = []; const s = new Streamer(look, 2020, async (k) => { asked.push(k); return { ...baked.get('0_0')!, x: 0, z: 0 }; }, new MeshLambertMaterial()); let most = 0; let megabytes = 0;
     for (let x = 0; x < 6000; x += 20) { s.at(x, 125); await Promise.resolve(); await Promise.resolve(); most = Math.max(most, s.cost().squares); megabytes = Math.max(megabytes, s.cost().megabytes); }
     expect(asked.length).toBeGreaterThan(80); expect(new Set(asked).size).toBe(asked.length); expect(most).toBeLessThan(26); s.dispose(); expect(s.cost().squares).toBe(0); expect(megabytes).toBeGreaterThan(0);
     expect(squaresNear(125, 125, 340)[0]).toMatchObject({ i: 0, j: 0, away: 0 }); expect(squareKey(-42, 3)).toBe('-42_3');

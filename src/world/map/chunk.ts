@@ -15,8 +15,8 @@ export const ORIGIN: Record<City, readonly [number, number]> = { london: [51.507
 export type Line = number[];
 /** motorway or trunk, main road, ordinary street, back lane, footpath */
 export type RoadClass = 'trunk' | 'main' | 'street' | 'lane' | 'path';
-/** `w` is the carriageway in decimetres; `one` is set where traffic runs one way, along the line. */
-export interface MapRoad { c: RoadClass; w: number; p: Line; n?: string; one?: 1; bridge?: 1 }
+/** `w` is the carriageway in decimetres; `ref` is the road's number (A406). `one` is set where traffic runs one way, along the line. */
+export interface MapRoad { c: RoadClass; w: number; p: Line; n?: string; ref?: string; one?: 1; bridge?: 1 }
 /** `h` is the height to the eaves in decimetres. `from` is the year it was built, where anybody has written it down. */
 export interface MapBuilding { p: Line; h: number; k: 'home' | 'shop' | 'big' | 'stadium'; from?: number }
 export interface MapGround { k: 'garden' | 'grass' | 'water' | 'rail' | 'paved'; p: Line }
