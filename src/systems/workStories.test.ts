@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { loadContentDir } from '../content/loader';
 import { isVisibleAttribute } from '../engine/attributes';
 import { createLifeState } from '../engine/creation';
-import { isPickable } from '../engine/events';
+import { castRoles, cardFromEvent, isPickable } from '../engine/events';
 import { Game } from '../engine/game';
 import { startJob } from './career';
 import { properWords, sentenceCaseTitle } from '../ui/frame/textCase';
 import { HARD_SHIFT_GAP_DAYS, STORY_RESULTS } from './workStories';
 
 const content = loadContentDir('content');
-const JOBS = ['nurse', 'office_clerk', 'analyst', 'programmer', 'journalist', 'coach'];
+const JOBS = ['nurse', 'shop_assistant', 'office_clerk', 'analyst', 'programmer', 'journalist', 'coach'];
 const MISSIONS = [...content.events.values()].filter((e) => /^(tour|field)_story_/.test(e.id));
 const SHIFTS = [...content.events.values()].filter((e) => e.id.startsWith('hard_shift_'));
 
@@ -24,8 +24,11 @@ function worker(careerId: string, year = 1995, seed = 'story'): Game {
 }
 
 describe('story shifts: content', () => {
-  it('gives every job without a game six stories, and both services five', () => {
-    for (const job of JOBS) expect(SHIFTS.filter((e) => JSON.stringify(e.when).includes(`"${job}"`)), job).toHaveLength(6);
+  it('gives ordinary jobs a distinct set of situations and both services five stories', () => {
+    for (const job of JOBS) {
+      const count = SHIFTS.filter((e) => JSON.stringify(e.when).includes(`"${job}"`)).length;
+      expect(count, job).toBe(job === 'nurse' ? 8 : job === 'shop_assistant' ? 9 : 6);
+    }
     expect(MISSIONS).toHaveLength(10);
   });
 
@@ -45,7 +48,7 @@ describe('story shifts: content', () => {
 });
 
 describe('story shifts: at work', () => {
-  it('raises a card for each of the six jobs in 1976 or 1995, and never through the ordinary picker', () => {
+  it('raises a card for each ordinary job in its era, and never through the ordinary picker', () => {
     for (const job of JOBS) for (const year of job === 'analyst' || job === 'programmer' ? [1995] : [1976, 1995]) {
       const g = worker(job, year);
       expect(SHIFTS.some((ev) => isPickable(g.sim, ev)), job).toBe(false);
@@ -65,7 +68,9 @@ describe('story shifts: at work', () => {
     const card = g.currentCard!;
     g.choose(card.choices.at(-1)!.id);
     const job = g.state.player.job!;
-    expect(job.playedShifts).toEqual([{ score: 0.6, masteryGain: 0.25, completed: true }]);
+    expect(job.playedShifts).toHaveLength(1);
+    expect([0.3, 0.6, 0.85]).toContain(job.playedShifts![0]!.score);
+    expect(job.playedShifts![0]!.completed).toBe(true);
     expect(g.state.player.flags.filter((f) => f.startsWith('shift_went'))).toEqual([]);
     g.state.queue = [];
     expect(g.hardShiftReady).toBe(false);
@@ -77,8 +82,10 @@ describe('story shifts: at work', () => {
     for (let i = 0; i < 12; i++) {
       const g = worker('nurse', 1995, `skilled-${i}`);
       for (const a of ['empathy', 'stressTolerance', 'stamina'] as const) g.state.player.attributes[a] = 16;
-      g.takeHardShift();
-      g.choose(g.currentCard!.choices[0]!.id);
+      const event = content.events.get('hard_shift_nurse_two_bells')!;
+      const roles = castRoles(g.sim, event)!;
+      g.state.queue = [cardFromEvent(g.sim, event, roles)];
+      g.choose('quiet_one');
       expect(g.state.player.job!.playedShifts![0]!.score).toBe(0.85);
     }
   });

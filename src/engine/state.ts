@@ -394,6 +394,21 @@ export interface Job {
   raise?: number;
 }
 
+/** Work history and notice arrangements. Optional so pre-work-life saves load unchanged. */
+export interface EmploymentRecord {
+  careerId: string;
+  startedDay: Day;
+  endedDay?: Day;
+  bossId?: string;
+  exitReason?: 'resigned' | 'laid_off' | 'dismissed' | 'retired';
+  lastPerformance?: number;
+  reference?: { day: Day; grade: 'strong' | 'plain' | 'poor'; text: string };
+}
+export interface WorkLifeState {
+  jobs: EmploymentRecord[];
+  notice?: { jobStartedDay: Day; givenDay: Day; lastDay: Day };
+}
+
 export type SchoolType = 'primary' | 'grammar' | 'secondary_modern' | 'comprehensive' | 'private';
 
 export type FixtureStakes = 'league' | 'cup' | 'derby' | 'big_stage';
@@ -973,6 +988,8 @@ export interface GameState {
   ordinary?: OrdinaryState;
   /** Places this life goes, causes, lateness, and doors that have shut for good (systems/city). */
   citylife?: CityLife;
+  /** Employment notice and references, absent in older lives. */
+  workLife?: WorkLifeState;
   /** Old cases that came back (systems/echoes/coldCases.ts). */
   echoes?: EchoesState;
   /** What the family hands down, who has had it, and what this life knows of it (npc/heredity.ts). */

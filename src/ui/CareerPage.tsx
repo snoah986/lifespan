@@ -6,6 +6,8 @@ import { yearOfDay } from '../engine/calendar';
 import { formatMoney } from '../engine/money';
 import { fullName, weeklyWage } from '../engine/sim';
 import { workBoss } from '../systems/career';
+import { careerById } from '../data/careers';
+import { noticeView, workHistory, workLifecycleAction } from '../systems/workLife';
 import { CAREER_MOVES, careerMoveBlocker, careerPowerMove, workStanding, workingLife, workmates, type CareerMove } from '../systems/careerOverview';
 import { footballIsLiving, footballIsMain, footballJob, footballWage } from '../systems/footballPay';
 import { officeWage } from '../systems/finance';
@@ -44,6 +46,8 @@ export function CareerPage({ game, onChange, onPage }: { game: Game; onChange: (
   const mates = workmates(sim);
   const mate = mates[0];
   const life = workingLife(sim);
+  const jobs = workHistory(sim);
+  const notice = noticeView(sim);
   const locked = game.blocked || s.ended ? 'Answer the card in front of you first.' : undefined;
   const sport = s.sport && s.sport.sportId !== 'football' && s.sport.isMainCareer ? s.sport : undefined;
   if (sport?.career?.stage === 'professional' && sport.contract) return <div className="career-page">
@@ -73,6 +77,7 @@ export function CareerPage({ game, onChange, onPage }: { game: Game; onChange: (
           <p>{standing.next}</p>
           <p className="meta">{formatMoney(weeklyWage(sim), { date: s.day })} a week. Your review is every {standing.review}.</p>
           {s.player.job?.careerId === 'lawyer' && <Action primary label={s.law?.active && s.law.cases?.some((c) => c.stage === 'review') ? 'Open your cases' : 'See the cases going'} hint="Real people from around here, and what they are accused of. You defend them or prosecute them." onClick={() => onPage('law')} />}
+          {notice ? <p className="meta">Notice is running. Your last day is in {notice.remainingDays} days.</p> : <Action label="Give four weeks’ notice" hint="Keep working and getting paid until your last day." reason={locked} onClick={() => { setNote(workLifecycleAction(sim, 'give_notice')); onChange(); }} />}
         </section>
       ) : (
         !seat && !s.player.retired && game.age >= 15 && !footballIsLiving(s) && <Action label="Look for work" hint="What is going, what it pays, and what they want." onClick={() => onPage('market')} />
@@ -95,7 +100,7 @@ export function CareerPage({ game, onChange, onPage }: { game: Game; onChange: (
                 {[...(boss ? [boss] : []), ...mates].slice(0, 6).map((n) => (
                   <li key={n.id}>
                     <Portrait who={subjectOf(n, s.day)} size={44} />
-                    <span><PersonLink id={n.id}>{fullName(n)}</PersonLink><span className="meta">{n.id === boss?.id ? 'Your boss. ' : ''}{feeling(n.relationship)}</span></span>
+                    <span><PersonLink id={n.id}>{fullName(n)}</PersonLink><span className="meta">{n.occupation ?? (n.id === boss?.id ? 'Your boss' : 'Your colleague')}. {feeling(n.relationship)}</span></span>
                   </li>
                 ))}
               </ul>
@@ -105,6 +110,18 @@ export function CareerPage({ game, onChange, onPage }: { game: Game; onChange: (
       )}
 
       <Topics game={game} ids={['work']} onChange={onChange} />
+
+      {jobs.some((job) => job.endedDay !== undefined) && <Group title="Work record" meta="Old jobs and what they say about you">
+        <ul className="career-life">
+          {[...jobs].reverse().filter((job) => job.endedDay !== undefined).map((job) => {
+            const role = careerById(job.careerId)?.titles[0] ?? job.careerId.replace(/_/g, ' ');
+            return <li key={`${job.careerId}-${job.startedDay}`}>
+              <span>{role} · {yearOfDay(job.startedDay)}–{yearOfDay(job.endedDay!)} · {job.exitReason?.replace(/_/g, ' ')}</span>
+              {job.reference ? <span>{job.reference.text}</span> : <Action label="Ask for a reference" hint="A former boss or the personnel office can tell the next place what you were like." reason={locked} onClick={() => { setNote(workLifecycleAction(sim, 'request_reference', job.startedDay)); onChange(); }} />}
+            </li>;
+          })}
+        </ul>
+      </Group>}
 
       {life.length > 0 && (
         <Group title="Your working life">

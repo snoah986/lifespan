@@ -3,12 +3,14 @@
  * dismissal, retirement. Wages come from the economy (multiples of average weekly earnings).
  */
 import { lawfulRetirement } from './statutes';
+import { registerActionHandler, resolveAction } from '../engine/actions';
+import { createRng } from '../engine/rng';
 import { athleteJobIsFootball, footballBarsJobs } from './footballPay';
 import { roomFor } from './week';
 import { yearOfDay, yearsBetween } from '../engine/calendar';
 import { log, systemCard } from '../engine/events';
 import { formatMoney, multiply } from '../engine/money';
-import { payFor, birthDayForAge, clamp, createNpc, newId, playerAge, write, type Sim, withArticle } from '../engine/sim';
+import { addMoney, payFor, birthDayForAge, clamp, createNpc, newId, playerAge, write, type Sim, withArticle } from '../engine/sim';
 import type { Card, Npc } from '../engine/state';
 import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { pathOccupied } from '../paths/paths';
@@ -19,6 +21,7 @@ import { CAREERS, careerById, type CareerDef } from '../data/careers';
 import { careerDoor } from '../engine/pipelines';
 import type { VisibleAttributeId } from '../engine/attributes';
 import { credentialCareerAccess } from '../world/migration';
+import { closeEmployment, employmentStarted, finishNoticeIfDue } from './workLife';
 import {
   INTENSITY_RULES,
   MinigameInputSchema,
@@ -104,12 +107,15 @@ export function startJob(sim: Sim, careerId: string, atLevel?: 0 | 1 | 2): strin
   const s = sim.state;
   const c = careerById(careerId);
   if (!c) return '';
+  if (s.player.job) closeEmployment(sim, 'resigned');
   const level = atLevel ?? careerDoor(sim, c).startLevel;
   s.player.job = { careerId, level, startDay: s.day, levelSince: s.day, performance: 0.5, mastery: 0, intensity: 'standard', monthsPoor: 0, reviews: 0 };
   // A boss and a couple of colleagues — future karma.
   const rng = sim.rng.npc;
-  createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, rng.int(35, 58)), context: 'work', isBoss: true });
-  for (let i = 0; i < 2; i++) createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, rng.int(17, 55)), context: 'work' });
+  const boss = createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, rng.int(35, 58)), context: 'work', isBoss: true, occupation: 'Team supervisor' });
+  const colleagueTitles = ['Shift lead', 'Senior colleague'];
+  for (let i = 0; i < 2; i++) createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, rng.int(17, 55)), context: 'work', occupation: colleagueTitles[i] });
+  employmentStarted(sim, careerId, boss.id);
   log(sim, { kind: 'milestone', title: 'New job', text: `Started work as ${withArticle(c.titles[level].toLowerCase())}.`, significance: 3 });
   addCorrespondence(sim, { kind: correspondenceKind(sim, 'job_notice'), sender: 'Personnel office', subject: 'Appointment confirmed', body: `Your appointment as ${c.titles[level].toLowerCase()} is confirmed. Your first day is today.` });
   return write(sim, `{{@first_day_at_work}}`);
@@ -212,6 +218,32 @@ export function recordShift(sim: Sim, raw: unknown): string {
   return result.completed ? `${grade[result.grade]}. It will count towards this month's work.` : 'You walked off before the end. It will be noticed.';
 }
 
+/** A real workplace changes around the character: a known colleague can be promoted, or move on. */
+function workplaceReview(sim: Sim, review: number): void {
+  const job = sim.state.player.job;
+  if (!job) return;
+  const local = createRng(`${sim.state.seed}:work:team:${job.careerId}:${job.startDay}:${review}`, 'npc');
+  if (!local.chance(0.16)) return;
+  const colleagues = Object.values(sim.state.npcs).filter((n) => n.context === 'work' && !n.isBoss && n.deathDay === undefined && n.metDay >= job.startDay);
+  if (!colleagues.length) return;
+  const colleague = local.pick(colleagues);
+  if (local.chance(0.48)) {
+    const formerBoss = Object.values(sim.state.npcs).find((n) => n.context === 'work' && n.isBoss && n.deathDay === undefined && n.metDay >= job.startDay);
+    if (formerBoss) {
+      formerBoss.isBoss = false;
+      formerBoss.context = 'other';
+      formerBoss.occupation = 'moved to another team';
+    }
+    colleague.isBoss = true;
+    colleague.occupation = 'Team supervisor';
+    log(sim, { kind: 'milestone', title: 'A new supervisor', text: `${colleague.firstName} ${colleague.surname} is promoted to run the team. You know how they work, which may help.`, significance: 2, eventId: 'work_team_promotion', npcIds: [colleague.id, ...(formerBoss ? [formerBoss.id] : [])] });
+  } else {
+    colleague.context = 'other';
+    colleague.occupation = 'left the team';
+    log(sim, { kind: 'system', title: 'A colleague moves on', text: `${colleague.firstName} ${colleague.surname} takes a job somewhere else. Their chair is empty on Monday.`, significance: 1, eventId: 'workmate_moved_on', npcIds: [colleague.id] });
+  }
+}
+
 /** The player quit mid-shift (module called onAbandon, or the host's hold-to-quit). Counts as a poor session. */
 export function abandonShift(sim: Sim): string {
   const job = sim.state.player.job;
@@ -227,9 +259,10 @@ export function cancelShift(sim: Sim): void {
 }
 
 /** Monthly work tick. Returns any cards (promotion, dismissal). */
-export function monthlyWork(sim: Sim, runner?: MinigameRunner): Card[] {
+function monthlyWorkDirect(sim: Sim, runner?: MinigameRunner): Card[] {
   const s = sim.state;
   const p = s.player;
+  if (finishNoticeIfDue(sim)) return [];
   const job = p.job;
   if (!job) return [];
   const c = careerById(job.careerId)!;
@@ -245,13 +278,16 @@ export function monthlyWork(sim: Sim, runner?: MinigameRunner): Card[] {
   job.monthsPoor = job.performance < 0.3 ? job.monthsPoor + 1 : 0;
 
   // Annual appraisal folds a supervisor's relationship into the written review and promotion outlook.
-  if (yearsBetween(job.startDay, s.day) > (job.reviews ?? 0)) {
-    job.reviews = (job.reviews ?? 0) + 1;
+  const yearsAtFirm = Math.floor(yearsBetween(job.startDay, s.day));
+  if (yearsAtFirm > (job.reviews ?? 0)) {
+    const reviewNumber = yearsAtFirm;
+    job.reviews = yearsAtFirm;
     const boss = workBoss(sim);
     const officePolitics = boss ? Math.max(-0.1, Math.min(0.1, boss.relationship / 1000)) : 0;
     job.performance = clamp(job.performance + officePolitics, 0, 1);
     const review = job.performance >= 0.7 ? 'Your review praises reliable work and sound judgement.' : job.performance >= 0.45 ? 'Your review recognises steady work and asks you to keep building experience.' : 'Your review calls for improvement and clearer communication with the team.';
     addCorrespondence(sim, { kind: correspondenceKind(sim, 'job_notice'), sender: 'Personnel office', subject: `Annual review: ${c.titles[job.level]}`, body: review });
+    workplaceReview(sim, reviewNumber);
   }
 
   const cards: Card[] = [];
@@ -275,6 +311,7 @@ export function monthlyWork(sim: Sim, runner?: MinigameRunner): Card[] {
     }));
   }
   if (job.monthsPoor >= 6 && sim.rng.events.chance(0.3)) {
+    closeEmployment(sim, 'dismissed');
     p.job = undefined;
     p.happiness = clamp(p.happiness - 12, 0, 100);
     p.stress = clamp(p.stress + 15, 0, 100);
@@ -286,7 +323,41 @@ export function monthlyWork(sim: Sim, runner?: MinigameRunner): Card[] {
       significance: 4,
     }));
   }
+  // Redundancy is a separate risk from poor work. It rises in a weak local labour market and uses a private roll.
+  if (p.job && cityEconomyOf(sim).unemploymentBp > 700) {
+    const local = createRng(`${s.seed}:work:redundancy:${p.job.careerId}:${p.job.startDay}:${s.day}`, 'events');
+    const risk = Math.min(0.02, Math.max(0, (cityEconomyOf(sim).unemploymentBp - 700) / 10_000 * 0.006) * (1 - p.job.level * 0.16));
+    if (local.chance(risk)) {
+      const lost = p.job;
+      const title = careerById(lost.careerId)?.titles[lost.level] ?? lost.careerId;
+      closeEmployment(sim, 'laid_off');
+      p.job = undefined;
+      const severance = multiply(payFor(sim, lost.careerId, lost.level, lost.raise), 4);
+      addMoney(sim, severance);
+      const text = `The firm cuts posts after a quiet spell. You are made redundant as ${title.toLowerCase()}, with four weeks’ pay to help you get through the gap.`;
+      log(sim, { kind: 'milestone', title: 'Made redundant', text, significance: 4, eventId: 'work_redundancy' });
+      addCorrespondence(sim, { kind: correspondenceKind(sim, 'job_notice'), sender: 'Personnel office', subject: 'Redundancy and final pay', body: `Your post has been cut. Four weeks’ pay has been added to your final wages.` });
+      cards.push(systemCard(sim, 'redundancy', { title: 'Made redundant', body: text, category: 'work', interrupt: 'money', significance: 4 }));
+    }
+  }
   return cards;
+}
+
+// Results are synchronous and kept outside the save; the resolver remains the single recorded route for monthly work.
+const monthlyResults = new WeakMap<Sim, Card[]>();
+const monthlyRunners = new WeakMap<Sim, MinigameRunner | undefined>();
+registerActionHandler('life', 'monthly_work', (sim) => {
+  const cards = monthlyWorkDirect(sim, monthlyRunners.get(sim));
+  monthlyResults.set(sim, cards);
+  return { ok: true, outcome: 'monthly_work_resolved' };
+});
+export function monthlyWork(sim: Sim, runner?: MinigameRunner): Card[] {
+  monthlyRunners.set(sim, runner);
+  resolveAction(sim, { system: 'life', kind: 'monthly_work', actor: { type: 'system', name: 'work' }, origin: 'monthly_tick', stream: 'minigame' });
+  const result = monthlyResults.get(sim) ?? [];
+  monthlyResults.delete(sim);
+  monthlyRunners.delete(sim);
+  return result;
 }
 
 export function retire(sim: Sim): Card {
@@ -294,6 +365,7 @@ export function retire(sim: Sim): Card {
   const c = p.job && careerById(p.job.careerId);
   const title = c && p.job ? c.titles[p.job.level].toLowerCase() : '';
   const years = p.job ? yearsBetween(p.job.startDay, sim.state.day) : 0;
+  if (p.job) closeEmployment(sim, 'retired');
   p.job = undefined;
   p.retired = true;
   return systemCard(sim, 'retirement', {

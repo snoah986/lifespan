@@ -12,6 +12,7 @@ import type { EventDef } from '../engine/eventTypes';
 import { createRngSet } from '../engine/rng';
 import type { Card } from '../engine/state';
 import type { Sim } from '../engine/sim';
+import { registerActionHandler, resolveAction } from '../engine/actions';
 
 export const HARD_SHIFT = 'hard_shift';
 /** At most one story shift a quarter: a crisis every week would only be a job. */
@@ -72,6 +73,22 @@ export function hardShiftCard(sim: Sim): Card | undefined {
     return withFlag(sim, () => cardFromEvent(ss, ev, roles));
   }
   return undefined;
+}
+
+const startedShift = new WeakMap<Sim, Card | undefined>();
+registerActionHandler('life', 'take_hard_shift', (sim) => {
+  const card = hardShiftCard(sim);
+  startedShift.set(sim, card);
+  const text = card ? `A difficult day at work: ${card.title}.` : 'There is no difficult shift to take charge of today.';
+  return { ok: Boolean(card), outcome: card ? 'shift_opened' : 'no_shift', text, ...(card ? { inbox: { title: 'A difficult day at work', text, tone: 'neutral' as const, importance: 2 } } : {}) };
+});
+
+/** The player's request to take charge is an action; choosing the resulting story card uses content_card_choice. */
+export function takeHardShift(sim: Sim): Card | undefined {
+  resolveAction(sim, { system: 'life', kind: 'take_hard_shift', actor: { type: 'player' }, origin: 'player_choice', stream: 'events' });
+  const card = startedShift.get(sim);
+  startedShift.delete(sim);
+  return card;
 }
 
 /** Put one story in the middle of a tour or an assignment that starts today. */

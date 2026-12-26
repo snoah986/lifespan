@@ -24,7 +24,7 @@ import { tryReappearance } from '../npc/reappearance';
 import { ageHealth, annualMortality, tickNpcsYearly, withinStep } from '../systems/health';
 import { fateOf, kinYear } from '../npc/heredity';
 import { leavingSchoolCheck, onBirthdayEducation, resolveEducationChoice } from '../systems/education';
-import { hardShiftCard, hardShiftReady, settleStory } from '../systems/workStories';
+import { takeHardShift as resolveHardShiftAction, hardShiftReady, settleStory } from '../systems/workStories';
 import { abandonShift, beginShift, canLookForWork, cancelShift, jobSearchCard, monthlyWork, recordShift, retire, retirementAge, startJob, type MinigameRunner } from '../systems/career';
 import { careerById } from '../data/careers';
 import { createRng, type RandomStream } from './rng';
@@ -326,7 +326,7 @@ export class Game {
 
   /** Take charge at a job with no minigame: raises a story card with real choices. */
   takeHardShift(): boolean {
-    const card = this.hardShiftReady ? hardShiftCard(this.sim) : undefined;
+    const card = this.hardShiftReady ? resolveHardShiftAction(this.sim) : undefined;
     if (card) this.state.queue.unshift(card);
     return Boolean(card);
   }
