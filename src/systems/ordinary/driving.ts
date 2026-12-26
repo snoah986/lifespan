@@ -1,4 +1,5 @@
 /** Learning to drive, passing on the third go, and keeping it. */
+import { isMoped } from '../../data/cars';
 import { MONTH, pace, tooSoon } from '../../engine/pace';
 import { ageRuleReason } from '../../engine/ageRules';
 import { log } from '../../engine/events';
@@ -13,7 +14,7 @@ const points = (sim: Sim, d: Driving): number => d.points.filter((p) => sim.stat
 export const limit = (sim: Sim): number => byRegion(sim.state.region, { uk: 12, us: 11, de: yearNow(sim) < 2014 ? 18 : 8 });
 export const isBanned = (sim: Sim): boolean => (ordView(sim.state).driving?.bannedUntil ?? 0) > sim.state.day;
 /** A car owned before anybody asked about licences counts as a pass. */
-export const hasLicence = (sim: Sim): boolean => !isBanned(sim) && (ordView(sim.state).driving?.passed !== undefined || (!ordView(sim.state).driving && Boolean(sim.state.player.assets?.vehicle)));
+export const hasLicence = (sim: Sim): boolean => !isBanned(sim) && (ordView(sim.state).driving?.passed !== undefined || (!ordView(sim.state).driving && Boolean(sim.state.player.assets?.vehicle) && !isMoped(sim.state.player.assets?.vehicle?.kind)));
 /** What the piece of plastic is called where you live. */
 export const licenceWord = (sim: Sim): string => byRegion(sim.state.region, { uk: 'licence', us: 'license', de: 'licence' });
 export const licenceReason = (sim: Sim): string | undefined => (hasLicence(sim) ? undefined : isBanned(sim) ? 'You are banned from driving.' : 'You have not passed your driving test yet.');

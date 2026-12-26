@@ -689,7 +689,10 @@ export interface HouseholdAssets {
 
 export interface OwnedVehicle {
   id: string;
-  kind: 'runabout' | 'family' | 'sports';
+  /** A model in src/data/cars.ts. */
+  kind: string;
+  /** Its colour, by name (cars.ts). */
+  paint?: string;
   label: string;
   value: Money;
   loanBalance: Money;

@@ -1,4 +1,5 @@
 /** Work you give yourself, in the evenings and on Sundays. */
+import { isTwoWheeled } from '../../data/cars';
 import { MONTH, pace, tooSoon } from '../../engine/pace';
 import { add, zero, multiply, neg } from '../../engine/money';
 import { addMoney, clamp, playerAge, type Sim } from '../../engine/sim';
@@ -27,7 +28,7 @@ function why(sim: Sim, k: HustleKind): string | undefined {
   const d = HUSTLES[k];
   if (playerAge(sim) < d.age) return `Opens at ${d.age}.`;
   if (k === 'minicab' && (ageRuleReason(sim, 'car') || !hasLicence(sim))) return byRegion(sim.state.region, { uk: 'You need a driving licence.', us: 'You need a driver’s license.', de: 'You need a driving licence.' });
-  if (k === 'minicab' && !sim.state.player.assets?.vehicle) return 'You need a car.';
+  if (k === 'minicab' && (!sim.state.player.assets?.vehicle || isTwoWheeled(sim.state.player.assets.vehicle.kind))) return 'You need a car.';
   return roomFor(sim, 'hustle') ?? short(sim, d.start);
 }
 
@@ -102,7 +103,7 @@ export const hustles: Chapter = {
     const h = o.hustle;
     if (!h || h.kind === 'invention') return undefined;
     const rng = rngOf(sim, 'hustle_month');
-    if (h.kind === 'minicab' && (!hasLicence(sim) || !sim.state.player.assets?.vehicle)) { o.hustle = undefined; note(sim, 'No more taxi', `You cannot drive a taxi without a ${licenceWord(sim)} and a car. People are strict about this.`, { weight: 2 }); return undefined; }
+    if (h.kind === 'minicab' && (!hasLicence(sim) || !sim.state.player.assets?.vehicle || isTwoWheeled(sim.state.player.assets.vehicle.kind))) { o.hustle = undefined; note(sim, 'No more taxi', `You cannot drive a taxi without a ${licenceWord(sim)} and a car. People are strict about this.`, { weight: 2 }); return undefined; }
     h.skill = clamp(h.skill + 1.2, 0, 100);
     h.name = clamp(h.name + rng.int(0, 3) + knack(sim, HUSTLES[h.kind].needs), 0, 100);
     take(sim, h, HUSTLES[h.kind].pay * (0.35 + h.skill / 180 + h.name / 140) * (0.6 + rng.next() * 0.7));

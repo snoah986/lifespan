@@ -87,6 +87,8 @@ export interface SceneBrief {
   marks: number;
   /** On foot, but with a car of your own at the kerb to get into. `locked` says why you may not drive it. */
   car?: { marks: number; locked?: string };
+  /** Which car, moped or motorbike it is, wherever one is driven: a model in src/data/cars.ts, and its colour. */
+  ride?: { model: string; paint?: string };
 }
 
 export const SceneResultSchema = z.object({

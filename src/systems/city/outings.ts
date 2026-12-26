@@ -13,7 +13,7 @@ import type { Npc } from '../../engine/state';
 import { inPrison } from '../../paths/paths';
 import { placeIn } from '../../world/places';
 import { chargesWaiting } from '../localJustice';
-import { licenceReason } from '../ordinary/driving';
+import { rideReason } from '../vehicles';
 import { ageNow, bond, cap, canPay, charge, feel, give, he, him, his, knack, parents, partner, price } from '../ordinary/kit';
 import { childrenOf } from '../parenting';
 import { doTogether, partnerView, togetherBlocker, type Together } from '../partner';
@@ -42,7 +42,7 @@ export interface Outing {
 const monthOf = (sim: Sim): number => { const { year, month } = ymdFromDay(sim.state.day); return year * 12 + month; };
 const done = (sim: Sim, id: OutingId): boolean => cityView(sim.state).outings?.[id] === monthOf(sim);
 const rollFor = (sim: Sim, id: string) => dice(sim, `outing:${id}:${monthOf(sim)}`);
-const drives = (sim: Sim): boolean => Boolean(sim.state.player.assets?.vehicle) && !licenceReason(sim);
+const drives = (sim: Sim): boolean => Boolean(sim.state.player.assets?.vehicle) && !rideReason(sim);
 
 /** A trip between two doors of one district. No `slack` means there is no hurry. */
 function leg(sim: Sim, sky: Sky, o: { id: string; district: string; from: PlaceKind; to: PlaceKind; name?: string; mode: TravelMode; hour: number; slack?: number; vehicle?: SceneBrief['vehicle']; /** Already out in it, at the far side of the district. */ far?: boolean }): SceneBrief {
@@ -134,7 +134,7 @@ function callout(sim: Sim, sky: Sky): Outing | undefined {
   const call = rng.pick(CALLS[sim.state.player.job!.careerId]!);
   return {
     id: 'callout', label: crew.label, line: crew.line, title: `A call: ${call.at}`, moment: call.moment,
-    there: leg(sim, sky, { id: 'callout', district, from: crew.from, to: call.to, name: cap(call.at), mode: 'car', hour: rng.pick([3, 11, 16, 22]), slack: 1.45, far: true, vehicle: crew.vehicle }),
+    there: leg(sim, sky, { id: 'callout', district, from: crew.from, to: call.to, name: cap(call.at), mode: 'car', hour: rng.pick([3, 11, 16, 22]), slack: 1.75, far: true, vehicle: crew.vehicle }),
     late: { text: 'You are not first there, and somebody has written down the time.', work: -0.03, stress: 3 },
   };
 }

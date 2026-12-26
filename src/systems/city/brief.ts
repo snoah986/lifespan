@@ -6,7 +6,7 @@ import type { GameState, Npc } from '../../engine/state';
 import { areaNow } from '../../world/areas';
 import { chanceOf, districtPlan, placeIn } from '../../world/places';
 import { neighboursOf } from '../homeLife';
-import { licenceReason } from '../ordinary/driving';
+import { rideReason } from '../vehicles';
 import { goodIn, threatHere } from './causes';
 import { isRegular } from './haunts';
 import { cityView } from './state';
@@ -19,11 +19,12 @@ export function wearOf(sim: Sim, district: string): number {
   return clamp(((area?.deprivationBp ?? 3_500) + (area?.violenceBp ?? 2_200) * 0.6) / 10_000 - 0.12 - goodIn(sim.state, district) / 90, 0, 1);
 }
 
-export function briefBase(sim: Sim, district: string, weather: Sky, mode: TravelMode): Pick<SceneBrief, 'plan' | 'year' | 'weather' | 'season' | 'wear' | 'shut' | 'mode' | 'marks' | 'me'> {
+export function briefBase(sim: Sim, district: string, weather: Sky, mode: TravelMode): Pick<SceneBrief, 'plan' | 'year' | 'weather' | 'season' | 'wear' | 'shut' | 'mode' | 'marks' | 'me' | 'ride'> {
   const s = sim.state;
   return {
     plan: districtPlan(s.city, district), year: yearOfDay(s.day), weather, season: seasonOf(s.day), wear: wearOf(sim, district),
     shut: Object.fromEntries(Object.entries(cityView(s).shut).map(([id, v]) => [id, v.now])), mode, marks: s.player.assets?.vehicle?.marks ?? 0, me: { age: ageOf(s.player, s.day), longHair: s.player.sex === 'female' },
+    ...(s.player.assets?.vehicle ? { ride: { model: s.player.assets.vehicle.kind, ...(s.player.assets.vehicle.paint ? { paint: s.player.assets.vehicle.paint } : {}) } } : {}),
   };
 }
 
@@ -61,7 +62,7 @@ export function strollBrief(sim: Sim, weather: Sky): SceneBrief {
   const here = s.player.neighbourhood;
   const base = briefBase(sim, here, weather, 'walk');
   const car = s.player.assets?.vehicle;
-  const locked = car && licenceReason(sim);
+  const locked = car && rideReason(sim);
   return { ...base, ...(car ? { car: { marks: car.marks ?? 0, ...(locked ? { locked } : {}) } } : {}), id: `stroll:${s.day}`, kind: 'stroll', hour: HOURS[Math.floor(chanceOf(`${s.seed}:hour:${s.day}`) * HOURS.length)]!, traffic: 0.4, crowds: 0.6, from: placeIn(base.plan, 'home').door, neighbours: around(sim, here) };
 }
 
@@ -70,4 +71,10 @@ export function dashBrief(sim: Sim, weather: Sky, ask: { id: string; to: PlaceKi
   const base = briefBase(sim, sim.state.player.neighbourhood, weather, ask.mode);
   const to = placeIn(base.plan, ask.to);
   return { ...base, id: ask.id, kind: 'dash', hour: ask.hour ?? 21, traffic: 0.35, crowds: 0.2, from: placeIn(base.plan, 'home').door, to: { spot: to.door, name: ask.name ?? to.name }, seconds: ask.seconds, neighbours: [] };
+}
+
+/** Round the block in something that is not yours yet. */
+export function testDriveBrief(sim: Sim, weather: Sky, model: string, paint?: string): SceneBrief {
+  const base = briefBase(sim, sim.state.player.neighbourhood, weather, 'car');
+  return { ...base, marks: 0, ride: { model, ...(paint ? { paint } : {}) }, id: `test:${model}:${sim.state.day}`, kind: 'stroll', hour: 13, traffic: 0.35, crowds: 0.4, from: placeIn(base.plan, 'garage').door, neighbours: [] };
 }

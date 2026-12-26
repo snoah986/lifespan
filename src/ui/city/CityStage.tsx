@@ -4,6 +4,9 @@ import { createPortal } from 'react-dom';
 import type { SceneBrief, SceneNeighbour, SceneResult } from '../../contracts/city';
 import type { CityScene, SceneTick } from '../../render/city3d/scene';
 import { byCity } from '../../world/countries';
+import type { Gearbox } from '../../render/city3d/drive';
+import { carModel, isTwoWheeled } from '../../data/cars';
+import { GEARBOXES, readGearbox, writeGearbox } from './gearbox';
 import { motionReduced } from '../frame/uiSettings';
 import './city.css';
 
@@ -17,11 +20,17 @@ export interface CityStageProps {
   /** What a door offers, before it is used. */
   doorHint?: (placeId: string) => string;
   onPerson?: (n: SceneNeighbour) => void;
+  /** What stopping is called, when it is not going home. */
+  leave?: string;
 }
 
 const minutes = (n: number): string => `${Math.floor(Math.max(0, n) / 60)}:${String(Math.floor(Math.max(0, n) % 60)).padStart(2, '0')}`;
 
-export function CityStage({ brief, title, onDone, onPlace, doorHint, onPerson }: CityStageProps) {
+/** Part of the rev counter, from one share of the dial to another. */
+const arc = (from: number, to: number): string => { const at = (k: number): string => { const a = Math.PI * (0.86 + k * 1.28); return `${(Math.cos(a) * 50).toFixed(2)} ${(Math.sin(a) * 50).toFixed(2)}`; }; return `M${at(from)} A50 50 0 ${(to - from) * 1.28 > 1 ? 1 : 0} 1 ${at(to)}`; };
+
+export function CityStage({ brief, title, onDone, onPlace, doorHint, onPerson, leave }: CityStageProps) {
+  const [box, setBox] = useState<Gearbox>(readGearbox);
   const host = useRef<HTMLDivElement>(null);
   const city = useRef<CityScene>(undefined);
   const [tick, setTick] = useState<SceneTick>();
@@ -52,7 +61,7 @@ export function CityStage({ brief, title, onDone, onPlace, doorHint, onPerson }:
           onPerson: (n) => { setSaid({ who: n.name, text: n.line, key: performance.now() }); calls.current.onPerson?.(n); },
           onLocked: (why) => setSaid({ text: why, key: performance.now() }),
           onArrive: () => finish(true),
-        }, { calm: motionReduced() });
+        }, { calm: motionReduced(), gearbox: readGearbox() });
       } catch (e) { console.error('The street could not be drawn', e); setFailed(true); }
     }).catch(() => setFailed(true));
     return () => { gone = true; city.current?.destroy(); city.current = undefined; };
@@ -75,6 +84,9 @@ export function CityStage({ brief, title, onDone, onPlace, doorHint, onPerson }:
   const place = tick?.nearPlace ? plan.places.find((p) => p.id === tick.nearPlace) : undefined;
   const left = brief.seconds ? allowed - (tick?.seconds ?? 0) : undefined;
   const wheels = tick?.driving || brief.mode === 'car' || brief.mode === 'bicycle' || brief.mode === 'moped';
+  const engine = tick?.engine;
+  const bike = isTwoWheeled(brief.ride?.model) && !brief.vehicle;
+  const pickBox = (b: Gearbox) => { setBox(b); writeGearbox(b); city.current?.gearbox(b); };
   const map = useMemo(() => ({ min: -165, span: 330 }), []);
 
   // Over everything, the menu and the clock included.
@@ -106,9 +118,23 @@ export function CityStage({ brief, title, onDone, onPlace, doorHint, onPerson }:
             {tick.car && !tick.driving && <rect x={tick.car.x - 5} y={tick.car.z - 5} width="10" height="10" rx="2" className="mine" />}
             <g transform={`translate(${tick.x} ${tick.z}) rotate(${(tick.angle * 180) / Math.PI})`}><path d="M13 0 L-8 8 L-4 0 L-8 -8 Z" className="me" /></g>
           </svg>
-          {wheels && <div className="city-speed"><b>{Math.round(tick.speed * (metric ? 3.6 : 2.237))}</b><small>{metric ? 'km/h' : 'mph'}</small></div>}
-          {tick.car?.near && !tick.nearPerson && !said && !stopped && <button type="button" className="city-door" onClick={() => city.current?.use()}><kbd>E</kbd><span><strong>Your car</strong><small>Get in and drive</small></span></button>}
-          {tick.driving && brief.car && tick.speed < 2.5 && !said && !stopped && <button type="button" className="city-door quiet" onClick={() => city.current?.use()}><kbd>E</kbd><span><small>Get out</small></span></button>}
+          {wheels && (
+            <div className="city-speed">
+              {engine && (
+                <svg viewBox="-60 -60 120 96" className="city-revs" aria-hidden>
+                  <path d={arc(0, 1)} className="ring" />
+                  <path d={arc(0.88, 1)} className="red" />
+                  {engine.revs > 0.01 && <path d={arc(0, Math.min(1, engine.revs))} className="now" />}
+                </svg>
+              )}
+              <b>{Math.round(tick.speed * (metric ? 3.6 : 2.237))}</b><small>{metric ? 'km/h' : 'mph'}</small>
+              {engine && <span className="city-gear">{engine.gear < 0 ? 'R' : engine.gear === 0 ? 'N' : engine.gears === 1 ? 'D' : engine.gear}</span>}
+              {engine?.handbrake && <i className="city-hand">Handbrake</i>}
+            </div>
+          )}
+          {engine && !stopped && (engine.stalled || engine.crunch || (box === 'clutch' && engine.gear === 0)) && <p className="city-tip" role="status">{engine.stalled ? 'Stalled. Hold Shift and press W to start it again.' : engine.crunch ? 'Hold Shift first, then change gear.' : 'Hold Shift, press R for first gear, then W and let Shift go.'}</p>}
+          {tick.car?.near && !tick.nearPerson && !said && !stopped && <button type="button" className="city-door" onClick={() => city.current?.use()}><kbd>E</kbd><span><strong>{bike ? `Your ${carModel(brief.ride?.model).name}` : 'Your car'}</strong><small>{bike ? 'Get on and ride' : 'Get in and drive'}</small></span></button>}
+          {tick.driving && brief.car && tick.speed < 2.5 && !said && !stopped && <button type="button" className="city-door quiet" onClick={() => city.current?.use()}><kbd>E</kbd><span><small>{bike ? 'Get off' : 'Get out'}</small></span></button>}
           {(place || tick.nearPerson) && !(tick.car?.near && !tick.nearPerson) && !said && !stopped && (
             <button type="button" className="city-door" onClick={() => city.current?.use()}>
               <kbd>E</kbd>
@@ -116,15 +142,21 @@ export function CityStage({ brief, title, onDone, onPlace, doorHint, onPerson }:
             </button>
           )}
           {said && <div className="city-said" key={said.key} role="status">{said.who && <strong>{said.who}</strong>}<p>{said.text}</p></div>}
-          <div className="city-keys">{wheels ? 'Arrows or WASD to drive. Space to stop.' : 'Arrows or WASD to walk. Shift to hurry. Drag to look round.'} <button type="button" onClick={() => setStopped(true)}>Esc: pause</button></div>
+          <div className="city-keys">{engine ? `WASD to drive. Space for the handbrake.${box === 'automatic' ? '' : box === 'manual' ? ' R up a gear, Q down.' : ' Shift is the clutch, R up, Q down.'}` : wheels ? 'Arrows or WASD to ride. Space to stop.' : 'Arrows or WASD to walk. Shift to hurry. Drag to look round.'} <button type="button" onClick={() => setStopped(true)}>Esc: pause</button></div>
         </>
       )}
       {stopped && (
         <div className="city-pause">
           <h2>{title}</h2>
           <button data-nav data-autofocus type="button" autoFocus onClick={() => setStopped(false)}>Carry on</button>
+          {(brief.car || brief.mode === 'car' || brief.mode === 'moped') && (
+            <div className="city-box" role="group" aria-label="Gearbox">
+              {GEARBOXES.map((g) => <button key={g.id} data-nav type="button" aria-pressed={g.id === box} onClick={() => pickBox(g.id)}>{g.label}</button>)}
+              <p>{GEARBOXES.find((g) => g.id === box)!.line}</p>
+            </div>
+          )}
           {brief.seconds && <button data-nav type="button" onClick={() => setSlow((x) => !x)}>{slow ? 'Usual time' : 'Give me half as long again'}</button>}
-          <button data-nav type="button" onClick={() => finish(false, brief.kind === 'journey')}>{brief.kind === 'stroll' ? 'Go home' : brief.seconds ? 'Leave it to chance' : 'Skip the way home'}</button>
+          <button data-nav type="button" onClick={() => finish(false, brief.kind === 'journey')}>{leave ?? (brief.kind === 'stroll' ? 'Go home' : brief.seconds ? 'Leave it to chance' : 'Skip the way home')}</button>
         </div>
       )}
     </div>,

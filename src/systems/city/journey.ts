@@ -14,7 +14,8 @@ import { chanceOf, kilometresBetween, placeIn, seedOf } from '../../world/places
 import { careerById } from '../../data/careers';
 import { inPrison } from '../../paths/paths';
 import { workBoss } from '../career';
-import { licenceReason } from '../ordinary/driving';
+import { isTwoWheeled } from '../../data/cars';
+import { rideReason } from '../vehicles';
 import { weeks } from '../ordinary/kit';
 import { briefBase, type Sky } from './brief';
 import { cityOf, cityView, dice } from './state';
@@ -64,8 +65,8 @@ export function journeyTo(sim: Sim, district: string): JourneyOption[] {
   return MODES.filter((m) => m !== 'train' || km >= 3).filter((m) => m !== 'walk' || km <= 7).filter((m) => m !== 'bicycle' || km <= 16).map((mode) => {
     const v = SPEED[mode];
     const minutes = Math.max(4, Math.round(v.wait + (km / v.kmh) * 60));
-    const reason = mode !== 'car' ? undefined : !car ? 'You do not have a car.' : licenceReason(sim);
-    return { mode, label: MODE_LABEL[mode], minutes, fare: weeks(sim, v.fare + v.perKm * km), risk: riskWord(slipOf(mode, minutes)), tiring: minutes > 50 || (mode === 'walk' && km > 4), ...(reason ? { reason } : {}) };
+    const reason = mode !== 'car' ? undefined : !car ? 'You do not have a car.' : rideReason(sim);
+    return { mode, label: mode === 'car' && car && isTwoWheeled(car.kind) ? 'Ride' : MODE_LABEL[mode], minutes, fare: weeks(sim, v.fare + v.perKm * km), risk: riskWord(slipOf(mode, minutes)), tiring: minutes > 50 || (mode === 'walk' && km > 4), ...(reason ? { reason } : {}) };
   });
 }
 
@@ -83,7 +84,7 @@ export function chooseWay(sim: Sim, mode: TravelMode): string {
   if (!o) return 'You have nowhere to be in the mornings.';
   if (o.reason) return o.reason;
   cityOf(sim).way = mode;
-  return `${o.label === 'Drive' ? 'You will drive' : o.label === 'Walk' ? 'You will walk' : o.label === 'Cycle' ? 'You will cycle' : `You will take the ${o.label.toLowerCase()}`}: about ${o.minutes} minutes each way.`;
+  return `${o.label === 'Drive' ? 'You will drive' : o.label === 'Ride' ? 'You will ride' : o.label === 'Walk' ? 'You will walk' : o.label === 'Cycle' ? 'You will cycle' : `You will take the ${o.label.toLowerCase()}`}: about ${o.minutes} minutes each way.`;
 }
 
 /** Has a car they may drive, and goes to work some other way. */
@@ -120,7 +121,7 @@ export function journeyBrief(sim: Sim, weather: Sky): SceneBrief | undefined {
   return {
     ...base, id: `journey:${s.day}`, kind: 'journey', hour: 8, traffic, crowds: 0.5,
     from, to: { spot: target.door, name: target.name },
-    seconds: Math.round(metres / SCENE_SPEED[o.mode] * 1.55 + 9),
+    seconds: Math.round(metres / SCENE_SPEED[o.mode] * (o.mode === 'car' ? 2 : 1.55) + 9),
     neighbours: [],
   };
 }

@@ -4,7 +4,7 @@
 .city-wait, .city-pause { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 0.8rem; background: rgb(20 26 32 / 0.62); color: #fbf6ea; text-align: center; }
 .city-wait { background: #26323a; font-family: var(--serif); font-size: 1.6rem; }
 .city-pause h2 { font-family: var(--serif); font-size: 2.4rem; font-weight: 500; margin: 0 0 0.8rem; }
-.city-pause button, .city-wait button { min-width: 18rem; padding: 0.85rem 1.4rem; border: 0; border-radius: 999px; background: #fbf6ea; color: #1d2126; font-weight: 600; }
+.city-pause button, .city-wait button { text-align: center; justify-content: center; min-width: 18rem; padding: 0.85rem 1.4rem; border: 0; border-radius: 999px; background: #fbf6ea; color: #1d2126; font-weight: 600; }
 .city-pause button:hover, .city-pause button:focus-visible { background: #ffcf5c; outline: none; }
 .city-top { position: absolute; left: 1.6rem; top: 1.3rem; display: grid; color: #fff; text-shadow: 0 1px 3px rgb(0 0 0 / 0.55), 0 0 18px rgb(0 0 0 / 0.35); }
 .city-road { font-family: var(--serif); font-size: 1.9rem; line-height: 1.1; }
@@ -78,3 +78,18 @@
 .outing-moment button small { display: block; margin-top: 0.15rem; color: #b9b6ad; font-size: 0.95rem; }
 .outing-moment button:hover, .outing-moment button:focus-visible { border-color: #f0c765; outline: 2px solid #f0c765; outline-offset: 2px; }
 .outing-moment button:disabled { opacity: 0.45; cursor: default; }
+/* The dashboard. */
+.city-speed { position: absolute; }
+.city-speed:has(.city-revs) { right: 1.6rem; bottom: 1.2rem; width: 13rem; height: 11rem; justify-items: center; align-content: center; }
+.city-revs { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.city-revs path { fill: none; stroke-width: 7; stroke-linecap: butt; }
+.city-revs .ring { stroke: rgb(20 26 32 / 0.5); stroke-width: 9; }
+.city-revs .red { stroke: #d5422f; }
+.city-revs .now { stroke: #fbf6ea; }
+.city-gear { margin-top: 0.45rem; min-width: 2.1rem; padding: 0.22rem 0.5rem; border-radius: 0.5rem; background: #ffcf5c; color: #1d2126; text-align: center; text-shadow: none; font-weight: 700; font-size: 1.25rem; }
+.city-hand { position: absolute; bottom: 0; font-style: normal; font-weight: 600; font-size: 0.85rem; color: #ffb9ad; }
+.city-tip { position: absolute; left: 50%; bottom: 7.4rem; transform: translateX(-50%); margin: 0; padding: 0.7rem 1.3rem; border-radius: 999px; background: rgb(29 33 38 / 0.9); color: #fbf6ea; font-weight: 600; }
+.city-box { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; max-width: 40rem; margin: 0.4rem 0; }
+.city-pause .city-box button { min-width: 0; padding: 0.65rem 1.2rem; background: rgb(251 246 234 / 0.14); color: #fbf6ea; }
+.city-pause .city-box button[aria-pressed='true'] { background: #ffcf5c; color: #1d2126; }
+.city-box p { flex-basis: 100%; margin: 0; font-size: 0.98rem; }
