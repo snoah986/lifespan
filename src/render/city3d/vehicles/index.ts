@@ -4,9 +4,10 @@
  */
 import type { BufferGeometry } from 'three';
 import { box, melt, tube } from '../shapes';
+import { britishAmbulance, britishFire, britishPolice } from './british';
 import type { Style } from '../look';
 
-export const VEHICLE_KINDS = ['bus', 'taxi', 'police', 'ambulance', 'delivery', 'binlorry'] as const;
+export const VEHICLE_KINDS = ['bus', 'taxi', 'police', 'ambulance', 'fire', 'delivery', 'binlorry'] as const;
 export type VehicleKind = (typeof VEHICLE_KINDS)[number];
 export interface VehicleAsk { year: number; style: Style }
 
@@ -59,9 +60,10 @@ export const VEHICLES: Record<VehicleKind, (ask: VehicleAsk) => BufferGeometry> 
     ]);
   },
   police: ({ year, style }) => {
+    if (style === 'british') return melt([...britishPolice(year), ...wheels(1.3, -1.3, 0.33, 1.72), ...lamps(year < 1965 ? 2.06 : year < 1985 ? 2.0 : 2.12, year < 1985 ? -2.02 : -2.13, 0.68, 1.7)]);
     const old = year < 1985;
-    const paint = style === 'british' ? (year < 1965 ? '#1f2a44' : '#f1eee4') : style === 'german' ? (year < 2005 ? '#2f6b4f' : '#e9ecec') : '#1b1c1f';
-    const bandColour = style === 'british' ? (year < 1965 ? null : '#e8b21e') : style === 'american' ? '#f1eee4' : (year < 2005 ? '#f1eee4' : '#2a4b8d');
+    const paint = style === 'german' ? (year < 2005 ? '#2f6b4f' : '#e9ecec') : '#1b1c1f';
+    const bandColour = style === 'american' ? '#f1eee4' : (year < 2005 ? '#f1eee4' : '#2a4b8d');
     const lightBefore = year < 1975;
     return melt([
       box(old ? 3 : 4.2, 0.55, 1.7, old ? -0.55 : 0, 0.68, 0, paint),
@@ -72,14 +74,15 @@ export const VEHICLES: Record<VehicleKind, (ask: VehicleAsk) => BufferGeometry> 
       box(0.1, 0.14, 1.5, 2.12, 0.48, 0, old ? '#d8dadb' : DARK),
       box(0.1, 0.14, 1.5, -2.12, 0.48, 0, old ? '#d8dadb' : DARK),
       ...(lightBefore ? [tube(0.08, 0.1, 0.14, -0.35, 1.62, 0, '#3d7bd9', 10)] : style === 'american' ? [box(0.22, 0.12, 0.55, -0.35, 1.61, -0.275, '#3d7bd9'), box(0.22, 0.12, 0.55, -0.35, 1.61, 0.275, TAIL)] : [box(0.22, 0.12, 1.1, -0.35, 1.61, 0, '#3d7bd9')]),
-      ...(bandColour ? [old ? box(2.8, 0.16, 1.73, -0.55, 0.78, 0, bandColour) : box(3.4, 0.16, 1.73, 0, 0.78, 0, bandColour)] : []),
+      old ? box(2.8, 0.16, 1.73, -0.55, 0.78, 0, bandColour) : box(3.4, 0.16, 1.73, 0, 0.78, 0, bandColour),
       ...wheels(1.35, -1.35, 0.34, 1.7),
       ...lamps(2.12, -2.12, 0.78, 1.7),
     ]);
   },
   ambulance: ({ year, style }) => {
+    if (style === 'british') return melt([...britishAmbulance(year), ...wheels(1.55, -1.5, 0.38, 1.94), ...lamps(2.42, -2.42, 0.78, 1.9)]);
     const white = '#f1eee4';
-    const bandColour = style === 'british' ? (year < 1990 ? '#b3262a' : '#e8b21e') : style === 'american' ? '#d9742b' : '#b3262a';
+    const bandColour = style === 'american' ? '#d9742b' : '#b3262a';
     const lightBefore = year < 1975;
     return melt([
       box(3.3, 1.75, 1.9, -0.75, 1.45, 0, white),
@@ -92,6 +95,16 @@ export const VEHICLES: Record<VehicleKind, (ask: VehicleAsk) => BufferGeometry> 
       box(0.5, 0.18, 1.94, -0.75, 1.85, 0, '#2f6b4f'),
       ...wheels(1.5, -1.5, 0.38, 1.9),
       ...lamps(2.4, -2.4, 0.8, 1.9),
+    ]);
+  },
+  fire: ({ year, style }) => {
+    if (style === 'british') return melt([...britishFire(year), ...wheels(1.65, -1.6, 0.46, 2.14), ...lamps(2.62, -2.62, 0.78, 2.1)]);
+    return melt([
+      box(1.8, 1.7, 2.1, 1.6, 1.4, 0, '#c21f22'), box(0.06, 0.6, 1.8, 2.52, 1.75, 0, GLASS), box(1.4, 0.5, 2.13, 1.65, 1.75, 0, GLASS),
+      box(3.3, 1.6, 2.1, -0.9, 1.35, 0, '#c21f22'), box(3.3, 0.18, 2.13, -0.9, 0.95, 0, '#f1eee4'),
+      ...[-1.9, -0.9, 0.1].map((x) => box(0.8, 0.8, 2.13, x, 1.6, 0, '#c9cdd0')),
+      box(4.6, 0.1, 0.7, -0.2, 2.4, 0, '#c9cdd0'), box(0.22, 0.14, 1.6, 1.8, 2.34, 0, style === 'american' ? TAIL : '#3d7bd9'),
+      ...wheels(1.6, -1.6, 0.46, 2.1), ...lamps(2.55, -2.58, 0.78, 2.1),
     ]);
   },
   delivery: ({ year, style }) => {
