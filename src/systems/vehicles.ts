@@ -6,7 +6,6 @@ import { licenceReason } from './ordinary/driving';
 import { creditStop } from './ordinary/money';
 import { ageRuleReason, minimumAge } from '../engine/ageRules';
 import { registerActionHandler, resolveAction } from '../engine/actions';
-import { yearOfDay } from '../engine/calendar';
 import { log } from '../engine/events';
 import { formatMoney, multiply, neg, sub, zero, type Money } from '../engine/money';
 import { addMoney, newId, playerAge, type Sim } from '../engine/sim';
@@ -105,6 +104,7 @@ export function fuelStationReason(sim: Sim, station: FuelStationVisit): string |
   const street = (sim.state.citylife as unknown as { realStreet?: { district: string; x: number; z: number } } | undefined)?.realStreet;
   const currentDistrict = street?.district ?? sim.state.player.neighbourhood;
   if (station.district !== currentDistrict) return 'You need to be at the station to fill up.';
+  if (station.position && !street) return 'Go outside and reach the pumps before filling up.';
   if (station.position && street && Math.hypot(street.x - station.position.x, street.z - station.position.z) > 24) return 'Drive up to the pumps before filling up.';
   const year = yearOfDay(sim.state.day);
   if (station.openFromYear !== undefined && year < station.openFromYear) return 'That station is not open yet.';

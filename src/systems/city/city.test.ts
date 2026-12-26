@@ -8,8 +8,10 @@ import { areaNow } from '../../world/areas';
 import { causesMonthly, causesOpen, goodIn, mine, startCause, threatHere, workFor } from './causes';
 import { cityMonthly } from './index';
 import { hauntHere, setHabit, visit } from './haunts';
-import { commuteMonthly, finishJourney, journeyBrief, journeyTo, latenessOf, playedThisMonth, workDistrict } from './journey';
+import { commuteMonthly, finishJourney, journeyBrief, journeyTo, latenessOf, playedThisMonth, wayToWork, workDistrict } from './journey';
 import { cityOf } from './state';
+import { buyVehicle } from '../vehicles';
+import { freshOrdinary } from '../ordinary/types';
 
 const content = loadContentDir('content');
 const life = (seed = 'city', year = 2015) => {
@@ -64,6 +66,27 @@ describe('getting to work', () => {
     const save = g.save();
     const run = () => { const h = Game.load(save, content); const b = journeyBrief(h.sim, look)!; return finishJourney(h.sim, b, { sceneId: b.id, arrived: true, seconds: 1, bumps: 0, skipped: true }); };
     expect(run()).toBe(run());
+  });
+
+  it('does not offer a drive when the tank cannot cover there and back', () => {
+    const g = life('fuel-short');
+    g.state.ordinary = { ...freshOrdinary(g.state.day), driving: { lessons: 20, theory: true, fails: 0, passed: g.state.day, points: [] } };
+    buyVehicle(g.sim, 'family', 'cash');
+    g.state.player.assets!.vehicle!.fuelPermille = 1;
+    const drive = journeyTo(g.sim, workDistrict(g.state)!).find((choice) => choice.mode === 'car')!;
+    expect(drive.reason).toMatch(/Not enough fuel/i);
+    expect(wayToWork(g.sim)?.mode).not.toBe('car');
+  });
+
+  it('burns the car tank when a commute is played', () => {
+    const g = life('fuel-played');
+    g.state.ordinary = { ...freshOrdinary(g.state.day), driving: { lessons: 20, theory: true, fails: 0, passed: g.state.day, points: [] } };
+    buyVehicle(g.sim, 'family', 'cash');
+    cityOf(g.sim).way = 'car';
+    const before = g.state.player.assets!.vehicle!.fuelPermille!;
+    const brief = journeyBrief(g.sim, look)!;
+    finishJourney(g.sim, brief, { sceneId: brief.id, arrived: true, seconds: 5, bumps: 0, skipped: false });
+    expect(g.state.player.assets!.vehicle!.fuelPermille).toBeLessThan(before);
   });
 
   it('does not sack ordinary people who never play it', () => {

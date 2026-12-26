@@ -6,6 +6,7 @@ import { Game } from '../engine/game';
 import { multiply } from '../engine/money';
 import { buyBlocker, forSale, partExchange, vehicleQuote, buyVehicle, sellVehicle, burnVehicleFuel, fuelFillCost, fuelPermille, fuelRangeKm, refuelAtStation } from './vehicles';
 import { finishTestDrive } from './city/testDrive';
+import { fresh as freshCityLife } from './city/state';
 
 const content = loadContentDir('content');
 
@@ -120,5 +121,19 @@ describe('garage', () => {
       expect(fuelPermille(car), model.id).toBeLessThan(1_000);
       expect(fuelFillCost(game.sim, car).units, model.id).toBeGreaterThan(0n);
     }
+  });
+
+  it('requires the saved street position to be at a positioned pump', () => {
+    const { game } = driver('fuel-location');
+    buyVehicle(game.sim, 'family', 'cash');
+    const car = game.state.player.assets!.vehicle!;
+    burnVehicleFuel(game.sim, 62);
+    const station = { id: 'london:Wembley:test-fuel', city: 'london' as const, district: game.state.player.neighbourhood, name: 'Test Fuel Stop', kind: 'fuel_station' as const, position: { x: 18, z: -4 }, openFromYear: 1990 };
+    expect(refuelAtStation(game.sim, station)).toMatch(/go outside/i);
+    const street = Object.assign(game.state.citylife ??= freshCityLife(), { realStreet: { district: station.district, x: 45, z: -4 } });
+    expect(refuelAtStation(game.sim, station)).toMatch(/drive up to the pumps/i);
+    street.realStreet = { district: station.district, ...station.position };
+    expect(refuelAtStation(game.sim, station)).toMatch(/tank filled/i);
+    expect(car.fuelPermille).toBe(1_000);
   });
 });

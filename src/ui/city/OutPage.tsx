@@ -52,12 +52,11 @@ export function OutPage({ game, onChange, onPage }: { game: Game; onChange: () =
       {s.player.job && way && where && (
         <Group title="Getting to work" meta={where === here ? 'Round the corner' : where}>
           <p className="out-lead">
-            {careerById(s.player.job.careerId)?.titles[s.player.job.level]} in {where}. You {way.mode === 'walk' ? 'walk' : way.mode === 'car' ? 'drive' : way.mode === 'bicycle' ? 'cycle' : `take the ${way.mode}`}, about {way.minutes} minutes each way. {way.risk}
+            {careerById(s.player.job.careerId)?.titles[s.player.job.level]} in {where}. Your first shift starts in 20 minutes. Drive there, or public transport? Choose a route and go straight into it.
             {late.count > 0 && ` ${late.suspended ? 'You have been suspended for lateness once. There will not be a second time.' : late.warned ? 'You have had a written warning about the time.' : late.count === 1 ? 'You have been late once lately, and it was noticed.' : 'You have been late more than once lately, and it was noticed.'}`}
           </p>
           <div className="out-doors">
-            <Action primary label={way.mode === 'car' ? 'Drive in this morning' : way.mode === 'bicycle' ? 'Cycle in this morning' : way.mode === 'walk' ? 'Walk in this morning' : `Run for the ${way.mode}`} hint="Play it. Arrive on time and it counts for you; arrive late and it does not." {...(playedThisMonth(s) ? { reason: 'You have made that journey this month.' } : {})} onClick={() => { const b = journeyBrief(sim, weather); if (b) { setNote(undefined); setScene({ brief: b, title: 'Getting to work' }); } }} />
-            {journeyTo(sim, where).filter((o) => o.mode !== way.mode).map((o) => <Action key={o.mode} label={`Go by ${o.mode === 'walk' ? 'foot' : o.mode} instead`} hint={`${o.minutes} minutes, ${o.fare.units > 0n ? `${cashOf(game, o.fare)} each way` : 'free'}. ${o.risk}`} {...(o.reason ? { reason: o.reason } : {})} onClick={() => tell(chooseWay(sim, o.mode))} />)}
+            {journeyTo(sim, where).map((o) => <Action key={o.mode} primary={o.mode === way.mode} label={`${o.label} · about ${o.minutes} min`} hint={`${o.fare.units > 0n ? `${cashOf(game, o.fare)} each way` : 'Free'}. ${o.risk} Arrive on time and it counts for you; arrive late and it does not.`} {...(playedThisMonth(s) ? { reason: 'You have already made this month’s journey.' } : o.reason ? { reason: o.reason } : {})} onClick={() => { chooseWay(sim, o.mode); const b = journeyBrief(sim, weather); if (b) { setNote(undefined); setScene({ brief: b, title: 'Getting to work' }); } }} />)}
           </div>
         </Group>
       )}

@@ -15,7 +15,7 @@ import { careerById } from '../../data/careers';
 import { inPrison } from '../../paths/paths';
 import { workBoss } from '../career';
 import { isTwoWheeled } from '../../data/cars';
-import { rideReason } from '../vehicles';
+import { burnVehicleFuel, driveFuelReason, rideReason } from '../vehicles';
 import { weeks } from '../ordinary/kit';
 import { briefBase, type Sky } from './brief';
 import { cityOf, cityView, dice } from './state';
@@ -65,7 +65,7 @@ export function journeyTo(sim: Sim, district: string): JourneyOption[] {
   return MODES.filter((m) => m !== 'train' || km >= 3).filter((m) => m !== 'walk' || km <= 7).filter((m) => m !== 'bicycle' || km <= 16).map((mode) => {
     const v = SPEED[mode];
     const minutes = Math.max(4, Math.round(v.wait + (km / v.kmh) * 60));
-    const reason = mode !== 'car' ? undefined : !car ? 'You do not have a car.' : rideReason(sim);
+    const reason = mode !== 'car' ? undefined : !car ? 'You do not have a car.' : rideReason(sim) ?? driveFuelReason(sim, km * 2);
     return { mode, label: mode === 'car' && car && isTwoWheeled(car.kind) ? 'Ride' : MODE_LABEL[mode], minutes, fare: weeks(sim, v.fare + v.perKm * km), risk: riskWord(slipOf(mode, minutes)), tiring: minutes > 50 || (mode === 'walk' && km > 4), ...(reason ? { reason } : {}) };
   });
 }
@@ -205,6 +205,14 @@ registerActionHandler('life', RESULT, (sim, request) => {
   if (!s.player.job || !o) return { ok: false, outcome: 'nowhere_to_be', text: 'You have nowhere to be this morning.' };
   if (playedThisMonth(s)) return { ok: false, outcome: 'already', text: 'You have made that journey this month.' };
   const { arrived, seconds, limit, bumps, skipped } = request.inputs as { arrived: boolean; seconds: number; limit: number; bumps: number; skipped: boolean };
+  let fuelText = '';
+  if (o.mode === 'car') {
+    const district = workDistrict(s);
+    const distance = district ? roadKm(sim, s.player.neighbourhood, district) * 2 : 0;
+    const burned = burnVehicleFuel(sim, distance);
+    addMoney(sim, neg(burned.cost));
+    if (burned.ranDry) fuelText = ' The tank runs short on the way back; the return trip is by bus.';
+  }
   // Skipped: the same chance of a bad morning as any month nobody plays, no better and no worse.
   const onTime = skipped ? !dice(sim, 'commute').chance(slipOf(o.mode, o.minutes)) : arrived && seconds <= limit;
   cityOf(sim).played = { month: monthOf(s), onTime };
@@ -212,11 +220,11 @@ registerActionHandler('life', RESULT, (sim, request) => {
   if (onTime) {
     arriveOnTime(sim);
     s.player.job.performance = clamp(s.player.job.performance + 0.015, 0, 1);
-    return { ok: true, outcome: 'on_time', text: `${skipped ? 'An ordinary morning. You are at your place with minutes to spare.' : 'You make it, with the door still swinging.'}${hit}` };
+    return { ok: true, outcome: 'on_time', text: `${skipped ? 'An ordinary morning. You are at your place with minutes to spare.' : 'You make it, with the door still swinging.'}${hit}${fuelText}` };
   }
   const late = arriveLate(sim);
   if (late.card) s.queue.push(late.card);
-  return { ok: true, outcome: 'late', text: `${late.text}${hit}` };
+  return { ok: true, outcome: 'late', text: `${late.text}${hit}${fuelText}` };
 });
 
 export function finishJourney(sim: Sim, brief: SceneBrief, r: SceneResult): string {
@@ -229,14 +237,29 @@ export function finishJourney(sim: Sim, brief: SceneBrief, r: SceneResult): stri
 /** The mornings nobody plays. */
 export function commuteMonthly(sim: Sim): Card[] {
   const s = sim.state;
-  const o = wayToWork(sim);
+  let o = wayToWork(sim);
   if (!s.player.job || !o || playerAge(sim) < 16 || inPrison(sim)) return [];
+  if (cityView(s).played?.month === monthOf(s)) return [];
+  let fuelText = '';
+  let fare = o.fare;
+  if (o.mode === 'car') {
+    const district = workDistrict(s);
+    const roundTripKm = district ? roadKm(sim, s.player.neighbourhood, district) * 2 : 0;
+    const burned = burnVehicleFuel(sim, roundTripKm * 40);
+    addMoney(sim, neg(burned.cost));
+    if (burned.ranDry) {
+      cityOf(sim).way = 'bus';
+      o = journeyTo(sim, district ?? s.player.neighbourhood).find((choice) => choice.mode === 'bus') ?? o;
+      fare = o.fare;
+      fuelText = ' The tank ran low, so the rest of the month was by bus.';
+      log(sim, { kind: 'milestone', title: 'The car ran out of fuel', text: 'The tank did not cover the month’s journeys. The rest were by bus.', significance: 1, eventId: 'vehicle_fuel_empty' });
+    }
+  }
   // Living costs already hold an ordinary bus fare; the way they really go costs more than that, or saves it.
   const bus = weeks(sim, SPEED.bus.fare);
-  addMoney(sim, multiply({ currency: bus.currency, units: bus.units - o.fare.units }, 40));
+  addMoney(sim, multiply({ currency: bus.currency, units: bus.units - fare.units }, 40));
   if (o.tiring) s.player.stress = clamp(s.player.stress + 0.5, 0, 100);
-  if (cityView(s).played?.month === monthOf(s)) return [];
-  if (!dice(sim, 'commute').chance(slipOf(o.mode, o.minutes))) { arriveOnTime(sim); return []; }
+  if (!dice(sim, 'commute').chance(slipOf(o.mode, o.minutes))) { arriveOnTime(sim); return fuelText ? [systemCard(sim, 'fuel_monthly_bus', { title: 'A month by bus', body: fuelText.trim(), category: 'work', significance: 1 })] : []; }
   const card = arriveLate(sim).card;
-  return card ? [card] : [];
+  return card ? [card] : fuelText ? [systemCard(sim, 'fuel_monthly_bus', { title: 'A month by bus', body: fuelText.trim(), category: 'work', significance: 1 })] : [];
 }

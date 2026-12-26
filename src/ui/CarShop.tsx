@@ -1,13 +1,13 @@
 /** Somewhere to buy a car, a moped or a motorbike: the showroom in person, or the same stock on a phone. */
 import { useEffect, useMemo, useState } from 'react';
-import { CLASSES, CLASS_LABEL, PAINTS, isTwoWheeled, zeroToSixty, type CarClass, type CarModel } from '../data/cars';
+import { CLASSES, CLASS_LABEL, PAINTS, carModel, isTwoWheeled, zeroToSixty, type CarClass, type CarModel } from '../data/cars';
 import { yearOfDay } from '../engine/calendar';
 import type { Game } from '../engine/game';
 import { formatMoney, type Money } from '../engine/money';
 import { carPicture, closeStudio } from '../render/city3d/studio';
 import { finishTestDrive, testDriveBrief } from '../systems/city/testDrive';
 import { byRegion } from '../world/countries';
-import { buyBlocker, buyVehicle, forSale, inWords, ownedVehicle, partExchange, rideReason, sellVehicle, vehicleQuote } from '../systems/vehicles';
+import { buyBlocker, buyVehicle, forSale, fuelPermille, fuelRangeKm, inWords, ownedVehicle, partExchange, rideReason, sellVehicle, vehicleQuote } from '../systems/vehicles';
 import { CityStage } from './city/CityStage';
 import { weatherFor } from './streetView';
 import './carShop.css';
@@ -42,6 +42,7 @@ export function CarShop({ game, onChange, where, name }: CarShopProps) {
       <header>
         <h2>{name ?? (where === 'phone' ? 'Cars near you' : 'The showroom')}</h2>
         <p>You have {cash(s.player.money)}.{mine && back ? ` Your ${inWords(mine.label)} is worth ${back.units >= 0n ? cash(back) : 'less than you owe'} against another.` : ''}</p>
+        {mine && <p className="car-fuel">{carModel(mine.kind).electric ? `Battery ${Math.round(fuelPermille(mine) / 10)}% · about ${Math.round(fuelRangeKm(mine))} km left.` : `Tank ${Math.round(fuelPermille(mine) / 10)}% full · about ${Math.round(fuelRangeKm(mine))} km left.`}</p>}
         {mine && !c && <button data-nav type="button" className="link" disabled={Boolean(locked)} onClick={() => { setSaid(sellVehicle(sim)); onChange(); }}>Just sell mine</button>}
       </header>
       {said && <p className="cars-said" role="status">{said}</p>}
