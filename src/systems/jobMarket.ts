@@ -20,7 +20,7 @@ import { multiply, type Money } from '../engine/money';
 import { RECORD_BARRED, careerDoor } from '../engine/pipelines';
 import { minimumAge } from '../engine/ageRules';
 import { clamp, payFor, playerAge, type Sim } from '../engine/sim';
-import { CAREERS, careerById, type CareerDef } from '../data/careers';
+import { CAREERS, careerById, careerShiftStartMinute, type CareerDef } from '../data/careers';
 import { pathOccupied } from '../paths/paths';
 import { credentialCareerAccess } from '../world/migration';
 import { macroState } from '../world/cycles';
@@ -61,6 +61,8 @@ export interface Vacancy {
   workplace: string;
   /** Approximate road distance from home, not a straight-line measurement. */
   distanceKm: number;
+  /** Typical local shift start, in minutes after midnight. */
+  shiftStartMinute: number;
   /** Travel choices and one-way times calculated by the shared city journey system. */
   commuteOptions: JourneyOption[];
 }
@@ -169,7 +171,7 @@ export function assessVacancy(sim: Sim, c: CareerDef, level: 0 | 1 | 2): Vacancy
   const distanceKm = Math.round((p.neighbourhood === workplace ? 0.9 : directKm * 1.3) * 10) / 10;
   return {
     career: c, level, title: c.titles[level], pay, requirements: reqs, odds, eligible: odds > 0 && !current, current,
-    experienceYears: years, workplace, distanceKm, commuteOptions: journeyTo(sim, workplace),
+    experienceYears: years, workplace, distanceKm, shiftStartMinute: careerShiftStartMinute(c.id), commuteOptions: journeyTo(sim, workplace),
   };
 }
 

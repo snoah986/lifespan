@@ -16,6 +16,7 @@ describe('job-market travel details', () => {
     const html = renderToStaticMarkup(createElement(JobMarket, { game, onChange: () => {} }));
 
     expect(html).toContain('Workplace:');
+    expect(html).toContain('shift starts');
     expect(html).toContain('km away');
     expect(html).toContain('From home:');
     expect(html).toMatch(/Walk \d+ min/);

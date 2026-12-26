@@ -46,6 +46,14 @@ describe('job market', () => {
     expect(journeyTo(game.sim, workDistrict(game.state)!)).toEqual(listed.commuteOptions);
   });
 
+  it('gives different jobs their own typical start times', () => {
+    const game = worker('jm-shift-times', 25, 3, { major: 'law' }, 2025);
+    expect(vacancy(game, 'baker', 0).shiftStartMinute).toBe(180);
+    expect(vacancy(game, 'warehouse_worker', 0).shiftStartMinute).toBe(360);
+    expect(vacancy(game, 'shop_assistant', 0).shiftStartMinute).toBe(540);
+    expect(vacancy(game, 'security_guard', 0).shiftStartMinute).toBe(1320);
+  });
+
   it('offers varied everyday jobs with age and qualification gates', () => {
     const young = worker('jm-everyday-young', 15, 0, {}, 2025);
     const olderTeen = worker('jm-everyday-teen', 16, 0, {}, 2025);

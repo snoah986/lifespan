@@ -25,6 +25,12 @@ function oddsTone(odds: number): 'good' | 'warn' | 'bad' | 'neutral' {
   return odds >= 0.5 ? 'good' : odds >= 0.3 ? 'warn' : odds > 0 ? 'bad' : 'neutral';
 }
 
+function shiftTime(minute: number): string {
+  const hour = Math.floor(minute / 60).toString().padStart(2, '0');
+  const mins = (minute % 60).toString().padStart(2, '0');
+  return `${hour}:${mins}`;
+}
+
 /** Only what stands in the way is worth reading. */
 function Requirements({ reqs: all }: { reqs: Req[] }) {
   const reqs = all.filter((r) => !r.met);
@@ -99,7 +105,7 @@ export function JobMarket({ game, onChange }: { game: Game; onChange: () => void
             key={v.career.id}
             title={v.title}
             sub={`${formatMoney(v.pay, { date: s.day })} a week · ${v.career.advert}`}
-            location={`${v.workplace} · about ${v.distanceKm.toFixed(1)} km away`}
+            location={`${v.workplace} · about ${v.distanceKm.toFixed(1)} km away · shift starts ${shiftTime(v.shiftStartMinute)}`}
             commute={v.commuteOptions.filter((o) => !o.reason).map((o) => `${o.label} ${o.minutes} min${o.fare.units > 0n ? ` · ${formatMoney(o.fare, { date: s.day })} each way` : ''}`).join(' · ')}
             odds={v.odds}
             reqs={v.requirements}
