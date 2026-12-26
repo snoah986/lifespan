@@ -18,6 +18,10 @@ import { VEHICLES, VEHICLE_KINDS } from './vehicles';
 import { Crowd, Figure, HAIR, SKINS } from './person';
 import { blend, box, melt, steady, tube } from './shapes';
 import { buildStreet, sideOf, type Solid } from './street';
+import { Streamer } from './map/stream';
+import { squaresOf } from './map/squares';
+import { surfaces } from './map/surface';
+import type { LiveMap } from './map/live';
 
 export interface SceneTick {
   seconds: number;
@@ -29,6 +33,7 @@ export interface SceneTick {
   road: string;
   nearPlace?: string;
   nearPerson?: SceneNeighbour;
+  nearFuelStation?: string;
   /** Behind the wheel now. */
   driving: boolean;
   /** The engine and gearbox, when there is one. */
@@ -63,7 +68,7 @@ export interface CityScene {
 const clamp = (n: number, a: number, b: number): number => Math.max(a, Math.min(b, n));
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 
-export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEvents, opts: { calm?: boolean; gearbox?: Gearbox } = {}): CityScene {
+export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEvents, opts: { calm?: boolean; gearbox?: Gearbox; liveMap?: LiveMap } = {}): CityScene {
   const renderer = new WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = NoToneMapping;
@@ -74,9 +79,22 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
   host.appendChild(canvas);
 
   const scene = new Scene();
+  const liveMap = opts.liveMap;
   const street = buildStreet(brief);
-  const { look, solids, edge } = street;
+  const { look } = street;
+  const edge = liveMap?.edge ?? street.edge;
+  const solids = liveMap ? [] : street.solids;
+  let mapSkin: ReturnType<typeof surfaces> | undefined;
+  let streamed: Streamer | undefined;
   scene.add(street.group);
+  if (liveMap) {
+    street.group.visible = false;
+    mapSkin = surfaces(look.wet);
+    streamed = new Streamer(look, brief.year, squaresOf('london'), mapSkin.material);
+    streamed.group.position.set(-liveMap.center.x, 0, -liveMap.center.z);
+    streamed.at(liveMap.center.x, liveMap.center.z);
+    scene.add(streamed.group);
+  }
   scene.fog = new Fog(look.horizon, look.fogFar * 0.28, look.fogFar);
   scene.background = new Color(look.horizon);
   // Sky: a dome that goes from the horizon up.
@@ -106,13 +124,13 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
   owned.push(shared);
 
   const plan = brief.plan;
-  const xs = plan.roads.filter((r) => r.along === 'z').map((r) => r.x).sort((a, b) => a - b);
-  const zs = plan.roads.filter((r) => r.along === 'x').map((r) => r.z).sort((a, b) => a - b);
+  const xs = liveMap ? [] : plan.roads.filter((r) => r.along === 'z').map((r) => r.x).sort((a, b) => a - b);
+  const zs = liveMap ? [] : plan.roads.filter((r) => r.along === 'x').map((r) => r.z).sort((a, b) => a - b);
   const rw = plan.roadWidth;
   const keep = sideOf(plan.city);
 
   // ---- Traffic
-  const traffic = new Traffic({ xs, zs, roadWidth: rw, keep, roll, count: Math.round(5 + brief.traffic * 11), lights: true, clear: [brief.from] });
+  const traffic = new Traffic({ xs, zs, roadWidth: rw, keep, roll, count: liveMap ? 0 : Math.round(5 + brief.traffic * 11), lights: true, clear: [brief.from] });
   const { drivers } = traffic;
   const lane = (dir: [number, number]): [number, number] => traffic.lane(dir);
   // Parked cars: at the kerb, clear of junctions, doors and the start.
@@ -208,7 +226,7 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
   let laid = 0; let since = 0;
 
   // ---- People on the pavement: round and round their own block, each at their own speed.
-  const people = Array.from({ length: Math.round(10 + brief.crowds * 34) }, () => {
+  const people = Array.from({ length: liveMap ? 0 : Math.round(10 + brief.crowds * 34) }, () => {
     const i = Math.floor(roll() * (xs.length - 1));
     const j = Math.floor(roll() * (zs.length - 1));
     const pad = rw / 2 + 1.1 + roll() * 1.5;
@@ -229,6 +247,7 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
 
   // ---- People who are in this life, standing where they would be.
   const known = brief.neighbours.map((n) => {
+    if (liveMap) { const at = liveMap.nearRoad(n.at.x, n.at.z); if (at) n = { ...n, at: { x: at.x - liveMap.center.x, z: at.z - liveMap.center.z } }; }
     const r = steady([...n.npcId].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7));
     const f = new Figure(matFor, { coat: look.coats[Math.floor(r() * look.coats.length)]!, skin: SKINS[Math.floor(r() * SKINS.length)]!, hair: n.age > 62 ? '#c9c9c6' : HAIR[Math.floor(r() * 4)]!, legs: '#3a3f4a', long: n.longHair });
     f.group.position.set(n.at.x, 0.14, n.at.z);
@@ -265,7 +284,8 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
   scene.add(me);
   me.rotation.order = 'YXZ';
   const p = { ...newCar({ x: brief.from.x, z: brief.from.z, angle: 0 }), swing: 0 };
-  if (wheels) {
+  if (liveMap) Object.assign(p, { x: liveMap.start.x, z: liveMap.start.z, angle: liveMap.start.angle });
+  else if (wheels) {
     // Start in the lane, not on the pavement, pointing along the road towards the target.
     const byX = zs.reduce((a, z) => (Math.abs(z - p.z) < Math.abs(a - p.z) ? z : a), zs[0]!);
     const east = (brief.to?.spot.x ?? 0) >= p.x;
@@ -279,10 +299,13 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
   const own = !wheels && brief.car ? { x: 0, z: 0, angle: 0, body: new Group() } : undefined;
   let rider: Figure | undefined;
   if (own) {
-    const roadZ = zs.reduce((a, z) => (Math.abs(z - p.z) < Math.abs(a - p.z) ? z : a), zs[0]!);
-    const s = p.z >= roadZ ? 1 : -1;
-    const spot = [5, -5, 8, -8].map((o) => p.x + o).find((x) => x > xs[0]! + 9 && x < xs.at(-1)! - 9 && xs.every((r) => Math.abs(r - x) > 8)) ?? p.x + 5;
-    Object.assign(own, { x: spot, z: roadZ + s * (rw / 2 - 0.5), angle: s * keep > 0 ? 0 : Math.PI });
+    if (liveMap) Object.assign(own, liveMap.car);
+    else {
+      const roadZ = zs.reduce((a, z) => (Math.abs(z - p.z) < Math.abs(a - p.z) ? z : a), zs[0]!);
+      const s = p.z >= roadZ ? 1 : -1;
+      const spot = [5, -5, 8, -8].map((o) => p.x + o).find((x) => x > xs[0]! + 9 && x < xs.at(-1)! - 9 && xs.every((r) => Math.abs(r - x) > 8)) ?? p.x + 5;
+      Object.assign(own, { x: spot, z: roadZ + s * (rw / 2 - 0.5), angle: s * keep > 0 ? 0 : Math.PI });
+    }
     own.body.rotation.order = 'YXZ';
     const g = sprayed(bodyShape(model.body, brief.year), coatOf(brief.car!.marks));
     const m = new Mesh(g, shared);
@@ -293,6 +316,14 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
     if (two) { rider = new Figure(matFor, { coat: '#d9a52b', skin: '#dca67f', hair: '#3a2a20', legs: '#2f3b52', long: brief.me.longHair }); rider.group.position.set(-0.22, size3.seat, 0); rider.ride(0); rider.group.visible = false; own.body.add(rider.group); }
     scene.add(own.body);
   }
+  if (liveMap?.doors.length) {
+    const frames = liveMap.doors.flatMap((d) => [
+      box(0.12, 2.1, 0.12, d.x - 0.48, 1.05, d.z, '#c7aa6b'),
+      box(0.12, 2.1, 0.12, d.x + 0.48, 1.05, d.z, '#c7aa6b'),
+      box(1.08, 0.12, 0.12, d.x, 2.1, d.z, '#c7aa6b'),
+    ]);
+    const marks = new Mesh(melt(frames), shared); marks.castShadow = true; scene.add(marks); owned.push(marks.geometry);
+  }
   const headlamps = (on: boolean): void => own?.body.children.forEach((c) => { if (c instanceof PointLight) c.intensity = on ? 40 : 0; });
   const byCar = (): boolean => Boolean(own) && !drives && Math.hypot(own!.x - p.x, own!.z - p.z) < 3.4;
   const getIn = (): void => { Object.assign(p, newCar({ x: own!.x, z: own!.z, angle: own!.angle }), { gear: box3 === 'clutch' ? 0 : 1 }); startUp(); if (rider) rider.group.visible = true; drives = wheels = true; me.visible = false; cam.angle = p.angle; orbit = 0; camera.fov = 58; camera.updateProjectionMatrix(); headlamps(true); };
@@ -301,7 +332,7 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
     Object.assign(own!, { x: p.x, z: p.z, angle: p.angle });
     const sides = [1, -1].map((d) => ({ x: p.x - Math.sin(p.angle) * 1.7 * d, z: p.z + Math.cos(p.angle) * 1.7 * d }));
     const free = sides.filter((q) => !blockedAt(q.x, q.z, 0.34));
-    const kerb = (q: { x: number; z: number }): number => Math.min(...xs.map((x) => Math.abs(x - q.x)), ...zs.map((z) => Math.abs(z - q.z)));
+    const kerb = (q: { x: number; z: number }): number => liveMap ? liveMap.nearRoad(q.x, q.z)?.off ?? Infinity : Math.min(...xs.map((x) => Math.abs(x - q.x)), ...zs.map((z) => Math.abs(z - q.z)));
     Object.assign(p, (free.length ? free : sides).sort((a, b) => kerb(b) - kerb(a))[0], { v: 0, steer: 0, slide: 0, spin: 0, swing: 0 });
     if (rider) rider.group.visible = false;
     engine?.set({ revs: 0, gas: 0, skid: 0, speed: 0, on: false });
@@ -372,7 +403,7 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
   let frames = 0;
   let told = 0;
 
-  const blockedAt = (x: number, z: number, r: number): Solid | undefined => solids.find((s) => x > s.x0 - r && x < s.x1 + r && z > s.z0 - r && z < s.z1 + r);
+  const blockedAt = (x: number, z: number, r: number): Solid | undefined => liveMap ? liveMap.blockedAt(x, z, r) : solids.find((s) => x > s.x0 - r && x < s.x1 + r && z > s.z0 - r && z < s.z1 + r);
   /** Slide out of a wall the short way. Returns which way that was. */
   const slide = (r: number, ox: number, oz: number): [number, number] | undefined => {
     let hit: [number, number] | undefined;
@@ -386,7 +417,7 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
     }
     return hit;
   };
-  const onRoad = (): boolean => xs.some((x) => Math.abs(x - p.x) < rw / 2) || zs.some((z) => Math.abs(z - p.z) < rw / 2);
+  const onRoad = (): boolean => liveMap ? liveMap.isOnRoad(p.x, p.z) : xs.some((x) => Math.abs(x - p.x) < rw / 2) || zs.some((z) => Math.abs(z - p.z) < rw / 2);
 
   const step = (dt: number): void => {
     clock += dt;
@@ -505,7 +536,8 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
     if (wheels) return {};
     const who = known.find((k) => Math.hypot(k.n.at.x - p.x, k.n.at.z - p.z) < 2.3);
     if (who) return { person: who.n };
-    const door = plan.places.filter((q) => Math.hypot(q.door.x - p.x, q.door.z - p.z) < 3.4).sort((a, b) => Math.hypot(a.door.x - p.x, a.door.z - p.z) - Math.hypot(b.door.x - p.x, b.door.z - p.z))[0];
+    const doors = liveMap?.doors ?? plan.places.map((q) => ({ id: q.id, x: q.door.x, z: q.door.z, name: q.name, kind: q.kind }));
+    const door = doors.filter((q) => Math.hypot(q.x - p.x, q.z - p.z) < 3.4).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0];
     return door ? { placeId: door.id } : {};
   };
 
@@ -555,7 +587,8 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
     const [sx, sz] = [Math.round(p.x / 4) * 4, Math.round(p.z / 4) * 4];
     sun.position.set(sx + look.sunFrom[0], look.sunFrom[1], sz + look.sunFrom[2]);
     sun.target.position.set(sx, 0, sz);
-    if (lamps.length) [...street.lampSpots].sort((u, v) => Math.hypot(u.x - p.x, u.z - p.z) - Math.hypot(v.x - p.x, v.z - p.z)).slice(0, lamps.length).forEach((s, i) => lamps[i]!.position.set(s.x, 4.6, s.z));
+    if (lamps.length) [...(streamed ? streamed.lamps().map((s) => ({ x: s.x - liveMap!.center.x, z: s.z - liveMap!.center.z })) : street.lampSpots)].sort((u, v) => Math.hypot(u.x - p.x, u.z - p.z) - Math.hypot(v.x - p.x, v.z - p.z)).slice(0, lamps.length).forEach((s, i) => lamps[i]!.position.set(s.x, 4.6, s.z));
+    streamed?.at(liveMap!.center.x + p.x, liveMap!.center.z + p.z);
     if (drops) { const pos = drops.geometry.getAttribute('position') as BufferAttribute; const rain = brief.weather === 'rain'; const n = pos.count; const fall = dt * (rain ? 24 : 2.6); for (let i = 0; i < n; i += rain ? 2 : 1) { let y = pos.getY(i) - fall; if (y < 0) y += 24; pos.setY(i, y); if (rain) pos.setY(i + 1, y + 0.75); } pos.needsUpdate = true; drops.position.set(camera.position.x, 0, camera.position.z); }
     renderer.render(scene, camera);
   };
@@ -577,9 +610,10 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
     if (++frames % 50 === 0) { const was = quality; if (frame > 20 && quality > 0.6) quality = Math.max(0.6, quality - 0.15); else if (frame < 13 && quality < Math.min(window.devicePixelRatio || 1, 1.6)) quality += 0.1; if (quality !== was) size(); }
     if (t - told > 90) {
       told = t;
-      const road = [...plan.roads].sort((a, b) => Math.abs((a.along === 'x' ? a.z - p.z : a.x - p.x)) - Math.abs((b.along === 'x' ? b.z - p.z : b.x - p.x)))[0]!;
+      const road = liveMap ? { name: liveMap.roadName(p.x, p.z) } : [...plan.roads].sort((a, b) => Math.abs((a.along === 'x' ? a.z - p.z : a.x - p.x)) - Math.abs((b.along === 'x' ? b.z - p.z : b.x - p.x)))[0]!;
       const to = brief.to?.spot;
-      events.onTick({ seconds: clock, speed: Math.abs(p.v), x: p.x, z: p.z, angle: p.angle, road: road.name, driving: drives, ...(drives ? { engine: { gear: p.gear, gears: spec.gears, revs: p.revs, redline: spec.redline, stalled: p.stalled, handbrake: hand, clutch: box3 === 'clutch' && clutchDown(), crunch: clock - crunched < 1.6, electric: spec.electric === true } } : {}), ...(own ? { car: { x: own.x, z: own.z, near: byCar() } } : {}), bumps, frameMs: frame, ...(to ? { toGo: Math.hypot(to.x - p.x, to.z - p.z), bearing: wrap(Math.atan2(to.z - p.z, to.x - p.x) - cam.angle - orbit) } : {}), ...(near.placeId ? { nearPlace: near.placeId } : {}), ...(near.person ? { nearPerson: near.person } : {}) });
+      const fuel = liveMap?.fuelStations.find((station) => station.district === plan.district && Math.hypot(station.x - p.x, station.z - p.z) <= 24);
+      events.onTick({ seconds: clock, speed: Math.abs(p.v), x: p.x, z: p.z, angle: p.angle, road: road.name, driving: drives, ...(drives ? { engine: { gear: p.gear, gears: spec.gears, revs: p.revs, redline: spec.redline, stalled: p.stalled, handbrake: hand, clutch: box3 === 'clutch' && clutchDown(), crunch: clock - crunched < 1.6, electric: spec.electric === true } } : {}), ...(own ? { car: { x: own.x, z: own.z, near: byCar() } } : {}), ...(fuel ? { nearFuelStation: fuel.id } : {}), bumps, frameMs: frame, ...(to ? { toGo: Math.hypot(to.x - p.x, to.z - p.z), bearing: wrap(Math.atan2(to.z - p.z, to.x - p.x) - cam.angle - orbit) } : {}), ...(near.placeId ? { nearPlace: near.placeId } : {}), ...(near.person ? { nearPerson: near.person } : {}) });
     }
   };
   raf = requestAnimationFrame(loop);
@@ -600,6 +634,8 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
       window.removeEventListener('keyup', up, true);
       window.removeEventListener('blur', blur);
       street.dispose();
+      streamed?.dispose();
+      mapSkin?.dispose();
       for (const o of owned) o.dispose();
       for (const m of mats.values()) m.dispose();
       scene.traverse((o) => { if (o instanceof Mesh) (o.geometry as BufferGeometry).dispose(); });

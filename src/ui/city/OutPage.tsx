@@ -95,7 +95,7 @@ export function OutPage({ game, onChange, onPage }: { game: Game; onChange: () =
         </div>
       </Group>
 
-      {scene && <CityStage brief={scene.brief} title={scene.title} onDone={done} />}
+      {scene && <CityStage brief={scene.brief} title={scene.title} onDone={done} game={game} onChange={onChange} />}
     </div>
   );
 }

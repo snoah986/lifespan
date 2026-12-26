@@ -19,6 +19,7 @@
 .city-map .ground { fill: rgb(250 246 236 / 0.94); }
 .city-map .green { fill: #b9d59a; }
 .city-map line { stroke: #b7ad99; stroke-width: 9; stroke-linecap: round; }
+.city-map polyline { fill: none; stroke: #8d897f; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
 .city-map .door { fill: #44697a; }
 .city-map .home { fill: #d2791f; }
 .city-map .gone { fill: #b9b0a0; }
@@ -51,6 +52,8 @@
 .out-cause h3 { margin: 0 0 0.2rem; font-family: var(--serif); font-weight: 500; font-size: 1.25rem; }
 
 .city-map .mine { fill: #e0a92e; stroke: #1d2126; stroke-width: 1.5; }
+.city-fuel { position: absolute; left: 1.5rem; bottom: 5.2rem; max-width: min(24rem, calc(100vw - 3rem)); padding: .8rem 1rem; border: 1px solid rgb(255 255 255 / .2); border-radius: .8rem; color: #f4f0e8; background: rgb(20 24 27 / .88); box-shadow: 0 5px 20px rgb(0 0 0 / .25); }
+.city-fuel > strong { display: block; margin-bottom: .3rem; }
 .city-door.quiet { bottom: 4rem; padding: 0.4rem 0.9rem 0.4rem 0.45rem; }
 .feed-out { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem 1.4rem; margin: 0 0 1.2rem; padding: 0.9rem 1.2rem; border-radius: 14px; border: 1px solid rgb(240 199 101 / 0.4); background: rgb(240 199 101 / 0.09); }
 .feed-out p { margin: 0; }
