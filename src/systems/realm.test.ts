@@ -92,7 +92,9 @@ describe.each(COUNTRIES)('a hundred reigns in %s', (country) => {
     expect(mean(careful, (r) => r.months)).toBeGreaterThan(mean(idle, (r) => r.months)); expect(mean(careful, (r) => r.mood)).toBeGreaterThan(mean(idle, (r) => r.mood) + 8);
     for (const bad of [spender, miser]) { expect(mean(bad, (r) => r.months)).toBeLessThan(mean(careful, (r) => r.months)); expect(mean(bad, (r) => r.low)).toBeLessThan(18); }
     expect(mean(builder, (r) => r.built)).toBeGreaterThan(2);
-    expect(mean(fighter, (r) => r.months)).toBeLessThan(mean(careful, (r) => r.months));
+    // Two terms are all an American president gets, however well it goes, so there the difference is in the country.
+    if (country === 'US' && kind === 'elected') { expect(mean(careful, (r) => r.months)).toBeLessThan(114); expect(mean(fighter, (r) => r.mood)).toBeLessThan(mean(careful, (r) => r.mood)); }
+    else expect(mean(fighter, (r) => r.months)).toBeLessThan(mean(careful, (r) => r.months));
     for (const rs of [idle, careful, builder, spender, miser, fighter]) expect(rs.every((r) => r.end === 'lasted')).toBe(false);
   }, 60_000);
 });

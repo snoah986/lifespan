@@ -141,7 +141,11 @@ export function officeChoices(sim: Sim): { gate: OfficeGate; office: PoliticalOf
   return officeLadder(ctx.country)
     .filter((office) => office.rank <= ctx.heldRank + 1)
     .filter((office) => !held || (office.id !== held.id && canMoveTo(held, office)))
-    .map((office) => ({ office, gate: officeGate(office, ctx) }));
+    .map((office) => {
+      const gate = officeGate(office, ctx);
+      const done = twoTerms(sim.state, office.id);
+      return { office, gate: done ? { ...gate, open: false, blockers: [done, ...gate.blockers] } : gate };
+    });
 }
 
 /**
@@ -225,6 +229,16 @@ export function standingAge(officeId: string, country: PoliticsCountry, year: nu
   return federal[officeId] ?? byCountry(country, { UK: year < 2007 ? 21 : 18, US: votingAge, DE: votingAge });
 }
 
+/**
+ * Nobody is elected president of the United States more than twice (Twenty-second Amendment, ratified 27 February 1951).
+ * Counted in years served, so an older save is held to it as well. Somebody who has set the constitution aside is not.
+ */
+export function twoTerms(s: GameState, officeId: string): string | undefined {
+  if (officeId !== 'us_president' || yearOfDay(s.day) < 1951 || s.politics?.regime) return undefined;
+  const days = (s.politics?.terms ?? []).filter((t) => t.officeId === officeId).reduce((sum, t) => sum + (t.to ?? s.day) - t.from, 0);
+  return days > 6 * 365.25 ? 'You have been president twice. The constitution does not allow a third time.' : undefined;
+}
+
 function startCampaignNow(sim: Sim, input: CampaignInput): CampaignState {
   const s = sim.state;
   const p = politicsOf(sim);
@@ -235,6 +249,8 @@ function startCampaignNow(sim: Sim, input: CampaignInput): CampaignState {
   const electionRule = electionRuleAt(sim.content.electionRules, s.country, yearOfDay(s.day));
   const oldEnough = standingAge(office.id, politicsCountry(s), yearOfDay(s.day), electionRule?.votingAge ?? 18);
   if (playerAge(sim) < oldEnough) throw new Error(`You must be ${oldEnough} to stand for this.`);
+  const done = twoTerms(s, office.id);
+  if (done) throw new Error(done);
   const party = p.office?.party ?? 'Independent';
   const held = currentOffice(s);
   if (held && !canMoveTo(held, office)) throw new Error(`You already sit as ${held.title}. Stand for something higher, or resign first.`);
@@ -385,8 +401,17 @@ function defendSeat(sim: Sim, office: PoliticalOffice): string {
   const s = sim.state;
   const p = politicsOf(sim);
   const held = p.office!;
+  if (twoTerms(s, office.id)) {
+    closeTerm(p, s.day, office.id);
+    p.office = undefined;
+    if (s.player.office && s.player.office.office === office.historyOffice) s.player.office = undefined;
+    const text = 'Your eight years are up, and the constitution does not have a ninth. You leave a letter in the desk for the next one, and walk out to the helicopter, and salute somebody.';
+    log(sim, { kind: 'milestone', title: `Two terms: ${office.title}`, text, significance: 5, eventId: 'politics_election' });
+    return text;
+  }
   if (sim.rng.political.chance(holdOdds(s))) {
-    held.nextVote = s.day + termDays(office, sim);
+    // Counted from the day it was due, so terms do not drift longer.
+    held.nextVote = Math.max((held.nextVote ?? s.day) + termDays(office, sim), s.day + 1);
     p.standing.credibility = clamp(p.standing.credibility + 4, 0, 100);
     p.standing.party = clamp(p.standing.party + 3, 0, 100);
     const text = `The voters send you back as ${office.title}. The speech is short and the night is long.`;
