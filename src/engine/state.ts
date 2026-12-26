@@ -417,6 +417,13 @@ export interface MemoryEntry {
   resurfaced: number;
 }
 
+export type SeatId = 'football' | 'sport' | 'spy' | 'performer' | 'crime' | 'royal' | 'business';
+export interface SeatState {
+  /** What would come out if somebody looked. 0–100. */
+  dirt: number;
+  matter?: { id: string; npcId: string; day: Day };
+  seen: Record<string, Day>;
+}
 export interface CallingState {
   careerId: string;
   /** 0–6, always inside the grade in `player.job.level`. */
@@ -1047,6 +1054,8 @@ export interface GameState {
   law?: LawState;
   /** The rung held in a big job (data/bigJobs, systems/bigJobs.ts). */
   calling?: CallingState;
+  /** The desk of a life with its own page: sport, spying, performing, crime, the crown, a company (systems/seats.ts). */
+  seats?: Partial<Record<SeatId, SeatState>>;
   /** The shared action flow: queued actions, recent history and the Inbox (engine/actions.ts). */
   actions?: ActionFlowState;
   /** Unlawful things that happened in the world, with evidence; Law turns them into cases (contracts/incidents.ts). */

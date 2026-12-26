@@ -7,6 +7,7 @@
  * yearly tick, school, retirement) → history → follow-ups → work + money → random content events → karma → job search.
  */
 import { bigJobMonthly } from '../systems/bigJobs';
+import { seatsMonthly } from '../systems/seats';
 import { lawsYearly } from '../systems/lawmaking';
 import { RULER_CARD, resolveRuler, rulerMonthly } from '../systems/rulerEvents';
 import { REALM_CARD, realmMonthly, resolveRealm } from '../systems/realm';
@@ -904,6 +905,7 @@ export class Game {
       lawMonthly(sim);
       benchMonthly(sim);
       bigJobMonthly(sim);
+      seatsMonthly(sim);
       warTick(sim);
       economyTick(sim);
       partnerMonthly(sim);

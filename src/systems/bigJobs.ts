@@ -21,14 +21,14 @@ import { closeEmployment } from './workLife';
 
 type Said = { ok: boolean; text: string };
 const no = (text: string): Said => ({ ok: false, text });
-function notice(sim: Sim, title: string, text: string, tone: 'neutral' | 'bad' | 'warning'): void {
+export function notice(sim: Sim, title: string, text: string, tone: 'neutral' | 'bad' | 'warning'): void {
   resolveAction(sim, { system: 'life', kind: 'big_job_notice', actor: { type: 'system', name: 'work' }, origin: 'monthly_tick', inputs: { title, text, tone }, stream: 'events' });
 }
 registerActionHandler('life', 'big_job_notice', (_sim, request) => {
   const text = String(request.inputs.text ?? '');
   return { ok: true, outcome: 'big_job_notice', text, inbox: { title: String(request.inputs.title ?? ''), text, tone: request.inputs.tone as 'neutral', importance: 4 }, tags: ['work'] };
 });
-const roll = (sim: Sim, key: string): RandomStream => createRng(`${sim.state.seed}:bigjob:${key}:${sim.state.day}`, 'events');
+export const roll = (sim: Sim, key: string): RandomStream => createRng(`${sim.state.seed}:bigjob:${key}:${sim.state.day}`, 'events');
 const fresh = (careerId: string, rung: Rung, day: number): CallingState => ({ careerId, rung, since: day, name: 40, dirt: 0, settled: 0, seen: {} });
 
 /** Reads only: a page never writes to a save. */
@@ -51,7 +51,7 @@ function calling(sim: Sim): { job: BigJob; me: CallingState } | undefined {
   }
   return view;
 }
-const alive = (sim: Sim, id?: string): Npc | undefined => { const n = id ? sim.state.npcs[id] : undefined; return n && isAlive(n) ? n : undefined; };
+export const alive = (sim: Sim, id?: string): Npc | undefined => { const n = id ? sim.state.npcs[id] : undefined; return n && isAlive(n) ? n : undefined; };
 
 /** Fill in who it is about. A word that starts a sentence gets its capital here. */
 export function fill(text: string, n: Npc | undefined): string {
@@ -60,25 +60,30 @@ export function fill(text: string, n: Npc | undefined): string {
   return text.replace(/\{(\w+)\}/g, (_, k: string) => words[k] ?? '').replace(/([.?!]”? |^)([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase());
 }
 
-function apply(sim: Sim, job: BigJob, me: CallingState, e: Effect, n: Npc | undefined): string {
+/** Everything an outcome does outside the job itself: money, how you feel, the person, the police, the country. */
+export function touch(sim: Sim, e: Effect, n: Npc | undefined): void {
   const s = sim.state;
-  me.name = clamp(me.name + (e.name ?? 0), 0, 100);
-  me.dirt = clamp(me.dirt + (e.dirt ?? 0), 0, 100);
   if (e.cash) { if (e.cash > 0) give(sim, e.cash); else charge(sim, -e.cash); }
-  feel(sim, { stress: e.stress ?? 0, happiness: e.happy ?? 0 });
+  feel(sim, { stress: e.stress ?? 0, happiness: e.happy ?? 0, health: e.health ?? 0 });
   if (n) bond(sim, n.id, { liking: e.liking ?? 0, grudge: e.grudge ?? 0, favour: e.favour ?? 0 });
   if (e.heat) s.player.paths.crime.heat = clamp(s.player.paths.crime.heat + e.heat, 0, 100);
-  const work = s.player.job;
-  if (work && e.name) work.performance = clamp(work.performance + e.name / 150, 0, 1);
   if (e.mods) {
     for (const [k, v] of Object.entries(e.mods) as [keyof typeof s.policyModifiers, number][]) s.policyModifiers[k] = (s.policyModifiers[k] ?? 0) + v;
     applyPolicyModifierShock(sim, e.mods, 'Your work', { actor: { type: 'player' }, origin: 'player_choice' });
   }
+}
+function apply(sim: Sim, job: BigJob, me: CallingState, e: Effect, n: Npc | undefined): string {
+  const s = sim.state;
+  me.name = clamp(me.name + (e.name ?? 0), 0, 100);
+  me.dirt = clamp(me.dirt + (e.dirt ?? 0), 0, 100);
+  touch(sim, e, n);
+  const work = s.player.job;
+  if (work && e.name) work.performance = clamp(work.performance + e.name / 150, 0, 1);
   const text = fill(e.text, n);
   if (e.news) feedFame(sim, { tag: e.news === 'good' ? 'good_cause' : 'scandal', title: `${job.titles[s.country][me.rung]} in the news`, detail: text, about: `bigjob:${job.id}:${s.day}`, scale: 0.4 + me.rung * 0.1 });
   return text;
 }
-const goes = (sim: Sim, job: BigJob, key: string, odds: number | undefined): boolean =>
+export const goes = (sim: Sim, job: Pick<BigJob, 'knack'>, key: string, odds: number | undefined): boolean =>
   odds === undefined || roll(sim, key).chance(clamp(odds + (knack(sim, job.knack[0]) + knack(sim, job.knack[1])) * 0.08, 0.05, 0.97));
 
 // ---------------------------------------------------------------------------------------------------------------------

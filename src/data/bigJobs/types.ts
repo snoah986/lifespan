@@ -5,8 +5,9 @@
  * In the text, {n} {full} {he} {him} {his} {He} stand for the person it is about.
  */
 import type { VisibleAttributeId } from '../../engine/attributes';
-import type { GameState } from '../../engine/state';
+import type { GameState, SeatId } from '../../engine/state';
 import type { Country } from '../../world/historyTypes';
+import type { IncidentKind } from '../../contracts/incidents';
 
 type PolicyModifiers = GameState['policyModifiers'];
 export type Rung = 0 | 1 | 2 | 3 | 4 | 5 | 6;
@@ -21,6 +22,7 @@ export interface Effect {
   cash?: number;
   stress?: number;
   happy?: number;
+  health?: number;
   /** The person it was about. */
   liking?: number;
   grudge?: number;
@@ -76,4 +78,23 @@ export interface BigJob {
   powers: readonly Power[];
   /** What it is called when the hidden things come out. */
   fall: string;
+}
+
+/**
+ * The same desk and choices for a life that has its own page and its own ranks: sport, spying, performing, crime, the
+ * crown, a company. Where somebody stands comes from that page; the rules are systems/seats.ts.
+ */
+export type { SeatId };
+export interface SeatMatter extends Matter { lanes?: readonly string[] }
+export interface SeatPower extends Way { group: PowerGroup; from: Rung; to?: Rung; days: number; cost?: number }
+export interface Seat {
+  id: SeatId;
+  /** What it is in court when it comes out, and what it is called when it does. */
+  crime: readonly [IncidentKind, string];
+  fall: string;
+  knack: readonly [VisibleAttributeId, VisibleAttributeId];
+  /** Why something is not open yet, by the rung it opens on. */
+  later: Partial<Record<Rung, string>>;
+  matters: readonly SeatMatter[];
+  powers: readonly SeatPower[];
 }

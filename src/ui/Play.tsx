@@ -55,6 +55,7 @@ import { CrownPage } from './CrownPage';
 import { LawPage } from './LawPage';
 import { ServicePage } from './ServicePage';
 import { StudioPanel } from './StudioPanel';
+import { WithSeat } from './SeatDesk';
 import { FootballPage } from './FootballPage';
 import { SportCareerPage } from './SportCareerPage';
 import { Jump, useJumpHotkey } from './frame/Jump';
@@ -451,19 +452,19 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'clubs' && <ClubsPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'market' && <JobMarketPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'career' && <CareerPage game={game} onChange={refresh} onPage={changePage} onStartShift={shiftModule ? startShift : game.hardShiftReady ? () => { if (game.takeHardShift()) refresh(); } : undefined} />}
-              {activePage === 'fame' && <PublicLifePanel game={game} onChange={refresh} onPlay={startPathSession} onPage={changePage} />}
+              {activePage === 'fame' && <WithSeat game={game} id="performer" onChange={refresh}><PublicLifePanel game={game} onChange={refresh} onPlay={startPathSession} onPage={changePage} /></WithSeat>}
               {activePage === 'phone' && <PhonePage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'social' && <SocialPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'shop' && <ShopPage game={game} onChange={refresh} />}
-              {activePage === 'football' && <FootballPage game={game} onChange={refresh} onPage={changePage} />}
-              {activePage === 'sport' && <SportCareerPage game={game} onChange={refresh} onPlay={startSportMoment} />}
-              {activePage === 'crime' && <CrimePanel game={game} onChange={refresh} onPlay={startPathSession} />}
-              {activePage === 'business' && <BusinessPanel game={game} onChange={refresh} />}
+              {activePage === 'football' && <WithSeat game={game} id="football" onChange={refresh}><FootballPage game={game} onChange={refresh} onPage={changePage} /></WithSeat>}
+              {activePage === 'sport' && <WithSeat game={game} id="sport" onChange={refresh}><SportCareerPage game={game} onChange={refresh} onPlay={startSportMoment} /></WithSeat>}
+              {activePage === 'crime' && <WithSeat game={game} id="crime" onChange={refresh}><CrimePanel game={game} onChange={refresh} onPlay={startPathSession} /></WithSeat>}
+              {activePage === 'business' && <WithSeat game={game} id="business" onChange={refresh}><BusinessPanel game={game} onChange={refresh} /></WithSeat>}
               {activePage === 'property' && <HomePage game={game} onChange={refresh} />}
               {(activePage === 'politics' || activePage === 'war') && <PoliticsPanel war={activePage === 'war'} onPage={changePage} game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
-              {activePage === 'crown' && <CrownPage game={game} onChange={refresh} />}
+              {activePage === 'crown' && <WithSeat game={game} id="royal" onChange={refresh}><CrownPage game={game} onChange={refresh} /></WithSeat>}
               {activePage === 'law' && <LawPage game={game} onChange={refresh} onBridge={startBridge} />}
-              {activePage === 'service' && <ServicePage game={game} onChange={refresh} onPlay={startPathSession} />}
+              {activePage === 'service' && <WithSeat game={game} id="spy" onChange={refresh}><ServicePage game={game} onChange={refresh} onPlay={startPathSession} /></WithSeat>}
               {activePage === 'studio' && <StudioPanel game={game} onChange={refresh} />}
               {activePage === 'claims' && <Topics game={game} ids={['jury', 'victim', 'protection', 'claims', 'suits']} onChange={refresh} />}
               {activePage === 'cases' && <YourCase game={game} onBridge={startBridge} onAutoBridge={autoBridge} />}
