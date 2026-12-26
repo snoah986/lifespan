@@ -8,14 +8,14 @@ import { registerActionHandler, resolveAction } from '../engine/actions';
 import type { ActionOutcome } from '../contracts/actions';
 import type { RandomStream } from '../engine/rng';
 import { areaNow } from '../world/areas';
-import { createNpc, birthDayForAge, clamp, playerAge, type Sim } from '../engine/sim';
+import { createNpc, birthDayForAge, clamp, newId, playerAge, type Sim } from '../engine/sim';
 import { systemCard } from '../engine/events';
 import { createRng } from '../engine/rng';
 import type { Card } from '../engine/state';
 import { ymdFromDay } from '../engine/calendar';
 import { cellById, cellsOf } from '../world/crews';
 import { ensureStreets, pushArea } from '../world/streets';
-import type { PostcodeFeud, RideoutRecord } from '../world/streetState';
+import type { PostcodeFeud, RideoutRecord, StreetChatAction, StreetGroupChat } from '../world/streetState';
 
 /** When boys fighting over a few streets became a thing with a name here, and what people called a night like that. */
 interface Local { from: number; feud: string; out: string; side: string }
@@ -27,9 +27,58 @@ const LOCAL: Record<'london' | 'new_york' | 'berlin', Local> = {
 const local = (sim: Sim) => byCity<Local>(sim.state.city, LOCAL);
 
 const SCHOOL_AGES = new Set(['primary', 'secondary', 'sixth_form']);
+/** Modelled tuning chance for messages to be read once police seize a phone; not a real-world statistic. */
+export const PHONE_READ_START_BP = 3_500;
 
 function feudById(sim: Sim, id: string): PostcodeFeud | undefined {
   return sim.state.streets?.postcodeFeuds?.find((f) => f.id === id && f.status !== 'ended');
+}
+
+function latestRideoutChat(sim: Sim, feudId: string): StreetGroupChat | undefined {
+  return sim.state.streets?.groupChats?.filter((chat) => chat.feudId === feudId && !chat.closedDay).at(-1);
+}
+
+function appendRideoutMessage(sim: Sim, chat: StreetGroupChat, action: StreetChatAction): void {
+  const messageText: Record<StreetChatAction, string> = {
+    invite: 'Someone asks if you are coming out tonight.',
+    accept: 'You say you are coming.',
+    leave: 'You say you are heading home.',
+    call_for_help: 'You say you have called for help.',
+    keep_distance: 'You say you are staying back.',
+    decline: 'You say you are not coming.',
+    cool_down: 'You ask everyone to leave it for tonight.',
+  };
+  chat.messages.push({
+    id: `${chat.id}_${chat.messages.length + 1}`,
+    day: sim.state.day,
+    speakerId: sim.state.player.id,
+    action,
+    text: messageText[action],
+  });
+}
+
+function recordRideoutChat(sim: Sim, feud: PostcodeFeud, action: StreetChatAction): StreetGroupChat | undefined {
+  // Group messaging is only modelled once everyday internet phones exist in the content era.
+  if (ymdFromDay(sim.state.day).year < 2005) return undefined;
+  const st = ensureStreets(sim)!.st;
+  st.groupChats ??= [];
+  let chat = latestRideoutChat(sim, feud.id);
+  if (!chat) {
+    const crewIds = sim.state.player.paths.crime.crew?.map((member) => member.npcId) ?? [];
+    const memberIds = [...new Set([sim.state.player.id, ...feud.peerIds, ...crewIds])];
+    chat = {
+      id: `street_chat_${st.nextId++}`,
+      feudId: feud.id,
+      createdDay: sim.state.day,
+      memberIds,
+      messages: [],
+    };
+    st.groupChats.push(chat);
+    const inviterId = feud.peerIds[0] ?? sim.state.player.id;
+    chat.messages.push({ id: `${chat.id}_1`, day: sim.state.day, speakerId: inviterId, action: 'invite', text: 'One of the group asks if you are coming out tonight.' });
+  }
+  appendRideoutMessage(sim, chat, action);
+  return chat;
 }
 
 /** Creates the saved feud when a school conflict becomes a lasting sides-taking problem. */
@@ -199,16 +248,23 @@ function resolveFeudAction(sim: Sim, request: import('../engine/actions').Queued
   if (choice === 'go') {
     feud.playerStance = 'involved';
     feud.status = 'feud';
+    recordRideoutChat(sim, feud, 'accept');
     return { ok: true, outcome: 'rideout_started', text: `You go with them. There is still time to leave before anyone gets hurt.`, tags: ['crime', 'street'] };
   }
   if (!['leave_now', 'stay_near', 'call_for_help'].includes(choice)) return { ok: false, outcome: 'choice_unknown', text: '' };
 
   feud.rideoutCount++;
   feud.lastIncidentDay = sim.state.day;
+  const chatAction: StreetChatAction = choice === 'call_for_help' ? 'call_for_help' : choice === 'leave_now' ? 'leave' : 'keep_distance';
+  const chat = latestRideoutChat(sim, feud.id);
+  if (chat) {
+    appendRideoutMessage(sim, chat, chatAction);
+    chat.closedDay = sim.state.day;
+  }
   if (choice === 'call_for_help') {
     feud.status = 'cooling';
     feud.playerStance = 'mediating';
-    st.rideouts.push({ id: `rideout_${st.nextId++}`, feudId: feud.id, day: sim.state.day, joined: true, sloppy: false, outcome: 'cooled_down' });
+    st.rideouts.push({ id: `rideout_${st.nextId++}`, feudId: feud.id, day: sim.state.day, joined: true, sloppy: false, ...(chat ? { chatId: chat.id } : {}), outcome: 'cooled_down' });
     return { ok: true, outcome: 'called_for_help', text: 'You call for help and leave the argument to the adults who arrive. Nobody thanks you. The group chat goes quiet for a few days.', inbox: { title: 'Help called', text: 'A trusted adult and emergency help were brought in before anyone was badly hurt.', tone: 'good', importance: 3 }, tags: ['crime', 'street', 'safety'] };
   }
   const violence = rng.chance(choice === 'leave_now' ? 0.14 : 0.38);
@@ -233,7 +289,7 @@ function resolveFeudAction(sim: Sim, request: import('../engine/actions').Queued
     for (const e of incidents[0]!.evidence ?? []) if (!e.note) e.note = e.kind === 'recording' ? 'A recording shows a group running. One face is clear.' : 'A woman at a bus stop picked one face out of the group.';
     pushArea(sim, feud.homeArea, { violence: 25 });
   }
-  const record: RideoutRecord = { id: `rideout_${st.nextId++}`, feudId: feud.id, day: sim.state.day, joined: true, sloppy, outcome: violence ? 'incident_reported' : 'no_incident' };
+  const record: RideoutRecord = { id: `rideout_${st.nextId++}`, feudId: feud.id, day: sim.state.day, joined: true, sloppy, ...(chat ? { chatId: chat.id } : {}), outcome: violence ? 'incident_reported' : 'no_incident' };
   st.rideouts.push(record);
   const crime = sim.state.player.paths.crime;
   crime.heat = clamp(crime.heat + (violence ? (sloppy ? 16 : 9) : 3), 0, 100);
@@ -251,6 +307,72 @@ function resolveFeudAction(sim: Sim, request: import('../engine/actions').Queued
 
 registerActionHandler('crime', 'postcode_school_choice', resolveFeudAction);
 registerActionHandler('crime', 'postcode_rideout_choice', resolveFeudAction);
+
+function seizedPhoneSearchHandler(sim: Sim, request: import('../engine/actions').QueuedRequest): ActionOutcome {
+  const holderId = String(request.inputs.holderId ?? '');
+  const phone = sim.state.phone;
+  const st = sim.state.streets;
+  if (!phone || phone.condition <= 0 || holderId !== sim.state.player.id || !st) {
+    return { ok: false, outcome: 'phone_unavailable', text: 'There is no working phone to search.' };
+  }
+  st.phoneSearches ??= [];
+  const prior = st.phoneSearches.find((entry) => entry.id === request.id);
+  if (prior) return { ok: true, outcome: prior.result, text: '' };
+  const chats = (st.groupChats ?? []).filter((chat) => chat.memberIds.includes(holderId) && chat.messages.some((message) => message.speakerId === holderId));
+  const read = chats.length > 0 && createRng(`${sim.state.seed}:street-phone-read:${holderId}:${request.id}`, 'world').int(0, 9_999) < PHONE_READ_START_BP;
+  const relevantChatIds = read ? chats.map((chat) => chat.id) : [];
+  const incidentIds: string[] = [];
+  if (read) {
+    for (const rideout of st.rideouts ?? []) {
+      if (!rideout.chatId || !relevantChatIds.includes(rideout.chatId) || !rideout.incidentId) continue;
+      const incident = sim.state.incidents?.find((item) => item.id === rideout.incidentId);
+      if (!incident || !['reported', 'investigating', 'charged'].includes(incident.status)) continue;
+      const evidenceNote = `A message from ${sim.state.player.firstName} says they were going out; it does not show who caused the injury.`;
+      if (incident.evidence.some((entry) => entry.note === evidenceNote)) continue;
+      incident.evidence.push({
+        id: newId(sim, 'ev'),
+        kind: 'document',
+        strength: 8,
+        heldBy: 'police',
+        note: evidenceNote,
+      });
+      incidentIds.push(incident.id);
+    }
+  }
+  const result = chats.length === 0 ? 'read_no_relevant_chat' : read ? 'messages_read' : 'not_read';
+  st.phoneSearches.push({ id: request.id, day: sim.state.day, holderId, deviceId: phone.deviceId, result, chatIds: relevantChatIds });
+  const text = result === 'messages_read'
+    ? 'A few messages from the group chat were copied into the file. They show who was talking, not who hurt anyone.'
+    : result === 'not_read'
+      ? 'The phone was searched, but the messages do not open.'
+      : 'The phone was searched. There is no relevant group chat on it.';
+  return {
+    ok: true,
+    outcome: result,
+    text,
+    ...(incidentIds.length ? { refs: { incidentIds } } : {}),
+    ...(result === 'messages_read' ? { inbox: { title: 'Messages added to the case file', text, tone: 'warning' as const, importance: 3 } } : {}),
+    tags: ['crime', 'justice', 'phone'],
+  };
+}
+
+registerActionHandler('crime', 'seized_phone_search', seizedPhoneSearchHandler);
+
+/** Search the player's seized phone once per arrest. Membership alone never names a person as an offender. */
+export function searchSeizedStreetPhone(sim: Sim, holderId: string, searchId: string): void {
+  const st = sim.state.streets;
+  if (!sim.state.phone || sim.state.phone.condition <= 0 || holderId !== sim.state.player.id || !st?.groupChats?.some((chat) => chat.memberIds.includes(holderId)) || st.phoneSearches?.some((entry) => entry.id === searchId)) return;
+  resolveAction(sim, {
+    id: searchId,
+    system: 'crime',
+    kind: 'seized_phone_search',
+    actor: { type: 'system', name: 'police phone search' },
+    origin: 'follow_up',
+    inputs: { holderId },
+    stream: 'world',
+    refs: { npcIds: holderId === sim.state.player.id ? [] : [holderId] },
+  });
+}
 
 /** Resolve a card through the shared action record, incident and Inbox systems. */
 export function resolvePostcodeFeudChoice(sim: Sim, card: Card, choiceId: string): string | undefined {
