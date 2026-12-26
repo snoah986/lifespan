@@ -5,6 +5,7 @@
 import type { Card } from '../../engine/state';
 import type { Money } from '../../engine/money';
 import type { Sim } from '../../engine/sim';
+import { registerActionHandler, resolveAction } from '../../engine/actions';
 import { inPrison } from '../../paths/paths';
 import { adoption } from './adoption';
 import { claims, suits } from './claims';
@@ -78,13 +79,31 @@ const split = (id: string): [string, string, string] => { const [topic = '', wha
 export const topicOf = (sim: Sim, id: TopicId): Topic | undefined => (sim.state.ended ? undefined : BY_ID.get(id)?.topic(sim));
 
 /** Do something listed on a page. Returns what happened. */
-export function doOrdinary(sim: Sim, deedId: string): string {
+function doOrdinaryDirect(sim: Sim, deedId: string): string {
   const [topic, what, arg] = split(deedId);
   const chapter = BY_ID.get(topic);
   const listed = chapter?.topic(sim)?.deeds.find((d) => d.id === deedId);
   if (!chapter?.act || !listed) return 'Not now.';
   if (listed.reason) return listed.reason;
   return chapter.act(sim, what, arg);
+}
+
+registerActionHandler('life', 'ordinary_choice', (sim, request) => {
+  const deedId = String(request.inputs.deedId ?? '');
+  const [topic] = split(deedId);
+  const listed = BY_ID.get(topic)?.topic(sim)?.deeds.find((deed) => deed.id === deedId);
+  if (!listed || listed.reason) return { ok: false, outcome: 'blocked', text: listed?.reason ?? 'Not now.' };
+  const text = doOrdinaryDirect(sim, deedId);
+  return { ok: true, outcome: 'resolved', text, inbox: { title: 'Life choice', text, tone: 'neutral', importance: 2 } };
+});
+
+/** Ordinary page choices use the same action record and Inbox as story cards and path decisions. */
+export function doOrdinary(sim: Sim, deedId: string): string {
+  const result = resolveAction(sim, {
+    system: 'life', kind: 'ordinary_choice', actor: { type: 'player' }, origin: 'player_choice',
+    inputs: { deedId }, stream: 'events',
+  });
+  return result.outcome?.text ?? '';
 }
 
 export function resolveOrdinary(sim: Sim, card: Card, choiceId: string): Told {
