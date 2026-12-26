@@ -19,7 +19,7 @@ import {
   levelStandard, type Competition,
 } from './footballClubs';
 import { ageBracket, academyName, closedLadder, tierPay } from './footballWords';
-import { wageShare } from './footballPay';
+import { starCap, wageShare } from './footballPay';
 import { contractEnd, leagueSeason, seasonYearAt, youthSeason } from './footballSeason';
 import type { FootballCareer, FootballClub, Season } from './footballTypes';
 
@@ -275,7 +275,7 @@ export function wageAt(sim: Sim, f: FootballLife, club: FootballClub, tier = f.t
     const year = yearOfDay(s.day);
     // Under England's maximum wage nobody earned more than the maximum, however good.
     const capped = year < FOOTBALL_RULES[club.country].maximumWageUntil;
-    share = wageShare(club.country, club.ladder, comp.tier, year) * clamp(Math.exp(gap * 0.3), 0.55, capped ? 1 : 2.4) * (age < 18 ? 0.35 : age < 21 ? 0.65 : 1);
+    share = wageShare(club.country, club.ladder, comp.tier, year) * clamp(Math.exp(gap * (gap > 0 && year >= 1992 ? 0.42 : 0.3)), 0.4, capped ? 1 : starCap(year)) * (age < 18 ? 0.35 : age < 21 ? 0.65 : 1);
   } else share = tierPay(sim, tier === 4 ? 2 : tier, age).share * (tier === 4 ? 2 : 1);
   return wholeMoney(multiply(averageWage(sim), share), s.day);
 }

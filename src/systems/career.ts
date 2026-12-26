@@ -8,7 +8,7 @@ import { roomFor } from './week';
 import { yearOfDay, yearsBetween } from '../engine/calendar';
 import { log, systemCard } from '../engine/events';
 import { formatMoney, multiply } from '../engine/money';
-import { birthDayForAge, clamp, createNpc, newId, playerAge, write, type Sim, withArticle } from '../engine/sim';
+import { payFor, birthDayForAge, clamp, createNpc, newId, playerAge, write, type Sim, withArticle } from '../engine/sim';
 import type { Card, Npc } from '../engine/state';
 import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { pathOccupied } from '../paths/paths';
@@ -72,8 +72,7 @@ export function canLookForWork(sim: Sim): boolean {
 }
 
 function wageText(sim: Sim, c: CareerDef, level: 0 | 1 | 2): string {
-  const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
-  return `${formatMoney(multiply(awe, c.wage[level]), { date: sim.state.day })} a week`;
+  return `${formatMoney(payFor(sim, c.id, level), { date: sim.state.day })} a week`;
 }
 
 export function jobSearchCard(sim: Sim): Card | undefined {

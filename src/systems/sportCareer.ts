@@ -30,13 +30,23 @@ export const pushEvent = (s: SportCareerState, day: number, kind: SportEvent['ki
 const countryFor = (sim: Sim, id: SportId): 'UK' | 'US' | 'DE' => id === 'basketball' ? 'US' : id === 'handball' ? 'DE' : 'UK';
 
 /** What each sport pays a new professional, in average weekly wages, so 1955 and 2025 both make sense. */
-const PRO_PAY: Record<SportId, number> = { rugby_union: 1.5, athletics: 0.5, boxing: 1, handball: 1.4, basketball: 5 };
+const PRO_PAY: Record<SportId, number> = { rugby_union: 2, athletics: 0.5, boxing: 1.5, handball: 1.4, basketball: 1.6 };
+/** American basketball is where the television money went: a good job in 1955, a fortune now. Modelled (docs/research/PAY.md). */
+const US_BASKETBALL: readonly (readonly [number, number])[] = [[1955, 1.6], [1970, 5], [1985, 14], [2000, 55], [2025, 95]];
+const proPay = (sim: Sim, id: SportId): number => {
+  if (id !== 'basketball' || sim.state.country !== 'US') return PRO_PAY[id];
+  const year = yearOfDay(sim.state.day), at = US_BASKETBALL.findIndex(([y]) => y >= year);
+  if (at === 0) return US_BASKETBALL[0]![1];
+  if (at < 0) return US_BASKETBALL.at(-1)![1];
+  const [a, x] = US_BASKETBALL[at - 1]!, [b, y] = US_BASKETBALL[at]!;
+  return x + ((y - x) * (year - a)) / (b - a);
+};
 /** Boxing and athletics are won alone: there is no side to manage. */
 const TEAM_SPORTS: ReadonlySet<string> = new Set(['rugby_union', 'handball', 'basketball']);
 const wages = (sim: Sim, times: number): Money => multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), times);
 export const averageSkill = (c: SportCareerState): number => Object.values(c.skills).reduce((a, b) => a + b, 0) / Math.max(1, Object.keys(c.skills).length);
 /** A contract's weekly pay follows how good you are when it is signed. */
-export const proWage = (sim: Sim, c: SportCareerState): Money => wages(sim, PRO_PAY[c.sportId as SportId] * (0.4 + (averageSkill(c) / 12) ** 2));
+export const proWage = (sim: Sim, c: SportCareerState): Money => wages(sim, proPay(sim, c.sportId as SportId) * (0.4 + (averageSkill(c) / 12) ** 2));
 
 /** One line for a result: who it was against and how it went. */
 function resultLine(c: SportCareerState, won: boolean, rng: { int(a: number, b: number): number; pick<T>(xs: readonly T[]): T }): string {

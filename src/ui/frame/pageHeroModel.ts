@@ -3,7 +3,8 @@
  * things stand, a row of facts in words (the number on hover) and, where people matter, their faces. Pure, so each
  * page's summary is tested headlessly. Only visible facts appear: no hidden traits (AGENTS.md invariant 6).
  */
-import { occupationLine } from '../../systems/week';
+import { officeWage } from '../../systems/finance';
+import { mainOffice, occupationLine } from '../../systems/week';
 import { placeOf } from '../../systems/homeState';
 import { cityName } from '../../world/countries';
 import { frontPageHeadline } from '../../engine/anchors';
@@ -113,6 +114,14 @@ export function pageHero(sim: Sim, page: PageId): PageHero | undefined {
       };
     }
     case 'career': {
+      const seat = mainOffice(s);
+      if (seat) return {
+        kicker: 'Work',
+        title: seat.title,
+        line: `${seat.ruler ? 'In charge' : 'In office'} for ${count(yearsSince(s, seat.since), 'year')}. This is your main job.${jobTitle ? ` You are also still a ${jobTitle.toLowerCase()} on paper.` : ''}`,
+        facts: seat.ruler ? [] : [money(s, 'A week, before tax', officeWage(sim))],
+        faces: [],
+      };
       const football = footballIsMain(s) ? footballJob(s) : undefined;
       if (football)
         return {

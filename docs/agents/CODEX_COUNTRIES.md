@@ -4,7 +4,7 @@ You are working on LIFESPAN (github.com/snoah986/lifespan). The owner is asleep 
 sensible choices, write them down, and keep going. Stop any other work you had open (city job figures included).
 
 ## Start
-1. `git fetch origin`, then make branch `codex/countries` from the newest `origin/main`.
+1. `git fetch origin`, then make branch `codex/countries` from the newest `origin/claude/pensive-ptolemy-tp1kae`.
 2. Read, in this order: `AGENTS.md`, `docs/COUNTRY_DEPTH_BENCHMARK.md`, `docs/CONTENT_FIDELITY.md`, `docs/countries/de.md`
    (the finished example), `docs/WORLD_SYSTEMS.md`, `src/world/countries.ts`.
 

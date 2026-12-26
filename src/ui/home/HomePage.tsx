@@ -3,13 +3,15 @@
  * and life at home. Rules live in src/systems (homeState, furniture, homeMoves, lettings, homeLife); this is layout, and
  * every button that is closed says why beside itself.
  */
+import { OFFERS, auctionNow, basketQuote, bid, bidStep, buySeveral, lotNeeds, makeOffer, openLot, sellerWhy, stopBidding } from '../../systems/landlord';
+import type { AuctionLot } from '../../systems/homeTypes';
 import { useState, type ReactNode } from 'react';
 import { yearOfDay } from '../../engine/calendar';
 import type { Game } from '../../engine/game';
-import { formatMoney, multiply, type Money } from '../../engine/money';
+import { add, formatMoney, multiply, type Money } from '../../engine/money';
 import { FURNITURE, SLOT_WORD, buyFurniture, familyThings, furnitureBlocker, furnitureFor, furniturePrice, inOwnRoom, moveFurniture, resaleValue, sellFurniture, wearWord, type FurnitureModel } from '../../systems/furniture';
-import { abroadOffers, moveAbroad } from '../../systems/emigration';
-import { catchText, kindName, listings, openCatch, rentText } from '../../systems/homeMarket';
+import { abroadOffers, moveAbroad, seekWorkAbroad, tiesList } from '../../systems/emigration';
+import { catchText, dwellingRent, kindName, listings, openCatch, rentText } from '../../systems/homeMarket';
 import { LET_LOANS, buyToLet, buyToLive, letQuote, liveQuote, moveInBlocker, moveIntoOwned, rentListing, rentQuote, sellPresentHome, type BuyQuote, type Finance, type Leave } from '../../systems/homeMoves';
 import { GARDEN_WORD, bedroomsOf, comfortOf, placeOf, roomsOf } from '../../systems/homeState';
 import type { HomeListing } from '../../systems/homeTypes';
@@ -251,32 +253,40 @@ export function loanWords(game: Game, q: BuyQuote): string {
   return `${m(q.deposit)} down and ${m(q.fees)} fees, then ${m(q.monthly)} a month at ${(q.rateBp / 100).toFixed(2)}%`;
 }
 
-/** Another country, for good. */
+/** Another country, for good: what still ties you here, each with its way out, then where you could go. */
 function Abroad({ game, say }: { game: Game; say: Say }) {
   const offers = abroadOffers(game.sim);
+  const ties = tiesList(game.sim);
   const m = roundly(game);
-  const every = offers.every((o) => o.blocker === offers[0]!.blocker) ? offers[0]?.blocker : undefined;
   return (
-    <Group title="Leave the country" collapsible>
-      <p>You would give up your job, sell what you own here and start again in a rented place.</p>
-      {every ? <p className="meta">{every}</p> : (
-        <div className="abroad">
-          {offers.map((o) => (
-            <div key={o.city}>
-              <h3>{o.name}</h3>
-              <p>{[o.route, o.family].filter(Boolean).join(' ')}</p>
-              <Deal label={`Move to ${o.name}`} why={o.blocker} detail={`${m(o.cost)} for the fares and the freight.`} onClick={() => say(moveAbroad(game.sim, o.city))} />
-            </div>
-          ))}
-        </div>
+    <div className="abroad-page">
+      <p>You give up your job and your present home, and start again in a rented place. Your money comes with you. Homes you let and companies with a manager carry on without you.</p>
+      {ties.length > 0 && (
+        <Group title="First" meta="What keeps you here">
+          <div className="deal-row">
+            {ties.map((t) => t.fix
+              ? <Deal key={t.text} label={t.fix.label} detail={t.text} onClick={() => say({ ok: true, message: t.fix!.run() })} />
+              : <p key={t.text} className="meta">{t.text}</p>)}
+          </div>
+        </Group>
       )}
-    </Group>
+      <div className="abroad">
+        {offers.map((o) => (
+          <div key={o.city}>
+            <h3>{o.name}</h3>
+            <p>{[o.job ? `A job is waiting: ${o.job.toLowerCase()}.` : o.route, o.family].filter(Boolean).join(' ')}</p>
+            {!o.job && <Deal label="Look for work there first" why={o.look ? undefined : 'You have written this month. Try again next month.'} detail="Write to employers from here. A job there gets you the papers." onClick={() => say(seekWorkAbroad(game.sim, o.city))} />}
+            <Deal main label={`Move to ${o.name}`} why={o.blocker} detail={`${m(o.cost)} for the fares and the freight.`} onClick={() => say(moveAbroad(game.sim, o.city))} />
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
 function MoveTab({ game, say }: { game: Game; say: Say }) {
   const s = game.state;
-  const [show, setShow] = useState<'rent' | 'sale' | 'mine'>('rent');
+  const [show, setShow] = useState<'rent' | 'sale' | 'mine' | 'abroad'>('rent');
   const [leave, setLeave] = useState<Leave>('sell');
   const owner = (s.player.assets?.housing.tenure ?? 'renting') !== 'renting';
   const market = listings(game.sim);
@@ -290,15 +300,16 @@ function MoveTab({ game, say }: { game: Game; say: Say }) {
           <button data-nav type="button" aria-pressed={show === 'rent'} className={show === 'rent' ? 'active' : ''} onClick={() => setShow('rent')}>To rent</button>
           <button data-nav type="button" aria-pressed={show === 'sale'} className={show === 'sale' ? 'active' : ''} onClick={() => setShow('sale')}>To buy</button>
           {owned.length > 0 && <button data-nav type="button" aria-pressed={show === 'mine'} className={show === 'mine' ? 'active' : ''} onClick={() => setShow('mine')}>Ones you own</button>}
+          <button data-nav type="button" aria-pressed={show === 'abroad'} className={show === 'abroad' ? 'active' : ''} onClick={() => setShow('abroad')}>Another country</button>
         </div>
-        {owner && (
+        {owner && show !== 'abroad' && (
           <div className="home-rooms" role="group" aria-label="What to do with your present home">
             <button data-nav type="button" aria-pressed={leave === 'sell'} className={leave === 'sell' ? 'active' : ''} onClick={() => setLeave('sell')}>Sell this one</button>
             <button data-nav type="button" aria-pressed={leave === 'keep'} className={leave === 'keep' ? 'active' : ''} onClick={() => setLeave('keep')}>Keep it, to let</button>
           </div>
         )}
       </div>
-      {show === 'mine' ? (
+      {show === 'abroad' ? <Abroad game={game} say={say} /> : show === 'mine' ? (
         <div className="listing-grid">
           {owned.map((p) => {
             const record = s.home?.lets[p.id];
@@ -327,31 +338,61 @@ function MoveTab({ game, say }: { game: Game; say: Say }) {
           ))}
         </div>
       )}
-      <p className="meta">Homes stay on the market for about three months.</p>
-      <Abroad game={game} say={say} />
+      {show !== 'abroad' && <p className="meta">Homes stay on the market for about three months.</p>}
     </>
   );
 }
 
 const FINANCE: [Finance, string][] = [['btl', ''], ['mortgage', 'Borrow on your income'], ['cash', 'Buy outright']];
 
-/** Homes for sale, priced as a landlord would look at them. */
+/** Homes for sale, priced as a landlord would look at them: tick several and buy the lot, or offer less. */
 export function LetMarket({ game, say }: { game: Game; say: Say }) {
   const s = game.state;
   const year = yearOfDay(s.day);
   const rule = LET_LOANS[countryOfCity(s.city)];
   const m = roundly(game);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [asking, setAsking] = useState<string>();
+  const market = listings(game.sim).filter((l) => l.tenure === 'sale').sort((a, b) => Number(a.price.units - b.price.units));
+  const chosen = picked.filter((id) => market.some((l) => l.id === id));
+  const ways = FINANCE.filter(([how]) => how !== 'btl' || year >= rule.from);
+  const nameOf = (how: Finance, label: string) => (how === 'btl' ? cap(rule.name) : label);
   return (
     <Group title="For sale" meta="To buy and let" collapsible open>
+      {chosen.length > 1 && (
+        <section className="let-basket" aria-label="Homes you have picked">
+          <strong>{chosen.length} homes picked</strong>
+          <div className="deal-row">
+            <Deals items={ways.filter(([how]) => how !== 'mortgage').map(([how, label]) => {
+              const q = basketQuote(game.sim, chosen, how);
+              return { key: how, main: true, label: `Buy all ${chosen.length}: ${nameOf(how, label).toLowerCase()}`, why: q.blocker, detail: `${m(q.cashNeeded)} from you${q.borrowed.units > 0n ? `, ${m(q.borrowed)} borrowed` : ''}. ${q.rentLeft.units >= 0n ? `${m(q.rentLeft)} a month left from the rents.` : `${m(multiply(q.rentLeft, -1))} a month to find on top of the rents.`}`, onClick: () => { setPicked([]); say(buySeveral(game.sim, chosen, how)); } };
+            })} />
+            <Deal label="Clear" onClick={() => setPicked([])} />
+          </div>
+        </section>
+      )}
       <div className="listing-grid">
-        {listings(game.sim).filter((l) => l.tenure === 'sale').sort((a, b) => Number(a.price.units - b.price.units)).map((l) => (
+        {market.map((l) => (
           <ListingCard key={l.id} game={game} listing={l}>
             <span className="listing-rent">Would let for {rentText(l.rentWeekly, l.dwelling.city, s.day)}</span>
-            <Deals items={FINANCE.filter(([how]) => how !== 'btl' || year >= rule.from).map(([how, label]) => {
+            <Deals items={ways.map(([how, label]) => {
               const q = letQuote(game.sim, l, how);
               const left = q.monthlyLeft && (q.monthlyLeft.units >= 0n ? `${m(q.monthlyLeft)} a month left from the rent` : `${m(multiply(q.monthlyLeft, -1))} a month to find on top of the rent`);
-              return { key: how, main: how === 'btl', label: how === 'btl' ? cap(rule.name) : label, why: q.blockers[0], detail: `${loanWords(game, q)}. ${left}.`, onClick: () => say(buyToLet(game.sim, l.id, how)) };
+              return { key: how, main: how === 'btl', label: nameOf(how, label), why: q.blockers[0], detail: `${loanWords(game, q)}. ${left}.`, onClick: () => say(buyToLet(game.sim, l.id, how)) };
             })} />
+            <div className="home-rooms">
+              <button data-nav type="button" aria-pressed={chosen.includes(l.id)} className={chosen.includes(l.id) ? 'active' : ''} onClick={() => setPicked(chosen.includes(l.id) ? chosen.filter((x) => x !== l.id) : [...chosen, l.id])}>{chosen.includes(l.id) ? 'Picked' : 'Pick this one'}</button>
+              {!l.offered && <button data-nav type="button" aria-expanded={asking === l.id} onClick={() => setAsking(asking === l.id ? undefined : l.id)}>Offer less</button>}
+            </div>
+            {l.offered && <p className="meta">{l.offered === 'refused' ? 'They turned your offer down.' : 'This is the price you agreed.'}</p>}
+            {asking === l.id && !l.offered && (
+              <div className="let-offer">
+                <p>{sellerWhy(game.sim, l)} You get one try.</p>
+                <div className="home-rooms">
+                  {OFFERS.map((cut) => <button key={cut} data-nav type="button" onClick={() => { setAsking(undefined); say(makeOffer(game.sim, l.id, cut)); }}>{m(multiply(l.price, 1 - cut / 100))}, {cut}% under</button>)}
+                </div>
+              </div>
+            )}
           </ListingCard>
         ))}
       </div>
@@ -359,3 +400,62 @@ export function LetMarket({ game, say }: { game: Game; say: Say }) {
     </Group>
   );
 }
+
+/** The auction room: three lots a month, and people who want them too. */
+export function AuctionRoom({ game, say }: { game: Game; say: Say }) {
+  const s = game.state;
+  const m = roundly(game);
+  const a = auctionNow(game.sim);
+  const live = a.live;
+  const lot = live && a.lots.find((l) => l.id === live.lotId);
+  const btl = yearOfDay(s.day) >= LET_LOANS[countryOfCity(s.city)].from;
+  if (live && lot) {
+    const step = bidStep(game.sim, lot);
+    const one = add(live.bid, step), three = add(live.bid, multiply(step, 3));
+    return (
+      <Group title="Going once" meta={lotName(lot)}>
+        <div className="auction-live">
+          <p className="auction-bid">{m(live.bid)}</p>
+          <p className="meta">Worth about {m(lot.worth)} as it stands.</p>
+          <p role="status">{live.said}</p>
+          <ul className="auction-room">{live.room.map((r) => <li key={r.name} className={r.out ? 'out' : ''}>{r.name}{r.out ? ' is out' : r.name === live.leader ? ' is winning' : ''}</li>)}</ul>
+          <div className="deal-row">
+            <Deal main label={`Bid ${m(one)}`} why={lotNeeds(game.sim, lot, one, live.finance).blocker} onClick={() => say(bid(game.sim))} />
+            <Deal label={`Jump to ${m(three)}`} why={lotNeeds(game.sim, lot, three, live.finance).blocker} detail="May frighten somebody off." onClick={() => say(bid(game.sim, true))} />
+            <Deal label="Let it go" onClick={() => say(stopBidding(game.sim))} />
+          </div>
+        </div>
+      </Group>
+    );
+  }
+  return (
+    <Group title="This month’s auction" meta="Tired homes, sold on the day" collapsible open>
+      <div className="listing-grid">
+        {a.lots.map((l, i) => {
+          const sold = a.sold.find((x) => x.id === l.id);
+          const d = l.homes[0]!;
+          return (
+            <article key={l.id} className="listing-card">
+              <Facade kind={d.kind} city={d.city} garden={d.garden} tired lit={false} />
+              <div className="listing-body">
+                <span className="listing-area">Lot {i + 1}, {d.area}</span>
+                <strong>{lotName(l)}</strong>
+                <span className="listing-kind">{l.homes.length > 1 ? `${l.homes.length} houses side by side, sold together` : `${kindName(d, yearOfDay(s.day))}, ${d.sqm} m², ${d.builtYear}`}</span>
+                <p className="listing-catch">Needs work. Would let for {rentText(l.homes.map((h) => dwellingRent(game.sim, h)).reduce((x, y) => add(x, y)), d.city, s.day)}{l.homes.length > 1 ? ' altogether' : ''}.</p>
+                <span className="home-price">Guide {m(l.guide)}</span>
+                {sold ? <p className="meta">{sold.to === 'you' ? 'You bought it' : `${sold.to} bought it`} for {m(sold.price)}.</p> : (
+                  <div className="deal-row">
+                    {btl && <Deal main label="Bid, borrowing on the rent" why={lotNeeds(game.sim, l, l.guide, 'btl').blocker} detail={`${m(lotNeeds(game.sim, l, l.guide, 'btl').cash)} from you at the guide price.`} onClick={() => say(openLot(game.sim, l.id, 'btl'))} />}
+                    <Deal main={!btl} label="Bid with your own money" why={lotNeeds(game.sim, l, l.guide, 'cash').blocker} onClick={() => say(openLot(game.sim, l.id, 'cash'))} />
+                  </div>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </Group>
+  );
+}
+
+const lotName = (l: AuctionLot): string => (l.homes.length > 1 ? `${l.homes[0]!.address} to ${/\d+/.exec(l.homes.at(-1)!.address)?.[0]}` : l.homes[0]!.address);

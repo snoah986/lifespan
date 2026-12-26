@@ -11,7 +11,17 @@ function activeRule(packs: readonly MigrationPack[], destination: Country, year:
   return packs.flatMap((pack) => pack.rules).find((rule) => rule.destination === destination && year >= rule.fromYear && (rule.toYear === undefined || year <= rule.toYear));
 }
 
-function routeFor(sim: Sim, allowed: readonly MigrationRoute[], familyRequiresMarriage: boolean, abilityThreshold: number): MigrationRoute | undefined {
+/** A job found over there from here: `job_abroad:<country>:<career>:<level>` among the player's flags. */
+export const jobAbroad = (sim: Sim, destination: Country): { flag: string; careerId: string; level: 0 | 1 | 2 } | undefined => {
+  const flag = sim.state.player.flags.find((f) => f.startsWith(`job_abroad:${destination}:`));
+  const [, , careerId, level] = flag?.split(':') ?? [];
+  return flag && careerId ? { flag, careerId, level: Number(level) as 0 | 1 | 2 } : undefined;
+};
+
+/** Enough behind you that nobody at the desk worries about you becoming a burden: eight years of ordinary pay. */
+const ofMeans = (sim: Sim): boolean => sim.state.player.money.units >= sim.economy.convert(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), sim.state.player.money.currency, sim.state.day).units * 416n;
+
+function routeFor(sim: Sim, destination: Country, allowed: readonly MigrationRoute[], familyRequiresMarriage: boolean, abilityThreshold: number): MigrationRoute | undefined {
   const p = sim.state.player;
   const familyTie = Object.values(sim.state.npcs).some((npc) => npc.bond === 'spouse' || (!familyRequiresMarriage && npc.bond === 'partner'));
   if (allowed.includes('family') && familyTie) return 'family';
@@ -19,7 +29,8 @@ function routeFor(sim: Sim, allowed: readonly MigrationRoute[], familyRequiresMa
   const fame = Math.max(p.paths.fame.reputation ?? 0, p.paths.fame.lane === 'sports' ? 75 : 0, sportsLevel >= 4 ? 75 : 0);
   if (allowed.includes('exceptional_ability') && fame >= abilityThreshold) return 'exceptional_ability';
   if (allowed.includes('student') && p.education.stage === 'university') return 'student';
-  if (allowed.includes('work') && p.job) return 'work';
+  if (allowed.includes('work') && (p.job || jobAbroad(sim, destination))) return 'work';
+  if (ofMeans(sim)) return 'exceptional_ability';
   return undefined;
 }
 
@@ -40,9 +51,9 @@ export function assessMigration(sim: Sim, destination: Country, ownMerit = false
   if (sim.state.ruler?.fallen) return { eligible: true, reason: 'They will have you, quietly.', route: 'exceptional_ability', ruleId: rule.id };
   const age = yearsBetween(sim.state.player.birthDay, sim.state.day);
   if (age < rule.minimumAge) return { eligible: false, reason: `You have to be ${rule.minimumAge}.`, ruleId: rule.id };
-  const route = routeFor(sim, ownMerit ? rule.routes.filter((r) => r !== 'family') : rule.routes, rule.familyRouteRequiresMarriage, rule.exceptionalAbilityThreshold);
-  if (!route) return { eligible: false, reason: 'They will not have you without a job, a place to study or family there.', ruleId: rule.id };
-  if (route === 'work' && rule.sponsorRequired && !sim.state.player.job) return { eligible: false, reason: 'An employer has to vouch for you.', ruleId: rule.id };
+  const route = routeFor(sim, destination, ownMerit ? rule.routes.filter((r) => r !== 'family') : rule.routes, rule.familyRouteRequiresMarriage, rule.exceptionalAbilityThreshold);
+  if (!route) return { eligible: false, reason: 'They will not have you without a job to go to, a place to study, or enough money to live on.', ruleId: rule.id };
+  if (route === 'work' && rule.sponsorRequired && !sim.state.player.job && !jobAbroad(sim, destination)) return { eligible: false, reason: 'An employer has to vouch for you.', ruleId: rule.id };
   const convictions = sim.state.player.paths.crime.convictions ?? 0;
   const rehabilitation = sim.state.activeLaws.some((id) => id.includes('rehabilitation_offenders') || id.includes('clean_slate')) || sim.state.player.flags.includes('record_spent');
   if (convictions > 0 && !rehabilitation) return { eligible: false, reason: 'They will not let you in with your record.', ruleId: rule.id };

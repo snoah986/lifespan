@@ -1539,6 +1539,8 @@ export interface MacroState {
   rateBp: number;
   wageBp: number;
   propertyBp: number;
+  /** Where this world's booms and crashes have left house prices, against what earnings alone would make them. */
+  homeBp?: number;
   marketBp: number;
   businessBp: number;
   heatBp: number;

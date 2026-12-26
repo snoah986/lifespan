@@ -16,7 +16,7 @@ import { dwellingPrice, dwellingRent, listings, yieldBp } from './homeMarket';
 import { buyToLet, buyToLive, letQuote, liveQuote, moveIntoOwned, rentListing, sellPresentHome } from './homeMoves';
 import { movePlayerHome } from './homeRelocate';
 import { comfortOf, household, placeOf, roomsOf, settleHome } from './homeState';
-import { ONE_A_MONTH, purchasePlan, rentHome, takeMortgage, tickHousing } from './housing';
+import { purchasePlan, rentHome, takeMortgage, tickHousing } from './housing';
 import { ordOf } from './ordinary/kit';
 import { applicantsFor, chooseTenant, giveNotice, raiseRent, repairNow } from './lettings';
 
@@ -179,7 +179,7 @@ describe('furniture', () => {
 });
 
 describe('buying a home', () => {
-  it('holds the lender’s multiple, one completion a month, and gives the reason in figures', () => {
+  it('holds the lender’s multiple, as many lets as the money allows, and gives the reason in figures', () => {
     const g = life('buy', 2015, { weeks: 60 });
     const dear = listings(g.sim).find((l) => l.dwelling.kind === 'big_house')!;
     const why = liveQuote(g.sim, dear, 'mortgage').blockers.join(' ');
@@ -195,7 +195,7 @@ describe('buying a home', () => {
     expect(g.state.player.neighbourhood).toBe(flat.dwelling.area);
     expect(listings(g.sim).some((l) => l.id === flat.id)).toBe(false);
     const next = find(g, 'sale');
-    expect(letQuote(g.sim, next, 'cash').blockers).toContain(ONE_A_MONTH);
+    expect(letQuote(g.sim, next, 'cash').blockers).toHaveLength(0);
     month(g);
     expect(letQuote(g.sim, find(g, 'sale'), 'cash').blockers).toHaveLength(0);
   });

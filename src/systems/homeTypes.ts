@@ -111,8 +111,21 @@ export interface HomeListing {
   /** Asking price (sale) or weekly rent (rent), as fixed when it went on the market. */
   price: Money;
   rentWeekly: Money;
+  /** What came of the one offer made on it. */
+  offered?: 'taken' | 'met' | 'refused';
   /** Comes off the market on this month. */
   untilMonth: number;
+}
+
+/** One lot at the monthly auction: a tired home, or a row of them sold together. */
+export interface AuctionLot { id: string; homes: Dwelling[]; /** What it is worth as it stands. */ worth: Money; guide: Money }
+export interface AuctionBidder { name: string; tell: string; /** The most they will pay. Never shown. */ limit: Money; out: boolean }
+export interface AuctionState {
+  city: City;
+  month: number;
+  lots: AuctionLot[];
+  sold: { id: string; to: string; price: Money }[];
+  live?: { lotId: string; finance: 'cash' | 'mortgage' | 'btl'; bid: Money; mine: boolean; leader: string; said: string; turn: number; room: AuctionBidder[] };
 }
 
 export interface Lodger {
@@ -161,6 +174,7 @@ export interface HomeState {
   started?: boolean;
   lets: Record<string, LetRecord>;
   market?: { city: City; month: number; items: HomeListing[]; taken: string[] };
+  auction?: AuctionState;
   lastPurchaseMonth?: number;
   lastMonth?: number;
   lodger?: Lodger;

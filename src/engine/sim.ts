@@ -2,6 +2,7 @@
  * The simulation context passed between engine modules: state + content + economy + live RNG streams, plus small
  * helpers for people, ages, data-path resolution and text rendering.
  */
+import { payShare } from '../data/pay';
 import { wageFloor } from '../systems/statutes';
 import { ATTRIBUTES, type AttributeId } from './attributes';
 import { addYears, ymdFromDay, yearOfDay, yearsBetween, type Day } from './calendar';
@@ -177,9 +178,14 @@ export function weeklyWage(sim: Sim): Money {
   const job = sim.state.player.job;
   const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
   if (!job) return money(awe.currency, 0n);
-  const career = careerById(job.careerId);
-  const mult = career ? career.wage[job.level] : 1;
-  const base = money(awe.currency, BigInt(Math.round(Number(awe.units) * mult * (1 + (job.raise ?? 0)))));
+  return payFor(sim, job.careerId, job.level, job.raise);
+}
+
+/** What a job pays the player a week, today, here. The advert and the pay packet are both this. */
+export function payFor(sim: Sim, careerId: string, level: 0 | 1 | 2, raise = 0): Money {
+  const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
+  const mult = payShare(careerId, level, { country: sim.state.country, city: sim.state.city, year: yearOfDay(sim.state.day) });
+  const base = money(awe.currency, BigInt(Math.round(Number(awe.units) * mult * (1 + raise))));
   // A lowest wage the player made law lifts the bottom rungs to it.
   const least = multiply(awe, wageFloor(sim.state));
   const paid = scale(least.units > base.units ? least : base, BigInt(10_000 + sim.state.policyModifiers.wageBp + macroState(sim.state).wageBp), 10_000n);

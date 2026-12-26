@@ -3,7 +3,7 @@ import { loadContentDir } from '../content/loader';
 import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
 import { add, multiply } from '../engine/money';
-import { contribute, homePrice, homePurchase, mortgageWeeklyPayment } from './finance';
+import { contribute, homePrice, homePurchase, monthlyPayment, mortgageRateFor, mortgageWeeklyPayment } from './finance';
 import { planWithSavings, sellHomeNow, takeMortgage, takeMortgageWithSavings } from './housing';
 
 const content = loadContentDir('content');
@@ -47,11 +47,10 @@ describe('household balance sheet', () => {
     expect(game.state.player.money.units).toBe(0n);
   });
 
-  it('quotes the monthly payment as twelve weekly payments spread across the year', () => {
+  it('quotes the same monthly payment the loan will really charge, at the rate of the day', () => {
     const game = Game.start(createLifeState('finance-monthly', { year: 1980 }, content), content);
     game.state.player.money = homePrice(game.sim);
     const deal = homePurchase(game.sim, 'fixed');
-    const weekly = mortgageWeeklyPayment(deal.mortgage, 600, 25);
-    expect(deal.monthly.units).toBe(multiply(weekly, 52 / 12).units);
+    expect(deal.monthly.units).toBe(monthlyPayment(deal.mortgage, mortgageRateFor(game.sim, 'fixed'), 300).units);
   });
 });

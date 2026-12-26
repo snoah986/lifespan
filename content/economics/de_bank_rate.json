@@ -1,0 +1,257 @@
+{
+  "kind": "economics",
+  "id": "de_bank_rate",
+  "description": "Discount rate of the Bank deutscher Länder and the Bundesbank, then the ECB main refinancing rate from 1999. Years between points are interpolated and miss some turns, notably the low rates of 1987.",
+  "country": "DE",
+  "metric": "bank_rate",
+  "unit": "basis_points",
+  "points": [
+    {
+      "year": 1948,
+      "value": 500,
+      "sources": [
+        {
+          "title": "Discount and lombard rates of the Bundesbank",
+          "publisher": "Deutsche Bundesbank",
+          "url": "https://www.bundesbank.de/resource/blob/651504/abbfa7df7ccf7d219346fa77de53866e/472B63F073F071307366337C94F8C870/s510ttdiscount-data.pdf",
+          "note": "Discount rate, read from a search extract of the long series."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1950,
+      "value": 600,
+      "sources": [
+        {
+          "title": "Discount and lombard rates of the Bundesbank",
+          "publisher": "Deutsche Bundesbank",
+          "url": "https://www.bundesbank.de/resource/blob/651504/abbfa7df7ccf7d219346fa77de53866e/472B63F073F071307366337C94F8C870/s510ttdiscount-data.pdf",
+          "note": "Discount rate, read from a search extract of the long series."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1956,
+      "value": 550,
+      "sources": [
+        {
+          "title": "German Monetary History in the Second Half of the Twentieth Century",
+          "publisher": "Federal Reserve Bank of Richmond, Economic Quarterly",
+          "url": "https://www.richmondfed.org/~/media/richmondfedorg/publications/research/economic_quarterly/2002/spring/pdf/hetzel.pdf",
+          "note": "Discount rate at the change described, read from a search extract."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1959,
+      "value": 300,
+      "sources": [
+        {
+          "title": "The Bundesbank's Path to Independence",
+          "publisher": "Public Choice / FU Berlin",
+          "url": "https://www.wiwiss.fu-berlin.de/en/fachbereich/vwl/engler/publikationen/journals/Bundebank_independence.pdf",
+          "note": "Discount rate after the change described, read from a search extract."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1970,
+      "value": 600,
+      "sources": [
+        {
+          "title": "Discount and lombard rates of the Bundesbank",
+          "publisher": "Deutsche Bundesbank",
+          "url": "https://www.bundesbank.de/resource/blob/651504/abbfa7df7ccf7d219346fa77de53866e/472B63F073F071307366337C94F8C870/s510ttdiscount-data.pdf",
+          "note": "Discount rate, read from a search extract of the long series."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1978,
+      "value": 300,
+      "sources": [
+        {
+          "title": "Discount and lombard rates of the Bundesbank",
+          "publisher": "Deutsche Bundesbank",
+          "url": "https://www.bundesbank.de/resource/blob/651504/abbfa7df7ccf7d219346fa77de53866e/472B63F073F071307366337C94F8C870/s510ttdiscount-data.pdf",
+          "note": "Discount rate, read from a search extract of the long series."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1980,
+      "value": 750,
+      "sources": [
+        {
+          "title": "German Monetary History in the Second Half of the Twentieth Century",
+          "publisher": "Federal Reserve Bank of Richmond, Economic Quarterly",
+          "url": "https://www.richmondfed.org/~/media/richmondfedorg/publications/research/economic_quarterly/2002/spring/pdf/hetzel.pdf",
+          "note": "Discount rate at the change described, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1992,
+      "value": 875,
+      "sources": [
+        {
+          "title": "Discount and lombard rates of the Bundesbank",
+          "publisher": "Deutsche Bundesbank",
+          "url": "https://www.bundesbank.de/resource/blob/651504/abbfa7df7ccf7d219346fa77de53866e/472B63F073F071307366337C94F8C870/s510ttdiscount-data.pdf",
+          "note": "Discount rate, read from a search extract of the long series."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1996,
+      "value": 250,
+      "sources": [
+        {
+          "title": "Discount and lombard rates of the Bundesbank",
+          "publisher": "Deutsche Bundesbank",
+          "url": "https://www.bundesbank.de/resource/blob/651504/abbfa7df7ccf7d219346fa77de53866e/472B63F073F071307366337C94F8C870/s510ttdiscount-data.pdf",
+          "note": "Discount rate, read from a search extract of the long series."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1999,
+      "value": 300,
+      "sources": [
+        {
+          "title": "Key ECB interest rates",
+          "publisher": "European Central Bank",
+          "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html",
+          "note": "Main refinancing rate, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2000,
+      "value": 475,
+      "sources": [
+        {
+          "title": "Key ECB interest rates",
+          "publisher": "European Central Bank",
+          "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html",
+          "note": "Main refinancing rate, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2003,
+      "value": 200,
+      "sources": [
+        {
+          "title": "Key ECB interest rates",
+          "publisher": "European Central Bank",
+          "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html",
+          "note": "Main refinancing rate, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2008,
+      "value": 425,
+      "sources": [
+        {
+          "title": "Key ECB interest rates",
+          "publisher": "European Central Bank",
+          "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html",
+          "note": "Main refinancing rate, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2009,
+      "value": 100,
+      "sources": [
+        {
+          "title": "Key ECB interest rates",
+          "publisher": "European Central Bank",
+          "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html",
+          "note": "Main refinancing rate, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2016,
+      "value": 0,
+      "sources": [
+        {
+          "title": "Key ECB interest rates",
+          "publisher": "European Central Bank",
+          "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html",
+          "note": "Main refinancing rate, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2021,
+      "value": 0,
+      "sources": [
+        {
+          "title": "Key ECB interest rates",
+          "publisher": "European Central Bank",
+          "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html",
+          "note": "Unchanged between the cut of March 2016 and 2022."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2023,
+      "value": 450,
+      "sources": [
+        {
+          "title": "Key ECB interest rates",
+          "publisher": "European Central Bank",
+          "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html",
+          "note": "Main refinancing rate, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2025,
+      "value": 215,
+      "sources": [
+        {
+          "title": "Key ECB interest rates",
+          "publisher": "European Central Bank",
+          "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html",
+          "note": "Main refinancing rate, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2026,
+      "value": 265,
+      "sources": [
+        {
+          "title": "Key ECB interest rates",
+          "publisher": "Banca d'Italia",
+          "url": "https://www.bancaditalia.it/compiti/polmon-garanzie/tassi-eurosistema/Key-ECB-interest-rates.pdf?language_id=1",
+          "note": "Main refinancing rate from 16 September 2026."
+        }
+      ],
+      "confidence": "medium"
+    }
+  ]
+}

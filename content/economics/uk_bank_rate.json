@@ -1,0 +1,634 @@
+{
+  "kind": "economics",
+  "id": "uk_bank_rate",
+  "description": "The Bank of England's policy rate under its successive names. Points are the rate in force for most of the year or at its end; years between are interpolated.",
+  "country": "UK",
+  "metric": "bank_rate",
+  "unit": "basis_points",
+  "points": [
+    {
+      "year": 1945,
+      "value": 200,
+      "sources": [
+        {
+          "title": "Depositors: Interest Rates",
+          "publisher": "Birmingham Municipal Bank history",
+          "url": "https://www.bmbhistory.org.uk/bmb-history_080.htm",
+          "note": "Bank Rate stood at 2% from the start of the war until November 1951."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1950,
+      "value": 200,
+      "sources": [
+        {
+          "title": "Depositors: Interest Rates",
+          "publisher": "Birmingham Municipal Bank history",
+          "url": "https://www.bmbhistory.org.uk/bmb-history_080.htm",
+          "note": "Bank Rate stood at 2% from the start of the war until November 1951."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1951,
+      "value": 250,
+      "sources": [
+        {
+          "title": "Changes in Bank Rate, Minimum Lending Rate, Minimum Band 1 Dealing Rate, Repo Rate and Official Bank Rate",
+          "publisher": "Bank of England list, copy kept by Clive Semmens",
+          "url": "https://clive.semmens.org.uk/Economics/baserate.pdf",
+          "note": "The rate in force for most of the year or at its end, read from a search extract of the list of changes."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1952,
+      "value": 400,
+      "sources": [
+        {
+          "title": "Changes in Bank Rate, Minimum Lending Rate, Minimum Band 1 Dealing Rate, Repo Rate and Official Bank Rate",
+          "publisher": "Bank of England list, copy kept by Clive Semmens",
+          "url": "https://clive.semmens.org.uk/Economics/baserate.pdf",
+          "note": "The rate in force for most of the year or at its end, read from a search extract of the list of changes."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1955,
+      "value": 450,
+      "sources": [
+        {
+          "title": "Changes in Bank Rate, Minimum Lending Rate, Minimum Band 1 Dealing Rate, Repo Rate and Official Bank Rate",
+          "publisher": "Bank of England list, copy kept by Clive Semmens",
+          "url": "https://clive.semmens.org.uk/Economics/baserate.pdf",
+          "note": "The rate in force for most of the year or at its end, read from a search extract of the list of changes."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1957,
+      "value": 700,
+      "sources": [
+        {
+          "title": "Changes in Bank Rate, Minimum Lending Rate, Minimum Band 1 Dealing Rate, Repo Rate and Official Bank Rate",
+          "publisher": "Bank of England list, copy kept by Clive Semmens",
+          "url": "https://clive.semmens.org.uk/Economics/baserate.pdf",
+          "note": "The rate in force for most of the year or at its end, read from a search extract of the list of changes."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1958,
+      "value": 400,
+      "sources": [
+        {
+          "title": "Changes in Bank Rate, Minimum Lending Rate, Minimum Band 1 Dealing Rate, Repo Rate and Official Bank Rate",
+          "publisher": "Bank of England list, copy kept by Clive Semmens",
+          "url": "https://clive.semmens.org.uk/Economics/baserate.pdf",
+          "note": "The rate in force for most of the year or at its end, read from a search extract of the list of changes."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1961,
+      "value": 700,
+      "sources": [
+        {
+          "title": "Changes in Bank Rate, Minimum Lending Rate, Minimum Band 1 Dealing Rate, Repo Rate and Official Bank Rate",
+          "publisher": "Bank of England list, copy kept by Clive Semmens",
+          "url": "https://clive.semmens.org.uk/Economics/baserate.pdf",
+          "note": "The rate in force for most of the year or at its end, read from a search extract of the list of changes."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1962,
+      "value": 450,
+      "sources": [
+        {
+          "title": "Changes in Bank Rate, Minimum Lending Rate, Minimum Band 1 Dealing Rate, Repo Rate and Official Bank Rate",
+          "publisher": "Bank of England list, copy kept by Clive Semmens",
+          "url": "https://clive.semmens.org.uk/Economics/baserate.pdf",
+          "note": "The rate in force for most of the year or at its end, read from a search extract of the list of changes."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1964,
+      "value": 700,
+      "sources": [
+        {
+          "title": "Changes in Bank Rate, Minimum Lending Rate, Minimum Band 1 Dealing Rate, Repo Rate and Official Bank Rate",
+          "publisher": "Bank of England list, copy kept by Clive Semmens",
+          "url": "https://clive.semmens.org.uk/Economics/baserate.pdf",
+          "note": "The rate in force for most of the year or at its end, read from a search extract of the list of changes."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1967,
+      "value": 800,
+      "sources": [
+        {
+          "title": "Changes in Bank Rate, Minimum Lending Rate, Minimum Band 1 Dealing Rate, Repo Rate and Official Bank Rate",
+          "publisher": "Bank of England list, copy kept by Clive Semmens",
+          "url": "https://clive.semmens.org.uk/Economics/baserate.pdf",
+          "note": "The rate in force for most of the year or at its end, read from a search extract of the list of changes."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1969,
+      "value": 800,
+      "sources": [
+        {
+          "title": "Changes in Bank Rate, Minimum Lending Rate, Minimum Band 1 Dealing Rate, Repo Rate and Official Bank Rate",
+          "publisher": "Bank of England list, copy kept by Clive Semmens",
+          "url": "https://clive.semmens.org.uk/Economics/baserate.pdf",
+          "note": "The rate in force for most of the year or at its end, read from a search extract of the list of changes."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1971,
+      "value": 500,
+      "sources": [
+        {
+          "title": "Changes in Bank Rate, Minimum Lending Rate, Minimum Band 1 Dealing Rate, Repo Rate and Official Bank Rate",
+          "publisher": "Bank of England list, copy kept by Clive Semmens",
+          "url": "https://clive.semmens.org.uk/Economics/baserate.pdf",
+          "note": "The rate in force for most of the year or at its end, read from a search extract of the list of changes."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1973,
+      "value": 1300,
+      "sources": [
+        {
+          "title": "Base Rate since 1973",
+          "publisher": "Independent Bankers",
+          "url": "https://www.independentbankers.co.uk/wp-content/uploads/2020/03/Base-Rate-since-1973-2020-v2.pdf",
+          "note": "Rate after the last change of the year, read from a search extract."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1976,
+      "value": 1500,
+      "sources": [
+        {
+          "title": "Changes in Bank Rate, Minimum Lending Rate, Minimum Band 1 Dealing Rate, Repo Rate and Official Bank Rate",
+          "publisher": "Bank of England list, copy kept by Clive Semmens",
+          "url": "https://clive.semmens.org.uk/Economics/baserate.pdf",
+          "note": "The rate in force for most of the year or at its end, read from a search extract of the list of changes."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1977,
+      "value": 800,
+      "sources": [
+        {
+          "title": "Financial review, Quarterly Bulletin 1977 Q2",
+          "publisher": "Bank of England",
+          "url": "https://www.bankofengland.co.uk/-/media/boe/files/quarterly-bulletin/1977/financial-review-qb-1977-q2.pdf",
+          "note": "Minimum lending rate had come down in steps to 8% by the middle of the year."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1979,
+      "value": 1700,
+      "sources": [
+        {
+          "title": "Official Bank Rate history",
+          "publisher": "Bank of England",
+          "url": "https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp",
+          "note": "Rate in force for most of the year or at its end, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1980,
+      "value": 1400,
+      "sources": [
+        {
+          "title": "Base Rate since 1973",
+          "publisher": "Independent Bankers",
+          "url": "https://www.independentbankers.co.uk/wp-content/uploads/2020/03/Base-Rate-since-1973-2020-v2.pdf",
+          "note": "Rate after the last change of the year, read from a search extract."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1985,
+      "value": 1138,
+      "sources": [
+        {
+          "title": "Bank of England Interest Rate History Since 1975",
+          "publisher": "interestratedecision.com",
+          "url": "https://interestratedecision.com/boe/rate-history/",
+          "note": "Year-end rate, read from a search extract; from 1997 it agrees with centralbankdata.com."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1986,
+      "value": 1088,
+      "sources": [
+        {
+          "title": "Bank of England Interest Rate History Since 1975",
+          "publisher": "interestratedecision.com",
+          "url": "https://interestratedecision.com/boe/rate-history/",
+          "note": "Year-end rate, read from a search extract; from 1997 it agrees with centralbankdata.com."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1987,
+      "value": 838,
+      "sources": [
+        {
+          "title": "Bank of England Interest Rate History Since 1975",
+          "publisher": "interestratedecision.com",
+          "url": "https://interestratedecision.com/boe/rate-history/",
+          "note": "Year-end rate, read from a search extract; from 1997 it agrees with centralbankdata.com."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1988,
+      "value": 1288,
+      "sources": [
+        {
+          "title": "Bank of England Interest Rate History Since 1975",
+          "publisher": "interestratedecision.com",
+          "url": "https://interestratedecision.com/boe/rate-history/",
+          "note": "Year-end rate, read from a search extract; from 1997 it agrees with centralbankdata.com."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1989,
+      "value": 1488,
+      "sources": [
+        {
+          "title": "Bank of England Interest Rate History Since 1975",
+          "publisher": "interestratedecision.com",
+          "url": "https://interestratedecision.com/boe/rate-history/",
+          "note": "Year-end rate, read from a search extract; from 1997 it agrees with centralbankdata.com."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1990,
+      "value": 1388,
+      "sources": [
+        {
+          "title": "Bank of England Interest Rate History Since 1975",
+          "publisher": "interestratedecision.com",
+          "url": "https://interestratedecision.com/boe/rate-history/",
+          "note": "Year-end rate, read from a search extract; from 1997 it agrees with centralbankdata.com."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1991,
+      "value": 1038,
+      "sources": [
+        {
+          "title": "Bank of England Interest Rate History Since 1975",
+          "publisher": "interestratedecision.com",
+          "url": "https://interestratedecision.com/boe/rate-history/",
+          "note": "Year-end rate, read from a search extract; from 1997 it agrees with centralbankdata.com."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1992,
+      "value": 688,
+      "sources": [
+        {
+          "title": "Bank of England Interest Rate History Since 1975",
+          "publisher": "interestratedecision.com",
+          "url": "https://interestratedecision.com/boe/rate-history/",
+          "note": "Year-end rate, read from a search extract; from 1997 it agrees with centralbankdata.com."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1994,
+      "value": 613,
+      "sources": [
+        {
+          "title": "Bank of England Interest Rate History Since 1975",
+          "publisher": "interestratedecision.com",
+          "url": "https://interestratedecision.com/boe/rate-history/",
+          "note": "Year-end rate, read from a search extract; from 1997 it agrees with centralbankdata.com."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1995,
+      "value": 638,
+      "sources": [
+        {
+          "title": "Bank of England Interest Rate History Since 1975",
+          "publisher": "interestratedecision.com",
+          "url": "https://interestratedecision.com/boe/rate-history/",
+          "note": "Year-end rate, read from a search extract; from 1997 it agrees with centralbankdata.com."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1996,
+      "value": 594,
+      "sources": [
+        {
+          "title": "Bank of England Interest Rate History Since 1975",
+          "publisher": "interestratedecision.com",
+          "url": "https://interestratedecision.com/boe/rate-history/",
+          "note": "Year-end rate, read from a search extract; from 1997 it agrees with centralbankdata.com."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1997,
+      "value": 725,
+      "sources": [
+        {
+          "title": "Bank of England Interest Rate History Since 1975",
+          "publisher": "interestratedecision.com",
+          "url": "https://interestratedecision.com/boe/rate-history/",
+          "note": "Year-end rate, read from a search extract; from 1997 it agrees with centralbankdata.com."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1998,
+      "value": 625,
+      "sources": [
+        {
+          "title": "Bank of England Interest Rate History Since 1975",
+          "publisher": "interestratedecision.com",
+          "url": "https://interestratedecision.com/boe/rate-history/",
+          "note": "Year-end rate, read from a search extract; from 1997 it agrees with centralbankdata.com."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1999,
+      "value": 550,
+      "sources": [
+        {
+          "title": "Bank of England Interest Rate History Since 1975",
+          "publisher": "interestratedecision.com",
+          "url": "https://interestratedecision.com/boe/rate-history/",
+          "note": "Year-end rate, read from a search extract; from 1997 it agrees with centralbankdata.com."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2000,
+      "value": 600,
+      "sources": [
+        {
+          "title": "Bank of England Interest Rate History Since 1975",
+          "publisher": "interestratedecision.com",
+          "url": "https://interestratedecision.com/boe/rate-history/",
+          "note": "Year-end rate, read from a search extract; from 1997 it agrees with centralbankdata.com."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2001,
+      "value": 400,
+      "sources": [
+        {
+          "title": "Bank of England Interest Rate History Since 1975",
+          "publisher": "interestratedecision.com",
+          "url": "https://interestratedecision.com/boe/rate-history/",
+          "note": "Year-end rate, read from a search extract; from 1997 it agrees with centralbankdata.com."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2003,
+      "value": 375,
+      "sources": [
+        {
+          "title": "Bank of England Interest Rate History Since 1975",
+          "publisher": "interestratedecision.com",
+          "url": "https://interestratedecision.com/boe/rate-history/",
+          "note": "Year-end rate, read from a search extract; from 1997 it agrees with centralbankdata.com."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2004,
+      "value": 475,
+      "sources": [
+        {
+          "title": "Bank of England Interest Rate History Since 1975",
+          "publisher": "interestratedecision.com",
+          "url": "https://interestratedecision.com/boe/rate-history/",
+          "note": "Year-end rate, read from a search extract; from 1997 it agrees with centralbankdata.com."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2005,
+      "value": 450,
+      "sources": [
+        {
+          "title": "Bank of England Interest Rate History Since 1975",
+          "publisher": "interestratedecision.com",
+          "url": "https://interestratedecision.com/boe/rate-history/",
+          "note": "Year-end rate, read from a search extract; from 1997 it agrees with centralbankdata.com."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2006,
+      "value": 500,
+      "sources": [
+        {
+          "title": "Bank of England Interest Rate History Since 1975",
+          "publisher": "interestratedecision.com",
+          "url": "https://interestratedecision.com/boe/rate-history/",
+          "note": "Year-end rate, read from a search extract; from 1997 it agrees with centralbankdata.com."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2007,
+      "value": 550,
+      "sources": [
+        {
+          "title": "Bank of England Interest Rate History Since 1975",
+          "publisher": "interestratedecision.com",
+          "url": "https://interestratedecision.com/boe/rate-history/",
+          "note": "Year-end rate, read from a search extract; from 1997 it agrees with centralbankdata.com."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2008,
+      "value": 200,
+      "sources": [
+        {
+          "title": "Bank of England Interest Rate History Since 1975",
+          "publisher": "interestratedecision.com",
+          "url": "https://interestratedecision.com/boe/rate-history/",
+          "note": "Year-end rate, read from a search extract; from 1997 it agrees with centralbankdata.com."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2009,
+      "value": 50,
+      "sources": [
+        {
+          "title": "Official Bank Rate history",
+          "publisher": "Bank of England",
+          "url": "https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp",
+          "note": "Rate in force for most of the year or at its end, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2015,
+      "value": 50,
+      "sources": [
+        {
+          "title": "Bank Rate stays at 0.5% from March 2009 to August 2016",
+          "publisher": "Bank of England",
+          "url": "https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp",
+          "note": "No change between the cut of 5 March 2009 and 2016."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2020,
+      "value": 10,
+      "sources": [
+        {
+          "title": "Official Bank Rate history",
+          "publisher": "Bank of England",
+          "url": "https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp",
+          "note": "Rate in force for most of the year or at its end, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2021,
+      "value": 10,
+      "sources": [
+        {
+          "title": "Official Bank Rate history",
+          "publisher": "Bank of England",
+          "url": "https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp",
+          "note": "Rate in force for most of the year or at its end, read from a search extract."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2023,
+      "value": 525,
+      "sources": [
+        {
+          "title": "Official Bank Rate history",
+          "publisher": "Bank of England",
+          "url": "https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp",
+          "note": "Rate in force for most of the year or at its end, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2024,
+      "value": 500,
+      "sources": [
+        {
+          "title": "Official Bank Rate history",
+          "publisher": "Bank of England",
+          "url": "https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp",
+          "note": "Rate in force for most of the year or at its end, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2025,
+      "value": 375,
+      "sources": [
+        {
+          "title": "Official Bank Rate history",
+          "publisher": "Bank of England",
+          "url": "https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp",
+          "note": "Rate in force for most of the year or at its end, read from a search extract."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2026,
+      "value": 400,
+      "sources": [
+        {
+          "title": "Bank of England Base Rate: 4.00%, History and MPC Dates",
+          "publisher": "uktax.tools",
+          "url": "https://uktax.tools/bank-of-england-base-rate/",
+          "note": "The rate at the end of 2026, as reported there; not checked against the Bank's own list."
+        }
+      ],
+      "confidence": "low"
+    }
+  ]
+}
