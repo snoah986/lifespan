@@ -183,6 +183,11 @@ export interface FameWork {
   quality: number;
   /** Royalties per week when new (halving every two years). */
   royalty: Money;
+  /** Optional release plan details; absent from older saves. */
+  platform?: string;
+  collaboratorId?: string;
+  mastersOwner?: 'artist' | 'label';
+  contractUntil?: Day;
 }
 
 export type CrewRole = 'driver' | 'muscle' | 'fixer' | 'lookout' | 'hacker';
