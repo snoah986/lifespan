@@ -17,6 +17,7 @@ import {
   masteryGainFor,
   metricsFrom,
   summarize,
+  timeToGateMs,
   windowProgress,
   type ConveyorStats,
   type ConveyorConfig,
@@ -56,6 +57,13 @@ function stateWithItemInWindow(seed = 3): { state: ConveyorState; kind: 'good' |
 }
 
 describe('conveyor config', () => {
+  it('measures the cue countdown from item position to the inspection gate', () => {
+    const state = createConveyorState(createConveyorConfig(baseInput()));
+    const item = { id: 1, kind: 'good' as const, progress: 0.5, judged: false };
+    state.items.push(item);
+    expect(timeToGateMs(state, item)).toBeCloseTo((0.74 - 0.5) * state.config.traverseMs);
+  });
+
   it('takes the session length from the engine\'s targetDurationSec', () => {
     expect(createConveyorConfig(baseInput({ intensity: 'minimal' })).sessionSeconds).toBe(30);
     expect(createConveyorConfig(baseInput({ intensity: 'standard' })).sessionSeconds).toBe(75);
