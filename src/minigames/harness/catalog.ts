@@ -189,7 +189,7 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
     archetype: 'swipe_moment',
     moduleId: 'swipe_moment',
     name: 'Swipe Moment',
-    blurb: 'One chance in a big match: draw the shot, the pass or the free kick, and watch them react.',
+    blurb: 'Pick an open gap, then shoot when the marker reaches green.',
     pointer: true,
     attributes: { coordination: 13, stressTolerance: 13 },
     skins: skins([
