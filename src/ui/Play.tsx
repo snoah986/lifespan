@@ -78,6 +78,7 @@ import { SECTIONS, sectionOf, visiblePages, visibleSections, quietPages, type Pa
 import { statWord } from './frame/words';
 import { youPageAccess } from './lifeGates';
 import { MapMode } from './map/MapMode';
+import { OutPage } from './city/OutPage';
 import { PathTakeover, TAKEOVER_PAGES } from './frame/PathTakeover';
 import { PersonLink, ProfilesProvider, useProfiles } from './frame/Profiles';
 
@@ -448,6 +449,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'cases' && <YourCase game={game} onBridge={startBridge} onAutoBridge={autoBridge} />}
               {activePage === 'school' && <SchoolPanel game={game} onChange={refresh} />}
               {activePage === 'world' && <NewspaperPage key={yearOfDay(game.state.day)} game={game} />}
+              {activePage === 'out' && <OutPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'map' && <MapMode game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'desk' && <MoneyPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'settings' && <Settings game={game} onChange={refresh} onQuit={onQuit} fullscreen={fullscreen} onFullscreen={chooseFullscreen} />}

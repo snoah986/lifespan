@@ -59,8 +59,26 @@ at a time, never reorder or reformat, and says so in its report.
 6. **Work life; street life; health; family; music.** (Codex, one branch each)
 7. **London region; army life; ten countries.** (Codex)
 8. **The street through the decades.** Cars, shopfronts, street furniture. (Claude, Freebuff)
+9. **One universe, for good.** Every law passed, war fought, business built, cold case left open and district changed stays with the
+   universe and reaches every later life or rival family started in it. `citylife.shut` and `citylife.good` are already stored that
+   way (by place, not by person). (Claude; owner's message of 26 Dec 2026)
+10. **The future you caused.** After the present day each decade is shaped by what was really done: a watched state, a waterfront
+   rebuilt for floods, an automated boom. Extends the future simulation that exists. (Claude; same message)
 
 ## 5. How a scene works
 
 The simulation writes a `SceneBrief` (`src/contracts/city.ts`). The scene plays it and returns a `SceneResult`. A system turns the
 result into typed effects. Skipping uses the same sums with an ordinary result for that person, so it is neither easier nor harder.
+
+## 5. Where the playable street is (for anyone building on it)
+
+Built: `src/render/city3d/scene.ts` (`mountCity(host, brief, events, options)`), `src/ui/city/CityStage.tsx` (full screen,
+prompts, pause), `src/ui/city/OutPage.tsx` (Explore, Out and about), `src/systems/city/brief.ts` (`strollBrief`,
+`dashBrief`). Controls: arrows or WASD, Shift, Space, E for a door or a person, Esc to pause, or a gamepad. There is no `Q`
+menu and no age check in the scene yet; both belong here, not in a second scene. Looks: `/city/preview.html` and
+`/city/props.html` on the dev server.
+
+To use it from another system: ask for `dashBrief(sim, weather, {...})`, show `CityStage`, and take the `SceneResult`.
+Do not write another street renderer.
+
+Measured: about 100 draw calls, 430,000 triangles, under 0.04 ms a step for the rules. Not measured: a Legion Go.

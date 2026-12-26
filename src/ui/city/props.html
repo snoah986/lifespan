@@ -1,0 +1,18 @@
+<!doctype html>
+<html><head><title>Street props</title><style>body{margin:0;font:600 15px system-ui;background:#dfe6e8}#top{position:fixed;left:16px;top:12px}button{font:inherit;padding:8px 14px;margin-right:6px}#w{width:100vw;height:100vh}</style></head>
+<body><div id="w"></div><div id="top"></div><script type="module">
+// Only a way to look at the props: rows are countries, columns are props, buttons are years. Drag to turn them.
+import * as T from 'three';
+import { PROP_KINDS, PROPS } from '../../render/city3d/props/index.ts';
+const host = document.getElementById('w'), r = new T.WebGLRenderer({ antialias: true });
+r.setSize(innerWidth, innerHeight); r.shadowMap.enabled = true; host.append(r.domElement);
+const s = new T.Scene(); s.background = new T.Color('#dfe6e8');
+s.add(new T.HemisphereLight('#eef2f6', '#d8c9b2', 2.35)); const sun = new T.DirectionalLight('#fff', 1.3); sun.position.set(-12, 20, 14); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20 }); s.add(sun);
+const floor = new T.Mesh(new T.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new T.MeshLambertMaterial({ color: '#b9b3a6' })); floor.receiveShadow = true; s.add(floor);
+const cam = new T.PerspectiveCamera(32, innerWidth / innerHeight, 0.1, 200); cam.position.set(0, 13, 27); cam.lookAt(0, 1.2, 0);
+const mat = new T.MeshLambertMaterial({ vertexColors: true }); let all = [], turn = 0.5;
+function show(year) { for (const m of all) { s.remove(m); m.geometry.dispose(); } all = []; ['british', 'american', 'german'].forEach((style, z) => PROP_KINDS.forEach((k, x) => { const m = new T.Mesh(PROPS[k]({ year, style, lit: false }), mat); m.castShadow = true; m.position.set((x - 3.5) * 3.1, 0, (z - 1) * 5.4); m.rotation.y = turn; s.add(m); all.push(m); })); r.render(s, cam); window.shown = year; }
+let year = Number(new URLSearchParams(location.search).get('year')) || 1955;
+for (const y of [1955, 1975, 1995, 2020, 2040]) { const b = document.createElement('button'); b.textContent = y; b.onclick = () => show(year = y); document.getElementById('top').append(b); }
+addEventListener('pointermove', (e) => { if (e.buttons) { turn += e.movementX * 0.01; show(year); } }); show(year);
+</script></body></html>

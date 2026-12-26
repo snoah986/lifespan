@@ -11,6 +11,7 @@ import { RULER_CARD, resolveRuler, rulerMonthly } from '../systems/rulerEvents';
 import { ECHO_CARD, echoesMonthly, resolveEcho } from '../systems/echoes/coldCases';
 import { threaded } from '../systems/echoes/thread';
 import { ORDINARY_CARD, ordinaryMonthly, resolveOrdinary } from '../systems/ordinary';
+import { cityMonthly } from '../systems/city';
 import { LEAVE_ACTION, canDrop, dropCommitment, setJobIntensity, weekTick, weekView, type Commitment, type WeekView } from '../systems/week';
 import { abandonCampaign, resignOffice } from '../paths/politics';
 import { yearOfDay, ymdFromDay, isoFromDay, dayFromIso, type Day } from './calendar';
@@ -882,6 +883,7 @@ export class Game {
       this.push(...publicMonthly(sim));
       this.push(...tickFines(sim));
       this.push(...ordinaryMonthly(sim));
+      this.push(...cityMonthly(sim));
       this.push(...echoesMonthly(sim));
       this.push(...rulerMonthly(sim));
       if (!inPrison(sim)) this.push(...tickDailyPulse(sim, monthIndex(from) + m + 1));

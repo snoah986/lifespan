@@ -4,6 +4,7 @@
  */
 import type { StatuteId } from '../systems/statutes';
 import type { EchoesState } from '../systems/echoes/coldCases';
+import type { CityLife } from '../systems/city/state';
 import type { OrdinaryState } from '../systems/ordinary/types';
 import type { KinState } from '../npc/heredity';
 import type { SportMarket } from '../systems/sportMoves';
@@ -656,6 +657,8 @@ export interface OwnedVehicle {
   weeklyPayment: Money;
   weeklyUpkeep: Money;
   bought: Day;
+  /** Dents nobody has had out (systems/city/journey.ts). */
+  marks?: number;
 }
 
 export interface PlayerOffice {
@@ -968,6 +971,8 @@ export interface GameState {
   /** Areas, turf cells and crews (contracts/crime.ts). */
   /** Claims, jury service, side jobs, debts, family trouble and the rest of an ordinary life (systems/ordinary). */
   ordinary?: OrdinaryState;
+  /** Places this life goes, causes, lateness, and doors that have shut for good (systems/city). */
+  citylife?: CityLife;
   /** Old cases that came back (systems/echoes/coldCases.ts). */
   echoes?: EchoesState;
   /** What the family hands down, who has had it, and what this life knows of it (npc/heredity.ts). */

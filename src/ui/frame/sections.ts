@@ -14,7 +14,7 @@ export type PageId =
   | 'today' | 'clubs' | 'market' | 'career' | 'school' | 'fame' | 'phone' | 'social'
   | 'desk' | 'property' | 'business' | 'shop'
   | 'crime' | 'politics' | 'crown' | 'law' | 'war' | 'cases' | 'claims' | 'football' | 'sport' | 'service' | 'studio'
-  | 'map' | 'world' | 'settings' | 'later' | 'custody' | 'help';
+  | 'out' | 'map' | 'world' | 'settings' | 'later' | 'custody' | 'help';
 
 export interface PageDef {
   id: PageId;
@@ -38,7 +38,7 @@ export const SECTIONS: readonly SectionDef[] = [
   { id: 'public', label: 'Public life', glyph: '✦', pages: [{ id: 'fame', label: 'Fame' }, { id: 'studio', label: 'Label & studio' }, { id: 'crown', label: 'The Crown' }, { id: 'phone', label: 'Phone' }, { id: 'social', label: 'Social' }] },
   { id: 'crime', label: 'Crime', glyph: '●', pages: [{ id: 'crime', label: 'Underworld' }] },
   { id: 'government', label: 'Government & law', glyph: '⚖', pages: [{ id: 'politics', label: 'Politics' }, { id: 'law', label: 'Law' }, { id: 'cases', label: 'Your case' }, { id: 'claims', label: 'Claims & courts' }] },
-  { id: 'world', label: 'Explore', glyph: '◇', pages: [{ id: 'map', label: 'The city' }, { id: 'world', label: 'The world' }, { id: 'settings', label: 'Settings' }, { id: 'help', label: 'Help & glossary' }] },
+  { id: 'world', label: 'Explore', glyph: '◇', pages: [{ id: 'out', label: 'Out and about' }, { id: 'map', label: 'The city' }, { id: 'world', label: 'The world' }, { id: 'settings', label: 'Settings' }, { id: 'help', label: 'Help & glossary' }] },
 ];
 
 export function sectionOf(page: PageId): SectionId {

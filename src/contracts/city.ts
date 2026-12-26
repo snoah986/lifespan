@@ -51,7 +51,7 @@ export interface DistrictPlan {
 }
 
 /** Somebody who is really on this street today, by their id in the save. */
-export interface SceneNeighbour { npcId: string; name: string; at: Spot; age: number; line: string }
+export interface SceneNeighbour { npcId: string; name: string; at: Spot; age: number; longHair: boolean; line: string }
 
 /** What a scene is told. Nothing hidden is ever in here. */
 export interface SceneBrief {
@@ -60,6 +60,11 @@ export interface SceneBrief {
   plan: DistrictPlan;
   year: number;
   weather: 'clear' | 'overcast' | 'rain' | 'snow';
+  season: 'winter' | 'spring' | 'summer' | 'autumn';
+  /** 0 spotless … 1 run down. What people have done for the place shows here. */
+  wear: number;
+  /** Places that have shut for good, by id, and what is there now. */
+  shut: Record<string, string>;
   /** 0–24. */
   hour: number;
   mode: TravelMode;
@@ -73,6 +78,10 @@ export interface SceneBrief {
   /** Seconds of play that count as on time; absent when there is no hurry. */
   seconds?: number;
   neighbours: SceneNeighbour[];
+  /** The one being played, as anybody in the street would see them. */
+  me: { age: number; longHair: boolean };
+  /** Dents on the car being driven. */
+  marks: number;
 }
 
 export const SceneResultSchema = z.object({
