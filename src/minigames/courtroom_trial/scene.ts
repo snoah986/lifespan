@@ -13,7 +13,7 @@ import { FACES, blend, cloth, drawBust, drawHand, type Arms, type Face, type Moo
 import { drawExhibit, drawPhoto, drawPicture } from './pictures';
 import { PROPS, type Looks, type PropId } from './props';
 import { appealRoom, benchFront, boardTable, boxFront, crownRoom, panelTable, prisonRoom, table, tribunalRoom, woodOf, type Room } from './rooms';
-import { CRACK_MS, ENTER_MS, PIN_MS, RAISE_MS, SLIP_MS, SPEAK_MS, exhibitsOf, lookingUp, papersOf, type Card, type Closing, type Cross, type Sim } from './sim';
+import { CRACK_MS, ENTER_MS, PIN_MS, RAISE_MS, SLIP_MS, SPEAK_MS, exhibitsOf, lookingUp, papersOf, type Card, type Closing, type Cross, type Sim, marked } from './sim';
 
 export interface Env { readonly sim: Sim; readonly room: Room; readonly cast: Company; readonly looks: Looks; readonly t: number }
 const SERIF = 'Georgia, "Times New Roman", serif';
@@ -148,8 +148,8 @@ function testimony(p: Pen, e: Env, pl: Cross): void {
   if (pl.mode !== 'talk' && pl.mode !== 'raise') return;
   const box = bubble(p, pl.statement.lines[pl.line]![0], b.x, b.y, mouth, { max: b.r * 2.9, pop: pl.lineMs, fill: pl.sworn && pl.line === pl.lie ? '#fff0c2' : '#fffdf5' });
   for (let i = 0; i < n; i++) { const x = b.x + (i - (n - 1) / 2) * 34; const y = b.y + box.h / 2 + 24; p.ell(x, y, i === pl.line ? 10 : 7, i === pl.line ? 10 : 7, i === pl.line ? '#ffe07a' : pl.heard[i] ? '#fffdf5' : '#8d8371', INK, 4);
-    // A pencil mark by the line that sounded wrong. Sharper people make it sooner.
-    if (i === pl.lie && pl.heard[i] && (pl.sworn || pl.loops >= (s.config.sharp >= 0.55 ? 1 : 2))) p.text('?', x + 1, y + 28, 27, '#ffe07a'); }
+    // The doubtful line, whether or not they are saying it now.
+    if (i === pl.lie && marked(s, pl)) p.ell(x, y + 38, 20, 20, '#c5352c', INK, 5).text('?', x, y + 39, 29, '#ffffff'); }
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -252,6 +252,8 @@ function pageView(p: Pen, e: Env, pl: Cross): void {
   const sheet = (k: Pen): void => { for (const [id, x, y, size, o] of paper.items) (PROPS as Readonly<Record<string, (a: Pen, b: object, c: Looks) => void>>)[id as PropId]!(k.at(x, y, size), o ?? {}, e.looks); };
   p.rect(PAGE.x - 326, PAGE.y - 236 + rise + (idle ? 250 : 0), 656, 480, 'rgba(0,0,0,0.25)', 6); sheet(q); if (idle) return;
   const up = pl.mode === 'raise' || pl.mode === 'crack' || pl.mode === 'flop'; const { x, y } = s.loupe; const z = 1.7; const R = 0.15;
+  // Places already pointed at for nothing are crossed off.
+  paper.spots.forEach((spot, i) => { if (pl.tried.has(i)) q.line([[spot.x - 0.06, spot.y - 0.06], [spot.x + 0.06, spot.y + 0.06]], '#a8553f', 0.014).line([[spot.x + 0.06, spot.y - 0.06], [spot.x - 0.06, spot.y + 0.06]], '#a8553f', 0.014); });
   // Everything under the glass, larger.
   const c = p.ctx; c.save(); c.beginPath(); c.arc(q.X(x), q.Y(y), R * q.s, 0, Math.PI * 2); c.clip(); sheet(new Pen(c, q.X(x) - x * q.s * z, q.Y(y) - y * q.s * z, q.s * z)); c.restore();
   q.ell(x, y, R, R, 'rgba(210,235,245,0.12)', INK, 0.034).ell(x, y, R, R, undefined, '#d9ab3f', 0.019).arc(x, y, R * 0.8, R * 0.8, Math.PI * 1.05, Math.PI * 1.4, 'rgba(255,255,255,0.8)', 0.012);
