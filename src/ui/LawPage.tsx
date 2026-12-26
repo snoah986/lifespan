@@ -232,7 +232,7 @@ function Bench({ game, locked, actFlow }: { game: Game; locked?: string; actFlow
           const accused = s.npcs[c.defendantIds[0] ?? ''];
           const limit = benchLimitWeeks(sim, c.court, incident?.severity);
           const envelope = envelopeFor(sim, c);
-          const civil = incident?.kind === 'negligence' || incident?.kind === 'business_misconduct';
+          const civil = (incident?.severity ?? 5) <= 3 && (incident?.kind === 'negligence' || incident?.kind === 'business_misconduct');
           return (
             <section key={c.id} className="law-offer">
               <h4>{cap(c.charges[0] ?? 'A case')}{accused ? `: ${fullName(accused)}` : ''}</h4>

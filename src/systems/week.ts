@@ -12,6 +12,7 @@
 import { officeIsJob } from '../data/pay';
 import { rulerTitle } from './lawmaking';
 import { closeStudio } from './studio';
+import { stepOf, stepTitle } from './lawLadder';
 import { royalJobBlocker, worksForTheCrown } from './court';
 import { officeById } from '../paths/politicsOffices';
 import { rankTitle } from '../paths/types';
@@ -138,7 +139,7 @@ export function occupationLine(sim: Sim): string | undefined {
     switch (c.kind) {
       case 'founder': return `Founder of ${c.label}`;
       case 'business': return 'Running your own business';
-      case 'law': return 'In legal practice';
+      case 'law': return s.law ? stepTitle(s, s.law.route ?? 'solicitor', stepOf(s.law)) : 'In legal practice';
       case 'military': return rankTitle('military', p.paths.military, s.region);
       case 'intelligence': return rankTitle('intelligence', p.paths.intelligence, s.region);
       case 'politics': { const office = officeById(s.politics?.office?.officeId); if (office) return office.title; break; }

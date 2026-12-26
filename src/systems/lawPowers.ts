@@ -25,10 +25,9 @@ type Said = { ok: boolean; text: string };
 const no = (text: string): Said => ({ ok: false, text });
 const yes = (text: string): Said => ({ ok: true, text });
 
-export type PowerGroup = 'people' | 'country' | 'quiet' | 'climb';
+export type PowerGroup = 'country' | 'quiet' | 'climb';
 export const POWER_GROUPS: readonly { id: PowerGroup; title: string }[] = [
-  { id: 'climb', title: 'Get ahead' },
-  { id: 'people', title: 'People' },
+  { id: 'climb', title: 'You and the people around you' },
   { id: 'country', title: 'Change something' },
   { id: 'quiet', title: 'Things nobody should hear about' },
 ];
@@ -71,8 +70,8 @@ export function lawPowers(sim: Sim): LawPower[] {
     if (!law.own) add('climb', 'firm', 'Open your own firm', `It costs ${formatMoney(weeksMoney(sim, 40), { date: s.day })}. You keep what it makes instead of a wage. With a good name that is a lot; with a bad one you pay the rent yourself.`, from(3, 'Nobody follows a lawyer this new.') ?? (s.player.money.units < weeksMoney(sim, 40).units ? 'You do not have the money.' : undefined));
     else add('climb', 'close', 'Close your firm', `Go back to working for somebody else. ${law.own.last ? `Last month it ${law.own.last.units < 0n ? 'lost' : 'made'} ${formatMoney(law.own.last.units < 0n ? neg(law.own.last) : law.own.last, { date: s.day })}.` : ''}`);
     const pupil = alive(s, law.pupilId);
-    if (!pupil) add('people', 'pupil', 'Take on a young lawyer', 'You pay them a little every month. When you send them to a hearing, they argue as well as you would.', from(3, 'You are still learning yourself.'));
-    else add('people', 'back', `Put in a good word for ${pupil.firstName}`, 'They leave for a better job, and owe you for it.', undefined, 365);
+    if (!pupil) add('climb', 'pupil', 'Take on a young lawyer', 'You pay them a little every month. When you send them to a hearing, they argue as well as you would.', from(3, 'You are still learning yourself.'));
+    else add('climb', 'back', `Put in a good word for ${pupil.firstName}`, 'They leave for a better job, and owe you for it.', undefined, 365);
     for (const t of TEST_CASES) add('country', t.id, t.label, t.hint, from(3, 'A court would not take it seriously from you yet.'), 730);
     add('quiet', 'cells', 'Have a word at the police station', 'The police lose interest in you for a while. Somebody saw you go in.', heat > 0 ? undefined : 'The police are not interested in you.');
     if (!law.retained) add('quiet', 'retainer', 'Take money from the wrong people', 'About a week and a half’s pay, every month, to answer the telephone at night. It gets harder to explain each month.', from(2, 'They have not heard of you.'));
@@ -81,7 +80,7 @@ export function lawPowers(sim: Sim): LawPower[] {
   }
 
   const favourite = rivals(s)[0];
-  add('people', 'silk', favourite ? `Recommend ${favourite.firstName} for promotion` : 'Recommend somebody for promotion', 'One letter from you makes a career, and they will not forget who wrote it.', favourite ? undefined : 'You have nobody to recommend.', YEAR);
+  add('climb', 'silk', favourite ? `Recommend ${favourite.firstName} for promotion` : 'Recommend somebody for promotion', 'One letter from you makes a career, and they will not forget who wrote it.', favourite ? undefined : 'You have nobody to recommend.', YEAR);
   for (const l of LINES) add('country', l.id, l.label, l.hint, from(7, 'Nobody copies the first court.'), YEAR);
   add('country', 'inquiry', 'Lead a public inquiry', 'Five weeks’ extra pay and your face on the news. If you say what you find, the country is calmer and the government is not.', from(7, 'They ask judges people have heard of.'), YEAR * 2);
   for (const x of struck(s).slice(0, 3)) add('country', `strike:${x.law.id}`, `Strike down: ${x.law.title.toLowerCase()}, ${x.option.label.toLowerCase()}`, 'The law goes back to how it was, from tonight. The government will remember when it next picks a judge.', from(8, 'Only a senior judge can undo a law.'), YEAR);

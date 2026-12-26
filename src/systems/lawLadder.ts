@@ -7,6 +7,7 @@
 import { yearOfDay } from '../engine/calendar';
 import type { GameState, LawRoute, LawState } from '../engine/state';
 import type { IncidentKind } from '../contracts/incidents';
+import { byCountry } from '../world/countries';
 import { statuteOf } from './statutes';
 
 export type LawStep = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
@@ -73,8 +74,9 @@ export function nextSteps(step: LawStep): LawStep[] {
 /** Whether a killing costs the killer their life if the trial is lost: the law of the day, or one the player brought in. */
 export function gallows(s: Pick<GameState, 'country' | 'day' | 'statutes'>): boolean {
   if (statuteOf(s, 'death_penalty') !== 'as_is') return true;
-  // Britain hanged nobody for murder after the Act of 8 November 1965.
-  return s.country === 'UK' && yearOfDay(s.day) < 1965;
+  // The year each country stopped, and nothing for one that had stopped before play begins or hardly used it. Britain
+  // hanged nobody for murder after the Act of 8 November 1965.
+  return yearOfDay(s.day) < byCountry(s.country, { UK: 1965, US: 0, DE: 0 });
 }
 
 export interface Matter { kind: IncidentKind; severity: number; summary: string; evidence: readonly [string, string]; from?: number; charge?: string; until?: number }

@@ -18,7 +18,7 @@ import { FamilyPanel } from './FamilyPanel';
 import { ProfilePage } from './ProfilePage';
 import { GlossaryPage } from './GlossaryPage';
 import { HealthPage } from './HealthPage';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { VISIBLE_ATTRIBUTE_IDS, attributeLabel } from '../engine/attributes';
 import { formatDate, yearOfDay } from '../engine/calendar';
 import { lifeEventTitle } from '../engine/lifeEvents';
@@ -65,6 +65,8 @@ import { Rail } from './frame/Rail';
 import { Clock } from './frame/Clock';
 import { Feed } from './frame/Feed';
 import { Decision, snapshotFor, type Snapshot } from './frame/Decision';
+import { jobSceneOf } from '../systems/jobScene';
+import { JobScene } from './frame/JobScene';
 import { StreetBackdrop } from './frame/StreetBackdrop';
 import { PageHero } from './frame/PageHero';
 import { Portrait } from './frame/Portrait';
@@ -454,9 +456,15 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
     </>
   );
 
+  const found = jobSceneOf(s);
+  const sceneKey = found && `${found.id}:${found.rank}:${found.bench ?? ''}`;
+  // The same object while the job stays the same, so the picture is painted once.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const scene = useMemo(() => found, [sceneKey]);
+
   return (
     <ProfilesProvider game={game} onOpenChange={setDrawerOpen}>
-    <div className={`frame sec-${section}${TAKEOVER_PAGES.has(activePage) ? ` takeover path-${activePage}` : ''}${activePage === 'business' ? ' frame-wide' : ''}${card ? ' has-decision' : ''} ${fameFrame}`} data-section={section}>
+    <div className={`frame sec-${section}${TAKEOVER_PAGES.has(activePage) ? ` takeover path-${activePage}` : ''}${activePage === 'business' ? ' frame-wide' : ''}${card ? ' has-decision' : ''}${scene ? ` has-scene scene-${scene.id}` : ''} ${fameFrame}`} data-section={section}>
       <Rail
         sections={sections}
         page={activePage}
@@ -495,8 +503,9 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
         }
       />
       <div className="frame-main">
+        {scene && <JobScene scene={scene} />}
         {/* The street renderer keeps one live scene; while a decision shows its own street, the feed's waits. */}
-        {activePage === 'feed' && !card && (
+        {activePage === 'feed' && !card && !scene && (
           <StreetBackdrop seed={s.seed} day={s.day} socialClass={s.player.socialClass} neighbourhood={s.player.neighbourhood} happiness={s.player.happiness} health={s.player.health} city={s.city} className="frame-street" />
         )}
         <header className="frame-top">
