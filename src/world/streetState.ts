@@ -109,7 +109,38 @@ export interface RideoutRecord {
   joined: boolean;
   sloppy: boolean;
   incidentId?: string;
+  chatId?: string;
   outcome: 'stood_back' | 'cooled_down' | 'no_incident' | 'incident_reported';
+}
+
+export type StreetChatAction = 'invite' | 'accept' | 'leave' | 'call_for_help' | 'keep_distance' | 'decline' | 'cool_down';
+
+/** Short, saved group-chat beats. The text never contains routes, weapons or instructions. */
+export interface StreetChatMessage {
+  id: string;
+  day: Day;
+  speakerId: string;
+  action: StreetChatAction;
+  text: string;
+}
+
+export interface StreetGroupChat {
+  id: string;
+  feudId: string;
+  createdDay: Day;
+  memberIds: string[];
+  messages: StreetChatMessage[];
+  closedDay?: Day;
+}
+
+/** One saved check per phone search; a chat alone is never proof of an offence. */
+export interface StreetPhoneSearch {
+  id: string;
+  day: Day;
+  holderId: string;
+  deviceId: string;
+  result: 'not_read' | 'read_no_relevant_chat' | 'messages_read';
+  chatIds: string[];
 }
 
 /** Lasting harm and the early recovery window after a serious street injury. */
@@ -174,6 +205,8 @@ export interface StreetState {
   /** Optional for saves made before postcode feuds were modelled. */
   postcodeFeuds?: PostcodeFeud[];
   rideouts?: RideoutRecord[];
+  groupChats?: StreetGroupChat[];
+  phoneSearches?: StreetPhoneSearch[];
   /** Optional so older street saves have no migration requirement. */
   lastingInjuries?: LastingStreetInjury[];
 }

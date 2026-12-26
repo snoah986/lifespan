@@ -35,8 +35,10 @@ import { evidenceFromClues, fileIncident, incidentKindForCrime } from '../system
 import { acquittalOdds, besideYou, canCharge, closeIncidents, confiscationShare, evidenceAgainst, hearingDay, lawfulSentence, noteQuestioned, triedAsYouth, youthCourt, youthDisposal } from '../systems/localJustice';
 import { climbBlocker, firstJobHint, firstJobLabel, firstJobScene } from './street';
 import { resolveStreetCard, streetLifeActions, tickStreetLife } from './streetLife';
-import { resolvePostcodeFeudChoice, tickPostcodeFeuds } from './postcodeFeuds';
+import { resolvePostcodeFeudChoice, searchSeizedStreetPhone, tickPostcodeFeuds } from './postcodeFeuds';
 import { activeSanctionsAt, militaryServiceRuleAt, spySettingsAt, warAnchorAt } from '../world/worldPacks';
+import { streetInjuryStopsWork } from '../systems/injuries';
+import type { SceneResult } from '../contracts/city';
 
 /** One player-initiated action per path per month. */
 export const ACTION_COOLDOWN_DAYS = 28;
@@ -561,7 +563,7 @@ const ACTIONS: ActionDef[] = [
     label: (sim) => (byRegion(sim.state.region, { uk: 'Join up', us: 'Enlist', de: 'Sign up with the Bundeswehr' })),
     hint: 'Sign on in the ranks. Pay, board, discipline — and wherever they send you.',
     show: notActive('military'),
-    blocker: (sim) => joinBlocker(sim, 'military', 'enlisted') ?? roomFor(sim, 'military', { replaces: 'job' }),
+    blocker: (sim) => streetInjuryStopsWork(sim) ? 'A serious injury keeps you out of training and posting until you recover.' : joinBlocker(sim, 'military', 'enlisted') ?? roomFor(sim, 'military', { replaces: 'job' }),
     run: (sim) => enlist(sim, 'enlisted'),
   },
   {
@@ -570,7 +572,7 @@ const ACTIONS: ActionDef[] = [
     label: () => 'Apply for a commission',
     hint: 'Officer training, then a platoon of your own. Wants qualifications and a clean record.',
     show: notActive('military'),
-    blocker: (sim) => joinBlocker(sim, 'military', 'officer') ?? roomFor(sim, 'military', { replaces: 'job' }),
+    blocker: (sim) => streetInjuryStopsWork(sim) ? 'A serious injury keeps you out of training and posting until you recover.' : joinBlocker(sim, 'military', 'officer') ?? roomFor(sim, 'military', { replaces: 'job' }),
     run: (sim, perf) => {
       const odds = 0.55 + skill(sim, ['intelligence', 'assertiveness', 'fitness', 'publicSpeaking']) * 0.3 + pathEducationBoost(sim, 'military').bonus;
       if (!roll(sim, odds, perf)) {
@@ -586,7 +588,7 @@ const ACTIONS: ActionDef[] = [
     label: () => 'Volunteer for an overseas posting',
     hint: 'Six months away. The fastest road to promotion, and in wartime the most dangerous.',
     show: active('military'),
-    blocker: (sim) => (paths(sim).military.busy === 'training' ? 'Finish basic training before taking a posting.' : undefined),
+    blocker: (sim) => streetInjuryStopsWork(sim) ? 'A serious injury keeps you out of training and posting until you recover.' : (paths(sim).military.busy === 'training' ? 'Finish basic training before taking a posting.' : undefined),
     run: (sim, perf) => [deploy(sim, 'volunteered for', perf)],
   },
   {
@@ -595,7 +597,7 @@ const ACTIONS: ActionDef[] = [
     label: () => 'Go on a course',
     hint: 'Signals, leadership, a weapons course. Steady progress towards promotion.',
     show: active('military'),
-    blocker: (sim) => (paths(sim).military.busy === 'training' ? 'Finish basic training before taking a course.' : undefined),
+    blocker: (sim) => streetInjuryStopsWork(sim) ? 'A serious injury keeps you out of training and posting until you recover.' : (paths(sim).military.busy === 'training' ? 'Finish basic training before taking a course.' : undefined),
     run: (sim, perf) => {
       const m = paths(sim).military;
       const p = sim.state.player;
@@ -1008,6 +1010,8 @@ function drifted(sim: Sim, id: 'crime' | 'fame'): boolean {
 export function arrest(sim: Sim): Card {
   const s = sim.state;
   const c = paths(sim).crime;
+  // A search is its own saved action. Only a working phone with this person's group chat is checked, once per arrest.
+  searchSeizedStreetPhone(sim, s.player.id, `street_phone_search_${s.day}_${(c.arrests ?? 0) + 1}`);
   const basis = evidenceAgainst(sim);
   c.arrests = (c.arrests ?? 0) + 1;
   s.player.stress = clamp(s.player.stress + (canCharge(basis) ? 15 : 5), 0, 100);
@@ -1115,6 +1119,8 @@ function tickMilitary(sim: Sim): Card[] {
       }),
     ];
   }
+  // A serious injury pauses training, active duty and routine advancement until the saved recovery window ends.
+  if (streetInjuryStopsWork(sim)) return [];
   if (m.busy === 'training') {
     if ((m.busyUntil ?? 0) > s.day) return [];
     m.busy = undefined;
@@ -1327,10 +1333,10 @@ function conscript(sim: Sim, days?: number): string {
 // ---------------------------------------------------------------------------------------------------------------------
 // Choice cards
 
-export function resolvePathChoice(sim: Sim, card: Card, choiceId: string): string {
+export function resolvePathChoice(sim: Sim, card: Card, choiceId: string, scene?: SceneResult): string {
   const postcode = resolvePostcodeFeudChoice(sim, card, choiceId);
   if (postcode !== undefined) return postcode;
-  const street = resolveStreetCard(sim, card, choiceId);
+  const street = resolveStreetCard(sim, card, choiceId, scene);
   if (street !== undefined) return street;
   switch (card.eventId) {
     case 'path_arrest': {

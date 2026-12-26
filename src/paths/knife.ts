@@ -12,6 +12,7 @@ import { log, systemCard } from '../engine/events';
 import { registerActionHandler, resolveAction, type QueuedRequest } from '../engine/actions';
 import { recordCrimeCase } from '../engine/justiceLedger';
 import type { ActionOutcome } from '../contracts/actions';
+import type { SceneResult } from '../contracts/city';
 import { createRng } from '../engine/rng';
 import { clamp, playerAge, write, type Sim } from '../engine/sim';
 import type { Card, Npc } from '../engine/state';
@@ -189,18 +190,21 @@ function row(sim: Sim, st: StreetState): Card | undefined {
     choices: [
       c3('run', 'Get to a lit place', 'Move towards people and a door that is open.'),
       c3('call', 'Call someone you trust', 'Get help on the line while you keep moving.'),
-      c3('drop', holding ? 'Leave your bag and back away' : 'Back away and keep moving', 'Give up the thing they want. Keep yourself out of reach.'),
+      c3('drop', holding ? 'Leave what you are carrying and back away' : 'Back away and keep moving', 'Give up what they want. Keep yourself out of reach.'),
     ],
     category: 'path', interrupt: 'danger', roles: {},
     ...(them ? {} : {}),
   });
 }
 
-export function resolveRow(sim: Sim, id: string): string {
+export function resolveRow(sim: Sim, id: string, scene?: SceneResult): string {
   const choice = id === 'walk' || id === 'run' ? 'run' : id === 'show' || id === 'stand' ? 'drop' : id;
   const resolution = resolveAction(sim, {
     system: 'crime', kind: 'caught_lacking_choice', actor: { type: 'player' }, origin: 'story_card',
-    inputs: { choice }, stream: 'events', refs: { places: [sim.state.player.neighbourhood] },
+    inputs: {
+      choice,
+      ...(scene ? { sceneId: scene.sceneId, sceneArrived: scene.arrived, sceneSeconds: scene.seconds, sceneSkipped: scene.skipped } : {}),
+    }, stream: 'events', refs: { places: [sim.state.player.neighbourhood] },
   });
   const injury = sim.state.streets?.lastingInjuries?.at(-1);
   if (injury?.day === sim.state.day && injury.followUp === 'due' && !sim.state.queue.some((queued) => queued.eventId === `path_street_injury_${injury.id}`)) {
@@ -215,25 +219,59 @@ function namedRival(sim: Sim, crew: Crew | undefined): Npc | undefined {
   return sim.state.npcs[member.npcId] ?? meetPerson(sim, member.npcId, { context: 'neighbourhood', relationship: -55 });
 }
 
-function caughtLackingHandler(sim: Sim, request: QueuedRequest, _rng: import('../engine/rng').RandomStream): ActionOutcome {
-  const choice = String(request.inputs.choice ?? '');
-  if (choice !== 'run' && choice !== 'call' && choice !== 'drop') return { ok: false, outcome: 'choice_unknown', text: '' };
+/** Modelled chance (basis points) of being hurt while trying to get out of a confrontation. */
+export function caughtLackingRiskBp(sim: Sim, choice: 'run' | 'call' | 'drop'): number {
   const age = playerAge(sim);
   const tie = currentTie(sim.state.streets);
   const rival = worstBeef(sim);
   const localViolenceBp = Math.round(violence(sim) * 10_000);
   const firearmBp = sim.state.city === 'new_york' ? newYorkWeaponRiskBp(yearNow(sim)) : 0;
-  // One seeded risk roll. Local violence and a live feud matter; in New York, guns carried by other people raise the
-  // danger. No choice lets the character attack or use a weapon.
+  // These are tuning values, not reported real-world probabilities. Weapons increase danger to everyone nearby.
   let riskBp = 90 + Math.round(localViolenceBp * (age <= 25 ? 0.11 : 0.04)) + (tie ? 150 : 0) + (rival ? 330 : 0) + (carrying(sim) ? 210 : 0) + Math.round(firearmBp * 0.16);
   riskBp += choice === 'run' ? 80 : choice === 'call' ? -80 : -220;
-  riskBp = clamp(riskBp, 40, 1_350);
+  return clamp(riskBp, 40, 1_350);
+}
+
+/** An optional played dash can change danger, but never writes injury, money, evidence or people itself. */
+export function caughtLackingSceneRiskBp(sim: Sim, choice: 'run' | 'call' | 'drop', scene: SceneResult): number {
+  let risk = caughtLackingRiskBp(sim, choice);
+  if (scene.skipped) return risk;
+  risk += scene.arrived ? -180 : 260;
+  risk += Math.min(140, Math.max(0, scene.seconds - 45) * 2);
+  return clamp(risk, 40, 1_350);
+}
+
+function caughtLackingHandler(sim: Sim, request: QueuedRequest, _rng: import('../engine/rng').RandomStream): ActionOutcome {
+  const choice = String(request.inputs.choice ?? '');
+  if (choice !== 'run' && choice !== 'call' && choice !== 'drop') return { ok: false, outcome: 'choice_unknown', text: '' };
+  const rival = worstBeef(sim);
+  const firearmBp = sim.state.city === 'new_york' ? newYorkWeaponRiskBp(yearNow(sim)) : 0;
   // Include the saved street tick so repeated simulations with one seed still get distinct, replayable outcomes.
   const streetTick = sim.state.streets?.ticks ?? 0;
   const privateRoll = createRng(`${sim.state.seed}:caught-lacking:${sim.state.day}:${streetTick}:${request.id}`, 'health');
   const roll = privateRoll.int(0, 9_999);
+  const hasSceneResult = typeof request.inputs.sceneArrived === 'boolean' && typeof request.inputs.sceneSeconds === 'number';
+  const riskBp = hasSceneResult
+    ? caughtLackingSceneRiskBp(sim, choice, {
+      sceneId: String(request.inputs.sceneId ?? request.id),
+      arrived: request.inputs.sceneArrived === true,
+      seconds: Number(request.inputs.sceneSeconds),
+      bumps: 0,
+      skipped: request.inputs.sceneSkipped === true,
+    })
+    : caughtLackingRiskBp(sim, choice);
   const result: CaughtLackingResult = roll < riskBp * 0.18 ? 'badly_hurt' : roll < riskBp ? 'hurt' : 'clear';
-  const text = resolveCaughtLacking(sim, result);
+  const leftKnife = choice === 'drop' && carrying(sim);
+  if (leftKnife) setCarrying(sim, false);
+  const helper = choice === 'call'
+    ? Object.values(sim.state.npcs).filter((person) => alive(person) && person.relationship >= 15)
+      .sort((a, b) => b.relationship - a.relationship || a.birthDay - b.birthDay)[0]
+    : undefined;
+  if (helper) {
+    helper.relationship = clamp(helper.relationship + 2, -100, 100);
+    remember(sim, helper.id, 'answered when you called from the street', 1, 3);
+  }
+  const text = `${resolveCaughtLacking(sim, result)}${leftKnife ? ' You leave the knife behind and get away.' : ''}${helper ? ` ${helper.firstName} stays on the phone while you reach a safer place.` : ''}`;
   const incident = result === 'clear' ? undefined : (() => {
     const offender = namedRival(sim, rival);
     // A report without an identified person stays below charge strength. That prevents an unknown attacker from
@@ -264,6 +302,7 @@ function caughtLackingHandler(sim: Sim, request: QueuedRequest, _rng: import('..
     outcome: result,
     text,
     ...(incident ? { incidents: [incident] } : {}),
+    ...(helper ? { refs: { npcIds: [helper.id] } } : {}),
     inbox: {
       title: result === 'clear' ? 'You got clear' : result === 'hurt' ? 'A rough night' : 'Hospital and recovery',
       text: result === 'clear' ? 'You reached somewhere safe.' : result === 'hurt' ? 'You got home sore. Take it easy for a while.' : 'You were hurt badly and need time to recover.',
