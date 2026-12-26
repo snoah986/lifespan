@@ -9,21 +9,27 @@
  * Pure. Rolls come from the street layer's own streams.
  */
 import { log, systemCard } from '../engine/events';
-import { addYears } from '../engine/calendar';
+import { registerActionHandler, resolveAction, type QueuedRequest } from '../engine/actions';
 import { recordCrimeCase } from '../engine/justiceLedger';
-import { birthDayForAge, clamp, createNpc, playerAge, write, type Sim } from '../engine/sim';
+import type { ActionOutcome } from '../contracts/actions';
+import type { SceneResult } from '../contracts/city';
+import { createRng } from '../engine/rng';
+import { clamp, playerAge, write, type Sim } from '../engine/sim';
 import type { Card, Npc } from '../engine/state';
 
 import { fileIncident } from '../systems/investigation';
 import { searchChance } from '../systems/localJustice';
 import { byRegion } from '../world/countries';
-import { crewsNear, eraAt, isYoungStyle, stirBeef } from '../world/crews';
+import { crewsNear, eraAt, isYoungStyle } from '../world/crews';
 import { currentTie, districtsNextTo, pushArea } from '../world/streets';
 import type { KnifeState, StreetState } from '../world/streetState';
 import { nudge } from './effects';
 import { card, type ActionDef } from './paths';
 import { alive, clearOf, fullName, hisOf, homeArea, homeCell, mark, myCrew, parentOf, remember, streetRoll, yearNow } from './streetCore';
 import { worstBeef } from './street';
+import { injuryFollowUpCard, resolveCaughtLacking, type CaughtLackingResult } from '../systems/injuries';
+import { activeMembers, meetPerson } from '../world/crews';
+import type { Crew } from '../contracts/crime';
 
 const knifeOf = (st: StreetState): KnifeState => (st.knife ??= { carrying: false, convictions: [], victims: [] });
 export const carrying = (sim: Sim): boolean => sim.state.streets?.knife?.carrying ?? false;
@@ -33,6 +39,24 @@ function commonness(sim: Sim): number {
   return (eraAt(sim.content, sim.state.city, yearNow(sim))?.knifeCarryBp ?? 0) / 10_000;
 }
 const violence = (sim: Sim): number => (homeArea(sim)?.violenceBp ?? 0) / 10_000;
+
+/**
+ * A modelled New York danger index, not an incidence rate. Its broad shape follows the city's reported shooting
+ * trend: very high in the early 1990s, falling through the 2000s and 2010s, then rising around 2020. The numbers are
+ * game tuning in basis points, not copied crime statistics. Sources: NYC Council, Report for Int. No. 518-A (2022),
+ * https://www.nyc.gov/assets/dcas/downloads/pdf/cityrecord/stated-meetings/2022/stated_meeting_2022_09_14.pdf#page=40;
+ * NYPD Crime Statistics, https://www.nyc.gov/site/nypd/stats/crime-statistics/crime-statistics-landing.page.
+ */
+export function newYorkWeaponRiskBp(year: number): number {
+  const between = (year: number, from: number, to: number, start: number, end: number): number =>
+    Math.round(start + (end - start) * clamp((year - from) / (to - from), 0, 1));
+  if (year < 1980) return 250;
+  if (year < 1993) return between(year, 1980, 1993, 250, 3_400);
+  if (year < 2000) return between(year, 1993, 2000, 3_400, 1_250);
+  if (year < 2019) return between(year, 2000, 2019, 1_250, 500);
+  if (year < 2021) return between(year, 2019, 2021, 500, 1_500);
+  return between(year, 2021, 2026, 1_500, 850);
+}
 
 export function setCarrying(sim: Sim, on: boolean): void {
   const k = knifeOf(sim.state.streets!);
@@ -164,90 +188,134 @@ function row(sim: Sim, st: StreetState): Card | undefined {
     title: rival ? `Three of ${rival.name}` : 'The wrong side of the road',
     body: write(sim, rival ? `${where}, a little after ten. Three of ${rival.name}, and one of you. It is about something that was said by someone else.` : `${where}, dark, a boy with two friends asking where you are from. There is no right answer; there is only leaving.`),
     choices: [
-      c3('walk', 'Walk away', 'Give them the last word and whatever is in your pockets.'),
-      c3('run', 'Run', 'Undignified and extremely effective.'),
-      ...(holding ? [c3('show', 'Show them what you have', 'This is the moment it was supposed to be for. It almost never goes the way you pictured.')] : [c3('stand', 'Stand there', 'Pride is a lot to carry past three people.')]),
+      c3('run', 'Get to a lit place', 'Move towards people and a door that is open.'),
+      c3('call', 'Call someone you trust', 'Get help on the line while you keep moving.'),
+      c3('drop', holding ? 'Leave what you are carrying and back away' : 'Back away and keep moving', 'Give up what they want. Keep yourself out of reach.'),
     ],
     category: 'path', interrupt: 'danger', roles: {},
     ...(them ? {} : {}),
   });
 }
 
-export function resolveRow(sim: Sim, id: string): string {
-  const st = sim.state.streets!;
-  const p = sim.state.player;
-  const rng = streetRoll(sim, 'row_result');
-  const holding = carrying(sim);
-  const common = commonness(sim);
-  st.wary = clamp(st.wary + 12, 0, 100);
-  p.stress = clamp(p.stress + 8, 0, 100);
-  // Having one makes it worse whichever way they turn: that is the whole of the arithmetic.
-  const hurt = id === 'run' ? 0.03 : id === 'walk' ? 0.05 + (holding ? 0.03 : 0) : id === 'stand' ? 0.16 : 0.38;
-  if (rng.chance(hurt * (0.6 + common * 2))) return stabbed(sim, st, rng.chance(id === 'show' ? 0.1 : 0.04));
-  if (id === 'show' && rng.chance(0.42)) return somebodyElse(sim, st, rng.chance(0.22));
-  if (id === 'walk') return `They take your ${yearNow(sim) >= 1995 ? 'phone' : 'watch'} and call you something. You are home in twenty minutes with all your blood in, which is what winning looks like.`;
-  if (id === 'run') return 'You are faster than you have ever been. You stop four streets later, laughing, and then not laughing.';
-  if (id === 'show') return 'Everybody goes very still. Somebody at a window has seen it. They leave, and so do you, and by the morning people who were not there know exactly what you are carrying.';
-  p.health = clamp(p.health - rng.int(2, 6), 1, 100);
-  return 'You stand there, and get knocked down for it, and that is all it is: a lip, a coat, a story. You were lucky and you do not know it.';
-}
-
-function hospital(sim: Sim): string {
-  return byRegion(sim.state.region, { uk: 'A&E', us: 'the ER', de: 'the emergency department' });
-}
-
-function stabbed(sim: Sim, st: StreetState, dies: boolean): string {
-  const p = sim.state.player;
-  setCarrying(sim, false);
-  if (dies) {
-    st.fatal = 'after a stabbing';
-    return `It is over before anyone has decided anything. There are flowers on the railings in ${homeCell(sim)?.label ?? p.neighbourhood} by the morning, and somebody you were at school with cannot stop straightening them.`;
+export function resolveRow(sim: Sim, id: string, scene?: SceneResult): string {
+  const choice = id === 'walk' || id === 'run' ? 'run' : id === 'show' || id === 'stand' ? 'drop' : id;
+  const resolution = resolveAction(sim, {
+    system: 'crime', kind: 'caught_lacking_choice', actor: { type: 'player' }, origin: 'story_card',
+    inputs: {
+      choice,
+      ...(scene ? { sceneId: scene.sceneId, sceneArrived: scene.arrived, sceneSeconds: scene.seconds, sceneSkipped: scene.skipped } : {}),
+    }, stream: 'events', refs: { places: [sim.state.player.neighbourhood] },
+  });
+  const injury = sim.state.streets?.lastingInjuries?.at(-1);
+  if (injury?.day === sim.state.day && injury.followUp === 'due' && !sim.state.queue.some((queued) => queued.eventId === `path_street_injury_${injury.id}`)) {
+    sim.state.queue.splice(1, 0, injuryFollowUpCard(sim, injury));
   }
-  p.health = clamp(p.health - 28, 4, 100);
-  p.stress = clamp(p.stress + 18, 0, 100);
-  if (!p.flags.includes('stabbed')) p.flags.push('stabbed');
-  const crew = myCrew(sim);
-  const rival = worstBeef(sim);
-  if (crew && rival) stirBeef(sim, crew, rival, 25);
-  pushArea(sim, p.neighbourhood, { violence: 80 });
-  const parent = parentOf(sim);
-  log(sim, { kind: 'milestone', title: 'Stabbed', text: `${hospital(sim)}, a night that did not end, and a scar that aches in the cold.`, significance: 5, eventId: 'street_stabbed' });
-  return `You do not feel it, which everybody says and nobody believes. ${hospital(sim)}, a curtain, a surgeon who has done two already tonight. ${parent ? `${parent.firstName} is in the corridor with your shoes in ${hisOf(parent)} lap.` : 'A nurse asks who to call, and you have to think about it.'}`;
+  return resolution.outcome?.text ?? '';
 }
 
-/** The player hurts somebody. They were a person before this and they go on being one. */
-function somebodyElse(sim: Sim, st: StreetState, dies: boolean): string {
-  const s = sim.state;
-  const rng = streetRoll(sim, 'victim');
-  const rival = worstBeef(sim);
-  const age = clamp(playerAge(sim) + rng.int(-3, 3), 14, 50);
-  const v = createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, age), sex: 'male', context: 'neighbourhood', bond: 'acquaintance', relationship: -60 });
-  v.grudge = 16;
-  const mother = createNpc(sim, rng, { birthDay: addYears(v.birthDay, -rng.int(20, 34)), sex: 'female', surname: v.surname, context: 'neighbourhood', bond: 'acquaintance', relationship: -70 });
-  mother.grudge = dies ? 20 : 12;
-  if (dies) { v.deathDay = s.day; v.deathCause = 'after a stabbing'; v.tier = 'frozen'; }
-  knifeOf(st).victims.push({ npcId: v.id, day: s.day, died: dies, by: 'player', district: s.player.neighbourhood });
-  remember(sim, dies ? mother.id : v.id, dies ? `lost ${v.firstName} the night you were carrying a knife` : 'still has the scar from the night you were carrying a knife', -5, 10);
-  if (!dies) remember(sim, mother.id, `sat by ${v.firstName}’s hospital bed because of you`, -4, 7);
-  recordCrimeCase(sim, { crimeType: 'knife_attack', perpetratorIds: [s.player.id], forensicClues: ['forensic trace on a coat'], witnessIds: [v.id] });
-  fileIncident(sim, {
-    kind: 'violence', place: { where: s.city, neighbourhood: s.player.neighbourhood, country: s.country }, offenderIds: [s.player.id], victimIds: [v.id],
-    evidence: [{ kind: 'forensic', strength: 60, heldBy: 'police', note: 'Clothing, and a camera over a shop.' }, { kind: 'witness', strength: 45, heldBy: 'police', note: 'Two people who were waiting for a bus.' }],
-    severity: 5, summary: `${fullName(v)}, ${age}, was ${dies ? 'killed' : 'badly hurt'} in ${s.player.neighbourhood}.`,
-  }, { actionId: 'street_row' });
-  setCarrying(sim, false);
-  nudge(s.player.paths.crime, { heat: dies ? 80 : 55 });
-  const crew = myCrew(sim);
-  if (crew && rival) stirBeef(sim, crew, rival, 45);
-  pushArea(sim, s.player.neighbourhood, { violence: dies ? 260 : 120 });
-  s.player.stress = clamp(s.player.stress + 30, 0, 100);
-  s.player.happiness = clamp(s.player.happiness - 25, 0, 100);
-  s.crimeWorld!.divergedDay ??= s.day;
-  log(sim, { kind: 'milestone', title: v.firstName, text: `${fullName(v)}, ${age}. ${dies ? 'He died before the ambulance reached the hospital.' : 'He lived.'}`, significance: 5, npcIds: [v.id, mother.id], eventId: 'street_victim' });
-  return dies
-    ? `His name was ${fullName(v)} and he was ${age}. You learn that from the news. His mother, ${mother.firstName}, holds up a school photograph with his collar crooked, and says she had told him to be in by ten.`
-    : `His name is ${fullName(v)} and he is ${age}. He lives. You learn it from the news, along with the word they are using for you.`;
+function namedRival(sim: Sim, crew: Crew | undefined): Npc | undefined {
+  const member = crew && activeMembers(crew).sort((a, b) => a.rank - b.rank || a.joinedDay - b.joinedDay)[0];
+  if (!member) return undefined;
+  return sim.state.npcs[member.npcId] ?? meetPerson(sim, member.npcId, { context: 'neighbourhood', relationship: -55 });
 }
+
+const firearmRiskBp = (sim: Sim): number => byRegion(sim.state.region, { uk: 0, us: newYorkWeaponRiskBp(yearNow(sim)), de: 0 });
+
+/** Modelled chance (basis points) of being hurt while trying to get out of a confrontation. */
+export function caughtLackingRiskBp(sim: Sim, choice: 'run' | 'call' | 'drop'): number {
+  const age = playerAge(sim);
+  const tie = currentTie(sim.state.streets);
+  const rival = worstBeef(sim);
+  const localViolenceBp = Math.round(violence(sim) * 10_000);
+  const firearmBp = firearmRiskBp(sim);
+  // These are tuning values, not reported real-world probabilities. Weapons increase danger to everyone nearby.
+  let riskBp = 90 + Math.round(localViolenceBp * (age <= 25 ? 0.11 : 0.04)) + (tie ? 150 : 0) + (rival ? 330 : 0) + (carrying(sim) ? 210 : 0) + Math.round(firearmBp * 0.16);
+  riskBp += choice === 'run' ? 80 : choice === 'call' ? -80 : -220;
+  return clamp(riskBp, 40, 1_350);
+}
+
+/** An optional played dash can change danger, but never writes injury, money, evidence or people itself. */
+export function caughtLackingSceneRiskBp(sim: Sim, choice: 'run' | 'call' | 'drop', scene: SceneResult): number {
+  let risk = caughtLackingRiskBp(sim, choice);
+  if (scene.skipped) return risk;
+  risk += scene.arrived ? -180 : 260;
+  risk += Math.min(140, Math.max(0, scene.seconds - 45) * 2);
+  return clamp(risk, 40, 1_350);
+}
+
+function caughtLackingHandler(sim: Sim, request: QueuedRequest, _rng: import('../engine/rng').RandomStream): ActionOutcome {
+  const choice = String(request.inputs.choice ?? '');
+  if (choice !== 'run' && choice !== 'call' && choice !== 'drop') return { ok: false, outcome: 'choice_unknown', text: '' };
+  const rival = worstBeef(sim);
+  const firearmBp = firearmRiskBp(sim);
+  // Include the saved street tick so repeated simulations with one seed still get distinct, replayable outcomes.
+  const streetTick = sim.state.streets?.ticks ?? 0;
+  const privateRoll = createRng(`${sim.state.seed}:caught-lacking:${sim.state.day}:${streetTick}:${request.id}`, 'health');
+  const roll = privateRoll.int(0, 9_999);
+  const hasSceneResult = typeof request.inputs.sceneArrived === 'boolean' && typeof request.inputs.sceneSeconds === 'number';
+  const riskBp = hasSceneResult
+    ? caughtLackingSceneRiskBp(sim, choice, {
+      sceneId: String(request.inputs.sceneId ?? request.id),
+      arrived: request.inputs.sceneArrived === true,
+      seconds: Number(request.inputs.sceneSeconds),
+      bumps: 0,
+      skipped: request.inputs.sceneSkipped === true,
+    })
+    : caughtLackingRiskBp(sim, choice);
+  const result: CaughtLackingResult = roll < riskBp * 0.18 ? 'badly_hurt' : roll < riskBp ? 'hurt' : 'clear';
+  const leftKnife = choice === 'drop' && carrying(sim);
+  if (leftKnife) setCarrying(sim, false);
+  const helper = choice === 'call'
+    ? Object.values(sim.state.npcs).filter((person) => alive(person) && person.relationship >= 15)
+      .sort((a, b) => b.relationship - a.relationship || a.birthDay - b.birthDay)[0]
+    : undefined;
+  if (helper) {
+    helper.relationship = clamp(helper.relationship + 2, -100, 100);
+    remember(sim, helper.id, 'answered when you called from the street', 1, 3);
+  }
+  const text = `${resolveCaughtLacking(sim, result)}${leftKnife ? ' You leave the knife behind and get away.' : ''}${helper ? ` ${helper.firstName} stays on the phone while you reach a safer place.` : ''}`;
+  const incident = result === 'clear' ? undefined : (() => {
+    const offender = namedRival(sim, rival);
+    // A report without an identified person stays below charge strength. That prevents an unknown attacker from
+    // being silently treated as the victim in the shared court resolver.
+    const identified = Boolean(offender);
+    const evidenceStrength = identified ? (choice === 'call' ? 32 : 23) : 10;
+    const weapon = firearmBp >= 1_000;
+    return {
+      kind: 'violence' as const,
+      place: { where: sim.state.city, neighbourhood: sim.state.player.neighbourhood, country: sim.state.country },
+      offenderIds: offender ? [offender.id] : [],
+      victimIds: [sim.state.player.id],
+      evidence: [{
+        kind: choice === 'call' && yearNow(sim) >= 2006 ? 'recording' as const : 'witness' as const,
+        strength: evidenceStrength,
+        heldBy: 'police',
+        note: identified
+          ? (weapon ? 'A witness recognised somebody from the rival group; the report says a firearm may have been present.' : 'A witness recognised somebody from the rival group.')
+          : 'A witness reported an assault but could not identify anyone.',
+      }],
+      severity: result === 'badly_hurt' ? 4 : 2,
+      summary: `A confrontation in ${sim.state.player.neighbourhood} left ${sim.state.player.firstName} hurt.`,
+      jurisdiction: byRegion(sim.state.region, { uk: 'police', us: 'new_york_state', de: 'police' }),
+    };
+  })();
+  return {
+    ok: true,
+    outcome: result,
+    text,
+    ...(incident ? { incidents: [incident] } : {}),
+    ...(helper ? { refs: { npcIds: [helper.id] } } : {}),
+    inbox: {
+      title: result === 'clear' ? 'You got clear' : result === 'hurt' ? 'A rough night' : 'Hospital and recovery',
+      text: result === 'clear' ? 'You reached somewhere safe.' : result === 'hurt' ? 'You got home sore. Take it easy for a while.' : 'You were hurt badly and need time to recover.',
+      tone: result === 'clear' ? 'good' : result === 'hurt' ? 'warning' : 'warning',
+      importance: result === 'badly_hurt' ? 4 : result === 'hurt' ? 2 : 1,
+    },
+    tags: ['crime', 'street', ...(result === 'clear' ? [] : ['health', 'justice'])],
+  };
+}
+
+registerActionHandler('crime', 'caught_lacking_choice', caughtLackingHandler);
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Everybody else

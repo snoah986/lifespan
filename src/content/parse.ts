@@ -14,6 +14,7 @@ import type { SportPack } from '../contracts/sport';
 import type { CourtLaddersPack, ElectionRulesPack, MilitaryRanksPack, SanctionsRegimesPack, SectorSeedsPack, SpySettingsPack, WarAnchorsPack } from '../contracts/worldPacks';
 import type { CrimeAreasPack, CrimeErasPack, JusticeExtensionsPack, MusicScenesPack, TurfCellsPack } from '../contracts/crime';
 import type { DevicesPack, FameRulesPack, ItemsPack, PlatformsPack, PressOutletsPack, ShopsPack } from '../contracts/fame';
+import type { HealthConditionsPack } from './health';
 import { yearOf, type EconomicsPack, type EducationPack, type HistoricalEvent, type JusticePack, type Law, type MediaRulesPack, type MigrationRulesPack, type OfficeHoldersPack, type QualificationPack, type SportsPathwayPack, type WorldRulesPack } from '../world/historyTypes';
 import { PACK_SCHEMAS, PackHeaderSchema, type ContentPack, type PackKind } from './schemas';
 
@@ -85,6 +86,7 @@ export interface LoadedContent {
   sanctionsRegimes: SanctionsRegimesPack[];
   spySettings: SpySettingsPack[];
   sectorSeeds: SectorSeedsPack[];
+  healthConditions: HealthConditionsPack[];
 }
 
 type PathKey = string | number;
@@ -340,6 +342,7 @@ export function crossCheck(
     sanctionsRegimes: [],
     spySettings: [],
     sectorSeeds: [],
+    healthConditions: [],
     lifeEvents: new Map(),
   };
 
@@ -467,6 +470,9 @@ export function crossCheck(
         break;
       case 'sector_seeds':
         content.sectorSeeds.push(pack);
+        break;
+      case 'health_conditions':
+        content.healthConditions.push(pack);
         break;
       case 'life_events':
         pack.events.forEach((event, i) => {

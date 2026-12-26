@@ -84,6 +84,7 @@ import { ensureWill as ensureWillOf, settleEstate as settleEstateOf } from '../s
 import { habitFromChoice, tickVices } from '../systems/vices';
 import { meetTeacher, teacherNotices } from '../systems/schoolLife';
 import { careTick } from '../systems/doctor';
+import { resolveHealthConditionChoice, tickHealthConditions } from '../systems/healthConditions';
 import { tickFines } from '../systems/fines';
 import { tickHousing } from '../systems/housing';
 import { settleHome } from '../systems/homeState';
@@ -812,6 +813,7 @@ export class Game {
     this.push(...tickDelayedCallbacks(sim));
     this.push(...tickProperties(sim));
     tickVices(sim);
+    this.push(...tickHealthConditions(sim));
     careTick(sim);
     meetTeacher(sim);
     tickNpcMemory(sim);
@@ -1193,6 +1195,7 @@ export class Game {
 
   private resolveSystemChoice(card: Card, choiceId: string): string {
     const sim = this.sim;
+    if (card.eventId.startsWith('health_condition_')) return resolveHealthConditionChoice(sim, card, choiceId) ?? '';
     if (card.eventId === 'life_event') {
       const def = card.lifeEventId ? this.lifeEventDefs().find((entry) => entry.id === card.lifeEventId) : undefined;
       if (!def) throw new Error(`unknown life event for card ${card.id}`);

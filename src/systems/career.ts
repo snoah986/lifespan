@@ -22,6 +22,8 @@ import { careerDoor } from '../engine/pipelines';
 import type { VisibleAttributeId } from '../engine/attributes';
 import { credentialCareerAccess } from '../world/migration';
 import { closeEmployment, employmentStarted, finishNoticeIfDue } from './workLife';
+import { streetInjuryStopsWork } from './injuries';
+import { healthConditionStopsWork } from './healthConditions';
 import {
   INTENSITY_RULES,
   MinigameInputSchema,
@@ -265,6 +267,12 @@ function monthlyWorkDirect(sim: Sim, runner?: MinigameRunner): Card[] {
   if (finishNoticeIfDue(sim)) return [];
   const job = p.job;
   if (!job) return [];
+  // A serious street injury is not a poor-performance month. The job remains open, but the person cannot work while
+  // recovering; finance uses sick pay for the same saved recovery window.
+  if (streetInjuryStopsWork(sim) || healthConditionStopsWork(sim)) {
+    job.openSession = undefined;
+    return [];
+  }
   const c = careerById(job.careerId)!;
   const rules = INTENSITY_RULES[job.intensity];
   // Saves from before experience was tracked: count the months already served in this job.

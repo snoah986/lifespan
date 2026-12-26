@@ -13,6 +13,7 @@ import { recordCrimeCase, setCaseStatus } from '../engine/justiceLedger';
 import { listPathActions, resolvePathChoice, resolveTrialSession, runPathAction, spyMissionAccess, tickPaths, yearlyPaths } from './paths';
 import { migratePaths, rankTitle } from './types';
 import { CAREERS } from '../data/careers';
+import { ensureStreets } from '../world/streets';
 
 const content = loadContentDir('content');
 const check = (game: Game, cond: Condition) => checkCondition(game.sim, cond);
@@ -184,6 +185,28 @@ describe('fame', () => {
 });
 
 describe('military', () => {
+  it('keeps a serious street injury from starting or continuing a military posting', () => {
+    const game = adult('army-injury-block', { age: 20 });
+    const m = game.state.player.paths.military;
+    m.active = true;
+    m.track = 'enlisted';
+    const streets = ensureStreets(game.sim)!.st;
+    streets.lastingInjuries = [{
+      id: 'street_injury_1', kind: 'limited_breathing', day: game.state.day,
+      recoveryUntilDay: game.state.day + 60, followUp: 'due',
+    }];
+    expect(listPathActions(game.sim).find((action) => action.id === 'military_deploy')).toMatchObject({
+      available: false,
+      reason: expect.stringMatching(/serious injury/),
+    });
+    m.busy = 'deployment';
+    m.busyUntil = game.state.day + 120;
+    m.heat = 100;
+    tickPaths(game.sim);
+    expect(m.busy).toBe('deployment');
+    expect(m.successes).toBe(0);
+  });
+
   it('replaces a civilian job with service pay, deploys, comes home, and pensions a long career', () => {
     const game = adult('army', { age: 20 });
     startJob(game.sim, CAREERS[0]!.id);

@@ -2,6 +2,7 @@
  * London in six loadable pieces. Only one is ever in memory. You change pieces on an A-road or a Thames crossing, behind
  * a loading screen; every other street at the edge is closed. Pure: positions, names and who joins to whom.
  */
+import { byCity } from '../countries';
 import type { City } from '../historyTypes';
 import { toMetres } from './chunk';
 
@@ -53,7 +54,7 @@ export function patchAt(x: number, z: number): (typeof MID)[number] | undefined 
   return best;
 }
 /** Can you walk about in it yet? The rest of the map still has its pages, and says so. */
-export const hasStreets = (city: City, district: string): boolean => city === 'london' && STREETS.some((s) => s.district === district);
+export const hasStreets = (city: City, district: string): boolean => byCity(city, { london: STREETS, new_york: [], berlin: [] }).some((s) => s.district === district);
 export const isOpen = (b: Barrier): boolean => b.between.every((s) => STREETS.some((p) => p.sector === s)) && b.leads.every((d) => hasStreets('london', d));
 export const middleOf = (district: string): { x: number; z: number } | undefined => MID.find((m) => m.district === district);
 export const otherSide = (b: Barrier, from: SectorId): SectorId => (b.between[0] === from ? b.between[1] : b.between[0]);
