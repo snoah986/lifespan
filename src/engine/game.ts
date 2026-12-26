@@ -502,9 +502,9 @@ export class Game {
   }
 
   /** Apply for a vacancy (one a month). Returns the outcome line, or undefined if it can't be made now. */
-  applyForJob(careerId: string, level: 0 | 1 | 2): string | undefined {
+  applyForJob(careerId: string, level: 0 | 1 | 2, workplace?: string): string | undefined {
     if (this.state.ended || this.blocked || inPrison(this.sim)) return undefined;
-    return applyForJob(this.sim, careerId, level);
+    return applyForJob(this.sim, careerId, level, workplace);
   }
 
   /** University / college applications, while the window is open or offers are waiting. */

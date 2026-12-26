@@ -29,6 +29,8 @@ import { LEVEL_EXPERIENCE_YEARS, retirementAge, startJob } from './career';
 import { byRegion, justiceJurisdictionOf, neighbourhoodsOf, type Region } from '../world/countries';
 import { recordSpentNow } from './youthJustice';
 import { journeyTo, type JourneyOption } from './city/journey';
+import { regionTownIn } from '../world/regionTowns';
+import { weeks } from './ordinary/kit';
 
 export { LEVEL_EXPERIENCE_YEARS };
 /** Average of the job's attributes (1–20) an employer looks for at each rung. */
@@ -59,6 +61,10 @@ export interface Vacancy {
   experienceYears: number;
   /** Where this vacancy is based. The same seeded rule is used by the city commute after hiring. */
   workplace: string;
+  /** This listing is in the town where the character lives. */
+  localToHome: boolean;
+  /** Stable UI key: one career may have both a local and a city listing. */
+  listingId: string;
   /** Approximate road distance from home, not a straight-line measurement. */
   distanceKm: number;
   /** Typical local shift start, in minutes after midnight. */
@@ -89,6 +95,57 @@ function vacancyWorkplace(sim: Sim, careerId: string): string {
   return districts[seedOf(`${s.city}:${careerId}:${s.day}`) % districts.length]!;
 }
 
+const CAREERS_BY_LOCAL_WORK: Readonly<Record<string, readonly string[]>> = {
+  'rail and freight': ['train_driver', 'lorry_driver', 'postal_worker', 'docker', 'refuse_collector'],
+  warehousing: ['warehouse_worker', 'lorry_driver', 'postal_worker', 'factory_worker'],
+  retail: ['shop_assistant', 'bank_teller', 'waiter', 'bartender'],
+  'light manufacturing': ['factory_worker', 'mechanic', 'engineer', 'electrician'],
+  'health and care': ['nurse', 'care_worker', 'doctor', 'paramedic', 'midwife', 'pharmacist'],
+  'office work': ['office_clerk', 'accountant', 'bank_teller', 'call_centre', 'it_support', 'analyst'],
+  'vehicle and engineering work': ['mechanic', 'engineer', 'electrician', 'factory_worker', 'builder'],
+  'airport services': ['airline_pilot', 'cabin_crew', 'cleaner', 'security_guard', 'taxi_driver', 'courier'],
+};
+
+function localCareers(town: NonNullable<ReturnType<typeof regionTownIn>>): Set<string> {
+  return new Set(town.localWork.flatMap((field) => CAREERS_BY_LOCAL_WORK[field] ?? []));
+}
+
+/** Cross-town train times and fares are estimates from the town pack; map routes remain owned by the city team. */
+function vacancyCommute(sim: Sim, workplace: string): { distanceKm: number; options: JourneyOption[] } {
+  const s = sim.state;
+  const town = regionTownIn(s.city, s.player.neighbourhood);
+  if (!town) {
+    const direct = kilometresBetween(s.city, s.player.neighbourhood, workplace);
+    return { distanceKm: Math.round((s.player.neighbourhood === workplace ? 0.9 : direct * 1.3) * 10) / 10, options: journeyTo(sim, workplace) };
+  }
+  if (workplace === town.name) return { distanceKm: 0.9, options: journeyTo(sim, workplace) };
+
+  const cityDistricts = Object.values(neighbourhoodsOf(s.city, yearOfDay(s.day))).flat();
+  if (!cityDistricts.includes(workplace)) return { distanceKm: 8, options: journeyTo(sim, workplace) };
+  const cityLegKm = kilometresBetween(s.city, 'Bermondsey', workplace);
+  const centralLegMinutes = Math.max(6, Math.round(cityLegKm * 2.5));
+  const distanceKm = Math.round((town.centralMinutes * 0.62 + cityLegKm) * 10) / 10;
+  const trainMinutes = town.centralMinutes + centralLegMinutes;
+  // Town data stores a weekly return fare; a JourneyOption is shown per one-way trip.
+  const trainFare = weeks(sim, town.weeklyFareShareBp / 20_000);
+  const options: JourneyOption[] = [{
+    mode: 'train', label: 'Train', minutes: trainMinutes, fare: trainFare,
+    risk: trainMinutes > 60 ? 'A bad morning now and then.' : 'You would nearly always be on time.', tiring: trainMinutes > 50,
+  }];
+  const carAccess = journeyTo(sim, town.name).find((option) => option.mode === 'car');
+  if (carAccess) options.push({
+    mode: 'car', label: 'Drive', minutes: Math.round(town.centralMinutes * 1.45 + centralLegMinutes),
+    fare: weeks(sim, 0.0003 * distanceKm), risk: 'Traffic can make this a bad morning.', tiring: true,
+    ...(carAccess.reason ? { reason: carAccess.reason } : {}),
+  });
+  return { distanceKm, options };
+}
+
+function atWorkplace(sim: Sim, vacancy: Vacancy, workplace: string, localToHome: boolean): Vacancy {
+  const commute = vacancyCommute(sim, workplace);
+  return { ...vacancy, workplace, localToHome, listingId: `${vacancy.career.id}:${workplace}`, distanceKm: commute.distanceKm, commuteOptions: commute.options };
+}
+
 /** What a level of schooling was called there and then. */
 export function schoolLevelName(region: Region, year: number, level: number): string {
   if (level <= 0) return 'None';
@@ -111,7 +168,7 @@ function skillOf(sim: Sim, c: CareerDef): number {
 }
 
 /** One vacancy: career c at rung `level`, assessed for the player now. */
-export function assessVacancy(sim: Sim, c: CareerDef, level: 0 | 1 | 2): Vacancy {
+export function assessVacancy(sim: Sim, c: CareerDef, level: 0 | 1 | 2, workplaceOverride?: string, localToHome = false): Vacancy {
   const s = sim.state;
   const p = s.player;
   const door = careerDoor(sim, c);
@@ -166,12 +223,12 @@ export function assessVacancy(sim: Sim, c: CareerDef, level: 0 | 1 | 2): Vacancy
     odds = clamp(odds - seen, 0.05, 0.92);
   }
   const pay = payFor(sim, c.id, level);
-  const workplace = vacancyWorkplace(sim, c.id);
-  const directKm = kilometresBetween(s.city, p.neighbourhood, workplace);
-  const distanceKm = Math.round((p.neighbourhood === workplace ? 0.9 : directKm * 1.3) * 10) / 10;
+  const workplace = workplaceOverride ?? vacancyWorkplace(sim, c.id);
+  const commute = vacancyCommute(sim, workplace);
   return {
     career: c, level, title: c.titles[level], pay, requirements: reqs, odds, eligible: odds > 0 && !current, current,
-    experienceYears: years, workplace, distanceKm, shiftStartMinute: careerShiftStartMinute(c.id), commuteOptions: journeyTo(sim, workplace),
+    experienceYears: years, workplace, localToHome, listingId: `${c.id}:${workplace}`, distanceKm: commute.distanceKm,
+    shiftStartMinute: careerShiftStartMinute(c.id), commuteOptions: commute.options,
   };
 }
 
@@ -205,19 +262,24 @@ export function jobMarket(sim: Sim): JobMarketView {
     // The best rung open to you above your own; otherwise the entry rung (shown with what it needs).
     const pick = rungs.find((v) => v.odds > 0 && v.level > own) ?? rungs.find((v) => v.level === Math.min(2, own + 1)) ?? rungs[2]!;
     vacancies.push(pick);
+    const town = regionTownIn(s.city, s.player.neighbourhood);
+    if (town && localCareers(town).has(c.id)) vacancies.push(assessVacancy(sim, c, pick.level, town.name, true));
   }
-  vacancies.sort((a, b) => Number(b.eligible) - Number(a.eligible) || b.odds - a.odds || a.career.id.localeCompare(b.career.id));
+  vacancies.sort((a, b) => Number(b.eligible) - Number(a.eligible) || Number(b.localToHome) - Number(a.localToHome) || b.odds - a.odds || a.career.id.localeCompare(b.career.id));
   return { closedReason: marketClosed(sim), waitDays, vacancies };
 }
 
 /** Apply for a vacancy. Returns the outcome line, or undefined if the application can't be made now. */
-export function applyForJob(sim: Sim, careerId: string, level: 0 | 1 | 2): string | undefined {
+export function applyForJob(sim: Sim, careerId: string, level: 0 | 1 | 2, workplace?: string): string | undefined {
   const s = sim.state;
   const c = careerById(careerId);
   const market = jobMarket(sim);
   if (!c || market.closedReason || market.waitDays > 0) return undefined;
   const v = assessVacancy(sim, c, level);
   if (!v.eligible) return undefined;
+  const town = workplace ? regionTownIn(s.city, workplace) : undefined;
+  if (workplace && town && !localCareers(town).has(careerId)) return undefined;
+  if (workplace && !town && workplace !== vacancyWorkplace(sim, careerId)) return undefined;
   (s.eventHistory.job_application ??= []).push(s.day);
   const region = s.region;
   const sender = byRegion(region, { us: 'Human Resources', uk: yearOfDay(s.day) < 1990 ? 'Personnel department' : 'HR department', de: 'Personalabteilung' });
@@ -230,10 +292,11 @@ export function applyForJob(sim: Sim, careerId: string, level: 0 | 1 | 2): strin
     // Moving up your own trade with a new employer: same career, the higher rung.
     job.level = level;
     job.levelSince = s.day;
+    if (workplace) job.workplace = workplace;
     log(sim, { kind: 'milestone', title: 'New post', text: `Took a post as ${v.title.toLowerCase()}.`, significance: 3 });
     addCorrespondence(sim, { kind: correspondenceKind(sim, 'job_notice'), sender, subject: 'Appointment confirmed', body: `Your appointment as ${v.title.toLowerCase()} is confirmed.` });
     return `Offer accepted: ${v.title}.`;
   }
-  const text = startJob(sim, careerId, level);
+  const text = startJob(sim, careerId, level, workplace);
   return `Offer accepted: ${v.title}. ${text}`;
 }

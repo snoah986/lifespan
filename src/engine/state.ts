@@ -417,6 +417,8 @@ export interface MemoryEntry {
 export interface Job {
   careerId: string;
   level: 0 | 1 | 2;
+  /** Saved work address. Optional for old saves; a town name means local work in a commuter town. */
+  workplace?: string;
   startDay: Day;
   levelSince: Day;
   /** Rolling performance 0–1. */
