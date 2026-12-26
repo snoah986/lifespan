@@ -36,7 +36,8 @@ export function resolveCaughtLacking(sim: Sim, result: CaughtLackingResult): str
   const sequence = street.lastingInjuries.length + 1;
   const rng = createRng(`${state.seed}:street-injury:${state.day}:${sequence}`, 'health');
   const roll = rng.int(1, 100);
-  const kind: LastingStreetInjury['kind'] = roll <= 4
+  // A stoma is intentionally rare: a one-in-a-hundred modelled outcome of serious harm, not an incidence claim.
+  const kind: LastingStreetInjury['kind'] = roll === 1
     ? 'stoma'
     : roll <= (state.city === 'new_york' ? 42 : 34)
       ? 'limited_breathing'

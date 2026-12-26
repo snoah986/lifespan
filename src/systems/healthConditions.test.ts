@@ -47,6 +47,13 @@ describe('health conditions in play', () => {
     expect(quiet.sim.rng.health.int(0, 1_000_000)).toBe(checked.sim.rng.health.int(0, 1_000_000));
   });
 
+  it('keeps a condition unavailable before its recorded first year', () => {
+    const beforeCovid = game('health-before-covid', 2018);
+    const afterCovid = game('health-after-covid', 2020);
+    expect(startHealthCondition(beforeCovid.sim, 'covid_19')).toBeUndefined();
+    expect(startHealthCondition(afterCovid.sim, 'covid_19')).toBeDefined();
+  });
+
   it('changes care cost and wait by country, year and cover', () => {
     const ukBeforeService = game('health-uk-before-service', 1947);
     const ukNow = game('health-uk-now', 2022);

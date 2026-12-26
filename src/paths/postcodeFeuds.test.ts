@@ -6,9 +6,9 @@ import { Game } from '../engine/game';
 import { systemCard } from '../engine/events';
 import { actionFlow, actionInbox } from '../engine/actions';
 import { serialiseState } from '../engine/state';
-import { tickIncidentInvestigations } from '../systems/investigation';
+import { fileIncident, tickIncidentInvestigations } from '../systems/investigation';
 import { ensureStreets } from '../world/streets';
-import { resolvePostcodeFeudChoice, startPostcodeFeud, tickPostcodeFeuds } from './postcodeFeuds';
+import { PHONE_READ_START_BP, resolvePostcodeFeudChoice, searchSeizedStreetPhone, startPostcodeFeud, tickPostcodeFeuds } from './postcodeFeuds';
 
 const content = loadContentDir('content');
 
@@ -93,6 +93,76 @@ describe('postcode feuds and rideouts', () => {
     expect(game.state.courtCases?.some((item) => item.incidentId === incident?.id)).toBe(true);
   });
 
+  it('saves the group chat as a record of choices, not a how-to guide', () => {
+    const game = makeGame('feud-group-chat');
+    game.state.day = dayFromYmd(2015, 1, 1);
+    const feud = startPostcodeFeud(game.sim)!;
+    feud.status = 'feud';
+    const invite = { ...systemCard(game.sim, 'path_postcode_rideout', { title: 'Rideout', body: '', choices: [] }), eventId: `path_postcode_rideout_${feud.id}` };
+    resolvePostcodeFeudChoice(game.sim, invite, 'go');
+    const chat = game.state.streets?.groupChats?.at(-1);
+    expect(chat?.memberIds).toContain(game.state.player.id);
+    expect(chat?.messages.map((message) => message.action)).toEqual(['invite', 'accept']);
+    expect(chat?.messages.map((message) => message.text).join(' ')).not.toMatch(/route|weapon|attack|target/i);
+
+    const followUp = game.state.queue.find((card) => card.eventId === `path_postcode_rideout_followup_${feud.id}`)!;
+    game.state.queue = game.state.queue.filter((card) => card !== followUp);
+    resolvePostcodeFeudChoice(game.sim, followUp, 'call_for_help');
+    expect(chat?.messages.at(-1)?.action).toBe('call_for_help');
+    expect(game.state.streets?.rideouts?.at(-1)?.chatId).toBe(chat?.id);
+  });
+
+  it('does not invent group-chat records before the 2005 mobile-messaging era threshold', () => {
+    const game = makeGame('feud-pre-chat-era');
+    game.state.day = dayFromYmd(2004, 1, 1);
+    const feud = startPostcodeFeud(game.sim)!;
+    feud.status = 'feud';
+    const invite = { ...systemCard(game.sim, 'path_postcode_rideout', { title: 'Rideout', body: '', choices: [] }), eventId: `path_postcode_rideout_${feud.id}` };
+    resolvePostcodeFeudChoice(game.sim, invite, 'go');
+    expect(game.state.streets?.groupChats).toBeUndefined();
+  });
+
+  it('uses the documented 35% phone-read tuning and does not charge someone for chat membership alone', () => {
+    expect(PHONE_READ_START_BP).toBe(3_500);
+    let readGame: Game | undefined;
+    for (let n = 0; n < 50 && !readGame; n++) {
+      const game = makeGame(`feud-phone-read-${n}`);
+      game.state.day = dayFromYmd(2015, 1, 1);
+      const feud = startPostcodeFeud(game.sim)!;
+      feud.status = 'feud';
+      const invite = { ...systemCard(game.sim, 'path_postcode_rideout', { title: 'Rideout', body: '', choices: [] }), eventId: `path_postcode_rideout_${feud.id}` };
+      resolvePostcodeFeudChoice(game.sim, invite, 'go');
+      const followUp = game.state.queue.find((card) => card.eventId === `path_postcode_rideout_followup_${feud.id}`)!;
+      game.state.queue = game.state.queue.filter((card) => card !== followUp);
+      resolvePostcodeFeudChoice(game.sim, followUp, 'call_for_help');
+      const rideout = game.state.streets?.rideouts?.at(-1)!;
+      if (!rideout.chatId) continue;
+      const incident = fileIncident(game.sim, {
+        kind: 'violence',
+        place: { where: game.state.city, neighbourhood: game.state.player.neighbourhood, country: game.state.country },
+        offenderIds: [game.state.player.id],
+        evidence: [{ kind: 'report', strength: 10, heldBy: 'police', note: 'A report describes a disagreement.' }],
+        severity: 1,
+        summary: 'A report describes an argument outside a shop.',
+      });
+      rideout.incidentId = incident.id;
+      game.state.phone = { deviceId: 'smartphone', boughtDay: game.state.day, condition: 100, notifications: [] };
+      searchSeizedStreetPhone(game.sim, game.state.player.id, `phone_search_${n}`);
+      if (game.state.streets?.phoneSearches?.at(-1)?.result === 'messages_read') {
+        readGame = game;
+        const evidenceCount = incident.evidence.length;
+        searchSeizedStreetPhone(game.sim, game.state.player.id, `phone_search_${n}`);
+        expect(game.state.streets?.phoneSearches).toHaveLength(1);
+        expect(incident.evidence).toHaveLength(evidenceCount);
+        expect(incident.offenderIds).toEqual([game.state.player.id]);
+        expect(incident.evidence.some((entry) => entry.kind === 'document' && entry.strength === 8)).toBe(true);
+        tickIncidentInvestigations(game.sim);
+        expect(game.state.courtCases?.some((caseFile) => caseFile.incidentId === incident.id) ?? false).toBe(false);
+      }
+    }
+    expect(readGame).toBeDefined();
+  });
+
   it('loads old saves without feud fields and saves new feud records', () => {
     const game = makeGame('feud-save-compat');
     const feud = startPostcodeFeud(game.sim)!;
@@ -102,6 +172,8 @@ describe('postcode feuds and rideouts', () => {
     if (old.streets) {
       delete old.streets.postcodeFeuds;
       delete old.streets.rideouts;
+      delete old.streets.groupChats;
+      delete old.streets.phoneSearches;
     }
     expect(() => Game.load(serialiseState(old), content)).not.toThrow();
   });

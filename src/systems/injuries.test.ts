@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { loadContentDir } from '../content/loader';
 import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
+import { createNpc } from '../engine/sim';
+import { actionInbox } from '../engine/actions';
 import { ensureStreets } from '../world/streets';
+import { setCarrying, resolveRow, caughtLackingRiskBp, caughtLackingSceneRiskBp } from '../paths/knife';
 import {
   injuryFollowUpCard,
   lastingStreetInjuries,
@@ -16,9 +19,10 @@ import { newYorkWeaponRiskBp } from '../paths/knife';
 
 const content = loadContentDir('content');
 
-function gameAt(city: 'london' | 'new_york' = 'london'): Game {
-  const game = Game.start(createLifeState(`lasting-injury-${city}`, { year: 2022, city }, content), content);
+function gameAt(city: 'london' | 'new_york' = 'london', seed = `lasting-injury-${city}`, year = 2022): Game {
+  const game = Game.start(createLifeState(seed, { year, city }, content), content);
   game.state.queue = [];
+  game.state.player.birthDay = game.state.day - Math.round(20 * 365.25);
   ensureStreets(game.sim);
   return game;
 }
@@ -77,6 +81,64 @@ describe('lasting street injuries', () => {
     expect(newYorkWeaponRiskBp(1993)).toBeGreaterThan(newYorkWeaponRiskBp(2019));
     expect(newYorkWeaponRiskBp(2021)).toBeGreaterThan(newYorkWeaponRiskBp(2019));
     expect(newYorkWeaponRiskBp(2026)).toBeLessThan(newYorkWeaponRiskBp(2021));
+  });
+
+  it('makes safer choices and carrying affect risk, without treating an injured person as a criminal', () => {
+    const game = gameAt('new_york', 'caught-lacking-risk', 2019);
+    const runRisk = caughtLackingRiskBp(game.sim, 'run');
+    const callRisk = caughtLackingRiskBp(game.sim, 'call');
+    expect(callRisk).toBeLessThan(runRisk);
+    setCarrying(game.sim, true);
+    expect(caughtLackingRiskBp(game.sim, 'run')).toBeGreaterThan(runRisk);
+
+    let witnessedInjury = false;
+    for (let i = 0; i < 80 && !witnessedInjury; i++) {
+      const attempt = gameAt('new_york', `caught-lacking-${i}`, 2019);
+      attempt.state.streets!.ticks = i;
+      const heat = attempt.state.player.paths.crime.heat;
+      const health = attempt.state.player.health;
+      resolveRow(attempt.sim, 'run');
+      if (attempt.state.player.health < health) {
+        witnessedInjury = true;
+        expect(attempt.state.player.paths.crime.heat).toBe(heat);
+        expect(attempt.state.incidents?.some((incident) => incident.victimIds.includes(attempt.state.player.id)) ?? false).toBe(true);
+        expect(attempt.state.incidents?.some((incident) => incident.offenderIds.includes(attempt.state.player.id)) ?? false).toBe(false);
+      }
+    }
+    expect(witnessedInjury).toBe(true);
+  });
+
+  it('uses a played dash result to change risk while a skipped dash keeps the normal fallback', () => {
+    const game = gameAt('london', 'caught-lacking-dash', 2022);
+    const base = caughtLackingRiskBp(game.sim, 'run');
+    const reached = caughtLackingSceneRiskBp(game.sim, 'run', { sceneId: 'dash-1', arrived: true, seconds: 20, bumps: 0, skipped: false });
+    const missed = caughtLackingSceneRiskBp(game.sim, 'run', { sceneId: 'dash-2', arrived: false, seconds: 120, bumps: 0, skipped: false });
+    const skipped = caughtLackingSceneRiskBp(game.sim, 'run', { sceneId: 'dash-3', arrived: false, seconds: 120, bumps: 0, skipped: true });
+    expect(reached).toBeLessThan(base);
+    expect(missed).toBeGreaterThan(base);
+    expect(skipped).toBe(base);
+  });
+
+  it('makes calling for help reach a trusted person and records that person on the action', () => {
+    const game = gameAt('london', 'caught-lacking-call', 2022);
+    for (const person of Object.values(game.state.npcs)) person.relationship = 0;
+    const helper = createNpc(game.sim, game.sim.rng.text, {
+      birthDay: game.state.day - Math.round(22 * 365.25),
+      sex: 'female', context: 'neighbourhood', bond: 'friend', relationship: 30,
+    });
+    resolveRow(game.sim, 'call');
+    expect(helper.relationship).toBe(32);
+    expect(game.state.memory.some((memory) => memory.npcId === helper.id && memory.interaction.includes('answered'))).toBe(true);
+    expect(actionInbox(game.sim).at(-1)?.refs.npcIds).toContain(helper.id);
+  });
+
+  it('keeps the old “show” choice safe as a save-compatible label, with no player attack', () => {
+    const game = gameAt('london', 'old-row-choice');
+    setCarrying(game.sim, true);
+    resolveRow(game.sim, 'show');
+    expect(game.state.streets?.knife?.carrying).toBe(false);
+    expect(game.state.streets?.knife?.victims).toEqual([]);
+    expect(game.state.incidents?.some((incident) => incident.offenderIds.includes(game.state.player.id)) ?? false).toBe(false);
   });
 
   it('loads a legacy street save that has no lasting-injury list', () => {
