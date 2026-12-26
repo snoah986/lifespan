@@ -17,6 +17,10 @@ import { ORDINARY_CARD, ordOf, rngOf, shuffled, type Chapter, type Told, type To
 import { look } from './look';
 import { kin } from './kin';
 import { luck } from './luck';
+import { loves } from './loves';
+import { mind } from './mind';
+import { hold } from './hold';
+import { dark } from './dark';
 import { debt, relatives } from './money';
 import { protection } from './protection';
 import { secrets } from './secrets';
@@ -28,7 +32,7 @@ import { work } from './work';
 
 export { ORDINARY_CARD, type Deed, type Topic, type TopicId } from './kit';
 
-const CHAPTERS: readonly Chapter[] = [claims, suits, victim, jury, protection, work, hustles, driving, debt, luck, relatives, kin, elders, secrets, adoption, street, look, cult, talk];
+const CHAPTERS: readonly Chapter[] = [claims, suits, victim, jury, protection, work, hustles, driving, debt, luck, relatives, kin, elders, secrets, adoption, street, look, cult, talk, loves, mind, hold, dark];
 const BY_ID = new Map<string, Chapter>(CHAPTERS.map((c) => [c.id, c]));
 /** Something out of nowhere at most this often, so a life is not one thing after another. */
 const BREATHER = 75;
@@ -54,7 +58,7 @@ export function ordinaryMonthly(sim: Sim): Card[] {
   const locked = inPrison(sim);
   for (const c of CHAPTERS) {
     // Debts, parents and courts do not stop for a prison sentence; Thursdays and market stalls do.
-    if (locked && !['claims', 'victim', 'debt', 'cult', 'tattoos'].includes(c.id)) continue;
+    if (locked && !['claims', 'victim', 'debt', 'cult', 'tattoos', 'loves', 'mind', 'dark'].includes(c.id)) continue;
     const card = c.month?.(sim);
     if (card) cards.push(card);
   }

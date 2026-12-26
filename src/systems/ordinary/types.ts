@@ -1,4 +1,5 @@
 /** Everything an ordinary life can hold that is not a career: claims, jury service, side jobs, debts, family trouble. */
+import type { LoveId } from '../../npc/lovesPool';
 import type { GossipState } from '../../npc/gossip';
 import type { Day } from '../../engine/calendar';
 import type { Money } from '../../engine/money';
@@ -123,7 +124,52 @@ export interface Protection {
   over?: boolean;
 }
 
+/** What the player's own mind is doing (loves.ts, mind.ts). None of it is ever shown as a number. */
+export type MindId = 'anxiety' | 'burnout' | 'trauma';
+export interface MindTrouble { since: Day; what?: string; /** Months of getting better so far. */ eased: number; help?: 'talk' | 'pills' | 'rest'; told?: Day }
+export interface Inner {
+  /** Hours set aside every week, by love (npc/lovesPool.ts). */
+  time: { id: LoveId; since: Day }[];
+  /** Months of each thing so far, which is how anybody finds out. */
+  tried: Partial<Record<LoveId, number>>;
+  /** Tried properly, and it was only all right. */
+  not: LoveId[];
+  /** Months gone without in a row; the slide is slow. */
+  low: number;
+  /** The last stage of it that was put into words. */
+  said: 0 | 1 | 2;
+  ill?: Day;
+  mind: Partial<Record<MindId, MindTrouble>>;
+  /** Warnings given about a love that is starving. */
+  warned: Partial<Record<LoveId, number>>;
+  lastWarn?: Day;
+  lastSlip?: Day;
+  /** How much of the life log has been read. */
+  read: number;
+  carry: number;
+}
+/** Somebody adult making another adult smaller (control.ts). Both sides of it; no way out is ever closed. */
+export interface Hold { npcId: string; by: 'them' | 'you'; since: Day; stage: 1 | 2 | 3 | 4; next: Day; told: string[]; police?: number }
+/** The rare road (dark.ts). Never named while anybody is alive to read it. */
+export interface Dark {
+  victims: { npcId: string; day: Day; familyId?: string }[];
+  /** 0–100: how near they are. Shown only as what the detective knows. */
+  near: number;
+  detectiveId?: string;
+  linked?: Day;
+  asked?: Day;
+  /** Told a doctor before anything happened, or stopped. */
+  stopped?: Day;
+  caught?: Day;
+}
+export interface AtLarge { npcId: string; since: Day; count: number; next: Day; name: string; suspected?: boolean; known: boolean }
+
 export interface OrdinaryState {
+  inner?: Inner;
+  hold?: Hold;
+  holdsPast?: { npcId: string; by: 'them' | 'you'; ended: Day; how: string }[];
+  dark?: Dark;
+  atLarge?: AtLarge;
   claims: Claim[];
   past: { day: Day; text: string; won: boolean }[];
   suit?: Suit;

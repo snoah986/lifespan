@@ -35,7 +35,9 @@ export function districtStreets(sim: Sim, district: string): DistrictStreets {
     if (crew.id === mine) yours = true;
     if (!names.includes(title)) names.push(title);
     const label = cell.label === district ? 'The middle of it' : cell.label;
-    lines.push(`${label}: ${crew.id === mine ? 'your crew' : title}${now?.contested ? ', and somebody else wants it' : ''}.`);
+    const worst = [...crew.beefs].sort((a, b) => b.heat - a.heat)[0];
+    const them = worst && worst.heat >= 45 ? crewById(sim, worst.crewId) : undefined;
+    lines.push(`${label}: ${crew.id === mine ? 'your crew' : title}${now?.contested ? ', and somebody else wants it' : ''}${them ? `. At war with ${them.name}` : ''}.`);
   }
   const news = (s.streets?.news ?? []).filter((n) => n.district === district && s.day - n.day < 2 * 365).slice(-2).reverse();
   for (const n of news) lines.push(n.text);

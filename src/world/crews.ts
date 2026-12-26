@@ -133,7 +133,7 @@ export function meetPerson(sim: Sim, id: string, opts: { relationship?: number; 
   return npc;
 }
 
-function killMember(sim: Sim, m: CrewMember, cause: string): void {
+export function killMember(sim: Sim, m: CrewMember, cause: string): void {
   m.status = 'dead';
   const npc = sim.state.npcs[m.npcId];
   if (npc && npc.deathDay === undefined) {

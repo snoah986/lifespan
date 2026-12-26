@@ -50,7 +50,7 @@ export function incidentKindForCrime(crimeType: string): IncidentKind {
   if (/electoral|election fraud/.test(type)) return 'electoral_fraud';
   if (/business_misconduct|antitrust|environmental liability|misconduct/.test(type)) return 'business_misconduct';
   if (/negligence/.test(type)) return 'negligence';
-  if (/assault|violence|violent|murder|protection|blackmail|gang_conflict/.test(type)) return 'violence';
+  if (/assault|abuse_at_home|violence|violent|murder|protection|blackmail|gang_conflict/.test(type)) return 'violence';
   // Taking something from a person by force or fear is robbery, a crime of violence, not a theft.
   if (/mugg|robbery/.test(type)) return 'violence';
   if (/shoplift|fence|burglary|car_theft|theft|heist|joint_enterprise/.test(type)) return 'theft';

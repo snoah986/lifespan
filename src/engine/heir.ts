@@ -92,6 +92,7 @@ export function continueAsHeir(state: GameState, heirId: string): GameState {
     happiness: child.happiness,
     stress: child.stress,
     ...(child.parentIds ? { parentIds: child.parentIds } : {}),
+    ...(child.loves ? { loves: child.loves } : {}),
     socialClass: state.player.socialClass,
     neighbourhood: state.player.neighbourhood,
     money,

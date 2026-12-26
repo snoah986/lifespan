@@ -17,7 +17,7 @@ import type { PageDef, PageId } from './sections';
 export const COMMITMENT_PAGE: Record<CommitmentKind, PageId> = {
   school: 'school', club: 'clubs', band: 'clubs', team: 'clubs', earning: 'school', football: 'football', sport: 'sport', football_post: 'football', course: 'school',
   job: 'career', military: 'service', intelligence: 'service', law: 'law', founder: 'business', studio: 'studio',
-  politics: 'politics', fame: 'fame', crime: 'crime', royalty: 'crown', business: 'business', hustle: 'today',
+  politics: 'politics', fame: 'fame', crime: 'crime', royalty: 'crown', business: 'business', hustle: 'today', pastime: 'health',
 };
 
 /** Careers whose page lives in another section get a link here while they are what you do. */

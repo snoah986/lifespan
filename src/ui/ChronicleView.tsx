@@ -283,6 +283,13 @@ function ChronicleFile({ game, navEnabled, onDone, onContinueAsHeir }: { game: G
           </ul>
         </section>
 
+        {(c.loves?.length > 0 || c.noLoves) && (
+          <section id="part-loves" className="chron-part">
+            <h2>What made them happy</h2>
+            {c.loves?.length ? <ul className="chron-traits">{c.loves.map((l) => <li key={l.id}><span>{l.label}</span><strong>{l.fed}</strong></li>)}</ul> : <p>{c.noLoves}</p>}
+          </section>
+        )}
+
         <section id="part-legacy" className="chron-part">
           <h2>What was left</h2>
           {c.legacyMap.length ? (

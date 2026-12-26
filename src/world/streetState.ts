@@ -86,6 +86,24 @@ export interface MusicExitState {
   outDay?: Day;
 }
 
+export interface Score { us: number; them: number; said: { day: Day; text: string; by: 'ours' | 'theirs' }[] }
+
+export interface Line {
+  id: string;
+  town: string;
+  /** What the phone is called. */
+  name: string;
+  since: Day;
+  /** Who carries for it, and where it sits. Both are choices the player made. */
+  hands: 'grown' | 'kids';
+  base: 'rented' | 'taken';
+  /** Whose flat it was. */
+  holderId?: string;
+  /** 0–100. */
+  watched: number;
+}
+export interface LineState { trips: number; flatId?: string; mine: Line[]; opened: number; offered?: boolean; foundAt?: Day }
+
 export interface StreetState {
   city: City;
   /** Calendar year the areas and crews were last brought up to. */
@@ -129,6 +147,14 @@ export interface StreetState {
   linkId?: string;
   /** A street death the time loop still has to carry out: how the Chronicle words it. */
   fatal?: string;
+  /** Who has hurt whom, crew by crew, since the player joined (paths/beef.ts). */
+  scores?: Record<string, Score>;
+  /** Somebody of ours was hurt, and people are waiting to see what is done about it. */
+  owed?: { crewId: string; npcId: string; day: Day; died: boolean };
+  /** Deaths people put to a name, by person id; the player is `you`. */
+  bodies?: Record<string, number>;
+  /** A line out of the city: worked as a child, or run as an adult (paths/countyLines.ts). */
+  line?: LineState;
   /** Last day each kind of street card came up. */
   last: Record<string, Day>;
   /** 0–100: how careful the player has learned to be about where they walk. Shown in words only. */

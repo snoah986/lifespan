@@ -52,6 +52,8 @@ export function HealthPage({ game, onChange }: { game: Game; onChange: () => voi
 
       {note && <p className="result-note" role="status">{note}</p>}
 
+      <Topics game={game} ids={['mind', 'hold', 'dark', 'loves']} onChange={onChange} />
+
       {grown && (
         <div className="health-cols">
           <Group title="Your doctor" meta={doctorWord(sim)}>

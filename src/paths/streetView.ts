@@ -11,6 +11,8 @@ import { activeMembers, adjacent, beefWith, crewTitle, crewsIn, crewsNear, faceO
 import { currentTie } from '../world/streets';
 import { areaNow } from '../world/areas';
 import { belongingWords, closestCrew, withArticle } from './belonging';
+import { beefLines } from './beef';
+import { linePage } from './countyLines';
 import { rankTitle } from './types';
 import { climbBlocker, linkOf, placeFor } from './street';
 import { homeCell, myCrew } from './streetCore';
@@ -25,6 +27,12 @@ export interface StreetView {
   people: PersonLine[];
   /** Your own recruited people (driver, lookout…), when they are not already listed. */
   link?: string;
+  /** Who has hurt whom, and what was said about it. */
+  beef: { name: string; score: string; said: string[] }[];
+  /** Lines out of the city, worked or run. */
+  lines: string[];
+  /** Everybody with a name round here, for somebody who only lives here. */
+  crews: { name: string; ground: string; how: string }[];
   across: { name: string; ground: string; how: string }[];
   /** Who holds the streets where the player lives, in plain words. */
   where: string[];
@@ -113,13 +121,24 @@ export function streetView(sim: Sim): StreetView {
     ...(crew && tie ? { crew: { name: crewTitle(crew), ground: groundOf(sim, crew), you: withArticle(rankName(sim.content, crew, tie.rank, s.player.sex)), since: yearOfDay(tie.joinedDay), ...(climb ? { next: climb } : {}) } } : {}),
     people,
     ...(link && c.active && !tie ? { link: `${link.firstName} ${link.surname}, ${link.occupation ?? 'who supplies you'}${climb ? `. ${climb}` : '.'}` } : {}),
-    across, where,
+    across, where, beef: beefLines(sim), lines: linePage(sim), crews: roundHere(sim, crew?.id),
     ...(against ? { against } : {}),
     ...(c.stash && c.stash.units > 0n ? { money: `${formatMoney(c.stash, { date: today })} in cash that has no explanation. If they come, it goes.` } : {}),
     carrying: st?.knife?.carrying ?? false,
     ...(m ? { music: m.outDay !== undefined ? 'The music got you out. It still has you up at two in the morning, for better reasons.' : `As far as ${rungName(sim, m)}${m.releases.length ? `, with ${m.releases.length} track${m.releases.length === 1 ? '' : 's'} out` : ''}. ${sceneNow(sim)?.ladder[m.rung + 1] ? `Next: ${sceneNow(sim)!.ladder[m.rung + 1]}.` : ''}` } : {}),
     news: (st?.news ?? []).filter((n) => today - n.day < 3 * 365 && (n.crewId === crew?.id || n.district === home || crewsNearIds(sim, home).has(n.crewId ?? ''))).slice(-3).reverse().map((n) => n.text),
   };
+}
+/** The crews whose ground touches the player's, and who they are not speaking to. */
+function roundHere(sim: Sim, mine: string | undefined): StreetView['crews'] {
+  if (!sim.state.crimeWorld) return [];
+  return crewsNear(sim, sim.state.player.neighbourhood).filter((x) => x.id !== mine).slice(0, 5).map((x) => {
+    const worst = [...x.beefs].sort((a, b) => b.heat - a.heat)[0];
+    const them = worst && worst.heat >= 20 ? liveCrews(sim).find((c) => c.id === worst.crewId) : undefined;
+    const n = activeMembers(x).length;
+    const size = n >= 6 ? 'Everybody knows somebody in it' : n >= 3 ? 'A handful of them' : 'Hardly anybody left in it';
+    return { name: crewTitle(x), ground: groundOf(sim, x), how: `${size}${them ? `, and ${worst!.heat >= 60 ? 'at war with' : 'not speaking to'} ${them.name}` : ''}.` };
+  });
 }
 function crewsNearIds(sim: Sim, home: string): Set<string> {
   return new Set(sim.state.crimeWorld ? crewsNear(sim, home).map((c) => c.id) : []);

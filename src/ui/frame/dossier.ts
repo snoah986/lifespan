@@ -2,6 +2,7 @@
  * Depth, as data (docs/UI_DESIGN.md: "a lot of files and details"). Pure builders for a person's profile and a stat's
  * drill-down, so the panels only lay them out. Only visible attributes are ever returned (AGENTS.md invariant 6).
  */
+import { lovesInWords } from '../../npc/loves';
 import { feltMood } from '../../engine/stateWords';
 import { VISIBLE_ATTRIBUTE_IDS, attributeLabel } from '../../engine/attributes';
 import type { Day } from '../../engine/calendar';
@@ -59,6 +60,8 @@ export interface PersonDossier {
   line: string;
   facts: Fact[];
   impressions: Fact[];
+  /** What seems to make them happy, once you know them. */
+  loves: string[];
   /** What happened between you, newest first. */
   history: Moment[];
   /** Other people in the same family. */
@@ -123,6 +126,7 @@ export function personDossier(s: GameState, id: string): PersonDossier | undefin
     line: `${relationLabel(n)} · ${alive ? `${age}` : `died at ${age}`}${n.occupation ? ` · ${n.occupation}` : ''}`,
     facts,
     impressions,
+    loves: alive ? lovesInWords(s, n) : [],
     history,
     kin,
   };

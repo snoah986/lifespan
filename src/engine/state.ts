@@ -4,6 +4,7 @@
  */
 import type { OrdinaryState } from '../systems/ordinary/types';
 import type { KinState } from '../npc/heredity';
+import type { Loves } from '../npc/loves';
 import type { SportMarket } from '../systems/sportMoves';
 import type { FootballAfter, FootballCareer, FootballMoments, FootballWorld, Season } from '../systems/footballTypes';
 import type { DateAppState } from '../systems/dateApp';
@@ -53,6 +54,8 @@ export interface Person {
   stress: number; // 0–100
   /** The people they were born to, where the game made them so. Older saves have none, and npc/heredity.ts works it out. */
   parentIds?: string[];
+  /** What makes them happy, and how much of it they get (npc/loves.ts). Worked out when first needed. */
+  loves?: Loves;
 }
 
 export type Bond = 'family' | 'friend' | 'partner' | 'spouse' | 'ex_partner' | 'acquaintance';
