@@ -261,6 +261,23 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'server_floor_2020s', jobId: 'data_centre_engineer', label: 'Data centre engineer', palette: '2020s' },
     ]),
   },
+
+  {
+    archetype: 'precision_timing',
+    moduleId: 'precision_timing',
+    name: 'Precision Timing',
+    blurb: 'Steady hands: keep the tool on the line and answer the warnings.',
+    pointer: true,
+    attributes: { ...COMMON_ATTRIBUTES, coordination: 13 },
+    skins: skins([
+      { id: 'carpenter_1950s', jobId: 'carpenter', label: 'Carpenter', palette: '1950s' },
+      { id: 'carpenter_2020s', jobId: 'carpenter', label: 'Carpenter', palette: '2020s' },
+      { id: 'hairdresser_1950s', jobId: 'hairdresser', label: 'Hairdresser', palette: '1950s' },
+      { id: 'hairdresser_2020s', jobId: 'hairdresser', label: 'Hairdresser', palette: '2020s' },
+      { id: 'vet_1950s', jobId: 'vet', label: 'Vet', palette: '1950s' },
+      { id: 'vet_2020s', jobId: 'vet', label: 'Vet', palette: '2020s' },
+    ]),
+  },
 ];
 
 export function findHarnessGame(archetype: string): HarnessGame | undefined {
