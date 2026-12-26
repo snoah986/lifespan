@@ -127,5 +127,25 @@ export const VEHICLES: Record<VehicleKind, (ask: VehicleAsk) => BufferGeometry> 
       ...lamps(2.2, -2.2, 0.7, 1.8),
     ]);
   },
-  binlorry: () => melt([box(5.2, 2.2, 2.1, 0, 1.6, 0, '#4d6b52'), ...wheels(1.7, -1.6, 0.45, 2.1), ...lamps(2.6, -2.6, 0.8, 2.1), box(0.1, 0.3, 1.9, 2.6, 0.5, 0, DARK)]),
+  binlorry: ({ year, style }) => {
+    const bodyColour = style === 'american' ? '#f1eee4' : style === 'german' ? '#d9742b' : '#4d6b52';
+    const cabColour = style === 'american' ? '#4d6b52' : bodyColour;
+    return melt([
+      box(1.3, 1.9, 2.1, 1.7, 0.95, 0, cabColour),
+      box(0.1, 1.4, 1.7, 2.35, 1.0, 0, GLASS),
+      box(1.0, 1.2, 0.08, 1.7, 1.0, 0.96, GLASS),
+      box(1.0, 1.2, 0.08, 1.7, 1.0, -0.96, GLASS),
+      box(3.2, 2.1, 2.1, -0.5, 1.05, 0, bodyColour),
+      box(3.2, 0.06, 0.08, -0.5, 1.8, 1.06, DARK),
+      box(3.2, 0.06, 0.08, -0.5, 1.2, 1.06, DARK),
+      box(3.2, 0.06, 0.08, -0.5, 1.8, -1.06, DARK),
+      box(3.2, 0.06, 0.08, -0.5, 1.2, -1.06, DARK),
+      box(0.5, 1.6, 1.9, -2.35, 0.8, 0, DARK),
+      box(0.6, 0.12, 2.0, -2.35, 0.1, 0, DARK),
+      box(0.4, 0.5, 0.4, -2.35, 0.4, 0, '#30343a'),
+      ...(year >= 1975 ? [tube(0.08, 0.1, 0.14, 1.7, 1.95, 0, '#e8902a', 10)] : []),
+      ...wheels(1.7, -1.6, 0.45, 2.1),
+      ...lamps(2.6, -2.6, 0.8, 2.1),
+    ]);
+  },
 };
