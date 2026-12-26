@@ -46,6 +46,17 @@ describe('job market', () => {
     expect(doctor.requirements.find((r) => r.label === 'Route in')!.met).toBe(false);
   });
 
+  it('a reference on file moves the odds the way it reads', () => {
+    const game = worker('jm-ref', 30, 0);
+    game.state.policyModifiers.employmentAccessBp = -3000; // hard times, so the odds are not already as good as they get
+    const before = vacancy(game, 'factory_worker', 0).odds;
+    const job = { careerId: 'shop_assistant', startedDay: game.state.day - 900, endedDay: game.state.day - 30 };
+    game.state.workLife = { jobs: [{ ...job, reference: { day: game.state.day, grade: 'strong', text: '' } }] };
+    expect(vacancy(game, 'factory_worker', 0).odds).toBeGreaterThan(before);
+    game.state.workLife = { jobs: [{ ...job, reference: { day: game.state.day, grade: 'poor', text: '' } }] };
+    expect(vacancy(game, 'factory_worker', 0).odds).toBeLessThan(before);
+  });
+
   it('senior posts ask for years in the trade', () => {
     const game = worker('jm-exp', 30, 0);
     expect(vacancy(game, 'factory_worker', 2).odds).toBe(0);

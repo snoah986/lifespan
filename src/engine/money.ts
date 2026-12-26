@@ -26,7 +26,7 @@
 import { dayFromIso, type Day } from './calendar';
 import type { MoneyAmount } from '../world/historyTypes';
 
-export type Currency = 'GBP' | 'USD' | 'DEM';
+export type Currency = 'GBP' | 'USD' | 'DEM' | 'FRF' | 'JPY' | 'CNY' | 'CAD' | 'AUD' | 'ITL' | 'ESP' | 'BRL' | 'INR' | 'NGN';
 
 export interface Money {
   readonly currency: Currency;
@@ -55,7 +55,11 @@ export const DEM = {
 } as const;
 
 /** Base units in one major unit of each currency: pound, dollar, mark (the euro is `DEM.EURO`; see `majorUnitOn`). */
-export const UNITS_PER_MAJOR: Readonly<Record<Currency, bigint>> = { GBP: GBP.POUND, USD: USD.DOLLAR, DEM: DEM.MARK };
+export const UNITS_PER_MAJOR: Readonly<Record<Currency, bigint>> = {
+  GBP: GBP.POUND, USD: USD.DOLLAR, DEM: DEM.MARK,
+  FRF: 100_000_000n, JPY: 1n, CNY: 100n, CAD: 100n, AUD: 12_000n,
+  ITL: 10_000n, ESP: 100_000n, BRL: 275_000_000_000_000_000n, INR: 100n, NGN: 240n,
+};
 
 /** The Deutsche Mark reaches West Berlin (24 June 1948; the western zones had it from 21 June). */
 export const DM_DAY_WEST_BERLIN: Day = dayFromIso('1948-06-24');
@@ -67,6 +71,22 @@ export const EURO_CASH_DAY: Day = dayFromIso('2002-01-01');
 /** Base units in one major unit of the money people actually handled on a date (DEM: mark until 2001, then euro). */
 export function majorUnitOn(currency: Currency, date: Day): bigint {
   if (currency === 'DEM' && date >= EURO_CASH_DAY) return DEM.EURO;
+  if (currency === 'FRF') {
+    if (date >= dayFromIso('2002-01-01')) return 655_957_000n;
+    if (date < dayFromIso('1960-01-01')) return 1_000_000n;
+  }
+  if (currency === 'ITL' && date >= dayFromIso('2002-01-01')) return 19_362_700n;
+  if (currency === 'ESP' && date >= dayFromIso('2002-01-01')) return 16_638_600n;
+  if (currency === 'BRL') {
+    if (date < dayFromIso('1967-02-13')) return 100n;
+    if (date < dayFromIso('1986-02-28')) return 100_000n;
+    if (date < dayFromIso('1989-01-16')) return 100_000_000n;
+    if (date < dayFromIso('1990-03-16')) return 100_000_000_000n;
+    if (date < dayFromIso('1993-08-01')) return 100_000_000_000n;
+    if (date < dayFromIso('1994-07-01')) return 100_000_000_000_000n;
+  }
+  if (currency === 'AUD' && date < dayFromIso('1966-02-14')) return 24_000n;
+  if (currency === 'NGN' && date < dayFromIso('1973-01-01')) return 480n;
   return UNITS_PER_MAJOR[currency];
 }
 
@@ -139,6 +159,31 @@ export function fromContent(m: Pick<MoneyAmount, 'amount' | 'unit'>): Money {
       return pfennig(m.amount);
     case 'euro_cents':
       return euroCents(m.amount);
+    case 'old_franc': return money('FRF', toBig(m.amount) * 1_000_000n);
+    case 'franc_centime': return money('FRF', toBig(m.amount) * 1_000_000n);
+    case 'fr_euro_cents': return money('FRF', toBig(m.amount) * 6_559_570n);
+    case 'yen': return money('JPY', toBig(m.amount));
+    case 'yuan_fen': return money('CNY', toBig(m.amount));
+    case 'canadian_cents': return money('CAD', toBig(m.amount));
+    case 'australian_cents': return money('AUD', toBig(m.amount) * 120n);
+    case 'australian_old_pence': return money('AUD', toBig(m.amount) * 100n);
+    case 'lira_centesimo': return money('ITL', toBig(m.amount) * 100n);
+    case 'it_euro_cents': return money('ITL', toBig(m.amount) * 193_627n);
+    case 'peseta_centimo': return money('ESP', toBig(m.amount) * 1_000n);
+    case 'es_euro_cents': return money('ESP', toBig(m.amount) * 166_386n);
+    case 'cruzeiro_whole': return money('BRL', toBig(m.amount) * 100_000n);
+    case 'cruzeiro_old_centavo': return money('BRL', toBig(m.amount));
+    case 'cruzeiro_pre67_whole': return money('BRL', toBig(m.amount) * 100n);
+    case 'cruzeiro_novo_centavo': return money('BRL', toBig(m.amount) * 1_000n);
+    case 'cruzeiro_centavo': return money('BRL', toBig(m.amount) * 1_000n);
+    case 'cruzado_centavo': return money('BRL', toBig(m.amount) * 1_000_000n);
+    case 'cruzado_novo_centavo': return money('BRL', toBig(m.amount) * 1_000_000_000n);
+    case 'cruzeiro_1990_centavo': return money('BRL', toBig(m.amount) * 1_000_000_000n);
+    case 'cruzeiro_real_centavo': return money('BRL', toBig(m.amount) * 1_000_000_000_000n);
+    case 'real_centavo': return money('BRL', toBig(m.amount) * 2_750_000_000_000_000n);
+    case 'rupee_paise': return money('INR', toBig(m.amount));
+    case 'naira_kobo': return money('NGN', toBig(m.amount) * 2n);
+    case 'nigerian_old_pence': return money('NGN', toBig(m.amount) * 2n);
   }
 }
 
@@ -264,9 +309,24 @@ export function fromMajor(currency: Currency, amount: number, date?: Day): Money
 export function currencySymbol(currency: Currency, date: Day): string {
   if (currency === 'GBP') return '£';
   if (currency === 'USD') return '$';
-  if (date < DM_DAY_WEST_BERLIN) return 'RM';
-  if (date < EURO_CASH_DAY) return 'DM';
-  return '€';
+  if (currency === 'DEM') return date < DM_DAY_WEST_BERLIN ? 'RM' : date < EURO_CASH_DAY ? 'DM' : '€';
+  if (currency === 'BRL') {
+    if (date < dayFromIso('1967-02-13')) return 'Cr$';
+    if (date < dayFromIso('1970-05-15')) return 'NCr$';
+    if (date < dayFromIso('1986-02-28')) return 'Cr$';
+    if (date < dayFromIso('1989-01-16')) return 'Cz$';
+    if (date < dayFromIso('1990-03-16')) return 'NCz$';
+    if (date < dayFromIso('1993-08-01')) return 'Cr$';
+    if (date < dayFromIso('1994-07-01')) return 'CR$';
+    return 'R$';
+  }
+  if ((currency === 'FRF' || currency === 'ITL' || currency === 'ESP') && date >= dayFromIso('2002-01-01')) return '€';
+  switch (currency) {
+    case 'FRF': return 'F'; case 'JPY': return '¥'; case 'CNY': return 'CN¥'; case 'CAD': return 'C$';
+    case 'AUD': return date < dayFromIso('1966-02-14') ? '£A' : 'A$'; case 'ITL': return 'L'; case 'ESP': return '₧';
+    case 'INR': return date < dayFromIso('2010-07-15') ? 'Rs' : '₹'; case 'NGN': return date < dayFromIso('1973-01-01') ? '£N' : '₦';
+  }
+  throw new Error(`Missing currency symbol for ${currency}`);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -276,11 +336,26 @@ export function currencySymbol(currency: Currency, date: Day): string {
 export function smallestCoin(currency: Currency, date: Day): bigint {
   if (currency === 'USD') return USD.CENT;
   if (currency === 'DEM') return date < EURO_CASH_DAY ? DEM.PFENNIG : DEM.EURO_CENT;
-  if (date < FARTHING_WITHDRAWN) return GBP.FARTHING;
-  if (date < OLD_HALFPENNY_WITHDRAWN) return GBP.OLD_HALFPENNY;
-  if (date < DECIMAL_DAY) return GBP.OLD_PENNY;
-  if (date < NEW_HALFPENNY_WITHDRAWN) return GBP.NEW_HALFPENNY;
-  return GBP.NEW_PENNY;
+  if (currency === 'JPY') return 1n;
+  if (currency === 'FRF') return date < dayFromIso('1960-01-01') ? 10_000n : date < dayFromIso('2002-01-01') ? 1_000_000n : 6_559_570n;
+  if (currency === 'ITL') return date < dayFromIso('2002-01-01') ? 10_000n : 193_627n;
+  if (currency === 'ESP') return date < dayFromIso('2002-01-01') ? 100_000n : 166_386n;
+  if (currency === 'CNY' || currency === 'CAD' || currency === 'INR') return 1n;
+  if (currency === 'AUD') return date < dayFromIso('1966-02-14') ? 100n : 120n;
+  if (currency === 'NGN') return 2n;
+  if (currency === 'BRL') {
+    const centavosAbsent = date >= dayFromIso('1984-08-16') && date < dayFromIso('1986-02-28');
+    const per = majorUnitOn(currency, date);
+    return centavosAbsent ? per : per / 100n;
+  }
+  if (currency === 'GBP') {
+    if (date < FARTHING_WITHDRAWN) return GBP.FARTHING;
+    if (date < OLD_HALFPENNY_WITHDRAWN) return GBP.OLD_HALFPENNY;
+    if (date < DECIMAL_DAY) return GBP.OLD_PENNY;
+    if (date < NEW_HALFPENNY_WITHDRAWN) return GBP.NEW_HALFPENNY;
+    return GBP.NEW_PENNY;
+  }
+  throw new Error(`Missing coin schedule for ${currency}`);
 }
 
 /**
@@ -338,6 +413,23 @@ function formatLsd(units: bigint, date: Day, style: MoneyStyle): string {
   return parts.length ? parts.join(' ') : '£0';
 }
 
+/** Australian and Nigerian pre-decimal pounds: both had 20 shillings and 240 pence to the pound. */
+function formatOldColonialPounds(symbol: string, units: bigint, date: Day, currency: 'AUD' | 'NGN', style: MoneyStyle): string {
+  const per = majorUnitOn(currency, date);
+  const penny = smallestCoin(currency, date);
+  const rounded = divRound(units, penny) * penny;
+  const pounds = rounded / per;
+  const pence = (rounded % per) / penny;
+  const shillings = pence / 12n;
+  const remainder = pence % 12n;
+  if (style === 'compact' && pounds >= 1000n) return compactMajor(symbol, rounded, per);
+  const parts: string[] = [];
+  if (pounds > 0n) parts.push(`${symbol}${groupThousands(pounds)}`);
+  if (shillings > 0n) parts.push(`${shillings}s`);
+  if (remainder > 0n) parts.push(`${remainder}d`);
+  return parts.length ? parts.join(' ') : `${symbol}0`;
+}
+
 function formatDecimal(symbol: string, units: bigint, per: bigint, minor: bigint, date: Day, currency: Currency, style: MoneyStyle): string {
   // Sums of a pound or more show whole pence ("£599.60", never "£599.60½"); the halfpenny only prices small change.
   const step = units >= per ? minor : smallestCoin(currency, date);
@@ -379,10 +471,15 @@ export function formatMoney(a: Money, opts: FormatOptions): string {
     out = formatDecimal('$', units, USD.DOLLAR, USD.CENT, opts.date, 'USD', style);
   } else if (a.currency === 'DEM') {
     out = formatMark(units, opts.date, style);
-  } else if (opts.date < DECIMAL_DAY) {
+  } else if (a.currency === 'GBP' && opts.date < DECIMAL_DAY) {
     out = formatLsd(units, opts.date, style);
+  } else if (a.currency === 'AUD' && opts.date < dayFromIso('1966-02-14')) {
+    out = formatOldColonialPounds('£A', units, opts.date, 'AUD', style);
+  } else if (a.currency === 'NGN' && opts.date < dayFromIso('1973-01-01')) {
+    out = formatOldColonialPounds('£N', units, opts.date, 'NGN', style);
   } else {
-    out = formatDecimal('£', units, GBP.POUND, GBP.NEW_PENNY, opts.date, 'GBP', style);
+    const minor = a.currency === 'GBP' ? GBP.NEW_PENNY : smallestCoin(a.currency, opts.date);
+    out = formatDecimal(currencySymbol(a.currency, opts.date), units, majorUnitOn(a.currency, opts.date), minor, opts.date, a.currency, style);
   }
   return negative ? `−${out}` : out;
 }

@@ -8,7 +8,7 @@ import { yearOfDay } from '../../engine/calendar';
 import { ageOf, clamp, isAlive, playerAge, type Sim } from '../../engine/sim';
 import type { Card, CardChoice, Npc } from '../../engine/state';
 import { SERIOUS, affected, carries, kinView, illOfCause, knownIlls, learn, near, parentsOf, personOf, relatives, sayable, settleKin, tellFamily, type Ill, type KinState, type Relative, type Test } from '../../npc/heredity';
-import { byRegion } from '../../world/countries';
+import { byRegion, type Region } from '../../world/countries';
 import { ailmentById, ailmentFor, findAilment, share, takeOffer, treatmentOffers } from '../doctor';
 import { ILL_WORD, deathSaid, illLine, illWord, kinLine, list } from './kinWords';
 import { adult, bond, cap, charge, deal, family, feel, he, him, his, knack, note, ordOf, partner, pick, price, rngOf, short, show, yearNow, type Chapter, type Deed } from './kit';
@@ -20,7 +20,7 @@ import { startStory } from './talk';
 /** Tablets for cholesterol: lovastatin in America in September 1987, simvastatin in Europe over the next few years. */
 const statins = (sim: Sim): number => byRegion(sim.state.region, { us: 1988, uk: 1989, de: 1990 });
 /** Huntington's by a direct test since 1993. BRCA from 1996 in America and a year or so later here; bowel genes about then. */
-const TESTS: Record<Test, { from: (sim: Sim) => number; name: string; cost: Record<'uk' | 'us' | 'de', number> }> = {
+const TESTS: Record<Test, { from: (sim: Sim) => number; name: string; cost: Record<Region, number> }> = {
   hd: { from: () => 1994, name: 'Huntington’s', cost: { uk: 0, us: 1, de: 0 } },
   brca: { from: (sim) => byRegion(sim.state.region, { us: 1997, uk: 1998, de: 1998 }), name: 'the breast cancer genes', cost: { uk: 0, us: 5, de: 0 } },
   lynch: { from: () => 1998, name: 'the bowel cancer genes', cost: { uk: 0, us: 4, de: 0 } },

@@ -24,7 +24,7 @@ interface Point {
 
 export const currencyOf = (country: Country): Currency => currencyOfCountry(country);
 
-function key(country: Country, metric: EconomicMetric, occupation?: string, city?: string): string {
+function key(country: string, metric: EconomicMetric, occupation?: string, city?: string): string {
   return `${country}:${city ?? ''}:${metric}:${occupation ?? ''}`;
 }
 
@@ -143,6 +143,8 @@ export class Economy {
         const demPerUsdBp = BigInt(this.rateBp('DE', 'dem_per_usd', date) ?? 42_000);
         return [USD.DOLLAR * 10_000n, DEM.MARK * demPerUsdBp];
       }
+      default:
+        throw new Error(`No dated exchange-rate series is loaded for ${currency}`);
     }
   }
 

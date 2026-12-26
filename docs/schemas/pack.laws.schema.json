@@ -28,7 +28,17 @@
             "enum": [
               "UK",
               "US",
-              "DE"
+              "DE",
+              "FR",
+              "JP",
+              "CN",
+              "CA",
+              "AU",
+              "IT",
+              "ES",
+              "BR",
+              "IN",
+              "NG"
             ]
           },
           "jurisdiction": {
@@ -42,7 +52,30 @@
               "new_york_city",
               "greater_london",
               "de_federal",
-              "berlin"
+              "berlin",
+              "fr_national",
+              "paris",
+              "jp_national",
+              "tokyo",
+              "cn_national",
+              "beijing",
+              "ca_federal",
+              "ontario",
+              "toronto",
+              "au_federal",
+              "new_south_wales",
+              "sydney",
+              "it_national",
+              "rome",
+              "es_national",
+              "madrid",
+              "br_federal",
+              "sao_paulo",
+              "in_national",
+              "maharashtra",
+              "mumbai",
+              "ng_national",
+              "lagos"
             ]
           },
           "title": {

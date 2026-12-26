@@ -14,8 +14,8 @@ import type { BillArea, BillDirection, GameState } from '../engine/state';
 import { registerActionHandler, resolveAction, type ActionResolution } from '../engine/actions';
 import { dayFromIso, yearOfDay } from '../engine/calendar';
 import { newId, type Sim } from '../engine/sim';
-import { CITIES, type City, type Country } from '../world/historyTypes';
-import { countryOfCity } from '../world/countries';
+import { type City, type Country } from '../world/historyTypes';
+import { countryOfCity, PLAYABLE_CITIES } from '../world/countries';
 import { macroState } from '../world/cycles';
 
 /** Days in an average month, used to spread a shock across its months. */
@@ -164,7 +164,7 @@ export function seedWorldEconomy(sim: Sim, year = yearOfDay(sim.state.day)): Wor
   const s = sim.state;
   const existing = s.worldEconomy;
   const state: WorldEconomyState = {
-    cities: CITIES.map((city) => seedCityEconomy(sim, city, year)),
+    cities: PLAYABLE_CITIES.map((city) => seedCityEconomy(sim, city, year)),
     shocks: existing?.shocks ?? [],
   };
   s.worldEconomy = state;
@@ -175,12 +175,12 @@ export function seedWorldEconomy(sim: Sim, year = yearOfDay(sim.state.day)): Wor
 export function ensureWorldEconomy(sim: Sim): WorldEconomyState {
   const s = sim.state;
   const existing = s.worldEconomy;
-  const complete = existing !== undefined && CITIES.every((city) => existing.cities.some((entry) => entry.city === city));
+  const complete = existing !== undefined && PLAYABLE_CITIES.every((city) => existing.cities.some((entry) => entry.city === city));
   if (complete) return existing;
   const present = new Map((existing?.cities ?? []).map((entry) => [entry.city, entry]));
   const year = yearOfDay(s.day);
   const state: WorldEconomyState = {
-    cities: CITIES.map((city) => present.get(city) ?? seedCityEconomy(sim, city, year)),
+    cities: PLAYABLE_CITIES.map((city) => present.get(city) ?? seedCityEconomy(sim, city, year)),
     shocks: existing?.shocks ?? [],
   };
   s.worldEconomy = state;
@@ -251,7 +251,7 @@ function runEconomyMonth(sim: Sim): { cities: number; shocks: number; year: numb
   const world = ensureWorldEconomy(sim);
   const year = yearOfDay(s.day);
   const macro = macroState(s);
-  const nationalCities = new Set(CITIES.filter((city) => countryOfCity(city) === s.country));
+  const nationalCities = new Set(PLAYABLE_CITIES.filter((city) => countryOfCity(city) === s.country));
   const remaining: EconomyShock[] = [];
 
   for (const shock of world.shocks) {
