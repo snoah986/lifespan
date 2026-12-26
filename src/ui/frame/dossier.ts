@@ -19,6 +19,9 @@ export function relationLabel(n: Npc): string {
     case 'sibling': return f ? 'Sister' : 'Brother';
     case 'child': return f ? 'Daughter' : 'Son';
     case 'grandparent': return f ? 'Grandmother' : 'Grandfather';
+    case 'grandchild': return f ? 'Granddaughter' : 'Grandson';
+    case 'great_grandchild': return f ? 'Great-granddaughter' : 'Great-grandson';
+    case 'descendant': return 'Family';
   }
   if (n.bond === 'spouse') return f ? 'Wife' : 'Husband';
   if (n.bond === 'partner') return 'Partner';

@@ -5,7 +5,7 @@ import { formatDate, yearOfDay } from '../engine/calendar';
 import { formatMoney } from '../engine/money';
 import { ageOf } from '../engine/sim';
 import { partnerOf, proposeBlocker, proposeTo, ringCost } from '../systems/dating';
-import { TOGETHER, askWork, breakUp, counseling, divorce, doTogether, endAffair, howThingsAre, keepShare, moveIn, partnerView, planFamily, refuseWish, setFinances, setPrenup, startAffair, togetherBlocker, togetherPrice, wishText, yearsTogether, type Answer, type Together } from '../systems/partner';
+import { TOGETHER, askWork, breakUp, childrenOpen, counseling, divorce, doTogether, endAffair, howThingsAre, keepShare, moveIn, partnerView, planFamily, refuseWish, setFinances, setPrenup, startAffair, togetherBlocker, togetherPrice, wishText, yearsTogether, type Answer, type Together } from '../systems/partner';
 import { partnerWage } from '../systems/partnerWork';
 import { teenOuting, youngCouple } from '../systems/teenLove';
 import { Portrait } from './frame/Portrait';
@@ -89,7 +89,7 @@ export function PartnerPanel({ game, onChange }: { game: Game; onChange: () => v
               {job.status !== 'retired' && job.status !== 'part' && <Action label="Ask them to work part time" hint="Three days a week, and the wage to match." reason={locked} onClick={act(() => askWork(sim, 'part'))} />}
               {job.status !== 'retired' && job.status !== 'home' && <Action label="Ask them to stay at home" hint="Their wage stops. Somebody is always in." reason={locked} onClick={act(() => askWork(sim, 'home'))} />}
             </div>
-            {!p.expecting && (
+            {!p.expecting && childrenOpen(sim) && (
               <div className="household-choice" role="group" aria-label="Children">
                 <span>Children</span>
                 {([['trying', 'Try for a child'], ['wait', 'Wait'], ['done', 'No more']] as const).map(([id, label]) => (

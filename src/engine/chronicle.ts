@@ -75,7 +75,7 @@ function papers(state: GameState): string {
 const bornIn = (state: GameState): string => `${state.player.birthplace?.area ?? state.player.neighbourhood}, ${cityName(state.player.birthplace?.city ?? state.city)}`;
 
 function relationOf(n: Npc): string {
-  if (n.relation) return n.relation;
+  if (n.relation) return n.relation.replace('_', '-');
   if (n.nemesis) return 'nemesis';
   if (n.isBoss) return 'boss';
   if (n.bond !== 'acquaintance') return n.bond.replace('_', '-');

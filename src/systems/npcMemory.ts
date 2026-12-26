@@ -68,6 +68,7 @@ export function lastSeen(sim: Sim, npc: Npc): Day {
 
 /** A child under your roof, or the people whose roof it is. */
 export function livesWithYou(sim: Sim, npc: Npc): boolean {
+  if (inPrison(sim)) return false;
   const age = playerAge(sim);
   if (npc.relation === 'child') return ageOf(npc, sim.state.day) < 18;
   if (npc.relation === 'mother' || npc.relation === 'father' || npc.relation === 'sibling') return age < 18 && isAlive(npc);

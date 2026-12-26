@@ -276,6 +276,6 @@ export function sinceLabel(day: Day, today: Day): string {
   if (d < 7) return `${d} days ago`;
   if (d < 31) return `${Math.round(d / 7)} week${Math.round(d / 7) === 1 ? '' : 's'} ago`;
   if (d < 365) return `${Math.round(d / 30.4)} month${Math.round(d / 30.4) === 1 ? '' : 's'} ago`;
-  const y = Math.floor(d / 365.25);
+  const y = Math.max(1, Math.floor(d / 365.25));
   return `${y} year${y === 1 ? '' : 's'} ago`;
 }

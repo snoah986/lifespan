@@ -23,7 +23,7 @@ export const cult: Chapter = {
       { id: 'cult:doubt:', label: 'Ask where the money goes', hint: 'Out loud, in the circle.', reason: tooSoon(sim, 'cult_doubt', MONTH) },
       { id: 'cult:leave:', label: 'Leave', hint: c.stage === 'guest' ? 'You could simply not go next week.' : c.stage === 'member' ? 'They will want to talk about it. At length.' : 'You live in their house, and they have your savings.' },
     ];
-    return { id: 'cult', title: c.name, meta: { guest: 'New here', member: 'One of them', inner: 'You live there now' }[c.stage], lines: [c.stage === 'guest' ? 'Supper on Thursdays. Nobody has asked you for anything.' : c.stage === 'member' ? `${lead?.firstName ?? 'The leader'} remembers everything you say. People smile a great deal, and nobody ever seems to finish a disagreement.` : 'You get up at five. You are not sad. You have not been sad for so long that you have begun to wonder about it.', `They have had ${show(sim, c.given)} from you.`], people: [c.leaderId], deeds };
+    return { id: 'cult', title: c.name, meta: { guest: 'New here', member: 'One of them', inner: 'You live there now' }[c.stage], lines: [c.stage === 'guest' ? 'Supper on Thursdays. Nobody has asked you for anything.' : c.stage === 'member' ? `${lead?.firstName ?? 'The leader'} remembers everything you say. People smile a great deal, and nobody ever seems to finish a disagreement.` : 'You get up at five. You are not sad. You have not been sad for so long that you have begun to wonder about it.', ...(c.given.units > 0n ? [`They have had ${show(sim, c.given)} from you.`] : [])], people: [c.leaderId], deeds };
   },
   act(sim, what) {
     const o = ordOf(sim);

@@ -2,6 +2,7 @@
  * What is waiting for an answer, wherever in the life it is kept, and links to what an action touched. Pure: no React,
  * no game writes.
  */
+import { inPrison } from '../paths/paths';
 import type { ActionRefs } from '../contracts/actions';
 import type { Sim } from '../engine/sim';
 import type { GameState } from '../engine/state';
@@ -101,7 +102,7 @@ export function needsAnswer(sim: Sim): Waiting[] {
   const uni = s.player.education.applications;
   if (uni && !uni.accepted && uni.entries.some((e) => e.outcome === 'offer') && s.player.education.stage !== 'university') out.push({ id: 'university', text: 'You have a university offer to answer.', go: 'See the offer', page: 'school' });
   const partner = partnerOf(sim);
-  if (partner) for (const w of partnerView(sim)?.wishes ?? []) out.push({ id: `wish-${w.kind}`, text: wishText(sim, partner, w), go: 'Talk about it', page: 'family' });
+  if (partner && !inPrison(sim)) for (const w of partnerView(sim)?.wishes ?? []) out.push({ id: `wish-${w.kind}`, text: wishText(sim, partner, w), go: 'Talk about it', page: 'family' });
   for (const p of s.property?.owned ?? []) {
     const waiting = s.home?.lets[p.id]?.applicants?.length ?? 0;
     if (waiting > 0) out.push({ id: `let-${p.id}`, text: `${waiting === 1 ? 'Somebody wants' : `${waiting} people want`} to rent your empty place.`, go: 'Choose a tenant', page: 'property' });

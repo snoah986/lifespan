@@ -31,6 +31,8 @@ import { cityName } from '../world/countries';
 
 const AGENT_CUT = 0.15;
 
+const LANE_IN: Record<FameLane, string> = { music: 'in music', acting: 'on stage and screen', sports: 'in sport', creator: 'online', author: 'as a writer' };
+
 export const LANES: Record<FameLane, { label: string; attrs: AttributeId[]; from?: number }> = {
   music: { label: 'Music', attrs: ['creativity', 'charisma', 'coordination'] },
   acting: { label: 'Acting and film', attrs: ['charisma', 'appearance', 'empathy'] },
@@ -113,7 +115,7 @@ export function joinFameLane(sim: Sim, lane: FameLane, reason?: string): void {
   f.fanbase = Math.max(f.fanbase ?? 0, 4);
   f.love ??= 50;
   f.credibility ??= 55;
-  log(sim, { kind: 'milestone', title: LANES[lane].label, text: reason ?? `Set out to make a name in ${LANES[lane].label.toLowerCase()}.`, significance: 3, eventId: 'fame_lane' });
+  log(sim, { kind: 'milestone', title: LANES[lane].label, text: reason ?? `Set out to make a name ${LANE_IN[lane]}.`, significance: 3, eventId: 'fame_lane' });
 }
 
 /** After the agent's cut (if any). */
@@ -279,7 +281,7 @@ export function fameDeepActions(): ActionDef[] {
     group: 'Choose a lane',
     free: true,
     label: () => LANES[lane].label,
-    hint: lane === 'sports' ? 'Sport: needs a sporting record from school or real fitness.' : `Make your name in ${LANES[lane].label.toLowerCase()}.`,
+    hint: lane === 'sports' ? 'Sport: needs a sporting record from school or real fitness.' : { music: 'Make your name in music.', acting: 'Make your name on stage and on screen.', creator: 'Make your name online, a video at a time.', author: 'Make your name with books, and on television talking about them.' }[lane],
     show: (sim) => active(sim) && !fame(sim).lane && (LANES[lane].from === undefined || year(sim) >= LANES[lane].from!),
     blocker: (sim) => {
       if (lane !== 'sports') return undefined;
@@ -289,7 +291,7 @@ export function fameDeepActions(): ActionDef[] {
     },
     run: (sim) => {
       fame(sim).lane = lane;
-      log(sim, { kind: 'milestone', title: LANES[lane].label, text: `Set out to make a name in ${LANES[lane].label.toLowerCase()}.`, significance: 2, eventId: 'fame_lane' });
+      log(sim, { kind: 'milestone', title: LANES[lane].label, text: `Set out to make a name ${LANE_IN[lane]}.`, significance: 2, eventId: 'fame_lane' });
       return [card(sim, 'path_fame', LANES[lane].label, `From now on, this is what you are known for, or trying to be.`, { significance: 2 })];
     },
   }));

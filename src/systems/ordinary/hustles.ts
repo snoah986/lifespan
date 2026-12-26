@@ -6,7 +6,7 @@ import { byRegion } from '../../world/countries';
 import { ageRuleReason } from '../../engine/ageRules';
 import { roomFor } from '../week';
 import { openClaim } from './claims';
-import { hasLicence } from './driving';
+import { hasLicence, licenceWord } from './driving';
 import { cap, charge, deal, feel, give, knack, note, ordOf, ordView, paid, pick, rngOf, short, show, weeks, yearNow, yearly, type Chapter, type Deed, percent } from './kit';
 import type { Hustle, HustleKind } from './types';
 
@@ -14,7 +14,7 @@ interface Kind { label: (sim: Sim) => string; hint: string; start: number; pay: 
 export const HUSTLES: Record<HustleKind, Kind> = {
   stall: { label: (s) => byRegion(s.state.region, { uk: 'A market stall', us: 'A street stand', de: 'A stall at the flea market' }), hint: 'Up at four on Saturdays. Rain is your enemy.', start: 1.2, pay: 0.75, needs: 'charisma', age: 16 },
   boot: { label: (s) => byRegion(s.state.region, { uk: yearNow(s) < 1978 ? 'Jumble sales' : 'Car boot sales', us: 'Yard sales', de: 'House clearances' }), hint: 'Buy other people’s rubbish. Now and then it is not rubbish.', start: 0.4, pay: 0.45, needs: 'networking', age: 16 },
-  minicab: { label: () => 'Driving a taxi at night', hint: 'You need a licence and a car. You will hear everything.', start: 0.6, pay: 1, needs: 'stamina', age: 21 },
+  minicab: { label: () => 'Driving a taxi at night', hint: 'You need to have passed your test, and a car. You will hear everything.', start: 0.6, pay: 1, needs: 'stamina', age: 21 },
   baking: { label: () => 'Cakes, from your own kitchen', hint: 'Weddings, mostly. Brides, mostly.', start: 0.3, pay: 0.5, needs: 'creativity', age: 14 },
   repairs: { label: () => 'Mending things', hint: 'Radios, bicycles, other people’s bad ideas.', start: 0.5, pay: 0.6, needs: 'coordination', age: 14 },
   garden: { label: () => 'Doing gardens', hint: 'Cash, and tea in the good cup.', start: 0.4, pay: 0.55, needs: 'stamina', age: 14 },
@@ -26,7 +26,7 @@ const taxman = (sim: Sim) => byRegion(sim.state.region, { uk: yearNow(sim) < 200
 function why(sim: Sim, k: HustleKind): string | undefined {
   const d = HUSTLES[k];
   if (playerAge(sim) < d.age) return `Opens at ${d.age}.`;
-  if (k === 'minicab' && (ageRuleReason(sim, 'car') || !hasLicence(sim))) return 'You need a driving licence.';
+  if (k === 'minicab' && (ageRuleReason(sim, 'car') || !hasLicence(sim))) return byRegion(sim.state.region, { uk: 'You need a driving licence.', us: 'You need a driver’s license.', de: 'You need a driving licence.' });
   if (k === 'minicab' && !sim.state.player.assets?.vehicle) return 'You need a car.';
   return roomFor(sim, 'hustle') ?? short(sim, d.start);
 }
@@ -102,7 +102,7 @@ export const hustles: Chapter = {
     const h = o.hustle;
     if (!h || h.kind === 'invention') return undefined;
     const rng = rngOf(sim, 'hustle_month');
-    if (h.kind === 'minicab' && (!hasLicence(sim) || !sim.state.player.assets?.vehicle)) { o.hustle = undefined; note(sim, 'No more taxi', 'You cannot drive a taxi without a licence and a car. People are strict about this.', { weight: 2 }); return undefined; }
+    if (h.kind === 'minicab' && (!hasLicence(sim) || !sim.state.player.assets?.vehicle)) { o.hustle = undefined; note(sim, 'No more taxi', `You cannot drive a taxi without a ${licenceWord(sim)} and a car. People are strict about this.`, { weight: 2 }); return undefined; }
     h.skill = clamp(h.skill + 1.2, 0, 100);
     h.name = clamp(h.name + rng.int(0, 3) + knack(sim, HUSTLES[h.kind].needs), 0, 100);
     take(sim, h, HUSTLES[h.kind].pay * (0.35 + h.skill / 180 + h.name / 140) * (0.6 + rng.next() * 0.7));

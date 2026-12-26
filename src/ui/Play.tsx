@@ -568,31 +568,6 @@ function LaterInLife({ items, age }: { items: TabAccess[]; age: number }) {
   );
 }
 
-function relationWord(n: Npc): string {
-  const f = n.sex === 'female';
-  switch (n.relation) {
-    case 'mother':
-      return 'Mother';
-    case 'father':
-      return 'Father';
-    case 'sibling':
-      return f ? 'Sister' : 'Brother';
-    case 'child':
-      return f ? 'Daughter' : 'Son';
-    case 'grandparent':
-      return f ? 'Grandmother' : 'Grandfather';
-  }
-  if (n.bond === 'spouse') return f ? 'Wife' : 'Husband';
-  if (n.bond === 'partner') return 'Partner';
-  if (n.bond === 'ex_partner') return 'Former partner';
-  if (n.bond === 'friend') return 'Friend';
-  if (n.isBoss) return 'Boss';
-  if (n.context === 'work') return 'Colleague';
-  if (n.context === 'school') return 'From school';
-  if (n.context === 'neighbourhood') return 'Neighbour';
-  return 'Acquaintance';
-}
-
 const INTERRUPT_LABELS = { danger: 'Danger and health', people: 'People (deaths, rivals)', money: 'Money and work', history: 'History and the news' } as const;
 
 function Settings({ game, onChange, onQuit, fullscreen, onFullscreen }: { game: Game; onChange: () => void; onQuit: () => void; fullscreen: boolean; onFullscreen: (v: boolean) => void }) {

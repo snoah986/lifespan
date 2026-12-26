@@ -39,7 +39,7 @@ export function HealthPage({ game, onChange }: { game: Game; onChange: () => voi
   return (
     <div className="health-page">
       <section className="health-now">
-        <p className="health-line">You are {healthWord(p.health)}, and {fitnessWord(p.attributes.fitness)}.</p>
+        <p className="health-line">You are {healthWord(p.health)}{p.health < 40 ? '' : `, and ${fitnessWord(p.attributes.fitness)}`}.</p>
         <p>In yourself you are {moodWord(feltMood(p))}, and underneath it {stressWord(p.stress)}.{worry ? ` ${worry}` : ''}</p>
         {offSick(sim) && <p className="meta">Off work until {on(care!.awayUntil!)}.</p>}
         {injuries.map((i) => (

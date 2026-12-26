@@ -14,6 +14,8 @@ export const limit = (sim: Sim): number => byRegion(sim.state.region, { uk: 12, 
 export const isBanned = (sim: Sim): boolean => (ordView(sim.state).driving?.bannedUntil ?? 0) > sim.state.day;
 /** A car owned before anybody asked about licences counts as a pass. */
 export const hasLicence = (sim: Sim): boolean => !isBanned(sim) && (ordView(sim.state).driving?.passed !== undefined || (!ordView(sim.state).driving && Boolean(sim.state.player.assets?.vehicle)));
+/** What the piece of plastic is called where you live. */
+export const licenceWord = (sim: Sim): string => byRegion(sim.state.region, { uk: 'licence', us: 'license', de: 'licence' });
 export const licenceReason = (sim: Sim): string | undefined => (hasLicence(sim) ? undefined : isBanned(sim) ? 'You are banned from driving.' : 'You have not passed your driving test yet.');
 
 const theoryNeeded = (sim: Sim): boolean => byRegion(sim.state.region, { uk: yearNow(sim) >= 1996, us: true, de: true });
@@ -51,7 +53,7 @@ export function addPoints(sim: Sim, n: number): string {
   let out = ' That is too many points. You are off the road for six months.';
   if (sim.state.player.job?.careerId === 'bus_driver') {
     sim.state.player.job = undefined;
-    log(sim, { kind: 'milestone', title: 'Off the buses', text: 'A bus driver without a licence is a passenger. They let you go.', significance: 4, eventId: 'ordinary' });
+    log(sim, { kind: 'milestone', title: 'Off the buses', text: `A bus driver without a ${licenceWord(sim)} is a passenger. They let you go.`, significance: 4, eventId: 'ordinary' });
     out += ' They cannot use a bus driver who may not drive, and they say so kindly.';
   } else note(sim, 'Banned from driving', 'Too many points. You are learning a great deal about buses.');
   return out;
@@ -64,9 +66,9 @@ export const driving: Chapter = {
     const d = ordView(sim.state).driving;
     if (hasLicence(sim)) {
       const n = d ? points(sim, d) : 0;
-      return { id: 'driving', title: 'Your licence', meta: n ? `${n} of ${limit(sim)} points` : 'Clean', lines: [n >= limit(sim) - 3 ? 'One more letter from the police and you are on the bus.' : n ? 'Points last three years. So does your insurer’s tone of voice.' : 'Not a mark on it.'], deeds: [] };
+      return { id: 'driving', title: `Your ${licenceWord(sim)}`, meta: n ? `${n} of ${limit(sim)} points` : 'Clean', lines: [n >= limit(sim) - 3 ? 'One more letter from the police and you are on the bus.' : n ? 'Points last three years. So does your insurer’s tone of voice.' : 'Not a mark on it.'], deeds: [] };
     }
-    if (isBanned(sim)) return { id: 'driving', title: 'Your licence', meta: 'Banned', lines: [`You can drive again in about ${Math.max(1, Math.ceil((d!.bannedUntil! - sim.state.day) / 30))} months.`], deeds: [] };
+    if (isBanned(sim)) return { id: 'driving', title: `Your ${licenceWord(sim)}`, meta: 'Banned', lines: [`You can drive again in about ${Math.max(1, Math.ceil((d!.bannedUntil! - sim.state.day) / 30))} months.`], deeds: [] };
     if (d?.passed) return undefined;
     const need = theoryNeeded(sim) && !d?.theory;
     const teacher = parents(sim).sort((a, b) => b.relationship - a.relationship)[0];

@@ -12,6 +12,7 @@ import { createRng, type RandomStream } from '../engine/rng';
 import type { Npc, PartnerState, PartnerWish, Person } from '../engine/state';
 import { settleBusinessDivorce } from '../world/business';
 import { neighbourhoodsOf } from '../world/countries';
+import { inPrison } from '../paths/paths';
 import { partnerOf } from './dating';
 import { movePlayerHome } from './homeRelocate';
 import { placeOf } from './homeState';
@@ -185,7 +186,7 @@ export function refuseWish(sim: Sim, kind: PartnerWish['kind']): Answer {
 
 function newWish(sim: Sim, partner: Npc, p: PartnerState, rng: RandomStream): void {
   const s = sim.state;
-  if ((p.wishes?.length ?? 0) >= 2 || !rng.chance(0.07)) return;
+  if (inPrison(sim) || (p.wishes?.length ?? 0) >= 2 || !rng.chance(0.07)) return;
   const open: PartnerWish[] = [];
   const ask = (kind: PartnerWish['kind'], days: number, area?: string) => {
     if (!p.wishes?.some((w) => w.kind === kind)) open.push({ kind, asked: s.day, by: s.day + days, ...(area ? { area } : {}) });
@@ -298,6 +299,12 @@ export function monthlyChance(motherAge: number): number {
   return motherAge < 18 || motherAge >= 45 ? 0 : motherAge < 30 ? 0.17 : motherAge < 35 ? 0.13 : motherAge < 40 ? 0.08 : 0.025;
 }
 
+/** Whether there is still a question to ask: a couple who could have a child, and are not too old for it. */
+export const childrenOpen = (sim: Sim): boolean => {
+  const partner = partnerOf(sim);
+  return Boolean(partner && !inPrison(sim) && couldConceive(sim, partner));
+};
+
 export type FamilyPlan = 'trying' | 'wait' | 'done';
 
 export function planFamily(sim: Sim, plan: FamilyPlan): Answer {
@@ -334,7 +341,7 @@ function childrenTick(sim: Sim, partner: Npc | undefined): void {
     return;
   }
   const p = s.partner;
-  if (!partner || !p?.plan || !couldConceive(sim, partner)) return;
+  if (!partner || !p?.plan || inPrison(sim) || !couldConceive(sim, partner)) return;
   const trying = monthlyChance(ageOf(motherOf(sim, partner)!, s.day));
   // Plans fail: more often before the pill reached everybody.
   const chance = p.plan === 'trying' ? trying : trying * (yearOfDay(s.day) < 1967 ? 0.05 : 0.012) * (p.plan === 'done' ? 0.5 : 1);
@@ -484,6 +491,8 @@ export function partnerMonthly(sim: Sim): void {
   const rng = createRng(`${s.seed}:partner:${personSeed(partner)}:${s.day}`, 'npc');
   childrenTick(sim, partner);
   settleWishes(sim, partner, p);
+  // Nobody can move house or go away for a weekend from a cell. What was asked for waits until they are out.
+  if (inPrison(sim)) for (const w of p.wishes ?? []) w.by = Math.max(w.by, s.day + 90);
   for (const w of (p.wishes ?? []).filter((x) => x.by < s.day)) {
     p.wishes = p.wishes!.filter((x) => x !== w);
     p.brokenDay = s.day;

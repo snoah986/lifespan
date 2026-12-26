@@ -2,7 +2,7 @@
 import { Topics } from './Topics';
 import { useState } from 'react';
 import type { Game } from '../engine/game';
-import { add, multiply, sub, type Money } from '../engine/money';
+import { add, fromMajor, multiply, sub, wholeMajor, type Money } from '../engine/money';
 import { clearDebtBlocker, clearFamilyDebt, familyDebt } from '../systems/family';
 import { contribute, householdAccount, withdraw, withdrawBlocker } from '../systems/finance';
 import { portfolioView } from '../world/property';
@@ -27,7 +27,10 @@ export function MoneyPage({ game, onChange, onPage }: { game: Game; onChange: ()
   const account = householdAccount(sim);
   const lets = s.property?.owned.length ? portfolioView(sim).totals.net : undefined;
   const left = lets ? add(account.left, lets) : account.left;
-  const lump = multiply(sim.economy.convert(sim.economy.averageWeeklyEarnings(s.country, s.day), s.player.money.currency, s.day), 4);
+  // Four weeks' pay at a time, or one, or a day's: whatever they actually have. In whole pounds, once a pound is small.
+  const week = sim.economy.convert(sim.economy.averageWeeklyEarnings(s.country, s.day), s.player.money.currency, s.day);
+  const sums = [4, 1, 0.2].map((w) => multiply(week, w)).map((x) => { const whole = wholeMajor(x, s.day); return whole >= 5n ? fromMajor(x.currency, Number(whole), s.day) : x; });
+  const lump = sums.find((x) => s.player.money.units >= x.units) ?? sums.at(-1)!;
   const minor = adultReason(game, 18, 'Saving and investing');
   const locked = game.blocked || s.ended ? 'Answer the card first.' : undefined;
   const owed = familyDebt(s);

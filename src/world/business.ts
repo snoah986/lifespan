@@ -30,6 +30,9 @@ function recordMarketQuote(sim: Sim, asset: MarketAsset): void {
   if (history.length > 36) history.splice(0, history.length - 36);
 }
 
+/** Joke coins and token baskets are a thing from the mid-2010s. Nobody was selling one in 1995. */
+const TOKENS_FROM = 2014;
+
 const MARKET_SEEDS: readonly Omit<MarketAsset, 'price'>[] = [
   { id: 'uk_broad_market', ticker: 'LONX', name: 'London broad market fund', sector: 'index', city: 'london', currency: 'GBP', volatility: 0.08 },
   { id: 'uk_property', ticker: 'UKPR', name: 'UK property shares', sector: 'property', city: 'london', currency: 'GBP', volatility: 0.13 },
@@ -55,7 +58,11 @@ export const VENTURE_BOARD = [
 function marketAssets(sim: Sim): MarketAsset[] {
   const book = ledger(sim);
   book.marketAssets ??= [];
+  const early = yearOfDay(sim.state.day) < TOKENS_FROM;
+  // Older saves were sold one too soon: it goes unless they own some.
+  if (early) book.marketAssets = book.marketAssets.filter((a) => a.sector !== 'memecoin' || book.positions.some((p) => p.assetId === a.id) || book.optionContracts?.some((o) => o.assetId === a.id));
   for (const seed of MARKET_SEEDS) {
+    if (early && seed.sector === 'memecoin') continue;
     if (book.marketAssets.some((x) => x.id === seed.id)) continue;
     const country = countryOfCity(seed.city);
     const weekly = sim.economy.averageWeeklyEarnings(country, sim.state.day);
