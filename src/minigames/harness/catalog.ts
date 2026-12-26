@@ -188,7 +188,7 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
   {
     archetype: 'swipe_moment',
     moduleId: 'swipe_moment',
-    name: 'Swipe Moment',
+    name: 'Goal Rush',
     blurb: 'Pick an open gap, then shoot when the marker reaches green.',
     pointer: true,
     attributes: { coordination: 13, stressTolerance: 13 },

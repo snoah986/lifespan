@@ -1,4 +1,4 @@
-/** Swipe Moment — module entry point (id and archetype "swipe_moment"). */
+/** Goal Rush — football's one-chance minigame. Keep the registered id and archetype stable. */
 import type { MinigameHandle, MinigameInput, MinigameModule, MinigameSessionCallbacks } from '../types';
 import { autoResolve } from './autoResolve';
 import { GoalRushGame } from './goalRushGame';
