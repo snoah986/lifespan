@@ -1,0 +1,15 @@
+{
+  "kind": "court_ladders", "id": "us_courts_postwar", "country": "US",
+  "courts": [
+    { "id": "us_magistrates", "level": "magistrates", "name": "State and local trial court", "from": 1945, "to": 2026, "judgeTitle": "Judge", "hearsYouth": true, "sources": [{ "title": "Court role and structure", "publisher": "U.S. Courts", "url": "https://www.uscourts.gov/about-federal-courts/court-role-and-structure" }], "confidence": "medium" },
+    { "id": "us_district", "level": "high", "name": "U.S. District Court", "from": 1945, "to": 2026, "judgeTitle": "District Judge", "sources": [{ "title": "Court role and structure", "publisher": "U.S. Courts", "url": "https://www.uscourts.gov/about-federal-courts/court-role-and-structure" }], "confidence": "high" },
+    { "id": "us_appeal", "level": "appeal", "name": "U.S. Court of Appeals", "from": 1948, "to": 2026, "judgeTitle": "Circuit Judge", "sources": [{ "title": "Court role and structure", "publisher": "U.S. Courts", "url": "https://www.uscourts.gov/about-federal-courts/court-role-and-structure" }], "confidence": "high" },
+    { "id": "us_supreme", "level": "supreme", "name": "Supreme Court of the United States", "from": 1945, "to": 2026, "judgeTitle": "Justice of the Supreme Court", "sources": [{ "title": "Supreme Court", "publisher": "U.S. Courts", "url": "https://www.uscourts.gov/about-federal-courts/educational-resources/about-educational-outreach/activity-resources/supreme-court" }], "confidence": "high" }
+  ],
+  "lawyerTitles": [
+    { "title": "Law clerk", "step": 0, "from": 1945, "to": 2026, "sources": [{ "title": "Becoming a lawyer", "publisher": "American Bar Association", "url": "https://www.americanbar.org/groups/legal_education/resources/legal_education_system/" }], "confidence": "medium" },
+    { "title": "Associate attorney", "step": 1, "from": 1945, "to": 2026, "sources": [{ "title": "Becoming a lawyer", "publisher": "American Bar Association", "url": "https://www.americanbar.org/groups/legal_education/resources/legal_education_system/" }], "confidence": "high" },
+    { "title": "Trial attorney", "step": 2, "from": 1945, "to": 2026, "sources": [{ "title": "Becoming a lawyer", "publisher": "American Bar Association", "url": "https://www.americanbar.org/groups/legal_education/resources/legal_education_system/" }], "confidence": "high" },
+    { "title": "Partner", "step": 3, "from": 1945, "to": 2026, "sources": [{ "title": "Becoming a lawyer", "publisher": "American Bar Association", "url": "https://www.americanbar.org/groups/legal_education/resources/legal_education_system/" }], "confidence": "medium" }
+  ]
+}

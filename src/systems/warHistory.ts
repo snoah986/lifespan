@@ -14,6 +14,7 @@ import { clamp, playerAge, type Sim } from '../engine/sim';
 import type { GameState, WarGoal, WarHistoryState } from '../engine/state';
 import type { ActionOutcome } from '../contracts/actions';
 import { WAR_COUNTRIES, startWarCampaign, warCountry, type WarCountry } from './war';
+import { warAnchorDefinition } from '../world/worldPacks';
 
 export interface HistoricalWarAnchor {
   id: string;
@@ -100,12 +101,37 @@ export function warHistoryOf(sim: Sim): WarHistoryState {
   return s.warHistory;
 }
 
-function anchorById(id: string): HistoricalWarAnchor | undefined {
-  return HISTORICAL_WAR_ANCHORS.find((anchor) => anchor.id === id);
+function packAnchor(sim: Sim, id: string): HistoricalWarAnchor | undefined {
+  const fromPack = warAnchorDefinition(sim.content.warAnchors, id, sim.state.country);
+  if (!fromPack) return sim.content.warAnchors.length ? undefined : HISTORICAL_WAR_ANCHORS.find((anchor) => anchor.id === id);
+  const known = HISTORICAL_WAR_ANCHORS.find((anchor) => anchor.id === id);
+  const ownSide = fromPack.sides.find((side) => side.id === fromPack.involves[sim.state.country]);
+  const otherSide = fromPack.sides.find((side) => side.id !== ownSide?.id);
+  const target = known ? warCountry(known.targetId) : undefined;
+  return {
+    id: fromPack.id,
+    anchorId: known?.anchorId ?? `military_war_${fromPack.id}`,
+    title: fromPack.name,
+    startYear: fromPack.from,
+    endYear: fromPack.to ?? fromPack.from,
+    targetId: known?.targetId ?? fromPack.id,
+    targetName: target?.name ?? otherSide?.label ?? 'the opposing forces',
+    brief: fromPack.endingNote,
+    changedGoal: known?.changedGoal ?? 'force_terms',
+    changedNote: known?.changedNote ?? `The course of the ${fromPack.name} changes, and the end of the campaign is no longer certain.`,
+  };
 }
 
-function anchorForAnchorId(anchorId: string): HistoricalWarAnchor | undefined {
-  return HISTORICAL_WAR_ANCHORS.find((anchor) => anchor.id === anchorId || anchor.anchorId === anchorId);
+function historicalAnchorsFor(sim: Sim): HistoricalWarAnchor[] {
+  if (!sim.content.warAnchors.length) return [...HISTORICAL_WAR_ANCHORS];
+  return sim.content.warAnchors.flatMap((pack) => pack.wars)
+    .filter((war) => war.involves[sim.state.country] !== undefined)
+    .map((war) => packAnchor(sim, war.id))
+    .filter((anchor): anchor is HistoricalWarAnchor => anchor !== undefined);
+}
+
+function anchorForAnchorId(sim: Sim, anchorId: string): HistoricalWarAnchor | undefined {
+  return historicalAnchorsFor(sim).find((anchor) => anchor.id === anchorId || anchor.anchorId === anchorId);
 }
 
 /** A player can shape history with an office, a dictatorship, or senior command. */
@@ -148,7 +174,7 @@ export function anchorWindowOpen(anchor: HistoricalWarAnchor, year: number): boo
 
 const preventHandler: ActionHandler = (sim, request): ActionOutcome => {
   const s = sim.state;
-  const anchor = anchorById(String(request.inputs.anchorId ?? ''));
+  const anchor = packAnchor(sim, String(request.inputs.anchorId ?? ''));
   if (!anchor) return refuse('missing_anchor', 'No such historical war.');
   if (!canShapeHistory(sim)) return refuse('no_influence', 'You have no office or command to change a war.');
   const history = warHistoryOf(sim);
@@ -174,7 +200,7 @@ const preventHandler: ActionHandler = (sim, request): ActionOutcome => {
 
 const changeHandler: ActionHandler = (sim, request): ActionOutcome => {
   const s = sim.state;
-  const anchor = anchorById(String(request.inputs.anchorId ?? ''));
+  const anchor = packAnchor(sim, String(request.inputs.anchorId ?? ''));
   if (!anchor) return refuse('missing_anchor', 'No such historical war.');
   if (!canShapeHistory(sim)) return refuse('no_influence', 'You have no office or command to change a war.');
   const history = warHistoryOf(sim);
@@ -207,7 +233,7 @@ const changeHandler: ActionHandler = (sim, request): ActionOutcome => {
 
 const startHistoricalHandler: ActionHandler = (sim, request): ActionOutcome => {
   const s = sim.state;
-  const anchor = anchorForAnchorId(String(request.inputs.anchorId ?? ''));
+  const anchor = anchorForAnchorId(sim, String(request.inputs.anchorId ?? ''));
   if (!anchor) return refuse('missing_anchor', 'No such historical war.');
   const history = warHistoryOf(sim);
   if (history.anchors[anchor.id]) return refuse('already_decided', 'That historical war is already settled.');
@@ -287,7 +313,7 @@ export function warHistoryTick(sim: Sim): void {
   if (!canShapeHistory(sim)) return;
   const year = yearOfDay(s.day);
   const history = warHistoryOf(sim);
-  for (const anchor of HISTORICAL_WAR_ANCHORS) {
+  for (const anchor of historicalAnchorsFor(sim)) {
     if (history.anchors[anchor.id]) continue;
     if (year < anchor.startYear || year > anchor.endYear) continue;
     if (activeWarFor(sim, anchor.targetId)) continue;

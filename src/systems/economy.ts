@@ -17,6 +17,7 @@ import { newId, type Sim } from '../engine/sim';
 import { CITIES, type City, type Country } from '../world/historyTypes';
 import { countryOfCity } from '../world/countries';
 import { macroState } from '../world/cycles';
+import { cityUnemploymentAt, sectorSeedAt } from '../world/worldPacks';
 
 /** Days in an average month, used to spread a shock across its months. */
 const DAYS_PER_MONTH = 365.25 / 12;
@@ -113,14 +114,20 @@ export function seedCityEconomy(sim: Sim, city: City, year = yearOfDay(sim.state
   };
 
   const sectors = {} as Record<EconomySector, SectorState>;
+  const sectorPack = sim.content.sectorSeeds.some((pack) => pack.city === city);
   for (const sector of ECONOMY_SECTORS) {
     const model = SECTOR_MODEL[sector];
     const level = anchored[model.anchor];
+    const seed = sectorSeedAt(sim.content.sectorSeeds, city, sector, safeYear);
+    const baseSeed = sectorSeedAt(sim.content.sectorSeeds, city, sector, baseYear);
+    const jobsFromShare = seed && baseSeed && baseSeed.jobsShareBp > 0
+      ? Math.round(earnings.bp * seed.jobsShareBp / baseSeed.jobsShareBp)
+      : undefined;
     sectors[sector] = {
-      outputBp: Math.max(100, Math.round(level * Math.pow(1 + model.growth, years))),
-      jobsBp: Math.max(100, Math.round(earnings.bp * Math.pow(1 + model.growth * 0.7, years))),
-      wageBp: Math.max(100, Math.round(earnings.bp * Math.pow(1 + model.wageGrowth, years))),
-      confidence: clamp(Math.round(model.confidenceOffset), -100, 100),
+      outputBp: Math.max(100, seed?.outputBp ?? Math.round(level * Math.pow(1 + model.growth, years))),
+      jobsBp: Math.max(100, jobsFromShare ?? Math.round(earnings.bp * Math.pow(1 + model.growth * 0.7, years))),
+      wageBp: Math.max(100, seed?.wageBp ?? Math.round(earnings.bp * Math.pow(1 + model.wageGrowth, years))),
+      confidence: clamp(Math.round(seed?.confidence0to100 ?? model.confidenceOffset), -100, 100),
     };
   }
 
@@ -142,7 +149,12 @@ export function seedCityEconomy(sim: Sim, city: City, year = yearOfDay(sim.state
     }
   }
 
-  const sourcedUnemployment = sim.economy.rateBp(country, 'unemployment_rate', nowDate);
+  const sourcedUnemployment = cityUnemploymentAt(sim.content.sectorSeeds, city, safeYear)
+    ?? sim.economy.rateBp(country, 'unemployment_rate', nowDate);
+  if (sectorPack) {
+    const pack = sim.content.sectorSeeds.find((entry) => entry.city === city);
+    if (pack) seededFrom.push(pack.id);
+  }
   if (sourcedUnemployment !== undefined) {
     const pack = sim.content.economics.find((entry) => entry.country === country && entry.metric === 'unemployment_rate' && entry.city === undefined);
     if (pack) seededFrom.push(pack.id);

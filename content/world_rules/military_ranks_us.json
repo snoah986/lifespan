@@ -1,0 +1,212 @@
+{
+  "kind": "military_ranks",
+  "id": "us_postwar_service_ladders",
+  "country": "US",
+  "ladders": [
+    {
+      "id": "us_army",
+      "branch": "army",
+      "from": 1945,
+      "to": 2026,
+      "ranks": [
+        {
+          "title": "Private",
+          "tier": 0,
+          "officer": false
+        },
+        {
+          "title": "Corporal",
+          "tier": 1,
+          "officer": false
+        },
+        {
+          "title": "Sergeant",
+          "tier": 2,
+          "officer": false
+        },
+        {
+          "title": "Sergeant Major",
+          "tier": 3,
+          "officer": false
+        },
+        {
+          "title": "Major",
+          "tier": 4,
+          "officer": true
+        },
+        {
+          "title": "General",
+          "tier": 4,
+          "officer": true
+        },
+        {
+          "tier": 0,
+          "officer": true,
+          "title": "Second Lieutenant"
+        },
+        {
+          "tier": 1,
+          "officer": true,
+          "title": "First Lieutenant"
+        },
+        {
+          "tier": 2,
+          "officer": true,
+          "title": "Captain"
+        },
+        {
+          "tier": 3,
+          "officer": true,
+          "title": "Major"
+        },
+        {
+          "tier": 4,
+          "officer": true,
+          "title": "Lieutenant General"
+        },
+        {
+          "tier": 4,
+          "officer": true,
+          "title": "General"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Army ranks",
+          "publisher": "U.S. Army",
+          "url": "https://www.army.mil/ranks/"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "us_navy",
+      "branch": "navy",
+      "from": 1945,
+      "to": 2026,
+      "ranks": [
+        {
+          "title": "Seaman",
+          "tier": 0,
+          "officer": false
+        },
+        {
+          "title": "Petty Officer Third Class",
+          "tier": 1,
+          "officer": false
+        },
+        {
+          "title": "Chief Petty Officer",
+          "tier": 2,
+          "officer": false
+        },
+        {
+          "title": "Master Chief Petty Officer",
+          "tier": 3,
+          "officer": false
+        },
+        {
+          "title": "Commander",
+          "tier": 4,
+          "officer": true
+        },
+        {
+          "title": "Admiral",
+          "tier": 4,
+          "officer": true
+        }
+      ],
+      "sources": [
+        {
+          "title": "Navy ranks",
+          "publisher": "U.S. Navy",
+          "url": "https://www.navy.com/navy-life/navy-ranks"
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "us_air_force",
+      "branch": "air_force",
+      "from": 1947,
+      "to": 2026,
+      "ranks": [
+        {
+          "title": "Airman",
+          "tier": 0,
+          "officer": false
+        },
+        {
+          "title": "Senior Airman",
+          "tier": 1,
+          "officer": false
+        },
+        {
+          "title": "Staff Sergeant",
+          "tier": 2,
+          "officer": false
+        },
+        {
+          "title": "Chief Master Sergeant",
+          "tier": 3,
+          "officer": false
+        },
+        {
+          "title": "Colonel",
+          "tier": 4,
+          "officer": true
+        },
+        {
+          "title": "General",
+          "tier": 4,
+          "officer": true
+        }
+      ],
+      "sources": [
+        {
+          "title": "Air Force enlisted and officer ranks",
+          "publisher": "U.S. Air Force",
+          "url": "https://www.af.mil/About-Us/Fact-Sheets/Display/Article/104505/air-force-ranks/"
+        }
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "serviceRules": [
+    {
+      "id": "us_peacetime_draft",
+      "kind": "draft",
+      "from": 1948,
+      "to": 1973,
+      "minAge": 18,
+      "maxAge": 26,
+      "months": 24,
+      "note": "The post-war draft operated from 1948 to 1973. Individual obligations and deferments varied by law and year.",
+      "sources": [
+        {
+          "title": "Selective Service Records",
+          "publisher": "U.S. National Archives",
+          "url": "https://www.archives.gov/st-louis/selective-service"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "us_volunteer_force",
+      "kind": "volunteer",
+      "from": 1973,
+      "to": 2026,
+      "minAge": 17,
+      "maxAge": 35,
+      "note": "The draft ended in 1973; Selective Service registration was later reinstated in 1980, but registration is not the same as current induction.",
+      "sources": [
+        {
+          "title": "Selective Service Records",
+          "publisher": "U.S. National Archives",
+          "url": "https://www.archives.gov/st-louis/selective-service"
+        }
+      ],
+      "confidence": "high"
+    }
+  ]
+}

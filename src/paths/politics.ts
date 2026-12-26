@@ -8,7 +8,7 @@
  */
 import { roomFor } from '../systems/week';
 import { registerActionHandler, resolveAction } from '../engine/actions';
-import type { Day } from '../engine/calendar';
+import { yearOfDay, type Day } from '../engine/calendar';
 import { log } from '../engine/events';
 import { clamp, playerAge, type Sim } from '../engine/sim';
 import type {
@@ -51,6 +51,7 @@ import {
   type Portfolio,
 } from './politicsOffices';
 import { byRegion, byCountry, isNationalLeaderOffice } from '../world/countries';
+import { electionRuleAt } from '../world/worldPacks';
 
 // ---------------------------------------------------------------------------------------------------------------------
 // State
@@ -223,6 +224,8 @@ function startCampaignNow(sim: Sim, input: CampaignInput): CampaignState {
   if (!office) throw new Error(`Unknown office: ${input.officeId}`);
   if (office.country !== politicsCountry(s)) throw new Error(`${office.title} is not a seat in this country.`);
   if (office.entry === 'appointment') throw new Error(`${office.title} is an appointment, not an election.`);
+  const electionRule = electionRuleAt(sim.content.electionRules, s.country, yearOfDay(s.day));
+  if (electionRule && playerAge(sim) < electionRule.votingAge) throw new Error(`You must be ${electionRule.votingAge} to stand in an election here.`);
   const party = p.office?.party ?? 'Independent';
   const held = currentOffice(s);
   if (held && !canMoveTo(held, office)) throw new Error(`You already sit as ${held.title}. Stand for something higher, or resign first.`);
@@ -237,7 +240,7 @@ function startCampaignNow(sim: Sim, input: CampaignInput): CampaignState {
     funding: input.funding ?? 'grassroots',
     groundGame: clamp(input.groundGame ?? 55, 0, 100),
     media: clamp(input.media ?? 35, 0, 100),
-    support: campaignSupport(office, input, ctx),
+    support: clamp(campaignSupport(office, input, ctx) + (electionRule?.system === 'proportional' || electionRule?.system === 'mixed_member_proportional' ? (p.standing.party - 50) / 12 : 0), 0, 100),
     party: input.party ?? party,
     startedDay: s.day,
   };
@@ -345,7 +348,11 @@ function closeTerm(p: ResolvedPolitics, day: Day, officeId: string): void {
 /** Years between votes for a seat. Everything not listed runs its country's usual term. */
 const TERM_YEARS: Record<string, number> = { us_state_rep: 2, us_congress: 2, us_senator: 6 };
 const NATIONAL_TERM: Record<PoliticsCountry, number> = { UK: 5, US: 4, DE: 4 };
-const termDays = (office: PoliticalOffice): number => Math.round((TERM_YEARS[office.id] ?? (office.rank > 0 ? NATIONAL_TERM[office.country] : 4)) * 365.25);
+const termDays = (office: PoliticalOffice, sim?: Sim): number => {
+  const years = TERM_YEARS[office.id] ?? (office.rank > 0 ? NATIONAL_TERM[office.country] : 4);
+  const datedMaximum = sim ? electionRuleAt(sim.content.electionRules, sim.state.country, yearOfDay(sim.state.day))?.maxTermYears : undefined;
+  return Math.round(Math.min(years, TERM_YEARS[office.id] === undefined ? (datedMaximum ?? years) : years) * 365.25);
+};
 
 /** The day the held seat is next fought, or undefined for appointments, regimes and people with no seat. */
 export function nextVoteDay(s: GameState): Day | undefined {
@@ -370,7 +377,7 @@ function defendSeat(sim: Sim, office: PoliticalOffice): string {
   const p = politicsOf(sim);
   const held = p.office!;
   if (sim.rng.political.chance(holdOdds(s))) {
-    held.nextVote = s.day + termDays(office);
+    held.nextVote = s.day + termDays(office, sim);
     p.standing.credibility = clamp(p.standing.credibility + 4, 0, 100);
     p.standing.party = clamp(p.standing.party + 3, 0, 100);
     const text = `The voters send you back as ${office.title}. The speech is short and the night is long.`;
@@ -396,7 +403,7 @@ function installOffice(sim: Sim, office: PoliticalOffice, party: string): HeldOf
     party,
     from: s.day,
     ...(office.portfolio ? { portfolio: office.portfolio } : {}),
-    ...(office.entry === 'election' ? { nextVote: s.day + termDays(office) } : {}),
+    ...(office.entry === 'election' ? { nextVote: s.day + termDays(office, sim) } : {}),
   };
   p.office = held;
   (p.terms ??= []).push({ officeId: office.id, party, from: s.day });
@@ -419,7 +426,9 @@ function contestElectionNow(sim: Sim): ElectionOutcome {
   if (!campaign) throw new Error('No campaign is running.');
   const office = officeFor(campaign, politicsCountry(s));
   const ctx = politicsContext(sim);
-  const odds = electionOdds(office, campaign, ctx);
+  const rule = electionRuleAt(sim.content.electionRules, s.country, yearOfDay(s.day));
+  const systemLift = rule?.system === 'electoral_college' ? ctx.media / 5000 : 0;
+  const odds = clamp(electionOdds(office, campaign, ctx) + systemLift, 0.06, 0.93);
   const won = sim.rng.political.chance(odds);
   if (won) {
     installOffice(sim, office, campaign.party ?? 'Independent');

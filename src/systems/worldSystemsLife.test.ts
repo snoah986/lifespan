@@ -8,6 +8,7 @@ import { modelMugging, tickIncidentInvestigations } from './investigation';
 import { uniformMonthly } from './uniform';
 import { hearing, startLawCareer, takeCase } from './law';
 import { appealCase, ruleCase } from './lawBench';
+import { tickPaths } from '../paths/paths';
 
 const content = loadContentDir('content');
 
@@ -62,7 +63,8 @@ describe('headless whole lives for world systems (A-WS-03..07)', () => {
     s.player.health = 90;
     expect(g.takePathAction('military_enlist')).toBe(true);
     s.queue = [];
-    s.day += 30;
+    s.day += 12 * 7;
+    tickPaths(g.sim);
     expect(g.takePathAction('military_deploy')).toBe(true);
     s.queue = [];
     uniformMonthly(g.sim, 1);
