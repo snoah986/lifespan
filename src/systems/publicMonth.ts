@@ -3,6 +3,7 @@ import type { Sim } from '../engine/sim';
 import type { Card } from '../engine/state';
 import { fameLayerMonthly } from './fameLayer';
 import { goodsMonthly } from './goods';
+import { marketMonthly } from './market';
 import { pressMonthly } from './pressLayer';
 import { moneyMonthly } from './publicMoney';
 import { socialMonthly } from './socialLife';
@@ -14,6 +15,7 @@ export function publicMonthly(sim: Sim): Card[] {
   fameLayerMonthly(sim);
   socialMonthly(sim);
   moneyMonthly(sim);
+  marketMonthly(sim);
   goodsMonthly(sim);
   return [...phoneCasesMonthly(sim), ...pressMonthly(sim)];
 }

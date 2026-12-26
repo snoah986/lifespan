@@ -9,13 +9,14 @@ import type { ActionOutcome } from '../contracts/actions';
 import type { PhoneState } from '../engine/state';
 import type { SocialAccount, SocialComment, SocialState } from '../contracts/fame';
 import { buyStatus, STATUS_ITEMS } from './lifestyle';
-import { buyGood, buyPhone, goodById, goodsNow, repairPhone, shopState, type Good } from './goods';
+import { buyGood, sellGood, buyPhone, goodById, goodsNow, repairPhone, shopState, type Good } from './goods';
 import { platformsNow, type Platform } from './platformRules';
 import { answerDeal } from './publicMoney';
 import { answerScandal, giveInterview, hirePr, plantRumour, type InterviewLine, type ScandalAnswer } from './pressLayer';
 import { securePhone } from './phoneCases';
 import type { RumourAngle } from './fameTypes';
 import { answerDm, applyForBadge, closeAccount, decideBadge, deletePost, deviceAbilities, dropBadge, join, liveAccounts, loanDue, makePost, reply, setQuiet, toTone, waitingReplies, writeTo } from './socialLife';
+import { doCupboard } from './market';
 
 export { shopState };
 export const availablePlatforms = (sim: Sim): Platform[] => platformsNow(sim);
@@ -35,6 +36,8 @@ const HANDLERS = {
   buy_phone: (sim, i) => buyPhone(sim, String(i.model), i.contract === true, str(i.shop)),
   repair_phone: (sim) => repairPhone(sim),
   buy_item: (sim, i) => buyGood(sim, String(i.item), str(i.shop), str(i.for)),
+  sell_item: (sim, i) => sellGood(sim, String(i.item)),
+  cupboard: (sim, i) => doCupboard(sim, String(i.what)),
   buy_status: (sim, i) => {
     const item = STATUS_ITEMS.find((entry) => entry.id === i.item);
     if (!item) return { ok: false, outcome: 'unavailable', text: 'That item is not in the shop.' };

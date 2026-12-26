@@ -26,7 +26,7 @@ export interface Topic {
   rows?: { id?: string; who: string; name: string; text: string }[];
   deeds: Deed[];
 }
-export type TopicId = 'claims' | 'suits' | 'victim' | 'jury' | 'work' | 'hustle' | 'luck' | 'street' | 'relatives' | 'debt' | 'secrets' | 'parents' | 'driving' | 'adoption' | 'tattoos' | 'cult' | 'protection' | 'talk' | 'kin';
+export type TopicId = 'claims' | 'suits' | 'victim' | 'jury' | 'work' | 'hustle' | 'luck' | 'street' | 'relatives' | 'debt' | 'secrets' | 'parents' | 'driving' | 'adoption' | 'tattoos' | 'cult' | 'protection' | 'talk' | 'kin' | 'lives';
 
 export interface Told { text: string; cards?: Card[] }
 /** One matter of ordinary life. Deeds and cards are named `<topic>:<what>`. */

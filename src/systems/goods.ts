@@ -16,6 +16,7 @@ import type { ShopState } from '../engine/state';
 import type { MoneyAmount } from '../world/historyTypes';
 import { publicLife, sideRng } from './fameLayer';
 import { weeksPay } from './publicMoney';
+import { outOf, RESALE_BP, shelf, shelfBp } from './market';
 import { recordStolenPhone } from './phoneCases';
 
 export type Device = DevicesPack['devices'][number];
@@ -40,6 +41,9 @@ export function priceNow(sim: Sim, amount: MoneyAmount, bp = 10_000): Money {
   const moved = sim.economy.inflate(then, dayFromYmd(amount.year, 7, 1), s.day);
   return roundToCoin(multiply(sim.economy.convert(moved, s.player.money.currency, s.day), bp / 10_000), s.day);
 }
+
+/** What a shop is asking today, whatever is going on in the shops. */
+export const asking = (sim: Sim, good: Good, shop?: Shop): Money => priceNow(sim, good.price, ((shop?.priceBp ?? 10_000) * shelfBp(sim.state, good.kind)) / 10_000);
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Shops
@@ -83,7 +87,9 @@ export function buyGood(sim: Sim, itemId: string, shopId?: string, forNpc?: stri
   const good = goodsNow(sim).find((g) => g.id === itemId);
   const shop = shopId ? shopsNow(sim).find((x) => x.id === shopId && x.itemKinds.includes(good?.kind ?? 'other')) : undefined;
   if (!good || (shopId && !shop)) return { ok: false, outcome: 'unavailable', text: 'Nobody here is selling that.' };
-  const price = priceNow(sim, good.price, shop?.priceBp);
+  const price = asking(sim, good, shop);
+  const none = outOf(sim.state, good.kind, shop?.kind);
+  if (none) return { ok: false, outcome: 'sold_out', text: none };
   const reason = buyReason(sim, good, price);
   if (reason) return { ok: false, outcome: ownedNow(sim, good.id) && !USED_UP(good) ? 'owned' : 'short', text: reason };
   const life = publicLife(sim);
@@ -119,6 +125,26 @@ export function buyGood(sim: Sim, itemId: string, shopId?: string, forNpc?: stri
     log(sim, { kind: 'milestone', title: `Bought ${good.name.replace(/^(A|An|The) /, (m) => m.toLowerCase())}`, text, significance: 1, eventId: `shop_${good.id}` });
   }
   return { ok: true, outcome: 'bought', text, inbox: { title: 'From the shops', text, tone: 'good', importance: 1 } };
+}
+
+/** What somebody would give you for a thing you own: less for wear, more when everybody wants one. */
+export function worth(sim: Sim, item: InventoryItem): Money | undefined {
+  const good = goodById(sim, item.itemId);
+  return good && !USED_UP(good) ? priceNow(sim, good.price, ((RESALE_BP * shelfBp(sim.state, good.kind)) / 10_000) * (1 - item.wear / 125)) : undefined;
+}
+export function sellGood(sim: Sim, id: string): ActionOutcome {
+  const s = sim.state;
+  const item = belongings(sim).find((i) => i.id === id);
+  const good = item && goodById(sim, item.itemId);
+  const price = item && worth(sim, item);
+  if (!item || !good || !price) return { ok: false, outcome: 'unavailable', text: 'You do not have that any more.' };
+  s.inventory = (s.inventory ?? []).filter((i) => i !== item);
+  const at = shopState(sim).owned.indexOf(good.id);
+  if (at >= 0) shopState(sim).owned.splice(at, 1);
+  addMoney(sim, price);
+  const paid = item.paid.currency === price.currency ? item.paid : sim.economy.convert(item.paid, price.currency, s.day);
+  const text = `${good.name}, gone for ${cash(sim, price)}. ${shelf(s, good.kind)?.kind === 'craze' && price.units > paid.units ? 'You paid less than that for it. You try not to look pleased until they have gone.' : 'They check it all over, and find the scratch.'}`;
+  return { ok: true, outcome: 'sold', text };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

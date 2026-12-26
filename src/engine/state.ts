@@ -1036,6 +1036,8 @@ export interface GameState {
   /** Phone theft, attempted access and police searches; absent in legacy saves. */
   phoneCases?: PhoneCaseRecord[];
   shop?: ShopState;
+  /** Shortages, gluts and crazes (systems/market.ts). */
+  market?: import('../systems/market').MarketState;
   /** Campaigns and bill drafts. */
   politics?: PoliticsState;
   /** Bankroll-backed organised crime (optional in legacy saves). */

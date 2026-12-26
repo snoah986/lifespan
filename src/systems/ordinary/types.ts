@@ -131,7 +131,23 @@ export interface Protection {
   over?: boolean;
 }
 
+/** Two people you know, and how they are with each other. */
+export interface Tie { a: string; b: string; kind: 'close' | 'feud' | 'couple'; why: string; since: Day }
+/** Somebody else's story, part way through (data/lives.ts). */
+export interface LifeRun { id: string; story: string; npcId: string; otherId?: string; part: number; next: Day; /** What you have done for it, in hundredths. */ push: number; /** Weeks of pay put in. */ spent: number; asked?: boolean }
+export interface LivesState {
+  running: LifeRun[];
+  told: Record<string, Day>;
+  had: Record<string, Day>;
+  ties: Tie[];
+  away: Record<string, { why: 'far' | 'prison'; until?: Day }>;
+  mourn?: string[];
+  last?: Day;
+  spoke?: Day;
+}
+
 export interface OrdinaryState {
+  lives?: LivesState;
   claims: Claim[];
   past: { day: Day; text: string; won: boolean }[];
   suit?: Suit;

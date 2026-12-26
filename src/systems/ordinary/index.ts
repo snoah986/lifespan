@@ -17,6 +17,7 @@ import { jury } from './jury';
 import { ORDINARY_CARD, ordOf, rngOf, shuffled, type Chapter, type Told, type Topic, type TopicId } from './kit';
 import { look } from './look';
 import { kin } from './kin';
+import { lives } from './lives';
 import { luck } from './luck';
 import { debt, relatives } from './money';
 import { protection } from './protection';
@@ -29,7 +30,7 @@ import { work } from './work';
 
 export { ORDINARY_CARD, type Deed, type Topic, type TopicId } from './kit';
 
-const CHAPTERS: readonly Chapter[] = [claims, suits, victim, jury, protection, work, hustles, driving, debt, luck, relatives, kin, elders, secrets, adoption, street, look, cult, talk];
+const CHAPTERS: readonly Chapter[] = [claims, suits, victim, jury, protection, work, hustles, driving, debt, luck, relatives, kin, elders, secrets, adoption, street, look, cult, talk, lives];
 const BY_ID = new Map<string, Chapter>(CHAPTERS.map((c) => [c.id, c]));
 /** Something out of nowhere at most this often, so a life is not one thing after another. */
 const BREATHER = 75;

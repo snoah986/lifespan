@@ -14,6 +14,7 @@ import { REALM_CARD, realmMonthly, resolveRealm } from '../systems/realm';
 import '../systems/fronts';
 import { isPastCard, pastMonthly, resolvePast } from '../systems/echoes';
 import { threaded } from '../systems/echoes/thread';
+import { takeDeaths } from '../systems/ordinary/lives';
 import { ORDINARY_CARD, ordinaryMonthly, resolveOrdinary } from '../systems/ordinary';
 import type { MenuEntry, Step } from '../systems/interact/types';
 import { DEED_CARD, deedBlocker, doDeed, othersAct, resolveDeedCard } from '../systems/interact/deeds';
@@ -923,6 +924,7 @@ export class Game {
       this.push(...publicMonthly(sim));
       this.push(...tickFines(sim));
       this.push(...ordinaryMonthly(sim));
+      this.mourn(takeDeaths(sim));
       this.push(...cityMonthly(sim));
       this.push(...othersAct(sim));
       this.push(...pastMonthly(sim));
@@ -1006,15 +1008,7 @@ export class Game {
 
     const died = tickNpcsYearly(sim);
     kinYear(sim, p, age);
-    for (const id of died) {
-      const npc = s.npcs[id]!;
-      if ((npc.relation && BEREAVEMENT_RELATIONS.has(npc.relation)) || npc.bond === 'spouse' || npc.bond === 'partner') {
-        this.push(this.bereavement(npc));
-      } else if (npc.relation === 'grandparent' || npc.bond === 'friend' || npc.relationship >= 40) {
-        log(sim, { kind: 'system', title: `${npc.firstName} ${npc.surname} died`, text: `${npc.firstName} died ${npc.deathCause}, aged ${ageOf(npc, s.day)}.`, significance: 3, npcIds: [id] });
-        p.happiness = clamp(p.happiness - 5, 0, 100);
-      }
-    }
+    this.mourn(died);
     for (const member of s.legacy) {
       const relative = s.npcs[member.id];
       if (relative?.deathDay !== undefined) member.deathDay = relative.deathDay;
@@ -1099,6 +1093,22 @@ export class Game {
     else if (!p.job && !p.retired && age >= retirementAge(sim)) p.retired = true;
     ensureWillOf(sim, 'age');
     recordAnnal(sim, age);
+  }
+
+  /** Somebody died: a card for the closest, a line in the story for the rest. */
+  private mourn(died: readonly string[]): void {
+    const { sim } = this;
+    const s = sim.state;
+    const p = s.player;
+    for (const id of died) {
+      const npc = s.npcs[id]!;
+      if ((npc.relation && BEREAVEMENT_RELATIONS.has(npc.relation)) || npc.bond === 'spouse' || npc.bond === 'partner') {
+        this.push(this.bereavement(npc));
+      } else if (npc.relation === 'grandparent' || npc.bond === 'friend' || npc.relationship >= 40) {
+        log(sim, { kind: 'system', title: `${npc.firstName} ${npc.surname} died`, text: `${npc.firstName} died ${npc.deathCause}, aged ${ageOf(npc, s.day)}.`, significance: 3, npcIds: [id] });
+        p.happiness = clamp(p.happiness - 5, 0, 100);
+      }
+    }
   }
 
   private bereavement(npc: Npc): Card {

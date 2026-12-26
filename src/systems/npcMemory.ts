@@ -11,6 +11,7 @@ import { ageOf, clamp, isAlive, playerAge, personSeed, type Sim } from '../engin
 import { inPrison, paths } from '../paths/paths';
 import { commitments, weekHours } from './week';
 import type { Npc } from '../engine/state';
+import { whyAway } from './ordinary/lives';
 import { overheard } from './ordinary/talk';
 import { syncContacts } from './contacts';
 
@@ -84,6 +85,8 @@ export function visitsLeft(sim: Sim): number {
 
 export function visitBlocker(sim: Sim, npc: Npc): string | undefined {
   if (inPrison(sim)) return 'They would have to come to you.';
+  const away = whyAway(sim.state, npc.id);
+  if (away) return away;
   return tooSoon(sim, `visit:${npc.id}`) ? 'You saw them this month.' : visitsLeft(sim) === 0 ? 'Your month is full.' : undefined;
 }
 
