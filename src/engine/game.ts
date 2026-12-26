@@ -40,8 +40,10 @@ import { RepetitionMemory } from '../writing/render';
 import { Economy } from '../world/economy';
 import { tickMigration } from '../world/migration';
 import type { HistoricalEvent } from '../world/historyTypes';
-import { holderOn } from '../world/offices';
 import { mediaHooksBetween } from '../world/historicalRuntime';
+import { recordLife, recordWorld } from '../world/record';
+import { leaderAt, resolveFuture, tickFuture } from '../world/future';
+import { echoFromBefore, resolveWorldEcho } from '../world/worldEchoes';
 import { actionPath, listPathActions, resolvePathChoice, runPathAction, tickPaths, yearlyPaths, type PathActionView, type PathPerformance } from '../paths/paths';
 import { tickPolitics } from '../paths/politics';
 import { runDueActions } from './actions';
@@ -1048,6 +1050,8 @@ export class Game {
     authoritarianTick(sim);
     tickMacro(sim);
     royalTick(sim);
+    recordWorld(sim);
+    this.push(...tickFuture(sim), ...echoFromBefore(sim));
     const policyHealth = Math.round(s.policyModifiers.healthBp / 2000);
     const policyStress = Math.round(s.policyModifiers.welfareBp / 2500);
     if (policyHealth !== 0) p.health = clamp(p.health + policyHealth, 0, 100);
@@ -1131,7 +1135,7 @@ export class Game {
     for (const leader of [countryProfile(this.state.country).leader, ...(cityLeader ? [cityLeader] : [])]) {
       if (playerOffice?.office === leader.office && playerOffice.from <= at) offices.push(`${playerName} (${playerOffice.party}) is ${leader.title}`);
       else {
-        const holder = holderOn(this.sim.content.offices, leader.office, h.date);
+        const holder = leaderAt(this.sim, leader.office, at);
         if (holder) offices.push(`${holder.name} (${holder.party}) is ${leader.title}`);
       }
     }
@@ -1178,6 +1182,7 @@ export class Game {
     this.settleEstate();
     transferHeir(sim);
     sealAncestorFolder(s);
+    recordLife(sim);
     const founder = s.legacy.find((member) => member.id === p.id);
     if (founder) founder.deathDay = s.day;
     s.queue = [
@@ -1195,6 +1200,8 @@ export class Game {
 
   private resolveSystemChoice(card: Card, choiceId: string): string {
     const sim = this.sim;
+    if (card.eventId.startsWith('future_')) return resolveFuture(sim, card, choiceId) ?? '';
+    if (card.eventId.startsWith('worldecho_')) return resolveWorldEcho(sim, card, choiceId) ?? '';
     if (card.eventId.startsWith('health_condition_')) return resolveHealthConditionChoice(sim, card, choiceId) ?? '';
     if (card.eventId === 'life_event') {
       const def = card.lifeEventId ? this.lifeEventDefs().find((entry) => entry.id === card.lifeEventId) : undefined;

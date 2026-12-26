@@ -5,7 +5,7 @@
  */
 import { looksOf } from '../systems/ordinary/look';
 import { Topics } from './Topics';
-import { NewspaperPage } from './NewspaperPage';
+import { WorldPage } from './WorldPage';
 import { SchoolPanel } from './SchoolPanel';
 import { CareerPage } from './CareerPage';
 import { CrimePanel } from './CrimePanel';
@@ -454,7 +454,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'claims' && <Topics game={game} ids={['jury', 'victim', 'protection', 'claims', 'suits']} onChange={refresh} />}
               {activePage === 'cases' && <YourCase game={game} onBridge={startBridge} onAutoBridge={autoBridge} />}
               {activePage === 'school' && <SchoolPanel game={game} onChange={refresh} />}
-              {activePage === 'world' && <NewspaperPage key={yearOfDay(game.state.day)} game={game} />}
+              {activePage === 'world' && <WorldPage key={yearOfDay(game.state.day)} game={game} />}
               {activePage === 'out' && <OutPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'map' && <MapMode game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'desk' && <MoneyPage game={game} onChange={refresh} onPage={changePage} />}

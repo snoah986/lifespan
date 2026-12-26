@@ -2,6 +2,7 @@
  * The complete, serialisable state of one save. Everything the simulation knows lives here; the UI only reads it
  * (via view helpers) and calls Game methods. Money is bigint, so saves use the replacer/reviver below.
  */
+import type { UniverseState } from '../world/record';
 import type { StatuteId } from '../systems/statutes';
 import type { EchoesState } from '../systems/echoes/coldCases';
 import type { CityLife } from '../systems/city/state';
@@ -955,6 +956,8 @@ export interface GameState {
   anchorLog?: AnchorRecord[];
   /** Newspaper headlines about the world: divergences and the history that did not happen. */
   headlines?: Headline[];
+  /** What the world remembers from every life lived in it, and the future being worked out (world/record.ts, world/future.ts). */
+  universe?: UniverseState;
   /** Set once the snitch-risk save migration has run (older saves lack it). */
   snitchRiskMigrated?: boolean;
   /** Downstream world reactions to broken anchors, and the war room (worldView.ts reads them). */

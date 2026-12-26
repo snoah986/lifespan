@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import type { Game } from '../engine/game';
-import { formatDate } from '../engine/calendar';
+import { formatDate, yearOfDay } from '../engine/calendar';
 import { currentOffice, decree, martialLaw, politicsState, purgeRivals, resignOffice, tableLaw } from '../paths/politics';
 import { claimThrone } from '../systems/royalty';
 import { SETTLING_DAYS, faceRiskBlocker, faceTheRisk } from '../systems/politicsParty';
@@ -21,7 +21,7 @@ export function LawsPanel({ game, lock, onDone }: { game: Game; lock?: string; o
   const office = currentOffice(s);
   const local = office?.tier === 'local';
   const [group, setGroup] = useState<StatuteGroup>('money');
-  const laws = STATUTES.filter((x) => x.group === group && !(rule && x.executive) && (!local || x.local));
+  const laws = STATUTES.filter((x) => x.group === group && !(rule && x.executive) && (!local || x.local) && (x.from ?? 0) <= yearOfDay(s.day));
   const groups = STATUTE_GROUPS.filter((g) => STATUTES.some((x) => x.group === g.id && (!local || x.local)));
   const shown = groups.some((g) => g.id === group) ? laws : [];
   return (
@@ -76,7 +76,7 @@ export function RulePanel({ game, lock, onDone, onLaws }: { game: Game; lock?: s
     <>
       <Group title="What you have signed" meta={laws.length ? `${laws.length} ${laws.length === 1 ? 'law' : 'laws'} of yours in force` : 'Nothing yet'} tone="active">
         {laws.map(({ law, option, by }) => <p key={law.id}><b>{law.title}: {option.label.toLowerCase()}.</b> {option.does}{by === 'vote' ? ' This one was voted through, and would outlast you.' : ''}</p>)}
-        <div className="acts"><Action label="Open the law book" hint={`${STATUTES.filter((x) => !x.executive).length} laws, and nobody to say no.${laws.some((l) => l.by === 'decree') ? ' Everything you sign is torn up if you fall.' : ''}`} primary onClick={onLaws} /></div>
+        <div className="acts"><Action label="Open the law book" hint={`${STATUTES.filter((x) => !x.executive && (x.from ?? 0) <= yearOfDay(s.day)).length} laws, and nobody to say no.${laws.some((l) => l.by === 'decree') ? ' Everything you sign is torn up if you fall.' : ''}`} primary onClick={onLaws} /></div>
       </Group>
       {ruler && (
         <Group title="What could bring you down" meta={s.day - p.regime.since < SETTLING_DAYS ? 'Nobody is organised enough yet. Give them two years' : 'Checked every year on your birthday'}>

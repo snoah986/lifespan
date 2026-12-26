@@ -11,6 +11,7 @@ import { AppSettings, StartPage } from './frame/StartPage';
 import { Descent } from './frame/Descent';
 import { Play } from './Play';
 import { ChronicleView } from './ChronicleView';
+import { rollNextLives } from '../engine/newLife';
 import { continueAsHeir } from '../engine/heir';
 
 type Screen = { name: 'title' } | { name: 'settings' } | { name: 'create' } | { name: 'play'; game: Game } | { name: 'chronicle'; game: Game };
@@ -75,6 +76,13 @@ export function App() {
         const next = Game.start(continueAsHeir(screen.game.state, id), content);
         void saves.write(saveIdFor(next.state.seed), next.save());
         setScreen({ name: 'play', game: next });
+      }} nextLife={{
+        roll: (options) => rollNextLives(screen.game.state, options, content, crypto.randomUUID()),
+        onPick: (baby) => {
+          const next = Game.start(baby.state, content);
+          void saves.write(saveIdFor(baby.seed), next.save());
+          setScreen({ name: 'play', game: next });
+        },
       }} />;
   }
 }

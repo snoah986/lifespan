@@ -114,6 +114,7 @@ export function decreeBlocker(state: GameState, id: string, to: string): string 
   if (!ruling(state)) return 'Only somebody who rules without a ballot can sign a law on their own.';
   const law = statuteById(id);
   if (!law || !statuteOption(id, to)) return 'There is no such law.';
+  if (law.from && yearOfDay(state.day) < law.from) return 'Nobody is asking about that yet.';
   if (law.executive) return 'You have all of it already.';
   return statuteOf(state, law.id) === to ? 'That is the law now.' : undefined;
 }
@@ -134,6 +135,7 @@ export function decreeNow(sim: Sim, id: string, to: string): { ok: boolean; text
 export function tableBlocker(state: GameState, id: string, to: string, local: boolean, executive: boolean): string | undefined {
   const law = statuteById(id);
   if (!law || !statuteOption(id, to)) return 'There is no such law.';
+  if (law.from && yearOfDay(state.day) < law.from) return 'Nobody is asking about that yet.';
   if (statuteOf(state, law.id) === to) return 'That is the law now.';
   if (local && !law.local) return 'A council cannot change this. You need a seat in the national parliament.';
   if (law.executive && !executive) return 'Only the head of the government can ask for that.';

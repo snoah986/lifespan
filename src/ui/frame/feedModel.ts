@@ -194,7 +194,7 @@ export function buildFeed(s: GameState, limit = 40): FeedItem[] {
   // The economy turns over and over; a headline that keeps coming back is background.
   const titles = new Map<string, number>();
   for (const h of s.headlines ?? []) titles.set(h.title, (titles.get(h.title) ?? 0) + 1);
-  for (const h of (s.headlines ?? []).slice(-limit)) {
+  for (const h of (s.headlines ?? []).filter((x) => x.day >= s.player.birthDay || !s.player.flags.includes('later_life')).slice(-limit)) {
     out.push({ id: stable(`news-${h.day}-${h.title}`), day: h.day, kind: 'news', title: h.title, text: h.text, section: 'world', page: 'world', label: h.kind === 'counterfactual' ? 'The paper, this time' : 'In the news', weighty: titles.get(h.title) === 1 });
   }
   for (const r of (s.ripples ?? []).slice(-limit)) {
