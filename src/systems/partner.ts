@@ -4,12 +4,14 @@
  * room in it, a promise that lapsed, a new baby, a trip. Children come month by month, from the plan the two of you made.
  */
 import { addYears, yearOfDay } from '../engine/calendar';
+import { registerActionHandler, resolveAction } from '../engine/actions';
 import { bearChild, log } from '../engine/events';
 import { addMoney, ageOf, birthDayForAge, clamp, createNpc, isAlive, playerAge, personSeed, type Sim } from '../engine/sim';
 import { money, multiply, neg, type Money } from '../engine/money';
 import { pace, tooSoon } from '../engine/pace';
 import { createRng, type RandomStream } from '../engine/rng';
 import type { Npc, PartnerState, PartnerWish, Person } from '../engine/state';
+import { givenName } from '../data/names';
 import { settleBusinessDivorce } from '../world/business';
 import { neighbourhoodsOf } from '../world/countries';
 import { inPrison } from '../paths/paths';
@@ -33,6 +35,101 @@ function price(sim: Sim, weeks: number): Money {
 }
 
 const defaults = (): PartnerState => ({ living: 'separate', finances: 'separate', prenup: false, strain: 15 });
+
+function nameIdeas(sim: Sim, partner: Npc, due: number): { options: string[]; partnerSuggestion: string } {
+  const rng = createRng(`${sim.state.seed}:family-names:${personSeed(partner)}:${due}`, 'text');
+  const year = yearOfDay(due);
+  const partnerSuggestion = givenName(sim.state.region, partner.sex, year, rng, partner.surname);
+  const options = new Set<string>([partnerSuggestion]);
+  for (const sex of ['female', 'male'] as const) {
+    for (let i = 0; i < 3; i++) options.add(givenName(sim.state.region, sex, year, rng, partner.surname));
+  }
+  return { options: [...options], partnerSuggestion };
+}
+
+/** Begin or restore a pregnancy record and give the couple stable name ideas without spending a shared RNG draw. */
+export function expectBaby(sim: Sim, otherId: string, due: number): Answer {
+  const partner = sim.state.npcs[otherId];
+  if (!partner || !isAlive(partner)) return no('The other parent is not here.');
+  const p = recordFor(sim, partner);
+  if (p.expecting) return no('There is one on the way already.');
+  p.expecting = { due, otherId };
+  const ideas = nameIdeas(sim, partner, due);
+  p.babyNaming = { ...ideas, due };
+  return yes('There is a baby on the way. You can talk over names before they arrive.');
+}
+
+export interface FamilyPlanningView {
+  partnerId: string;
+  partnerName: string;
+  plan: 'trying' | 'wait' | 'done' | 'undecided';
+  wants: string;
+  fears: string[];
+  expecting: boolean;
+  nameOptions: string[];
+  partnerSuggestion?: string;
+  selectedName?: string;
+}
+
+/** Plain, screen-ready family summary. It reports known wishes and practical worries, never hidden traits. */
+export function familyPlanningView(sim: Sim): FamilyPlanningView | undefined {
+  const partner = partnerOf(sim);
+  if (!partner) return undefined;
+  const p = partnerState(sim)!;
+  const childWish = p.wishes?.find((wish) => wish.kind === 'child');
+  const plan = p.plan ?? 'undecided';
+  const wants = plan === 'trying' ? 'You both agreed to try.' : plan === 'done' ? 'You agreed your family is complete.' : plan === 'wait' ? 'You agreed to wait for now.' : childWish ? `${partner.firstName} asked to talk about having a child.` : 'You have not settled on a plan.';
+  const fears: string[] = [];
+  if (p.strain >= 55) fears.push('Things between you need attention first.');
+  if (sim.state.player.money.units < 0n) fears.push('Money is tight.');
+  if (p.work?.status === 'full' && youngest(sim) < 5) fears.push('Work and childcare may be hard to balance.');
+  return {
+    partnerId: partner.id,
+    partnerName: partner.firstName,
+    plan,
+    wants,
+    fears,
+    expecting: Boolean(p.expecting),
+    nameOptions: p.babyNaming?.options ?? [],
+    ...(p.babyNaming ? { partnerSuggestion: p.babyNaming.partnerSuggestion, ...(p.babyNaming.selected ? { selectedName: p.babyNaming.selected } : {}) } : {}),
+  };
+}
+
+/** Choose one of the saved suggestions while a baby is expected. */
+export function chooseBabyName(sim: Sim, firstName: string): Answer {
+  const p = partnerState(sim);
+  if (!p?.expecting || !p.babyNaming) return no('There is no baby waiting for a name.');
+  if (!p.babyNaming.options.includes(firstName)) return no('That name is not on the list.');
+  p.babyNaming.selected = firstName;
+  return yes(`${firstName} is the name you have chosen. ${p.babyNaming.partnerSuggestion === firstName ? 'Your partner smiles; it was their suggestion.' : 'Your partner agrees to it.'}`);
+}
+
+/** Page-facing family-plan choice routed through the shared action flow. */
+export function resolveFamilyPlan(sim: Sim, plan: FamilyPlan): string {
+  const result = resolveAction(sim, { system: 'life', kind: 'family_plan', actor: { type: 'player' }, origin: 'player_choice', inputs: { plan }, stream: 'events' });
+  return result.outcome?.text ?? '';
+}
+
+/** Page-facing name choice routed through the shared action flow. */
+export function resolveBabyName(sim: Sim, firstName: string): string {
+  const result = resolveAction(sim, { system: 'life', kind: 'family_name', actor: { type: 'player' }, origin: 'player_choice', inputs: { firstName }, stream: 'events' });
+  return result.outcome?.text ?? '';
+}
+
+registerActionHandler('life', 'family_plan', (sim, request) => {
+  const plan = request.inputs.plan;
+  if (plan !== 'trying' && plan !== 'wait' && plan !== 'done') return { ok: false, outcome: 'invalid_plan', text: 'Choose try, wait or stop trying.' };
+  const result = planFamily(sim, plan);
+  const partner = partnerOf(sim);
+  return { ok: result.ok, outcome: result.ok ? 'plan_set' : 'plan_blocked', text: result.text, ...(partner ? { refs: { npcIds: [partner.id] } } : {}), inbox: { title: 'Family plan', text: result.text, tone: result.ok ? 'neutral' : 'warning', importance: 2 } };
+});
+
+registerActionHandler('life', 'family_name', (sim, request) => {
+  const firstName = String(request.inputs.firstName ?? '');
+  const result = chooseBabyName(sim, firstName);
+  const partner = partnerOf(sim);
+  return { ok: result.ok, outcome: result.ok ? 'name_chosen' : 'name_blocked', text: result.text, ...(partner ? { refs: { npcIds: [partner.id] } } : {}), inbox: { title: 'A name for the baby', text: result.text, tone: result.ok ? 'good' : 'warning', importance: 2 } };
+});
 
 /** The record of this couple. A new partner starts clean; a baby already on the way is not forgotten. */
 function recordFor(sim: Sim, partner: Npc): PartnerState {
@@ -337,7 +434,20 @@ function childrenTick(sim: Sim, partner: Npc | undefined): void {
   if (expecting) {
     const mother = s.player.sex === 'female' ? s.player : s.npcs[expecting.otherId];
     if (!mother || ('deathDay' in mother && mother.deathDay !== undefined)) delete s.partner!.expecting;
-    else if (s.day >= expecting.due) bearChild(sim, expecting.otherId);
+    else if (s.day >= expecting.due) {
+      const selectedName = s.partner?.babyNaming?.selected;
+      const child = bearChild(sim, expecting.otherId);
+      if (selectedName) {
+        child.firstName = selectedName;
+        const legacy = s.legacy.find((row) => row.id === child.id);
+        if (legacy) legacy.name = `${child.firstName} ${child.surname}`;
+        const entry = [...s.log].reverse().find((row) => row.npcIds?.includes(child.id) && row.title === 'A child is born');
+        if (entry) entry.text = `${child.firstName} ${child.surname} was born.`;
+        const notice = [...s.inbox].reverse().find((row) => row.subject === 'A new arrival' && row.body.includes(child.surname));
+        if (notice) notice.body = `The birth of ${child.firstName} ${child.surname} has been entered in the family record.`;
+      }
+      delete s.partner?.babyNaming;
+    }
     return;
   }
   const p = s.partner;
@@ -346,7 +456,7 @@ function childrenTick(sim: Sim, partner: Npc | undefined): void {
   // Plans fail: more often before the pill reached everybody.
   const chance = p.plan === 'trying' ? trying : trying * (yearOfDay(s.day) < 1967 ? 0.05 : 0.012) * (p.plan === 'done' ? 0.5 : 1);
   if (!createRng(`${s.seed}:conceive:${s.day}`, 'npc').chance(chance)) return;
-  p.expecting = { due: s.day + 250, otherId: partner.id };
+  expectBaby(sim, partner.id, s.day + 250);
   const surprise = p.plan !== 'trying';
   if (!surprise) p.plan = 'wait';
   log(sim, { kind: 'milestone', title: 'A baby on the way', text: `${surprise ? 'It was not the plan. ' : ''}${s.player.sex === 'female' ? `You tell ${partner.firstName} in the kitchen, holding the edge of the sink.` : `${partner.firstName} tells you in the kitchen, holding the edge of the sink.`}`, significance: 4, npcIds: [partner.id], eventId: 'partner_expecting' });

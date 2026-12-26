@@ -7,7 +7,7 @@ import { createNpc } from '../engine/sim';
 import type { Npc } from '../engine/state';
 import { weeklyIncome } from './finance';
 import { childLife, childrenMonthly, coachChild, tastes, withChild } from './parenting';
-import { askWork, doTogether, endAffair, howThingsAre, monthlyChance, partnerMonthly, partnerState, planFamily, refuseWish, startAffair } from './partner';
+import { askWork, chooseBabyName, doTogether, endAffair, expectBaby, familyPlanningView, howThingsAre, monthlyChance, partnerMonthly, partnerState, planFamily, refuseWish, resolveBabyName, resolveFamilyPlan, startAffair } from './partner';
 import { partnerWeeklyIncome } from './partnerWork';
 
 const content = loadContentDir('content');
@@ -70,6 +70,41 @@ describe('a partner', () => {
     const { g, partner } = couple('p-same');
     partner.sex = g.state.player.sex;
     expect(planFamily(g.sim, 'trying').ok).toBe(false);
+  });
+
+  it('shows the partner’s wishes and worries in plain words', () => {
+    const { g, partner } = couple('p-family-view');
+    const p = partnerState(g.sim)!;
+    p.wishes = [{ kind: 'child', asked: g.state.day, by: g.state.day + 90 }];
+    p.strain = 60;
+    const view = familyPlanningView(g.sim)!;
+    expect(view.partnerName).toBe(partner.firstName);
+    expect(view.wants).toContain('asked to talk');
+    expect(view.fears).toContain('Things between you need attention first.');
+  });
+
+  it('routes family plans and baby names through the shared action flow', () => {
+    const { g, partner } = couple('p-family-actions');
+    expect(resolveFamilyPlan(g.sim, 'trying')).toContain('agree to try');
+    expect(g.state.actions?.history.some((row) => row.kind === 'family_plan')).toBe(true);
+    expect(expectBaby(g.sim, partner.id, g.state.day + 30).ok).toBe(true);
+    const suggested = familyPlanningView(g.sim)!.partnerSuggestion!;
+    expect(resolveBabyName(g.sim, suggested)).toContain('chosen');
+    expect(g.state.actions?.history.some((row) => row.kind === 'family_name')).toBe(true);
+    expect(g.state.actions?.inbox.some((item) => item.title === 'A name for the baby')).toBe(true);
+  });
+
+  it('uses the chosen name in the birth record and notice', () => {
+    const { g, partner } = couple('p-name-at-birth');
+    expect(expectBaby(g.sim, partner.id, g.state.day + 30).ok).toBe(true);
+    const chosen = familyPlanningView(g.sim)!.partnerSuggestion!;
+    expect(chooseBabyName(g.sim, chosen).ok).toBe(true);
+    g.state.day += 30;
+    partnerMonthly(g.sim);
+    const child = children(g)[0]!;
+    expect(child.firstName).toBe(chosen);
+    expect(g.state.legacy.find((row) => row.id === child.id)?.name).toBe(`${chosen} ${child.surname}`);
+    expect([...g.state.inbox].reverse().find((item) => item.subject === 'A new arrival')?.body).toContain(chosen);
   });
 
   it('asks for things by a date, and minds when the date goes by', () => {

@@ -6,6 +6,7 @@ import { MONTH, pace, tooSoon } from '../../engine/pace';
 import { ageOf, birthDayForAge, clamp, createNpc, fullName, isAlive, playerAge, type Sim } from '../../engine/sim';
 import { playerGeneration } from '../../engine/state';
 import { byRegion } from '../../world/countries';
+import { expectBaby } from '../partner';
 import { adult, bond, charge, deal, family, feel, give, he, his, knack, note, ordOf, ordView, partner, person, pick, price, rngOf, short, yearNow, type Chapter, type Deed, until } from './kit';
 
 /** Joint adoption by two people of the same sex: New York 1995, England and Wales 30 December 2005, Germany October 2017. */
@@ -94,7 +95,7 @@ export const adoption: Chapter = {
       const era = clamp(0.55 + (yearNow(sim) - 1985) / 50, 0.5, 1.15);
       o.fertility = { tries: (o.fertility?.tries ?? 0) + 1 };
       feel(sim, { stress: 6 });
-      if (sim.state.partner && rng.chance((a < 35 ? 0.32 : a < 38 ? 0.24 : a < 41 ? 0.15 : 0.05) * era)) { sim.state.partner.expecting = { due: sim.state.day + 260, otherId: mate.id }; feel(sim, { happiness: 14 }); note(sim, 'It worked', `After ${o.fertility.tries === 1 ? 'one go' : `${o.fertility.tries} goes`} at the clinic. You both sit in the car and do not start it.`, { weight: 5, people: [mate.id] }); return 'It works. You both sit in the car park, and neither of you starts the car.'; }
+      if (sim.state.partner && rng.chance((a < 35 ? 0.32 : a < 38 ? 0.24 : a < 41 ? 0.15 : 0.05) * era)) { expectBaby(sim, mate.id, sim.state.day + 260); feel(sim, { happiness: 14 }); note(sim, 'It worked', `After ${o.fertility.tries === 1 ? 'one go' : `${o.fertility.tries} goes`} at the clinic. You both sit in the car and do not start it.`, { weight: 5, people: [mate.id] }); return 'It works. You both sit in the car park, and neither of you starts the car.'; }
       feel(sim, { happiness: -9 });
       return o.fertility.tries > 2 ? `Not this time. There is a drawer with ${o.fertility.tries} folders in it.` : 'Not this time. The nurse has a way of saying your first name that tells you before she does.';
     }
