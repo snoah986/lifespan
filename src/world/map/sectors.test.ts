@@ -5,6 +5,7 @@ import { PLACE_KINDS } from '../../contracts/city';
 import { COORDS, districtPlan } from '../places';
 import { toMetres, squareAt, squareKey, type MapSquare } from './chunk';
 import { netOf, route } from './net';
+import { northLondonDrive } from './northLondonDrive';
 import { LONDON_DISTRICT_ROAD_NAMES } from './londonRoadNames';
 import { BARRIERS, SECTORS, SECTOR_IDS, STREETS, hasStreets, isOpen, middleOf, patchAt, sectorOf, wayThrough } from './sectors';
 
@@ -75,5 +76,13 @@ describe('London in six sectors', () => {
     expect(patchAt(line[1]!.x, line[1]!.z)?.sector).toBe('west'); expect(patchAt(line.at(-2)!.x, line.at(-2)!.z)?.sector).toBe('north');
     const b = BARRIERS.find(isOpen)!; const at = toMetres('london', b.at[0], b.at[1]);
     expect(b.id).toBe('a406_staples'); expect(net.nearest(at.x, at.z)!.off).toBeLessThan(6); expect(net.nearest(at.x, at.z)!.edge.name).toContain('A406');
+  });
+  it('keeps the five-area North London drive connected in order', () => {
+    const drive = northLondonDrive(squares);
+    expect(drive.stops.map((s) => s.area)).toEqual(['Wembley', 'Neasden', 'Staples Corner', 'Henlys Corner', 'Finchley']);
+    expect(drive.route.length).toBeGreaterThan(100);
+    expect(drive.metres).toBeGreaterThan(10_000);
+    expect(drive.metres).toBeLessThan(16_000);
+    for (const stop of drive.stops) expect(drive.route.some((p) => Math.hypot(p.x - stop.position.x, p.z - stop.position.z) < 80), stop.area).toBe(true);
   });
 });
