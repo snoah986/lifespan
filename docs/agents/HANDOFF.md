@@ -288,3 +288,16 @@ For C (`content/`):
 - At the top of the existing officer ladder, a senior command assessment is filed through `resolveAction` and changes the active war campaign's strength for its next turn. The government still owns declaring war, national budget and peace; a serving officer only directs the forces already sent. The war system change is one added `commandResult` function in `src/systems/war.ts`.
 - `src/engine/game.ts` registers the unit-choice action handler so ServicePage actions use the shared action flow. No minigame files changed.
 - Limit: the existing shared military rank ladder ends at Colonel (or the country/branch equivalent) with `MAX_RANK = 5`. This slice does not add Field Marshal/general-officer ranks; that needs a separate, country- and era-correct extension of the shared rank ladder.
+
+### Phone risks and case history (`codex/phone-cases`)
+- `state.phone?.passcodeProtected` is an optional old-save-safe lock flag. Set it through `resolveAction(sim, { system: 'fame', kind: 'secure_phone', actor: { type: 'player' }, origin: 'player_choice', stream: 'events' })`.
+- `state.phoneCases?: PhoneCaseRecord[]` stores attempted access, stolen handsets and results from the existing street phone-search record. `phoneCasesMonthly(sim)` is called by `publicMonthly`; it uses seed-derived side rolls, so a phone risk cannot shift another system's RNG.
+- A stolen phone can only expose a real saved social DM, and a passcode lowers the modelled chance. The resulting headline says a message got out but never prints the private text. The player can report a theft, warn contacts, secure an attacked phone or leave the risk open.
+- Police searches are copied from `state.streets.phoneSearches` into the phone history. A read result remains a record of messages, not proof of guilt; the crime system remains responsible for linking evidence to its incident.
+- UI handoff: show `phoneCases` as a short incident list, show the passcode state, and call the `secure_phone` action. Phone warning cards already resolve through the story-card action flow. No UI or contract file changed in this slice.
+
+### Press rumours and phone leaks (`codex/fame-press`)
+- `plant_rumour` is a shared Fame action. Inputs are `target` (a known living adult NPC id) and `angle` (`money | work | private_life`). It costs two weeks of pay, needs local public reach, and has a 180-day cooldown. A saved plot resolves after 30 days as printed, traced or fizzled using a seed-derived side roll.
+- Plots are stored in optional `state.publicLife.rumourPlots`; they are explicitly unsupported stories, not factual reputation records. If traced, the existing press/scandal engine can turn the event into a scandal. The target's relationship, grudge and stress change from the outcome.
+- Phone-access attempts and stolen-device leaks use `state.phoneCases` from the phone slice. A leaked message creates a press story without reproducing its contents. The intruder is not named: the simulation has no saved evidence identifying who ordered or carried out an intrusion.
+- UI handoff: add a small “Plant a rumour” action under Press/Scandals, list only adult NPCs already known, label the three angles in plain words, and show the two-week cost plus the possible 30-day outcomes before confirmation. Render the saved plot status from `publicLife.rumourPlots`.

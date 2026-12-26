@@ -171,6 +171,23 @@ export interface PhoneState {
   notifications: string[];
   /** The plain phone every adult has by now, paid for out of ordinary living costs and quietly replaced. */
   everyday?: true;
+  /** A screen lock makes a lost handset harder to read. Missing on older saves means no lock was set. */
+  passcodeProtected?: boolean;
+}
+/** A saved record of a real phone risk or search. Optional so older lives load unchanged. */
+export interface PhoneCaseRecord {
+  id: string;
+  kind: 'hack_attempt' | 'stolen_phone' | 'police_search';
+  day: Day;
+  deviceId: string;
+  status: 'open' | 'contained' | 'leaked' | 'closed';
+  /** True only when a real message/chat was present on the device when it went missing. */
+  dataAtRisk: boolean;
+  passcodeProtected?: boolean;
+  /** Existing police search or incident record. A search never proves guilt by itself. */
+  sourceId?: string;
+  searchResult?: 'not_read' | 'read_no_relevant_chat' | 'messages_read';
+  nextReviewDay?: Day;
 }
 export interface ShopState { owned: string[]; }
 
@@ -985,6 +1002,8 @@ export interface GameState {
   /** Player-owned enterprise and portfolio ledger (optional in legacy saves). */
   business?: BusinessLedger;
   phone?: PhoneState;
+  /** Phone theft, attempted access and police searches; absent in legacy saves. */
+  phoneCases?: PhoneCaseRecord[];
   shop?: ShopState;
   /** Campaigns and bill drafts. */
   politics?: PoliticsState;
