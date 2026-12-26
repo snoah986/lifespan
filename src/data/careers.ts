@@ -4,29 +4,10 @@
  */
 import type { VisibleAttributeId } from '../engine/attributes';
 import type { MinigameArchetype } from '../minigames/types';
+import { MORE_CAREERS } from './moreCareers';
 
 /** 0 none · 1 O-levels/GCSEs · 2 A-levels · 3 degree */
 export type QualificationLevel = 0 | 1 | 2 | 3;
-
-/** What a job does to a life besides paying for it (systems/jobLife.ts). */
-export interface JobLife {
-  /** Nights, or before dawn. */
-  nights?: boolean;
-  /** Days at a time from home. */
-  away?: boolean;
-  /** On your feet all day. */
-  active?: boolean;
-  /** You see the worst of things. */
-  sad?: boolean;
-  /** Now and then it is the best job in the world. */
-  joy?: boolean;
-  /** You meet everybody. */
-  strangers?: boolean;
-  /** Tips, and what earns them. */
-  tips?: VisibleAttributeId;
-  /** Chance a month of being hurt at it, in basis points, and what tends to happen (content/health). */
-  accident?: { bp: number; what: readonly string[] };
-}
 
 export interface CareerDef {
   id: string;
@@ -43,7 +24,6 @@ export interface CareerDef {
   attributes: readonly VisibleAttributeId[];
   /** Default minigame skin id for the era (Freebuff/content provide the visuals). */
   skin: string;
-  life?: JobLife;
   /** Pay in America and Germany against Britain, for the jobs data/pay.ts has no figures for. */
   abroad?: readonly [us: number, de: number];
   /** Short line for the job advert. */
@@ -270,7 +250,6 @@ const FIRST_CAREERS: readonly CareerDef[] = [
   },
 ];
 
-// data/moreCareers.ts is a draft and is not in the game yet: add it here once each job has its door line and checks.
-export const CAREERS: readonly CareerDef[] = FIRST_CAREERS;
+export const CAREERS: readonly CareerDef[] = [...FIRST_CAREERS, ...MORE_CAREERS];
 
 export const careerById = (id: string): CareerDef | undefined => CAREERS.find((c) => c.id === id);

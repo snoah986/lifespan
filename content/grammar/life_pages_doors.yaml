@@ -125,3 +125,135 @@ rules:
     - { text: "The high-street agency needs a junior negotiator. Commission, a company car and every Saturday until you learn the patch.", years: { to: 1999 }, region: uk }
     - { text: "The agency has a desk free. The manager likes your manner and wants you to start on the viewings this weekend.", years: { from: 2000 }, region: uk }
     - { text: "The realtor is taking on a junior agent. The hours are weekends and evenings, and the licence course is on you.", region: us }
+
+  door_offer_police_officer:
+    - { text: "The station is short of people who can stay calm. They would like you to come in and sit the entrance test." }
+
+  door_offer_firefighter:
+    - { text: "The fire station is taking recruits. Somebody there has seen you carry something heavy without complaining." }
+
+  door_offer_paramedic:
+    - { text: "The ambulance service needs crew, and your name came up as somebody who does not go to pieces." }
+
+  door_offer_prison_officer:
+    - { text: "The prison is recruiting again; it always is. They think you could be firm without enjoying it." }
+
+  door_offer_security_guard:
+    - { text: "An office block needs somebody awake in it at night. The work is quiet, and they asked for you." }
+
+  door_offer_postal_worker:
+    - { text: "There is a round going at the sorting office. It starts before six and it is yours if you want it." }
+
+  door_offer_courier:
+    - { text: "The depot has more parcels than riders. They will take you on this week, if you know your way about.", years: { from: 1980 } }
+
+  door_offer_taxi_driver:
+    - { text: "A cab is standing idle on nights. The owner would sooner it was you in it than a stranger." }
+
+  door_offer_lorry_driver:
+    - { text: "The haulage yard needs another pair of hands on the long runs. They say you can start at the bottom and drive by spring." }
+
+  door_offer_train_driver:
+    - { text: "The railway is choosing its next trainee drivers. Someone inside has told them you do not lose your concentration." }
+
+  door_offer_airline_pilot:
+    - { text: "An airline is taking cadets. There are a great many applicants, and somebody has moved your letter to the top.", years: { from: 1948 } }
+
+  door_offer_cabin_crew:
+    - { text: "The airline is interviewing cabin crew, and wants people who can smile at six in the morning and mean it.", years: { from: 1948 } }
+
+  door_offer_driving_instructor:
+    - { text: "The driving school has more learners than instructors. They remember that you do not shout." }
+
+  door_offer_chef:
+    - { text: "The kitchen has lost another porter. It is hot, loud and badly paid, and the chef is willing to teach you." }
+
+  door_offer_waiter:
+    - { text: "The restaurant is short on the floor. They liked how you carried yourself, and the job starts on Friday." }
+
+  door_offer_bartender:
+    - { text: "There is a place behind the bar. The landlord thinks people would talk to you, which is most of the work." }
+
+  door_offer_baker:
+    - { text: "The bakery needs somebody who can get up at three in the morning. The baker is prepared to believe that is you." }
+
+  door_offer_builder:
+    - { text: "There is a start going on a building site. Bring boots; everything else they will shout at you." }
+
+  door_offer_plumber:
+    - { text: "A plumber you know wants an apprentice who turns up. That, they say, is the whole of the interview." }
+
+  door_offer_carpenter:
+    - { text: "There is a bench free in the workshop. The carpenter has watched you with your hands and would like to train you." }
+
+  door_offer_gardener:
+    - { text: "The park wants another pair of hands before the season turns. The head gardener asked for you by name." }
+
+  door_offer_hairdresser:
+    - { text: "The salon needs a junior. You will sweep for a year, and hear more secrets than you know what to do with." }
+
+  door_offer_photographer:
+    - { text: "The studio on the corner needs an assistant. You would carry the lights first and learn to use them after." }
+
+  door_offer_graphic_designer:
+    - { text: "A design studio has seen something you made, and has a desk for somebody at the bottom of the table." }
+
+  door_offer_cleaner:
+    - { text: "There is evening work going, cleaning offices. It is steady, it is quiet, and they need somebody now." }
+
+  door_offer_refuse_collector:
+    - { text: "There is a place on the bins. Early start, early finish, and a crew that says you would fit in." }
+
+  door_offer_care_worker:
+    - { text: "The care home is short of kind people. One of the residents told them about you." }
+
+  door_offer_warehouse_worker:
+    - { text: "The warehouse is taking on pickers before the busy season. They will have you as soon as you can start." }
+
+  door_offer_docker:
+    - { text: "There is a word being said for you at the dock gate. Be there early, and stand where the foreman can see you." }
+
+  door_offer_accountant:
+    - { text: "A firm of accountants has a trainee place. They have been told you are careful, which is their highest praise." }
+
+  door_offer_bank_teller:
+    - { text: "The branch needs another cashier. The manager has noticed that you count your change." }
+
+  door_offer_call_centre:
+    - { text: "They are filling a new floor of telephones, and want people who can keep their temper for a living.", years: { from: 1988 } }
+
+  door_offer_it_support:
+    - { text: "The office has bought more computers than it has people who understand them. They think you might be one.", years: { from: 1985 } }
+
+  door_offer_librarian:
+    - { text: "There is a vacancy at the library. You have spent so long in there that it seems rude not to ask you." }
+
+  door_offer_translator:
+    - { text: "An agency needs somebody with your languages. They sent a page to translate, and a fee for doing it." }
+
+  door_offer_architect:
+    - { text: "A small practice has room for an assistant. One of the partners remembers your drawings." }
+
+  door_offer_social_worker:
+    - { text: "The department has more families than people to visit them. They know the work is hard and are asking you anyway." }
+
+  door_offer_midwife:
+    - { text: "The maternity ward has a training place. A midwife there says you have the hands and the patience for it." }
+
+  door_offer_pharmacist:
+    - { text: "The pharmacy needs a trainee who reads things twice. Your old tutor told them that you do." }
+
+  door_offer_dentist:
+    - { text: "A dental practice wants an associate. They have a chair, a waiting room full of nerves, and your name." }
+
+  door_offer_vet:
+    - { text: "A vet's practice has a place for a new graduate. The surgery is busy and one of the cats is already waiting." }
+
+  door_offer_undertaker:
+    - { text: "The funeral director needs somebody steady to carry and to say very little. They have thought of you." }
+
+  door_offer_scientist:
+    - { text: "A laboratory has money for two years and a post to fill with it. Your old professor has written on your behalf." }
+
+  door_offer_robot_technician:
+    - { text: "The plant is full of machines and short of people who can mend them. They would train you on the job.", years: { from: 2031 } }
