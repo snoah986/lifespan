@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest';
+import { bake, type OsmElement } from '../../../../tools/map/osm';
+import { CHUNK, squareKey, squaresNear, toLatLon, toMetres, type MapSquare } from '../../../world/map/chunk';
+import { landmarksIn } from '../../../world/map/landmarks';
+import type { Look } from '../look';
+import { squareMeshes } from './square';
+import { Streamer } from './stream';
+
+const look = { road: '#555555', pavement: '#aaaaaa', grass: '#66aa55', line: '#ffffff', glass: '#334455', lit: '#ffdd88', lamps: false, doors: ['#224455'], leaves: ['#558844'], trunk: '#664433', walls: ['#aa5544'], trims: ['#eeeeee'], roofs: ['#555566'], signs: ['#223344'] } as unknown as Look;
+const at = (x: number, z: number) => { const [lat, lon] = toLatLon('london', x, z); return { lat, lon }; };
+const ring = (x: number, z: number, w: number, d: number) => [at(x, z), at(x + w, z), at(x + w, z + d), at(x, z + d), at(x, z)];
+const ways: OsmElement[] = [
+  { type: 'way', id: 1, tags: { highway: 'primary', name: 'Test Road' }, geometry: [at(-20, 100), at(CHUNK * 2 + 20, 110)] },
+  { type: 'way', id: 2, tags: { building: 'house' }, geometry: ring(40, 60, 8, 11) },
+  { type: 'way', id: 3, tags: { building: 'retail', shop: 'x', name: 'A Real Shop', start_date: '1998', 'building:levels': '3' }, geometry: ring(240, 60, 16, 12) },
+  { type: 'way', id: 4, tags: { leisure: 'park' }, geometry: ring(150, 150, 300, 60) },
+];
+const baked = bake('london', ways, { x0: 0, x1: CHUNK * 2, z0: 0, z1: CHUNK });
+
+describe('the real map', () => {
+  it('goes to metres and back', () => { const [lat, lon] = toLatLon('london', -10500, -5400); const m = toMetres('london', lat, lon); expect(m.x).toBeCloseTo(-10500, 3); expect(m.z).toBeCloseTo(-5400, 3); });
+  it('cuts a road and a park at the edge of a square so the halves meet, and never cuts a building', () => {
+    const [a, b] = [baked.get('0_0')!, baked.get('1_0')!];
+    expect(a.roads[0]!.p.slice(-2)[0]).toBe(CHUNK * 10); expect(b.roads[0]!.p[0]).toBe(0); expect(a.roads[0]!.p.at(-1)).toBe(b.roads[0]!.p[1]);
+    expect(a.ground).toHaveLength(1); expect(b.ground).toHaveLength(1); expect(a.buildings).toHaveLength(2); expect(b.buildings).toHaveLength(0);
+  });
+  it('leaves the arch to the landmarks', () => { expect(bake('london', [{ ...ways[1]!, id: 27784957 }], { x0: 0, x1: CHUNK, z0: 0, z1: CHUNK }).get('0_0')!.buildings).toEqual([]); });
+  it('keeps street names and never a business name', () => { const text = JSON.stringify([...baked.values()]); expect(text).toContain('Test Road'); expect(text).not.toContain('Real Shop'); });
+  it('faces every wall outwards and every roof up, and leaves out what was not built yet', () => {
+    const s = baked.get('0_0')!; const now = squareMeshes(s, look, 2020); const then = squareMeshes(s, look, 1955);
+    expect(then.near.getAttribute('position').count).toBeLessThan(now.near.getAttribute('position').count); expect(now.far.getAttribute('position').count).toBeLessThan(now.near.getAttribute('position').count);
+    const only: MapSquare = { ...s, roads: [], ground: [], buildings: [s.buildings[0]!] }; const g = squareMeshes(only, look, 2020).near; const p = g.getAttribute('position'); const n = g.getAttribute('normal');
+    for (let i = 0; i < p.count; i++) { expect(Number.isFinite(n.getX(i))).toBe(true); expect(n.getY(i)).toBeGreaterThan(-0.01); if (Math.abs(n.getY(i)) < 0.01 && p.getY(i) < 5) expect((p.getX(i) - 44) * n.getX(i) + (p.getZ(i) - 65.5) * n.getZ(i)).toBeGreaterThan(0); }
+  });
+  it('holds a handful of squares however far you go, and lets go of the rest', async () => {
+    const asked: string[] = []; const s = new Streamer(look, 2020, async (k) => { asked.push(k); return { ...baked.get('0_0')!, x: 0, z: 0 }; }); let most = 0; let megabytes = 0;
+    for (let x = 0; x < 6000; x += 20) { s.at(x, 125); await Promise.resolve(); await Promise.resolve(); most = Math.max(most, s.cost().squares); megabytes = Math.max(megabytes, s.cost().megabytes); }
+    expect(asked.length).toBeGreaterThan(80); expect(new Set(asked).size).toBe(asked.length); expect(most).toBeLessThan(26); s.dispose(); expect(s.cost().squares).toBe(0); expect(megabytes).toBeGreaterThan(0);
+    expect(squaresNear(125, 125, 340)[0]).toMatchObject({ i: 0, j: 0, away: 0 }); expect(squareKey(-42, 3)).toBe('-42_3');
+  });
+  it('has the towers in 1966 and the arch in 2012', () => { expect(landmarksIn('london', 1966).map((l) => l.id)).toEqual(['wembley_towers']); expect(landmarksIn('london', 2012).map((l) => l.id)).toEqual(['wembley_arch']); });
+});
