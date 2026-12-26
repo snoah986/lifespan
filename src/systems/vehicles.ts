@@ -6,6 +6,7 @@ import { licenceReason } from './ordinary/driving';
 import { creditStop } from './ordinary/money';
 import { ageRuleReason, minimumAge } from '../engine/ageRules';
 import { registerActionHandler, resolveAction } from '../engine/actions';
+import { yearOfDay } from '../engine/calendar';
 import { log } from '../engine/events';
 import { formatMoney, multiply, neg, sub, zero, type Money } from '../engine/money';
 import { addMoney, newId, playerAge, type Sim } from '../engine/sim';
