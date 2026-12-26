@@ -105,7 +105,7 @@ export const MODELS: readonly FurnitureModel[] = [
   F('flat_shelves', { name: 'Billig shelves, flat-packed', slot: 'storage', rooms: [...ANY, 'kitchen'], art: 'flat_shelves', from: 1984, to: 9999, weeks: 0.15, comfort: 2, mood: 0, company: 0, years: 10, kids: true, line: 'Leaning, but then so is the wall.' }),
   // Desks
   F('writing_desk', { name: 'Writing desk', slot: 'desk', rooms: ['study', 'bed', 'bedsit', 'living'], art: 'writing_desk', from: 1900, to: 9999, weeks: 0.9, comfort: 1, mood: 1, company: 0, years: 50, kids: true, line: 'One drawer sticks. It has the letters in it.' }),
-  F('computer_desk', { name: 'Computer desk with a sliding tray', slot: 'desk', rooms: ['study', 'bed', 'bedsit', 'living'], art: 'computer_desk', from: 1986, to: 9999, weeks: 0.2, comfort: 1, mood: 1, company: 0, years: 9, kids: true, line: 'Wood-effect effect.' }),
+  F('computer_desk', { name: 'Computer desk with a sliding tray', slot: 'desk', rooms: ['study', 'bed', 'bedsit', 'living'], art: 'computer_desk', from: 1986, to: 9999, weeks: 0.2, comfort: 1, mood: 1, company: 0, years: 9, kids: true, line: 'Wood, in the sense that it is brown.' }),
   // Kitchen
   F('range', { name: 'Black-leaded range', slot: 'cooker', rooms: ['kitchen', 'bedsit'], art: 'range', from: 1900, to: 1955, weeks: 1.5, comfort: 3, mood: 0, company: 1, years: 40, line: 'Cooks the dinner, heats the room, blackens the cook.' }),
   F('gas_cooker', { name: 'New Realm gas cooker', slot: 'cooker', rooms: ['kitchen', 'bedsit'], art: 'gas_cooker', from: 1930, to: 1995, weeks: 2.2, comfort: 4, mood: 0, company: 1, years: 18, line: 'With an eye-level grill, for watching toast burn.' }),

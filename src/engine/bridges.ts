@@ -19,10 +19,12 @@
  *
  * Pure: no DOM, React or PixiJS; modules are never imported — only the contract in src/minigames/types.ts.
  */
+import { offenceWords } from '../systems/youthJustice';
 import { caseOdds, hearing, hearingBlocker } from '../systems/law';
 import { yearOfDay } from './calendar';
 import { log } from './events';
 import { openCases, setCaseStatus } from './justiceLedger';
+import { canCharge, evidenceAgainst } from '../systems/localJustice';
 import { add, formatMoney, money, multiply, type Money } from './money';
 import { clamp, playerAge, type Sim } from './sim';
 import type { VisibleAttributeId } from './attributes';
@@ -304,7 +306,7 @@ export function bridgeSessionInput(sim: Sim, spec: BridgeSpec, sessionId: string
       const crime = s.player.paths.crime;
       const context = {
         caseId: c.caseId,
-        caseLabel: `${c.crimeType.replace(/_/g, ' ')}, ${cityName(c.city)} ${c.year}`,
+        caseLabel: `${offenceWords(c.crimeType)}, ${cityName(c.city)} ${c.year}`,
         crimeType: c.crimeType,
         suspectId: c.perpetratorIds[0] ?? 'unknown',
         suspectName: personName(sim, c.perpetratorIds[0] ?? ''),
@@ -534,7 +536,7 @@ function applyCase(sim: Sim, spec: Extract<BridgeSpec, { kind: 'case' }>, r: Min
   // Criminal defence from the case file: the same sentencing as the trial card.
   const v = verdictOf(r, r.score >= 0.5 ? 'acquitted' : 'convicted');
   s.player.paths.crime.charge ??= Math.round(s.player.paths.crime.heat);
-  return resolveTrialSession(sim, { verdict: v === 'acquitted' ? 'acquitted' : v === 'settled' || v === 'paroled' ? 'settled' : 'convicted', sentenceMultiplier: r.sentenceMultiplier ?? 1 }, c.forensicClues.length > 0 || c.witnessIds.length > 0);
+  return resolveTrialSession(sim, { verdict: v === 'acquitted' ? 'acquitted' : v === 'settled' || v === 'paroled' ? 'settled' : 'convicted', sentenceMultiplier: r.sentenceMultiplier ?? 1 }, c.forensicClues.length > 0 || c.witnessIds.length > 0, c.caseId);
 }
 
 function applyMarket(sim: Sim, spec: Extract<BridgeSpec, { kind: 'market' }>, r: MinigameResult): string {
@@ -599,8 +601,8 @@ function applyCard(sim: Sim, spec: Extract<BridgeSpec, { kind: 'card' }>, r: Min
   if (spec.eventId === 'path_trial') {
     applyReputation(sim, r.reputationDelta ?? 0);
     const v = verdictOf(r, r.score >= 0.52 ? 'acquitted' : 'convicted');
-    const linked = openCases(sim).find((item) => item.perpetratorIds.includes(s.player.id));
-    const evidence = Boolean(linked && (linked.forensicClues.length > 0 || linked.witnessIds.length > 0));
+    // The same test the police had to pass to charge: a witness on an incident counts as much as one on a case file.
+    const evidence = canCharge(evidenceAgainst(sim));
     return resolveTrialSession(sim, { verdict: v === 'acquitted' ? 'acquitted' : v === 'settled' || v === 'paroled' ? 'settled' : 'convicted', sentenceMultiplier: r.sentenceMultiplier ?? 1 }, evidence);
   }
   if (spec.eventId === 'path_parole') {

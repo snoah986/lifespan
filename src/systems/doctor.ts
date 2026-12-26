@@ -3,6 +3,7 @@
  * health, strain, habits) and says what can be done about it in that year and country: tablets, a waiting list, a bill.
  * Nothing here is a health purchase: a treatment only mends the thing it treats, once.
  */
+import { statuteOf } from './statutes';
 import { yearOfDay, type Day } from '../engine/calendar';
 import { log } from '../engine/events';
 import { multiply, neg, zero, type Money } from '../engine/money';
@@ -23,6 +24,8 @@ const year = (sim: Sim) => yearOfDay(sim.state.day);
 
 /** What the player pays here: nothing, a share, or all of it. */
 export function share(sim: Sim): number {
+  const law = statuteOf(sim.state, 'health_care');
+  if (law !== 'as_is') return law === 'free' ? 0 : 1;
   const y = year(sim);
   return byCountry(sim.state.country, {
     UK: y >= 1949 ? 0 : 1,
@@ -34,6 +37,8 @@ export function share(sim: Sim): number {
 
 /** Who is paying, in one line. */
 export function whoPays(sim: Sim): string {
+  const law = statuteOf(sim.state, 'health_care');
+  if (law !== 'as_is') return law === 'free' ? 'It costs nothing, here or anywhere in the country. That is the law you made.' : 'You pay, in full, like everybody else. That is the law you made.';
   const s = share(sim);
   return byCountry(sim.state.country, {
     UK: s ? 'There is no health service yet. The doctor sends a bill.' : 'The NHS pays. What it asks of you is patience.',

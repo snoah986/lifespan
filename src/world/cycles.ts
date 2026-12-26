@@ -56,7 +56,7 @@ export function macroOf(sim: Sim): MacroState {
 /** The live bank rate: the historical series plus whatever the cycle is doing to it. */
 export function policyRateBp(sim: Sim): number {
   const base = sim.economy.rateBp(sim.state.country, 'bank_rate', sim.state.day) ?? 500;
-  return Math.max(50, base + macroState(sim.state).rateBp);
+  return Math.max(10, base + macroState(sim.state).rateBp);
 }
 
 /** Rising prices and lost jobs wear people down; nobody stays cheerful through them. */
@@ -124,6 +124,9 @@ const TURN_HEADLINES: Record<MacroCycle, string> = {
   recovery: 'The worst may be over',
 };
 
+/** What a year of each does to house prices. Easy money lifts them, dear money and lost jobs bring them down. */
+const HOME_YEAR: Record<MacroCycle, number> = { boom: 500, recovery: 150, inflation: -100, recession: -600, crash: -1_800, wartime: -400 };
+
 /** One year of economic weather. Returns a plain note for the log when the cycle turns. */
 export function tickMacro(sim: Sim): string[] {
   const s = sim.state;
@@ -132,14 +135,16 @@ export function tickMacro(sim: Sim): string[] {
   const confidence = confidenceNow(sim);
   const atWar = (world.wars ?? []).some((entry) => entry.endedDay === undefined);
   const cycle = atWar ? 'wartime' : recordedCycle(sim, before.cycle) ?? nextCycle(before.cycle, confidence, atWar, sim.rng.macro);
-  // Wages and house prices of recorded years are already in the record: do not count them twice.
+  // Wages, house prices and interest rates of recorded years are already in the record: do not count them twice.
   const recorded = !atWar && yearOfDay(s.day) <= RECORD_ENDS;
   const changed = cycle !== before.cycle;
+  const homeBp = recorded ? 0 : Math.max(-3_500, Math.min(3_500, Math.round((before.homeBp ?? 0) * 0.85) + HOME_YEAR[cycle]));
   world.economy = {
     ...fresh(cycle, changed ? s.day : before.sinceDay),
     confidence: Math.min(confidence, CONFIDENCE_CEILING[cycle] ?? 100),
     ...EFFECTS[cycle],
-    ...(recorded ? { wageBp: 0, propertyBp: 0 } : {}),
+    ...(recorded ? { wageBp: 0, propertyBp: 0, rateBp: 0 } : {}),
+    homeBp,
   };
   if (!changed) return [];
   const note = `${CYCLE_LABELS[cycle]}: ${CYCLE_NOTES[cycle]}`;

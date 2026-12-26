@@ -8,11 +8,13 @@ import { byRegion } from '../../world/countries';
 import { peopleAtWork, workBoss } from '../career';
 import { fileIncident } from '../investigation';
 import { openClaim } from './claims';
+import { closeEmployment } from '../workLife';
 import { bond, cap, deal, feel, give, he, him, his, knack, note, ordOf, ordView, pick, rngOf, yearNow, yearly, type Chapter } from './kit';
 
 const mates = (sim: Sim) => peopleAtWork(sim).filter((n) => !n.isBoss);
 /** Out of the door, with the job as it stood kept for the lawyers. */
 function shown(sim: Sim, text: string): void {
+  closeEmployment(sim, 'dismissed');
   sim.state.player.job = undefined;
   feel(sim, { stress: 14, happiness: -10 });
   log(sim, { kind: 'milestone', title: 'Let go', text, significance: 4, eventId: 'ordinary' });

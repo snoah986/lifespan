@@ -8,6 +8,8 @@ import { ymdFromDay } from '../engine/calendar';
 import { log } from '../engine/events';
 import { multiply } from '../engine/money';
 import { clamp, isAlive, playerAge, withArticle, type Sim } from '../engine/sim';
+import { registerActionHandler, resolveAction } from '../engine/actions';
+import { createRng } from '../engine/rng';
 import type { Npc } from '../engine/state';
 import { careerById } from '../data/careers';
 import { offSick } from './doctor';
@@ -70,6 +72,7 @@ export const CAREER_MOVES: Record<CareerMove, { label: string; hint: string }> =
 /** One move a month, and one pay talk a year (undefined = go ahead). */
 export function careerMoveBlocker(sim: Sim, move: CareerMove): string | undefined {
   if (offSick(sim)) return 'You are off sick.';
+  if (!sim.state.player.job) return 'There is no job to make that move in.';
   return (move === 'raise' ? tooSoon(sim, 'career_raise', YEAR) : undefined) ?? (tooSoon(sim, 'career_move') && 'You have had your one for this month.');
 }
 
@@ -77,7 +80,7 @@ export function careerMoveBlocker(sim: Sim, move: CareerMove): string | undefine
  * One on-the-job power play. Changes the job and writes a receipt the Career tab and interviews read.
  * Returns the outcome text for the UI to show at once.
  */
-export function careerPowerMove(sim: Sim, move: CareerMove): string {
+function careerPowerMoveDirect(sim: Sim, move: CareerMove): string {
   const s = sim.state;
   const p = s.player;
   const job = p.job;
@@ -123,7 +126,8 @@ export function careerPowerMove(sim: Sim, move: CareerMove): string {
     case 'raise':
     default: {
       const odds = 0.28 + job.performance * 0.4 + Math.min(0.2, job.mastery / 100) + (boss ? boss.relationship / 600 : 0);
-      if (sim.rng.events.chance(clamp(odds, 0.05, 0.9))) {
+      const privateRoll = createRng(`${s.seed}:work:raise:${job.startDay}:${s.day}`, 'events');
+      if (privateRoll.chance(clamp(odds, 0.05, 0.9))) {
         job.raise = Math.min(0.3, (job.raise ?? 0) + 0.08);
         p.happiness = clamp(p.happiness + 5, 0, 100);
         text = `You ask for eight per cent and get it, on the condition that nobody hears about it. The payslip agrees from next month.`;
@@ -138,6 +142,30 @@ export function careerPowerMove(sim: Sim, move: CareerMove): string {
     }
   }
   return text;
+}
+
+registerActionHandler('life', 'career_move', (sim, request) => {
+  const move = String(request.inputs.move ?? '') as CareerMove;
+  if (!(['overtime', 'take_credit', 'cover', 'raise'] as string[]).includes(move)) {
+    return { ok: false, outcome: 'unknown_move', text: 'That work choice is no longer available.' };
+  }
+  const blocked = careerMoveBlocker(sim, move);
+  const text = careerPowerMoveDirect(sim, move);
+  return {
+    ok: !blocked,
+    outcome: blocked ? 'blocked' : move,
+    text,
+    ...(!blocked ? { inbox: { title: 'At work', text, tone: 'neutral' as const, importance: 2 } } : {}),
+  };
+});
+
+/** Work decisions go through the shared action record and Inbox. */
+export function careerPowerMove(sim: Sim, move: CareerMove): string {
+  const result = resolveAction(sim, {
+    system: 'life', kind: 'career_move', actor: { type: 'player' }, origin: 'player_choice',
+    inputs: { move }, stream: 'events',
+  });
+  return result.outcome?.text ?? '';
 }
 
 /** Quick gigs for the Job Market sub-tab: short, cash-in-hand work. Age-gated from the one age table. */
@@ -175,7 +203,7 @@ export function quickGigsFor(sim: Sim): QuickGig[] {
 const GIG_COOLDOWN_DAYS = 7;
 
 /** A quick gig between jobs (Job Market): cash now, stress and a thin line on the record. */
-export function takeQuickGig(sim: Sim, id: QuickGig['id']): string {
+function takeQuickGigDirect(sim: Sim, id: QuickGig['id']): string {
   const gig = QUICK_GIGS.find((g) => g.id === id)!;
   const p = sim.state.player;
   const age = playerAge(sim);
@@ -192,4 +220,21 @@ export function takeQuickGig(sim: Sim, id: QuickGig['id']): string {
   (p.experience ??= {})['odd_jobs'] = (p.experience['odd_jobs'] ?? 0) + 1;
   log(sim, { kind: 'system', title: 'A day’s work', text: `${gig.label}: paid at the end, no questions and no pension.`, significance: 1, eventId: 'career_gig' });
   return `${gig.label}. The money is in your hand before you take your coat off.`;
+}
+
+registerActionHandler('life', 'quick_gig', (sim, request) => {
+  const id = String(request.inputs.id ?? '') as QuickGig['id'];
+  if (!QUICK_GIGS.some((gig) => gig.id === id)) return { ok: false, outcome: 'unknown_gig', text: 'That shift has gone.' };
+  const before = sim.state.player.experience?.odd_jobs ?? 0;
+  const text = takeQuickGigDirect(sim, id);
+  const ok = (sim.state.player.experience?.odd_jobs ?? 0) > before;
+  return { ok, outcome: ok ? 'worked' : 'blocked', text, ...(ok ? { inbox: { title: 'A day’s work', text, tone: 'neutral' as const, importance: 1 } } : {}) };
+});
+
+export function takeQuickGig(sim: Sim, id: QuickGig['id']): string {
+  const result = resolveAction(sim, {
+    system: 'life', kind: 'quick_gig', actor: { type: 'player' }, origin: 'player_choice',
+    inputs: { id }, stream: 'events',
+  });
+  return result.outcome?.text ?? '';
 }

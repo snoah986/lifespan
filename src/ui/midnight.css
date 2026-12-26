@@ -83,7 +83,7 @@ button.primary {
 
 kbd {
   font: inherit;
-  font-size: 0.72em;
+  font-size: max(11px, 0.72em);
   padding: 0.05rem 0.35rem;
   border: 1px solid var(--line);
   border-bottom-width: 2px;
@@ -174,7 +174,7 @@ kbd {
 .sidebar .attrs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem 0.5rem; }
 .action-toast { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.7rem 1rem; border-bottom: 1px solid rgba(102, 224, 171, 0.35); background: rgba(18, 76, 64, 0.9); color: #eafff5; }
 .action-toast button { flex: none; border: 0; background: transparent; color: inherit; font-size: 1.2rem; }
-.log-badge { display: inline-flex; margin-left: 0.5rem; padding: 0.12rem 0.42rem; border: 1px solid rgba(156, 179, 255, 0.22); border-radius: 999px; color: var(--ink-faint); font: 500 0.63rem var(--sans); vertical-align: middle; }
+.log-badge { display: inline-flex; margin-left: 0.5rem; padding: 0.12rem 0.42rem; border: 1px solid rgba(156, 179, 255, 0.22); border-radius: 999px; color: var(--ink-faint); font: 500 max(11px, 0.63rem) var(--sans); vertical-align: middle; }
 .log-badge-major { color: var(--accent-amber); border-color: rgba(255, 194, 102, 0.35); }
 
 .command-bar {
@@ -192,7 +192,7 @@ kbd {
 .brand { display: flex; align-items: baseline; gap: 0.5rem; white-space: nowrap; }
 .brand-mark { color: var(--accent-cyan); font-size: 1.05rem; text-shadow: 0 0 12px rgba(95, 212, 255, 0.7); }
 .brand-name { font-family: var(--sans); font-weight: 700; letter-spacing: 0.22em; font-size: 0.92rem; }
-.brand-mode { font-size: 0.58rem; letter-spacing: 0.18em; color: var(--ink-faint); text-transform: uppercase; }
+.brand-mode { font-size: max(11px, 0.58rem); letter-spacing: 0.18em; color: var(--ink-faint); text-transform: uppercase; }
 .domain-switch {
   flex: 1;
   display: flex;
@@ -213,7 +213,7 @@ kbd {
   border: 1px solid rgba(148, 163, 255, 0.14);
   background: rgba(255, 255, 255, 0.02);
   color: var(--ink-dim);
-  font-size: 0.82rem;
+  font-size: max(11px, 0.82rem);
   white-space: nowrap;
 }
 .domain-pill:hover:not(:disabled) { color: var(--ink); border-color: color-mix(in srgb, var(--pill) 45%, transparent); }
@@ -231,7 +231,7 @@ kbd {
   border-radius: 999px;
   background: var(--accent-crimson);
   color: #fff;
-  font-size: 0.63rem;
+  font-size: max(11px, 0.63rem);
   font-weight: 700;
   display: inline-grid;
   place-items: center;
@@ -248,7 +248,7 @@ kbd {
   align-items: center;
   gap: 0.45rem;
   padding: 0.4rem 0.8rem;
-  font-size: 0.8rem;
+  font-size: max(11px, 0.8rem);
   color: var(--ink-dim);
   border-radius: 0.5rem;
 }
@@ -281,15 +281,15 @@ kbd {
 .wh-identity h1 { font-size: clamp(1.15rem, 1.5vw, 1.6rem); margin: 0.05rem 0 0.1rem; }
 .wh-kicker {
   margin: 0;
-  font-size: 0.62rem;
+  font-size: max(11px, 0.62rem);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: color-mix(in srgb, var(--pill) 75%, white);
 }
-.wh-meta { margin: 0; font-size: 0.8rem; color: var(--ink-dim); }
+.wh-meta { margin: 0; font-size: max(11px, 0.8rem); color: var(--ink-dim); }
 .wh-age { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 .wh-money { display: flex; gap: 1.2rem; margin: 0; }
-.wh-money dt, .wh-telemetry dt { font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-faint); }
+.wh-money dt, .wh-telemetry dt { font-size: max(11px, 0.6rem); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-faint); }
 .wh-money dd { margin: 0; font-size: clamp(0.9rem, 1.15vw, 1.1rem); font-weight: 600; }
 .wh-telemetry {
   display: flex;
@@ -372,7 +372,7 @@ kbd {
 }
 .card-priority {
   margin: 0 0 0.7rem;
-  font-size: 0.7rem;
+  font-size: max(11px, 0.7rem);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--accent-crimson);
@@ -431,10 +431,10 @@ kbd {
   border-radius: 0.5rem;
   background: transparent;
 }
-.command-item small { display: block; color: var(--ink-dim); font-size: 0.74rem; }
+.command-item small { display: block; color: var(--ink-dim); font-size: max(11px, 0.74rem); }
 .command-item.selected { background: rgba(120, 150, 255, 0.12); border-color: var(--line-strong); }
 .command-glyph { color: var(--pill); font-size: 1.05rem; text-align: center; }
-.command-domain { font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
+.command-domain { font-size: max(11px, 0.66rem); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
 .command-empty { padding: 1.4rem 1rem; color: var(--ink-dim); }
 .command-foot {
   display: flex;
@@ -442,7 +442,7 @@ kbd {
   padding: 0.55rem 1rem;
   border-top: 1px solid var(--line);
   color: var(--ink-faint);
-  font-size: 0.72rem;
+  font-size: max(11px, 0.72rem);
 }
 
 /* ---------- Origin configurator ---------- */
@@ -466,12 +466,12 @@ kbd {
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-cyan) 22%, transparent), 0 0 34px rgba(95, 212, 255, 0.14);
   background: linear-gradient(160deg, rgba(30, 48, 82, 0.9), rgba(10, 14, 32, 0.95));
 }
-.origin-year { font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent-cyan); }
+.origin-year { font-size: max(11px, 0.7rem); letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent-cyan); }
 .origin-card strong { font-size: 1.05rem; }
 .origin-blurb { color: var(--ink-dim); font-size: 0.86rem; line-height: 1.45; }
 .origin-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.3rem; }
 .origin-tags span {
-  font-size: 0.68rem;
+  font-size: max(11px, 0.68rem);
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
   border: 1px solid var(--line);

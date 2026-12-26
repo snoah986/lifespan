@@ -7,7 +7,7 @@ import { formatMoney } from '../../engine/money';
 import { buyReason, contractMonthly, EFFECT_WORDS, giftReason, goodsIn, phoneReason, phonesIn, priceNow, shopsNow, type Device, type Good, type Shop } from '../../systems/goods';
 import { FOR_SALE, hasStatus, sellStatus, STATUS_ITEMS } from '../../systems/lifestyle';
 import { weeksPay } from '../../systems/publicMoney';
-import { Garage } from '../Garage';
+import { CarShop } from '../CarShop';
 import { Group } from '../kit';
 import { Do, Note, useAct } from './parts';
 
@@ -83,7 +83,7 @@ export function ShopPage({ game, onChange }: { game: Game; onChange: () => void 
         </Group>
       )}
       <Topics game={game} ids={['driving']} onChange={onChange} />
-      <Garage game={game} onChange={onChange} />
+      <CarShop game={game} onChange={onChange} where="store" name="Cars and motorbikes" />
     </div>
   );
 }

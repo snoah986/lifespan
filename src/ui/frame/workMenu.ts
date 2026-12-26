@@ -9,7 +9,7 @@ import type { Game } from '../../engine/game';
 import { joinBlocker } from '../../paths/effects';
 import { currentOffice } from '../../paths/politics';
 import { byRegion } from '../../world/countries';
-import { roomFor, type CommitmentKind } from '../../systems/week';
+import { mainOffice, roomFor, type CommitmentKind } from '../../systems/week';
 import { offeredDoors } from '../../systems/careerDoors';
 import type { PageDef, PageId } from './sections';
 
@@ -47,7 +47,7 @@ export function openDoors(game: Game): Door[] {
   const serving = Boolean(s.player.paths.military.active || s.player.paths.intelligence.active);
   add(!serving && !joinBlocker(sim, 'military'), 'military', { page: 'service', label: 'Join the armed forces', what: 'A uniform, a posting and a pension. It replaces your job.' }, 'job');
   add(age >= 18 && !currentOffice(s) && !s.politics?.campaign && !s.politics?.regime, 'politics', { page: 'politics', label: 'Stand for office', what: 'A council seat is open to anyone who will knock on the doors.' });
-  add(age >= 18 && !s.law?.active && !s.law?.disbarred && !s.player.flags.includes('disbarred'), 'law', { page: 'law', label: 'Go into law', what: 'Years of training, an exam, and then other people’s troubles.' }, s.player.job?.careerId === 'lawyer' ? 'job' : undefined);
+  add(age >= 18 && s.player.job?.careerId !== 'lawyer' && !s.law?.active && !s.law?.disbarred && !s.player.flags.includes('disbarred'), 'law', { page: 'law', label: 'Go into law', what: 'Years of training, an exam, and then other people’s troubles.' });
   add(age >= 18 && !s.venture?.active, 'founder', { page: 'business', label: 'Found a start-up', what: 'A name, a product and about two weeks’ pay to incorporate.' });
   add(age >= 18 && !s.studio?.active, 'studio', { page: 'studio', label: 'Open a label or a studio', what: 'Eight weeks’ pay buys two rooms, a telephone and somebody else’s talent.' });
   add(!joinBlocker(sim, 'fame'), 'fame', { page: 'fame', label: 'Get yourself noticed', what: 'Music, acting, or whatever people will watch this year.' });
@@ -96,7 +96,10 @@ export function workMenu(game: Game, later: readonly string[] = []): WorkMenu {
   for (const item of game.week().items) {
     if (!LINKED.includes(item.kind)) continue;
     const id = COMMITMENT_PAGE[item.kind];
-    if (!pages.some((x) => x.id === id)) pages.push({ id, label: item.label });
+    if (pages.some((x) => x.id === id)) continue;
+    // A paid seat is the main job, so it comes straight after Today.
+    if (item.kind === 'politics' && mainOffice(s)) pages.splice(1, 0, { id, label: item.label });
+    else pages.push({ id, label: item.label });
   }
   const offers = offeredDoors(game.sim).length;
   if ((careerOpen && age >= 13 && !p.retired) || offers) pages.push({ id: 'market', label: offers ? `Job market (${offers})` : 'Job market' });

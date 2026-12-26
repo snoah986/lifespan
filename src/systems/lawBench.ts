@@ -13,6 +13,7 @@ import type { CourtCase } from '../contracts/incidents';
 import { byRegion } from '../world/countries';
 import { evidenceStrength } from './investigation';
 import { lawOf, sentenceText } from './law';
+import { GRAVEST, stepOf } from './lawLadder';
 
 export const RULING_ACTION = 'rule_case';
 export const APPEAL_ACTION = 'appeal_case';
@@ -31,8 +32,9 @@ const SENTENCE_LIMIT_WEEKS: Record<CourtCase['court'], number> = {
 };
 
 /** Maximum sentence (weeks) for a court in the player's country and era, before appeal. */
-export function benchLimitWeeks(sim: Sim, court: CourtCase['court']): number {
-  const base = SENTENCE_LIMIT_WEEKS[court] ?? 104;
+export function benchLimitWeeks(sim: Sim, court: CourtCase['court'], severity = 3): number {
+  // A killing can take the rest of a life, and the gravest robberies and frauds most of one.
+  const base = severity >= 5 ? 1300 : severity === 4 ? 620 : SENTENCE_LIMIT_WEEKS[court] ?? 104;
   return byRegion(sim.state.region, {
     uk: base,
     us: court === 'magistrates' ? 52 : Math.round(base * 1.5),
@@ -52,8 +54,9 @@ function isPlayerId(s: GameState, id: string): boolean {
 /** Open cases waiting for a judge. */
 export function benchOffers(sim: Sim): CourtCase[] {
   if (!isJudge(sim)) return [];
+  const gravest = GRAVEST[stepOf(lawOf(sim)!)]!;
   return (sim.state.courtCases ?? []).filter(
-    (item) => !item.judgeId && !item.defendantIds.some((id) => isPlayerId(sim.state, id)) && (item.status === 'filed' || item.status === 'pre_trial' || item.status === 'trial'),
+    (item) => !item.judgeId && !item.defendantIds.some((id) => isPlayerId(sim.state, id)) && (item.status === 'filed' || item.status === 'pre_trial' || item.status === 'trial') && (sim.state.incidents?.find((i) => i.id === item.incidentId)?.severity ?? 1) <= gravest,
   );
 }
 
@@ -101,7 +104,7 @@ const ruleCaseHandler: ActionHandler = (sim, request): ActionOutcome => {
     const raw = Number(sentenceInput ?? 0);
     if (!Number.isFinite(raw) || raw <= 0) return refuse('sentence_required', 'A conviction needs a sentence in weeks.');
     sentenceWeeks = Math.round(raw);
-    const limit = benchLimitWeeks(sim, courtCase.court);
+    const limit = benchLimitWeeks(sim, courtCase.court, incident.severity);
     if (sentenceWeeks > limit) {
       return refuse('sentence_above_limit', `A ${courtCase.court} court can impose at most ${limit} weeks for this offence in this era.`);
     }

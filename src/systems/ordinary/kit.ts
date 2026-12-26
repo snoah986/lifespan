@@ -91,8 +91,8 @@ export function bond(sim: Sim, id: string | undefined, d: { liking?: number; gru
   if (d.favour) n.favour = clamp(n.favour + d.favour, 0, 100);
 }
 
-export const note = (sim: Sim, title: string, text: string, opts: { weight?: number; people?: string[]; kind?: LogEntry['kind'] } = {}): void =>
-  log(sim, { kind: opts.kind ?? 'milestone', title, text, significance: opts.weight ?? 3, npcIds: opts.people ?? [], eventId: 'ordinary' });
+export const note = (sim: Sim, title: string, text: string, opts: { weight?: number; people?: string[]; kind?: LogEntry['kind']; threads?: string[] } = {}): void =>
+  log(sim, { kind: opts.kind ?? 'milestone', title, text, significance: opts.weight ?? 3, npcIds: opts.people ?? [], eventId: 'ordinary', ...(opts.threads ? { threads: opts.threads } : {}) });
 
 export function deal(sim: Sim, id: `${TopicId}:${string}`, title: string, body: string, choices: CardChoice[], people: Record<string, string> = {}): Card {
   return systemCard(sim, `${ORDINARY_CARD}${id}`, { title, body, choices, category: 'life', interrupt: 'people', significance: 3, roles: people });

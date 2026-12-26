@@ -14,8 +14,7 @@ import { log, systemCard } from '../engine/events';
 import { add, formatMoney, multiply, scale, sub, zero, type Money } from '../engine/money';
 import { playerAge, type Sim } from '../engine/sim';
 import type { Card, HouseholdAssets, Tenancy } from '../engine/state';
-import { policyRateBp } from '../world/cycles';
-import { homePurchase, housingWeeklyDue, monthlyPayment, mortgageWeeklyPayment, weeklyCosts, weeklyIncome } from './finance';
+import { homePurchase, housingWeeklyDue, monthlyPayment, mortgageRateFor, mortgageWeeklyPayment, weeklyCosts, weeklyIncome } from './finance';
 import { askingPrice, dwellingRent, inPurse, rentText, roomRent, socialRent, typicalDwelling } from './homeMarket';
 import { councilHome, homeOf, placeOf } from './homeState';
 import { tickHomeLife } from './homeLife';
@@ -61,11 +60,6 @@ function annualIncome(sim: Sim): Money {
   return multiply(weeklyIncome(sim), 52);
 }
 
-/** The mortgage rate on offer today: bank rate plus the spread of the period. */
-export function mortgageRateFor(sim: Sim, rateType: 'fixed' | 'variable'): number {
-  const bank = policyRateBp(sim);
-  return rateType === 'fixed' ? bank + 150 : bank + 75;
-}
 
 /** The rent on a plain room in a neighbourhood, or on a council flat there: read off the one housing market. */
 export function rentFor(sim: Sim, neighbourhood = sim.state.player.neighbourhood, kind: 'private' | 'council' = 'private'): Money {
@@ -431,7 +425,7 @@ function settleMonth(sim: Sim): Card[] {
   const currency = sim.state.player.money.currency;
   const income = weeklyIncome(sim);
   const dueWeekly = housing.tenure === 'mortgaged'
-    ? mortgageWeeklyPayment(housing.mortgageBalance, housing.loan?.rateBp ?? housing.fixedRateBp ?? policyRateBp(sim), housing.yearsLeft)
+    ? mortgageWeeklyPayment(housing.mortgageBalance, housing.loan?.rateBp ?? housing.fixedRateBp ?? mortgageRateFor(sim, 'variable'), housing.yearsLeft)
     : housing.tenure === 'renting'
       ? housing.tenancy?.rentWeekly ?? zero(currency)
       : zero(currency);

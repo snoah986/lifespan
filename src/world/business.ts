@@ -1,4 +1,5 @@
 /** Persistent enterprise, treasury, and portfolio operations. */
+import { pubTrade } from '../systems/statutes';
 import { roomFor } from '../systems/week';
 import { add, formatMoney, money, multiply, zero, type Currency, type Money } from '../engine/money';
 import { yearOfDay } from '../engine/calendar';
@@ -15,7 +16,12 @@ import { cityName, countryOfCity, currencyOfCity, currencyOfCountry, neighbourho
 import { neighbourhoodProfile } from './neighbourhoods';
 import { areaNow } from './areas';
 import { creditStop } from '../systems/ordinary/money';
-import { borrowingRoom, companyWorth, isOwnCompany, ownStake, spareCash } from './companyWorth';
+import { TRADES } from './trade/trades';
+import { handsFor, month as tradeForecast, type Place } from './trade/sums';
+import { answerTrouble, firmOf, hire, interview, letGo, lookAtBooks, redesign, setTrade, startTrade, takeOver, tasteOf, tradeMonth, tradesOpen, tradeWorthWeeks, weeksOf, type MergeTerms } from './trade/firm';
+import { monthOf } from './trade/when';
+import type { TradeId } from './trade/types';
+import { borrowingRoom, companyWorth, isOwnCompany, ownStake, SHARES, spareCash } from './companyWorth';
 
 const ledger = (sim: Sim) => (sim.state.business ??= { companies: [], positions: [], marketAssets: [] });
 const currentCurrency = (sim: Sim): Currency => currencyOfCountry(sim.state.country);
@@ -29,6 +35,9 @@ function recordMarketQuote(sim: Sim, asset: MarketAsset): void {
   else history.push({ day: sim.state.day, price: asset.price });
   if (history.length > 36) history.splice(0, history.length - 36);
 }
+
+/** Joke coins and token baskets are a thing from the mid-2010s. Nobody was selling one in 1995. */
+const TOKENS_FROM = 2014;
 
 const MARKET_SEEDS: readonly Omit<MarketAsset, 'price'>[] = [
   { id: 'uk_broad_market', ticker: 'LONX', name: 'London broad market fund', sector: 'index', city: 'london', currency: 'GBP', volatility: 0.08 },
@@ -55,7 +64,11 @@ export const VENTURE_BOARD = [
 function marketAssets(sim: Sim): MarketAsset[] {
   const book = ledger(sim);
   book.marketAssets ??= [];
+  const early = yearOfDay(sim.state.day) < TOKENS_FROM;
+  // Older saves were sold one too soon: it goes unless they own some.
+  if (early) book.marketAssets = book.marketAssets.filter((a) => a.sector !== 'memecoin' || book.positions.some((p) => p.assetId === a.id) || book.optionContracts?.some((o) => o.assetId === a.id));
   for (const seed of MARKET_SEEDS) {
+    if (early && seed.sector === 'memecoin') continue;
     if (book.marketAssets.some((x) => x.id === seed.id)) continue;
     const country = countryOfCity(seed.city);
     const weekly = sim.economy.averageWeeklyEarnings(country, sim.state.day);
@@ -73,6 +86,10 @@ function tickerFor(sim: Sim, companyId: string, name: string): string {
   const stem = safeTicker(name);
   return `${stem.slice(0, 4)}${(parseInt(companyId.replace(/\D/g, '').slice(-1) || '0', 10) + 1) % 10}`;
 }
+
+/** Every company is a thousand shares, so what you paid for a slice says how many you hold, whatever the last price was. */
+const sharesFor = (c: BusinessCompany, paid: Money): number => (c.valuation.units > 0n ? Math.min(SHARES, (Number(paid.units) / Number(c.valuation.units)) * SHARES) : 0);
+const priceOf = (c: BusinessCompany): Money => money(c.valuation.currency, c.valuation.units / BigInt(SHARES) || 1n);
 
 function makeCompany(sim: Sim, name: string, sector: BusinessCompany['sector'], capital: Money, city = sim.state.city, neighbourhood = sim.state.player.neighbourhood, businessType: BusinessCompany['businessType'] = sector === 'franchise' ? 'franchise' : sector === 'property' ? 'property' : 'local'): BusinessCompany {
   const inCompanyCurrency = convert(sim, capital, currencyOfCity(city));
@@ -106,7 +123,7 @@ export function businessLocationOptions(sim: Sim, city: BusinessCompany['city'] 
   });
 }
 
-function foundBusinessCore(sim: Sim, name: string, sector: BusinessCompany['sector'], capital: Money, neighbourhood = sim.state.player.neighbourhood, actionId?: string): BusinessCompany {
+function foundBusinessCore(sim: Sim, name: string, sector: BusinessCompany['sector'], capital: Money, neighbourhood = sim.state.player.neighbourhood, actionId?: string, quiet = false): BusinessCompany {
   const p = sim.state.player;
   if (capital.currency !== p.money.currency || p.money.units < capital.units) throw new Error('Insufficient personal capital.');
   // A second and third firm need hours too; past that you have managers.
@@ -120,6 +137,7 @@ function foundBusinessCore(sim: Sim, name: string, sector: BusinessCompany['sect
   ledger(sim).companies.push(c);
   if (actionId) recordBusinessEconomyShock(sim, actionId, { city: c.city, sector: c.sector, outputBp: 4, jobsBp: 3, confidence: 1, months: 6 });
   if (!p.flags.includes('business_owner')) p.flags.push('business_owner');
+  if (quiet) return c;
   log(sim, { kind: 'milestone', title: `${c.name} opens`, text: `A ${sector} business begins in ${cityName(c.city)}.`, significance: 3, eventId: 'business_founded' });
   notice(sim, 'Business register', `${c.name} is open`, `The ${sector} venture begins trading with ${formatMoney(c.treasury, { date: sim.state.day })} in its treasury.`);
   return c;
@@ -358,14 +376,16 @@ function linkCrimeFrontCore(sim: Sim, companyId: string): void {
   notice(sim, 'Accountant', 'Cash handling arrangement opened', `${c.name} is linked to the operation. Keep the books separate and the audit exposure in view.`);
 }
 
-export const unitCost = (sim: Sim, c: BusinessCompany, units = 1): Money =>
+export const unitCost = (sim: Sim, c: BusinessCompany, units = 1): Money => c.trade ? weeksOf(sim, c, TRADES[c.trade.id].open * 0.85 * units) :
   convert(sim, multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), units * 52), c.treasury.currency);
 
 function scaleBusinessCore(sim: Sim, companyId: string, units: number, actionId?: string): void {
   const c = company(sim, companyId); const addUnits = Math.max(1, Math.floor(units));
   const cost = unitCost(sim, c, addUnits);
   if (c.treasury.units < cost.units) throw new Error('The company treasury cannot fund that expansion.');
-  c.treasury = money(cost.currency, c.treasury.units - cost.units); c.units += addUnits; c.valuation = add(c.valuation, multiply(cost, 1.15));
+  c.treasury = money(cost.currency, c.treasury.units - cost.units); c.units += addUnits;
+  if (c.trade) c.staff += handsFor(c.trade.id, addUnits);
+  c.valuation = add(c.valuation, multiply(cost, 1.15));
   if (c.businessType === 'local' && c.units >= 5) c.businessType = 'large_company';
   if (actionId) recordBusinessEconomyShock(sim, actionId, { city: c.city, sector: c.sector, outputBp: 4 * addUnits, jobsBp: 2 * addUnits, confidence: 1, months: 9 });
   log(sim, { kind: 'milestone', title: `${c.name} expands`, text: `${addUnits === 1 ? 'A new site opens' : `${addUnits} new sites open`}, for ${formatMoney(cost, { date: sim.state.day })} of company money.`, significance: 3, eventId: 'business_expansion' });
@@ -548,7 +568,7 @@ function buyoutListingCore(sim: Sim, listingId: (typeof BUYOUT_BOARD)[number]['i
   sim.state.player.money = money(sim.state.player.money.currency, sim.state.player.money.units - agreed.units);
   adjustOwnerStress(sim, 2);
   const workingCapital = multiply(agreed, 0.18); const c = makeCompany(sim, listing.name, listing.sector, workingCapital);
-  c.valuation = asking; c.units = listing.units; c.staff = listing.staff; c.reputation = listing.reputation;
+  c.valuation = asking; c.sharePrice = priceOf(c); c.units = listing.units; c.staff = listing.staff; c.reputation = listing.reputation;
   c.weeklyWage = multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), 0.55);
   ledger(sim).companies.push(c);
   if (actionId) recordBusinessEconomyShock(sim, actionId, { city: c.city, sector: c.sector, outputBp: 3 * c.units, jobsBp: 2 * c.staff, confidence: 1, months: 9 });
@@ -564,7 +584,7 @@ function investPrivateVentureCore(sim: Sim, listingId: (typeof VENTURE_BOARD)[nu
   if (!c) {
     const weekly = sim.economy.averageWeeklyEarnings(countryOfCity(listing.city), sim.state.day);
     const valuation = multiply(weekly, listing.weeks); c = makeCompany(sim, listing.name, listing.sector, zero(valuation.currency), listing.city);
-    c.id = companyId; c.valuation = valuation; c.equityPct = 100; c.playerManaged = false; c.reputation = 65;
+    c.id = companyId; c.valuation = valuation; c.sharePrice = priceOf(c); c.equityPct = 100; c.playerManaged = false; c.reputation = 65;
     ledger(sim).companies.push(c);
   }
   const pct = Math.max(1, Math.min(20, stakePct));
@@ -574,7 +594,7 @@ function investPrivateVentureCore(sim: Sim, listingId: (typeof VENTURE_BOARD)[nu
   sim.state.player.money = money(sim.state.player.money.currency, sim.state.player.money.units - cost.units);
   c.equityPct -= pct;
   const inCompanyCurrency = convert(sim, cost, c.valuation.currency);
-  const position: PortfolioPosition = { id: `pos_${sim.state.nextId++}`, companyId: c.id, assetId: c.id, kind: 'private_equity', equityPct: pct, invested: cost, shares: Number(inCompanyCurrency.units) / Math.max(1, Number(c.sharePrice.units)), currentValue: inCompanyCurrency };
+  const position: PortfolioPosition = { id: `pos_${sim.state.nextId++}`, companyId: c.id, assetId: c.id, kind: 'private_equity', equityPct: pct, invested: cost, shares: sharesFor(c, inCompanyCurrency), currentValue: inCompanyCurrency };
   if (!sim.state.player.flags.includes('business_owner')) sim.state.player.flags.push('business_owner');
   ledger(sim).positions.push(position);
   log(sim, { kind: 'milestone', title: `Invested in ${c.name}`, text: `You acquired a ${pct}% private stake.`, significance: 3, eventId: 'private_venture_investment' });
@@ -628,7 +648,7 @@ function ipoCore(sim: Sim, companyId: string, soldPct = 20): void {
   const raise = multiply(companyWorth(c), pct / 100); c.public = true; c.equityPct -= pct; c.publicFloatPct += pct;
   adjustOwnerStress(sim, 3);
   if (!sim.state.player.flags.includes('business_public_company')) sim.state.player.flags.push('business_public_company');
-  c.ticker = tickerFor(sim, c.id, c.name); c.sharePrice = money(c.valuation.currency, c.valuation.units / 1000n || 1n);
+  c.ticker = tickerFor(sim, c.id, c.name); c.sharePrice = priceOf(c);
   c.treasury = add(c.treasury, raise);
   log(sim, { kind: 'milestone', title: `${c.name} lists as ${c.ticker}`, text: `The IPO sold ${pct}% of the company and raised ${formatMoney(raise, { date: sim.state.day })} for expansion.`, significance: 5, eventId: 'business_ipo' });
   notice(sim, 'Exchange listing desk', `${c.name} lists as ${c.ticker}`, `A ${pct}% public float is now available at an indicative price of ${formatMoney(c.sharePrice, { date: sim.state.day })} per share.`);
@@ -661,7 +681,7 @@ function buyPositionCore(sim: Sim, companyId: string, kind: PortfolioPosition['k
     c.auditHeat = clamp(c.auditHeat + (c.clout > 60 ? 6 : 3), 0, 100);
     if (c.auditHeat >= 75) notice(sim, 'Exchange compliance office', 'Trading review opened', `Unusual timing around ${c.ticker ?? c.name} has triggered an insider-dealing review.`);
   }
-  const pos: PortfolioPosition = { id: `pos_${sim.state.nextId++}`, companyId, assetId: companyId, kind, equityPct: stake || acquiredPublicPct, invested: personalCost, shares: Number(cost.units) / Math.max(1, Number(c.sharePrice.units)), currentValue: cost };
+  const pos: PortfolioPosition = { id: `pos_${sim.state.nextId++}`, companyId, assetId: companyId, kind, equityPct: stake || acquiredPublicPct, invested: personalCost, shares: sharesFor(c, cost), currentValue: cost };
   ledger(sim).positions.push(pos); return pos;
 }
 
@@ -758,6 +778,7 @@ function sellPositionCore(sim: Sim, positionId: string, fraction = 1): Money {
   p.currentValue = money(p.currentValue.currency, p.currentValue.units - proceeds.units); p.invested = money(p.invested.currency, p.invested.units - multiply(p.invested, part).units); p.shares = Math.max(0, p.shares - soldShares);
   const c = ledger(sim).companies.find((x) => x.id === p.companyId);
   if (c && p.kind === 'public_stock') { c.publicFloatPct += p.equityPct * part; c.equityPct = Math.max(0, c.equityPct - p.equityPct * part); }
+  p.equityPct *= 1 - part; // What was sold is no longer theirs to sell again.
   if (p.currentValue.units <= 0n || p.shares <= 1e-9) positions.splice(index, 1);
   sim.state.player.money = add(sim.state.player.money, convert(sim, proceeds, sim.state.player.money.currency));
   log(sim, { kind: 'milestone', title: 'Portfolio holding sold', text: `Sale proceeds of ${formatMoney(convert(sim, proceeds, sim.state.player.money.currency), { date: sim.state.day })} returned to personal cash.`, significance: 2, eventId: 'portfolio_sale' });
@@ -891,8 +912,13 @@ function tickBusinessesCore(sim: Sim, rng: RandomStream, _actionId: string, atMo
       }
     }
     if (c.crimeFront) c.auditHeat = clamp(c.auditHeat + 0.4 + sim.state.player.paths.crime.heat / 140, 0, 100);
-    const disruption = c.supplierStrategy === 'discount' && rng.chance(0.02);
-    const flowResult = operatingFlow(sim, c, disruption, custodyFactor, macro);
+    const disruption = !c.trade && c.supplierStrategy === 'discount' && rng.chance(0.02);
+    let flowResult: { revenue: Money; costs: Money };
+    if (c.trade) {
+      const m = tradeMonth(sim, c, tradePlace(sim, c, custodyFactor, macro), rng);
+      flowResult = { revenue: weeksOf(sim, c, m.takings), costs: add(weeksOf(sim, c, m.costs), multiply(c.debt, 0.005)) };
+      notable.push(...m.notes);
+    } else flowResult = operatingFlow(sim, c, disruption, custodyFactor, macro);
     const { revenue, costs } = flowResult;
     if (disruption) { c.reputation = Math.max(0, c.reputation - 2); notable.push(`A late delivery cut into this month’s takings at ${c.name}.`); }
     const flow = revenue.units - costs.units;
@@ -907,10 +933,11 @@ function tickBusinessesCore(sim: Sim, rng: RandomStream, _actionId: string, atMo
       c.quarterToDateRevenue = zero(c.treasury.currency); c.quarterToDateCosts = zero(c.treasury.currency); c.operatingMonths = 0;
       c.dividendYield = clamp(c.quarterlyRevenue.units > 0n ? Number(c.quarterlyRevenue.units - c.quarterlyCosts.units) / Number(c.valuation.units || 1n) * 4 : 0, 0, 0.12);
       const dividend = multiply(c.valuation, c.dividendYield / 4);
-      if (yours && dividend.units > 0n && spareCash(c).units > dividend.units) sweepDividendCore(sim, c.id, dividend);
+      if (yours && (!c.trade || c.public) && dividend.units > 0n && spareCash(c).units > dividend.units) sweepDividendCore(sim, c.id, dividend);
       if (yours) notable.push(`${c.name} took ${formatMoney(c.quarterlyRevenue, { date: sim.state.day })} this quarter and cost ${formatMoney(c.quarterlyCosts, { date: sim.state.day })} to run.`);
     }
     c.auditHeat = clamp(c.auditHeat + (c.sector === 'finance' && c.debt.units > c.valuation.units ? 2 : -0.5), 0, 100);
+    const was = c.valuation;
     const growth = c.sector === 'tech' || c.sector === 'media' ? 1.025 : 1.012;
     // A firm that loses money is worth a little less every month, whatever it turns over.
     // One that has grown dearer than its profit supports drifts back the same way, until the two agree.
@@ -925,6 +952,11 @@ function tickBusinessesCore(sim: Sim, rng: RandomStream, _actionId: string, atMo
     // allowed a wider multiple than shops and cafés, but still a multiple of current earnings.
     const earningsCap = multiply(revenue, c.sector === 'tech' || c.sector === 'media' ? 90 : 48);
     if (revenue.units > 0n && c.valuation.units > earningsCap.units) c.valuation = earningsCap;
+    if (c.trade) {
+      // Worth what it earns, or what the fittings would fetch, and its cash. It takes the best part of a year to be believed.
+      const target = add(weeksOf(sim, c, tradeWorthWeeks(c)), c.treasury);
+      c.valuation = add(multiply(was, 0.86), multiply(target, 0.14));
+    }
     if (c.auditHeat > 70) c.valuation = multiply(c.valuation, 0.98);
     if (yours) {
       const under = c.debt.units > c.valuation.units;
@@ -937,7 +969,7 @@ function tickBusinessesCore(sim: Sim, rng: RandomStream, _actionId: string, atMo
         continue;
       }
     }
-    c.sharePrice = money(c.valuation.currency, c.valuation.units / 1000n || 1n);
+    c.sharePrice = priceOf(c);
     for (const p of ledger(sim).positions) if (p.companyId === c.id && ['public_stock', 'private_equity'].includes(p.kind)) {
       p.currentValue = multiply(c.sharePrice, p.shares);
     }
@@ -969,6 +1001,24 @@ function tickBusinessesCore(sim: Sim, rng: RandomStream, _actionId: string, atMo
   return notable;
 }
 
+/** Where a firm you run yourself is standing this month: the street, the times, and what people there want. */
+export function tradePlace(sim: Sim, c: BusinessCompany, factor = 1, macroNow?: number): Place {
+  const year = yearOfDay(sim.state.day);
+  const profile = neighbourhoodProfile(c.city, c.neighbourhood, year, sim.state.activeLaws ?? [], undefined, areaNow(sim, c.neighbourhood, c.city));
+  const market = citySectorEconomy(sim, c.city, economySectorForBusiness(c.sector));
+  const times = market ? clamp(market.outputBp / 10_000, 0.7, 1.35) * clamp(1 + market.confidence / 500, 0.75, 1.2) : 1;
+  const street = TRADES[c.trade!.id].local ? (profile.opportunityBp + profile.transitBp - profile.crimeExposureBp * 0.2) / 50_000 : 0;
+  const macro = macroNow ?? 1 + (sim.state.world?.economy?.businessBp ?? 0) / 10_000;
+  const dealReach = (ledger(sim).deals ?? []).filter((d) => d.companyId === c.id && d.status === 'active' && d.endsDay >= sim.state.day).reduce((n, d) => n + d.reach, 0);
+  return {
+    year, month: monthOf(sim.state.day),
+    busy: clamp((1 + street) * times, 0.55, 1.5) * macro * factor * (1 + Math.min(0.25, dealReach / 1000)) * (c.trade!.id === 'pub' ? pubTrade(sim.state) : 1),
+    rent: TRADES[c.trade!.id].local ? clamp(1 + profile.rentBp / 10_000, 0.5, 1.8) : 1,
+    taste: tasteOf(c.trade!.id, c.city, c.neighbourhood, year),
+    wages: (c.staffAgreement === 'union' ? 1.1 : c.staffAgreement === 'lean' ? 0.92 : 1) * (1 + (sim.state.policyModifiers.businessCostBp ?? 0) / 10_000),
+  };
+}
+
 function operatingFlow(sim: Sim, c: BusinessCompany, disruption: boolean, custodyFactor = 1, macroOverride?: number): Pick<BusinessMonthlyProjection, 'revenue' | 'costs' | 'profit' | 'rent'> {
   const country = countryOfCity(c.city);
   const weekly = sim.economy.averageWeeklyEarnings(country, sim.state.day);
@@ -981,12 +1031,19 @@ function operatingFlow(sim: Sim, c: BusinessCompany, disruption: boolean, custod
   const sectorYield: Record<BusinessCompany['sector'], number> = { hospitality: 0.85, retail: 0.75, franchise: 0.9, media: 0.5, tech: 0.55, logistics: 0.8, finance: 0.65, property: 0.7 };
   const baseMacro = year >= 2020 ? 0.97 : year >= 2008 && year <= 2010 ? 0.82 : year >= 1973 && year <= 1982 ? 0.91 : 1.015;
   const macro = macroOverride ?? baseMacro * (1 + (sim.state.world?.economy?.businessBp ?? 0) / 10_000);
+  if (c.trade) {
+    const m = tradeForecast(firmOf(c), tradePlace(sim, c, custodyFactor * (disruption ? 0.82 : 1), macro));
+    const all = (weeks: number): Money => weeksOf(sim, c, weeks);
+    const costs = add(all(m.costs), multiply(c.debt, 0.005));
+    const revenue = all(m.takings);
+    return { revenue, costs, profit: money(revenue.currency, revenue.units - costs.units), rent: all(TRADES[c.trade.id].rent * c.units * rentFactor) };
+  }
   const cloutFactor = c.sector === 'media' || c.sector === 'tech' ? 1 + c.clout / 300 : 1;
   const sportsBrandFactor = sim.state.player.football?.tier === 4 && ['retail', 'media', 'hospitality'].includes(c.sector) ? 1.04 : 1;
   const policy = c.sector === 'logistics' || c.sector === 'finance' ? 1 - sim.state.policyModifiers.incomeTaxBp / 50000 : 1;
   const dealReach = (ledger(sim).deals ?? []).filter((deal) => deal.companyId === c.id && deal.status === 'active' && deal.endsDay >= sim.state.day).reduce((sum, deal) => sum + deal.reach, 0);
   const dealFactor = 1 + Math.min(0.25, dealReach / 1000);
-  const revenue = convert(sim, multiply(weekly, 4 * c.units * sectorYield[c.sector] * (c.marginBp / 2800) * (1 + c.marketingBp / 25000) * (0.85 + c.staffMorale / 400) * cloutFactor * dealFactor * sportsBrandFactor * Math.max(0.4, policy) * macro * demand * (disruption ? 0.82 : 1) * custodyFactor), c.treasury.currency);
+  const revenue = convert(sim, multiply(weekly, 4 * c.units * sectorYield[c.sector] * (c.marginBp / 2800) * (1 + c.marketingBp / 25000) * (0.85 + c.staffMorale / 400) * cloutFactor * dealFactor * sportsBrandFactor * Math.max(0.4, policy) * (c.sector === 'hospitality' ? pubTrade(sim.state) : 1) * macro * demand * (disruption ? 0.82 : 1) * custodyFactor), c.treasury.currency);
   const rent = c.sector === 'property' ? zero(c.treasury.currency) : convert(sim, multiply(weekly, 4 * c.units * 0.1 * rentFactor), c.treasury.currency);
   const wageMultiplier = (c.staffAgreement === 'union' ? 1.1 : c.staffAgreement === 'lean' ? 0.92 : 1) * (1 + (sim.state.policyModifiers.businessCostBp ?? 0) / 10_000);
   const wageCost = convert(sim, multiply(c.weeklyWage, c.staff * 4 * wageMultiplier), c.treasury.currency);
@@ -1010,7 +1067,7 @@ const ACTION_KINDS = [
   'found', 'inject_capital', 'issue_debt', 'tune_operations', 'appoint_executive', 'supplier_strategy', 'staff_agreement',
   'crime_front', 'scale', 'scale_tier', 'quarterly', 'max_profit', 'franchise', 'acquire', 'buyout', 'private_venture', 'notable_deal', 'manager', 'sell_ownership', 'inherit_ownership', 'divorce_ownership', 'exit', 'dividend', 'ipo',
   'buy_position', 'buy_market_asset', 'open_option', 'close_option', 'repay_debt', 'sell_position', 'market_result',
-  'market_portfolio_result', 'monthly_tick', 'executive_monthly', 'story_choice',
+  'market_portfolio_result', 'monthly_tick', 'executive_monthly', 'story_choice', 'trade',
 ] as const;
 
 const packMoney = (value: Money) => ({ currency: value.currency, units: value.units.toString() });
@@ -1042,6 +1099,12 @@ function resolveBusinessHandler(sim: Sim, request: QueuedRequest, rng: RandomStr
     const companyId = typeof payload.companyId === 'string' ? payload.companyId : undefined;
     const refs: Partial<ActionRefs> | undefined = companyId ? { businessIds: [companyId] } : undefined;
     switch (request.kind) {
+      case 'trade': {
+        const did = tradeCore(sim, payload, rng, request.id);
+        // Turning a price up is not news.
+        if (!did.importance && ['set', 'staff', 'interview'].includes(String(payload.do))) return { ok: true, outcome: `trade_${String(payload.do)}`, text: did.text, data: { companyId: did.company.id }, refs: { businessIds: [did.company.id] } };
+        return businessResult(`trade_${stringField(payload, 'do')}`, did.title, did.text, { companyId: did.company.id }, { businessIds: [did.company.id] }, 'neutral', did.importance ?? 1);
+      }
       case 'found': {
         const c = foundBusinessCore(sim, stringField(payload, 'name'), stringField(payload, 'sector') as BusinessCompany['sector'], readMoney(payload.capital), stringField(payload, 'neighbourhood'), request.id);
         return businessResult('founded', `${c.name} opened`, `The business opened in ${c.neighbourhood}. Its first trading update will arrive through Business.`, { companyId: c.id }, { businessIds: [c.id], places: [c.city, c.neighbourhood] }, 'good', 3);
@@ -1135,6 +1198,12 @@ function companyIdForRefs(request: QueuedRequest): Partial<ActionRefs> | undefin
 
 for (const kind of ACTION_KINDS) registerActionHandler('business', kind, resolveBusinessHandler);
 
+function runBusinessText(sim: Sim, payload: ActionPayload): string {
+  const result = resolveAction(sim, { system: 'business', kind: 'trade', actor: { type: 'player' }, origin: 'player_choice', inputs: { payload: JSON.stringify(payload) }, stream: 'venture', refs: { businessIds: [String(payload.companyId)] } });
+  if (!result.outcome?.ok) throw new Error(result.outcome?.text ?? 'That did not go through.');
+  return result.outcome.text;
+}
+
 function runBusinessAction(sim: Sim, kind: (typeof ACTION_KINDS)[number], payload: ActionPayload, refs?: Partial<ActionRefs>, origin: 'player_choice' | 'story_card' | 'npc_decision' | 'monthly_tick' = 'player_choice', actor: { type: 'player' } | { type: 'system'; name: string } = { type: 'player' }): ActionInputs {
   const companyId = typeof payload.companyId === 'string' ? [payload.companyId] : [];
   const requestRefs = refs ?? (companyId.length ? { businessIds: companyId } : undefined);
@@ -1143,6 +1212,74 @@ function runBusinessAction(sim: Sim, kind: (typeof ACTION_KINDS)[number], payloa
   if (!result.outcome) throw new Error('The business action did not finish.');
   if (!result.outcome.ok) throw new Error(result.outcome.text);
   return result.outcome.data;
+}
+
+/** What it takes to open one: the place, the fittings, and something in the till. */
+export const tradeOpenCost = (sim: Sim, id: TradeId): Money => {
+  const cost = weeksOf(sim, { city: sim.state.city, treasury: zero(currencyOfCity(sim.state.city)) }, TRADES[id].open * 1.3);
+  return convert(sim, cost, sim.state.player.money.currency);
+};
+export function tradeOpenBlocker(sim: Sim, id: TradeId, borrow: boolean): string | undefined {
+  if (!tradesOpen(yearOfDay(sim.state.day)).includes(id)) return 'Nobody does that yet.';
+  if (borrow) { const barred = creditStop(sim); if (barred) return barred; }
+  const need = multiply(tradeOpenCost(sim, id), borrow ? 0.5 : 1);
+  return sim.state.player.money.units < need.units ? `You need ${formatMoney(need, { date: sim.state.day })} of your own.` : undefined;
+}
+
+/** Everything a person can do to a firm they run themselves. */
+function tradeCore(sim: Sim, payload: ActionPayload, rng: RandomStream, actionId: string): { company: BusinessCompany; title: string; text: string; importance?: number } {
+  const what = stringField(payload, 'do');
+  if (what === 'open') {
+    const id = stringField(payload, 'trade') as TradeId;
+    if (!TRADES[id]) throw new Error('There is no such trade.');
+    const borrow = payload.borrow === true;
+    const why = tradeOpenBlocker(sim, id, borrow);
+    if (why) throw new Error(why);
+    const trade = TRADES[id];
+    const whole = tradeOpenCost(sim, id);
+    const c = foundBusinessCore(sim, stringField(payload, 'name'), trade.sector, multiply(whole, borrow ? 0.5 : 1), stringField(payload, 'neighbourhood'), actionId, true);
+    c.trade = startTrade(id, yearOfDay(sim.state.day), rng);
+    if (borrow) c.debt = add(c.debt, convert(sim, multiply(whole, 0.5), c.treasury.currency));
+    c.treasury = weeksOf(sim, c, trade.open * 0.3);
+    c.valuation = weeksOf(sim, c, trade.open);
+    c.staff = trade.hands; c.weeklyWage = weeksOf(sim, c, trade.pay); c.reputation = 45; c.clout = 2;
+    log(sim, { kind: 'milestone', title: `${c.name} opens`, text: `${trade.label}, in ${trade.local ? c.neighbourhood : cityName(c.city)}. ${trade.line}`, significance: 3, eventId: 'business_founded' });
+    return { company: c, title: `${c.name} is open`, text: `${trade.line} It is all on the board: what you sell, what it costs, and who is up against you.`, importance: 3 };
+  }
+  const c = company(sim, stringField(payload, 'companyId'));
+  if (!isOwnCompany(c)) throw new Error('You do not own this company.');
+  if (!c.trade) throw new Error('This firm is run the old way.');
+  switch (what) {
+    case 'set': setTrade(c, payload.change as Parameters<typeof setTrade>[1]); return { company: c, title: c.name, text: 'Done. It takes effect this month.' };
+    case 'staff': {
+      const next = Math.round(clamp(Number(payload.staff), 0, handsFor(c.trade.id, c.units) * 2));
+      if (next < c.staff) c.staffMorale = clamp(c.staffMorale - 3, 0, 100);
+      c.staff = next; c.weeklyWage = weeksOf(sim, c, TRADES[c.trade.id].pay);
+      return { company: c, title: c.name, text: `${next} ${next === 1 ? 'person works' : 'people work'} there now.` };
+    }
+    case 'redesign': redesign(sim, c, payload.design as Record<string, string>); return { company: c, title: `${c.name}: something new`, text: 'It is out. Now you find out.' };
+    case 'interview': interview(sim, c, stringField(payload, 'post'), rng); return { company: c, title: c.name, text: 'They are in the corridor, not looking at each other.' };
+    case 'hire': { const h = hire(sim, c, stringField(payload, 'npcId')); return { company: c, title: `${h.name} joins ${c.name}`, text: `${h.name} starts on Monday.` }; }
+    case 'let_go': { const h = letGo(c, stringField(payload, 'post')); return { company: c, title: `${h.name} has gone`, text: `You let ${h.name} go. It took four minutes and felt longer.` }; }
+    case 'answer': return { company: c, title: c.name, text: answerTrouble(sim, c, stringField(payload, 'answer')), importance: 2 };
+    case 'look': { const r = lookAtBooks(sim, c, stringField(payload, 'name')); return { company: c, title: `${r.name}: the books`, text: r.rot ? 'There is a hole in them. It has been written round very neatly. They will take a good deal less.' : 'They add up. The accountant seems almost disappointed.' }; }
+    case 'merge': {
+      const terms = payload.terms as MergeTerms;
+      const text = takeOver(sim, c, terms, borrowingRoom(c));
+      log(sim, { kind: 'milestone', title: `${terms.name} is bought`, text, significance: 4, eventId: 'business_takeover' });
+      return { company: c, title: `${terms.name} is yours`, text, importance: 3 };
+    }
+    default: throw new Error('That cannot be done.');
+  }
+}
+
+/** Open a business you run yourself. */
+export function openTrade(sim: Sim, trade: TradeId, name: string, neighbourhood = sim.state.player.neighbourhood, borrow = false): BusinessCompany {
+  return company(sim, String(runBusinessAction(sim, 'trade', { do: 'open', trade, name: name.trim() || TRADES[trade].label, neighbourhood, borrow }).companyId));
+}
+/** Change something at one of them. Returns what happened, in words. */
+export function workTrade(sim: Sim, companyId: string, what: 'set' | 'staff' | 'redesign' | 'interview' | 'hire' | 'let_go' | 'answer' | 'look' | 'merge', more: Record<string, unknown>): string {
+  return runBusinessText(sim, { do: what, companyId, ...more });
 }
 
 const resultMoney = (data: ActionInputs): Money => money(String(data.resultCurrency) as Currency, BigInt(String(data.resultUnits ?? '0')));

@@ -8,7 +8,8 @@ import { careerById } from '../data/careers';
 import { LEVEL_EXPERIENCE_YEARS, assessVacancy, jobMarket } from './jobMarket';
 import { applyPathEffect } from '../paths/effects';
 import { monthlyWork, routineShiftScore, startJob } from './career';
-import { jobMarketAt, weeklySalaryEstimate } from '../world/employment';
+import { payFor } from '../engine/sim';
+import { journeyTo, workDistrict } from './city/journey';
 
 const content = loadContentDir('content');
 
@@ -25,12 +26,47 @@ function worker(seed: string, age: number, level: 0 | 1 | 2 | 3, school: Partial
 const vacancy = (g: Game, id: string, level: 0 | 1 | 2) => assessVacancy(g.sim, careerById(id)!, level);
 
 describe('job market', () => {
-  it('uses dated employment-pack salary multipliers in the live vacancy list', () => {
+  it('advertises what the job pays that year', () => {
     const game = worker('jm-historical-pay', 22, 0, {}, 1955);
-    const dated = jobMarketAt(content.worldRules, 'UK', 'factory_worker', 1955)!;
-    const expected = weeklySalaryEstimate(content.worldRules, game.sim.economy, 'UK', 'factory_worker', 'entry', 1955, game.state.day)!;
-    expect(dated.era.tiers.entry.salaryMultiplier).not.toBe(1);
+    const expected = payFor(game.sim, 'factory_worker', 0);
     expect(vacancy(game, 'factory_worker', 0).pay).toEqual(expected);
+  });
+
+  it('shows a job location and transport times that match the workplace after hiring', () => {
+    const game = worker('jm-commute-preview', 24, 0, {}, 2025);
+    const listed = vacancy(game, 'shop_assistant', 0);
+    expect(listed.workplace).toBeTruthy();
+    expect(listed.distanceKm).toBeGreaterThan(0);
+    expect(listed.commuteOptions).toEqual(journeyTo(game.sim, listed.workplace));
+    expect(listed.commuteOptions.map((option) => option.mode)).toContain('walk');
+    expect(listed.commuteOptions.find((option) => option.mode === 'car')?.reason).toBe('You do not have a car.');
+
+    startJob(game.sim, 'shop_assistant', 0);
+    expect(workDistrict(game.state)).toBe(listed.workplace);
+    expect(journeyTo(game.sim, workDistrict(game.state)!)).toEqual(listed.commuteOptions);
+  });
+
+  it('gives different jobs their own typical start times', () => {
+    const game = worker('jm-shift-times', 25, 3, { major: 'law' }, 2025);
+    expect(vacancy(game, 'baker', 0).shiftStartMinute).toBe(180);
+    expect(vacancy(game, 'warehouse_worker', 0).shiftStartMinute).toBe(360);
+    expect(vacancy(game, 'shop_assistant', 0).shiftStartMinute).toBe(540);
+    expect(vacancy(game, 'security_guard', 0).shiftStartMinute).toBe(1320);
+  });
+
+  it('offers varied everyday jobs with age and qualification gates', () => {
+    const young = worker('jm-everyday-young', 15, 0, {}, 2025);
+    const olderTeen = worker('jm-everyday-teen', 16, 0, {}, 2025);
+    const adult = worker('jm-everyday-adult', 25, 0, {}, 2025);
+    const youngIds = new Set(jobMarket(young.sim).vacancies.filter((v) => v.eligible).map((v) => v.career.id));
+    const teenIds = new Set(jobMarket(olderTeen.sim).vacancies.filter((v) => v.eligible).map((v) => v.career.id));
+    const adultIds = new Set(jobMarket(adult.sim).vacancies.filter((v) => v.eligible).map((v) => v.career.id));
+    expect(youngIds).not.toContain('cleaner');
+    expect(teenIds).toContain('cleaner');
+    expect(youngIds).not.toContain('care_worker');
+    for (const id of ['cleaner', 'care_worker', 'chef', 'warehouse_worker', 'builder', 'postal_worker']) {
+      expect(adultIds.has(id), `${id} should be within reach for an adult with no qualifications`).toBe(true);
+    }
   });
 
   it('lists vacancies with qualification, route, experience, skills, record check, pay and odds', () => {
@@ -46,6 +82,17 @@ describe('job market', () => {
     const doctor = market.vacancies.find((v) => v.career.id === 'doctor')!;
     expect(doctor.odds).toBe(0);
     expect(doctor.requirements.find((r) => r.label === 'Route in')!.met).toBe(false);
+  });
+
+  it('a reference on file moves the odds the way it reads', () => {
+    const game = worker('jm-ref', 30, 0);
+    game.state.policyModifiers.employmentAccessBp = -3000; // hard times, so the odds are not already as good as they get
+    const before = vacancy(game, 'factory_worker', 0).odds;
+    const job = { careerId: 'shop_assistant', startedDay: game.state.day - 900, endedDay: game.state.day - 30 };
+    game.state.workLife = { jobs: [{ ...job, reference: { day: game.state.day, grade: 'strong', text: '' } }] };
+    expect(vacancy(game, 'factory_worker', 0).odds).toBeGreaterThan(before);
+    game.state.workLife = { jobs: [{ ...job, reference: { day: game.state.day, grade: 'poor', text: '' } }] };
+    expect(vacancy(game, 'factory_worker', 0).odds).toBeLessThan(before);
   });
 
   it('senior posts ask for years in the trade', () => {

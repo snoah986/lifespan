@@ -22,6 +22,7 @@ describe('small text and status lines (B-PT-09)', () => {
     expect(sentenceCaseTitle('A Christmas GCSE Results Day')).toBe('A Christmas GCSE results day');
     expect(sentenceCaseTitle('Another Phone: Pear')).toBe('Another phone: Pear');
     expect(sentenceCaseTitle('Moving To London')).toBe('Moving to London');
+    expect(sentenceCaseTitle('Queen and Mitterrand open rail link under the English Channel')).toBe('Queen and Mitterrand open rail link under the English Channel');
     expect(sentenceCaseTitle('An A-levels Surprise')).toBe('An A-levels surprise');
   });
 
@@ -41,5 +42,16 @@ describe('small text and status lines (B-PT-09)', () => {
     expect(rule).toMatch(/font-size:\s*0\.86rem/);
     expect(rule).toMatch(/color:\s*var\(--ink\)/);
     expect(rule).toMatch(/font-weight:\s*600/);
+  });
+
+  it('sets no text under 11 pixels on any screen size', () => {
+    for (const file of ['styles.css', 'midnight.css', 'frame/frame.css']) {
+      const css = readFileSync(join(__dirname, file), 'utf8');
+      for (const m of css.matchAll(/(?:font-size:\s*|font:\s*\d+\s+)(0?\.\d+)rem/g)) expect(Number(m[1]), `${file}: ${m[0]} should be max(11px, ${m[1]}rem)`).toBeGreaterThanOrEqual(0.85);
+    }
+  });
+
+  it('gives the volume slider room to slide', () => {
+    expect(readFileSync(join(__dirname, 'styles.css'), 'utf8')).toMatch(/\.toggle input\[type='range'\] \{[^}]*width: 14rem/);
   });
 });

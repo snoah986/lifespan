@@ -2,15 +2,17 @@
  * The world as the paper of record: this year's news, who is in charge, what things cost against the year you were born,
  * laws that came in, and people you know. Old years can be reread. Everything printed comes from the record or the save.
  */
+import { lawsInForce, rulerTitle } from '../systems/lawmaking';
+import { ruling } from '../systems/statutes';
 import { useState } from 'react';
 import type { Game } from '../engine/game';
 import { paperName } from '../engine/anchors';
-import { dayFromYmd, formatDate, isoFromDay, yearOfDay } from '../engine/calendar';
+import { dayFromYmd, formatDate, yearOfDay } from '../engine/calendar';
 import { formatMoney, type Money } from '../engine/money';
 import { crackdownActive } from '../engine/worldView';
 import { cityName, cityProfile, countryProfile, lawAppliesIn } from '../world/countries';
 import { economyLine } from '../world/cycles';
-import { holderOn } from '../world/offices';
+import { leaderAt } from '../world/future';
 import './newspaper.css';
 
 interface Story { day: number; title: string; text: string }
@@ -33,11 +35,13 @@ export function NewspaperPage({ game }: { game: Game }) {
   const rest = stories.filter((x) => x !== lead).slice(0, 8);
   const people = s.log.filter((l) => inYear(l.day) && l.kind !== 'history' && l.significance >= 3 && (l.npcIds?.length ?? 0) > 0).slice(-5).reverse();
 
-  const leaders = [countryProfile(s.country).leader, cityProfile(s.city).leader].flatMap((leader) => {
+  const leaders = [countryProfile(s.country).leader, cityProfile(s.city).leader].flatMap((leader): { title: string; name: string; party: string | undefined }[] => {
     if (!leader) return [];
+    const reign = s.politics?.regime;
+    if (reign && reign.since <= day && leader === countryProfile(s.country).leader) return [{ title: rulerTitle(s), name: 'You', party: undefined }];
     const mine = s.player.office;
     if (mine?.office === leader.office && mine.from <= day) return [{ title: leader.title, name: 'You', party: mine.party }];
-    const holder = holderOn(game.sim.content.offices, leader.office, isoFromDay(day));
+    const holder = leaderAt(game.sim, leader.office, day);
     return holder ? [{ title: leader.title, name: holder.name, party: holder.party }] : [];
   });
 
@@ -58,6 +62,7 @@ export function NewspaperPage({ game }: { game: Game }) {
     lawAppliesIn(s.country, law) && (law.inForce ?? law.enacted).startsWith(String(year)) && s.lawOverrides[law.id] !== 'off'
     && !(law.divergence.mode === 'conditional' && s.brokenAnchors.includes(law.divergence.anchor))).slice(0, 4);
 
+  const yours = lawsInForce(s).filter((l) => inYear(l.since));
   const changed = (s.anchorLog ?? []).filter((r) => inYear(r.day));
   const never = (s.headlines ?? []).filter((h) => h.kind === 'counterfactual' && inYear(h.day));
   const unrest = s.policyModifiers.unrestBp;
@@ -108,6 +113,7 @@ export function NewspaperPage({ game }: { game: Game }) {
             {a && b && b / a >= 1.15 && <p>Shopping costs about {b / a < 10 ? (b / a).toFixed(1) : Math.round(b / a)} times what it did the year you were born.</p>}
             {current && <><h4>Money and work</h4><p>{economyLine(game.sim)}</p></>}
             {current && (crackdownActive(s) || unrest >= 400) && <><h4>On the streets</h4><p>{crackdownActive(s) ? 'The police are out in numbers and stopping people. ' : ''}{unrest >= 1000 ? 'There are angry crowds most nights.' : unrest >= 400 ? 'People are restless, and it shows after dark.' : ''}</p></>}
+            {yours.length > 0 && <><h4>{ruling(s) ? 'By your order' : 'Your laws'}</h4>{yours.map(({ law, option }) => <p key={law.id}><b>{law.title}: {option.label.toLowerCase()}.</b> {option.does}</p>)}</>}
             {laws.length > 0 && <><h4>New laws</h4>{laws.map((law) => <p key={law.id}><b>{law.title}.</b> {law.summary}</p>)}</>}
             {people.length > 0 && <><h4>People you know</h4>{people.map((l, i) => <p key={i}><b>{l.title}.</b> {l.text}</p>)}</>}
           </aside>

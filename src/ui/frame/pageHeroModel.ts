@@ -3,11 +3,13 @@
  * things stand, a row of facts in words (the number on hover) and, where people matter, their faces. Pure, so each
  * page's summary is tested headlessly. Only visible facts appear: no hidden traits (AGENTS.md invariant 6).
  */
-import { occupationLine } from '../../systems/week';
+import { officeWage } from '../../systems/finance';
+import { mainOffice, occupationLine } from '../../systems/week';
 import { placeOf } from '../../systems/homeState';
 import { cityName } from '../../world/countries';
 import { frontPageHeadline } from '../../engine/anchors';
 import { yearOfDay } from '../../engine/calendar';
+import { stageLabel } from '../../engine/schooling';
 import { estateValue } from '../../engine/worth';
 import { formatMoney } from '../../engine/money';
 import { ageOf, fullName, isAlive, type Sim } from '../../engine/sim';
@@ -55,7 +57,6 @@ function yearsSince(s: GameState, day: number): number {
 }
 
 const TENURE: Record<string, string> = { renting: 'Renting', mortgaged: 'Buying, on a mortgage', owned: 'Owned outright' };
-const STAGE: Record<string, string> = { none: 'Not yet at school', primary: 'Primary school', secondary: 'Secondary school', sixth_form: 'Sixth form', university: 'University', finished: 'Finished with school' };
 
 /** The header for a page, or undefined for pages that have their own (the feed, the map, the paths). */
 export function pageHero(sim: Sim, page: PageId): PageHero | undefined {
@@ -113,6 +114,14 @@ export function pageHero(sim: Sim, page: PageId): PageHero | undefined {
       };
     }
     case 'career': {
+      const seat = mainOffice(s);
+      if (seat) return {
+        kicker: 'Work',
+        title: seat.title,
+        line: `${seat.ruler ? 'In charge' : 'In office'} for ${count(yearsSince(s, seat.since), 'year')}. This is your main job.${jobTitle ? ` You are also still a ${jobTitle.toLowerCase()} on paper.` : ''}`,
+        facts: seat.ruler ? [] : [money(s, 'A week, before tax', officeWage(sim))],
+        faces: [],
+      };
       const football = footballIsMain(s) ? footballJob(s) : undefined;
       if (football)
         return {
@@ -147,7 +156,7 @@ export function pageHero(sim: Sim, page: PageId): PageHero | undefined {
       const e = p.education;
       return {
         kicker: 'Work',
-        title: STAGE[e.stage] ?? 'School',
+        title: e.stage === 'none' ? 'Not yet at school' : e.stage === 'finished' ? 'Finished with school' : stageLabel(sim),
         line: e.stage === 'finished' ? 'School is behind you now. What it left you is below.' : 'The timetable runs the week.',
         facts: [],
         faces: [],

@@ -8,24 +8,27 @@
  * and promotions alike: two years for the middle rung, six for the top. A good degree or internships (careerDoor's
  * start level) count as the experience for the middle rung.
  */
+import { referenceOdds } from './workLife';
 import { lookPenalty } from './ordinary/look';
 import { athleteJobIsFootball, footballBarsJobs } from './footballPay';
 import { roomFor } from './week';
 import { yearOfDay } from '../engine/calendar';
+import { kilometresBetween, seedOf } from '../world/places';
 import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { log } from '../engine/events';
 import { multiply, type Money } from '../engine/money';
 import { RECORD_BARRED, careerDoor } from '../engine/pipelines';
 import { minimumAge } from '../engine/ageRules';
-import { clamp, playerAge, youthWageMultiplier, type Sim } from '../engine/sim';
-import { CAREERS, careerById, type CareerDef } from '../data/careers';
+import { clamp, payFor, playerAge, type Sim } from '../engine/sim';
+import { CAREERS, careerById, careerShiftStartMinute, type CareerDef } from '../data/careers';
 import { pathOccupied } from '../paths/paths';
 import { credentialCareerAccess } from '../world/migration';
 import { macroState } from '../world/cycles';
-import { recordBarrierBp, jobMarketAt, weeklySalaryEstimate, type JobTier } from '../world/employment';
+import { recordBarrierBp, jobMarketAt, type JobTier } from '../world/employment';
 import { LEVEL_EXPERIENCE_YEARS, retirementAge, startJob } from './career';
-import { byRegion, justiceJurisdictionOf, type Region } from '../world/countries';
+import { byRegion, justiceJurisdictionOf, neighbourhoodsOf, type Region } from '../world/countries';
 import { recordSpentNow } from './youthJustice';
+import { journeyTo, type JourneyOption } from './city/journey';
 
 export { LEVEL_EXPERIENCE_YEARS };
 /** Average of the job's attributes (1–20) an employer looks for at each rung. */
@@ -54,6 +57,14 @@ export interface Vacancy {
   current: boolean;
   /** Relevant experience, in years (one decimal). */
   experienceYears: number;
+  /** Where this vacancy is based. The same seeded rule is used by the city commute after hiring. */
+  workplace: string;
+  /** Approximate road distance from home, not a straight-line measurement. */
+  distanceKm: number;
+  /** Typical local shift start, in minutes after midnight. */
+  shiftStartMinute: number;
+  /** Travel choices and one-way times calculated by the shared city journey system. */
+  commuteOptions: JourneyOption[];
 }
 
 export interface JobMarketView {
@@ -69,6 +80,14 @@ export function experienceMonths(sim: Sim, careerId: string): number {
 }
 
 const qualificationName = (sim: Sim, level: number): string => schoolLevelName(sim.state.region, yearOfDay(sim.state.day), level);
+
+/** The job-market preview uses the exact key the city journey uses once this post is accepted. */
+function vacancyWorkplace(sim: Sim, careerId: string): string {
+  const s = sim.state;
+  const districts = Object.values(neighbourhoodsOf(s.city, yearOfDay(s.day))).flat();
+  if (!districts.length) return s.player.neighbourhood;
+  return districts[seedOf(`${s.city}:${careerId}:${s.day}`) % districts.length]!;
+}
 
 /** What a level of schooling was called there and then. */
 export function schoolLevelName(region: Region, year: number, level: number): string {
@@ -138,6 +157,7 @@ export function assessVacancy(sim: Sim, c: CareerDef, level: 0 | 1 | 2): Vacancy
     odds = 0.55 + 0.05 * (skill - bar) - 0.08 * level + 0.03 * Math.min(4, Math.max(0, years - needYears));
     if (c.opens && door.open) odds += 0.1;
     if (p.job?.careerId === c.id) odds += 0.08; // known to the trade
+    odds += referenceOdds(s);
     odds -= barrier.barrierBp / 10_000;
     if (barrier.reviewRequired && record && !recordSpent) odds -= 0.05;
     odds *= 1 + s.policyModifiers.employmentAccessBp / 10_000;
@@ -145,10 +165,14 @@ export function assessVacancy(sim: Sim, c: CareerDef, level: 0 | 1 | 2): Vacancy
     odds *= cycle === 'crash' ? 0.62 : cycle === 'recession' ? 0.8 : cycle === 'boom' ? 1.12 : cycle === 'wartime' ? 1.06 : 1;
     odds = clamp(odds - seen, 0.05, 0.92);
   }
-  const adultPay = weeklySalaryEstimate(sim.content.worldRules, sim.economy, s.country, c.id, tier, yearOfDay(s.day), s.day)
-    ?? multiply(sim.economy.averageWeeklyEarnings(s.country, s.day), c.wage[level]);
-  const pay = multiply(adultPay, youthWageMultiplier(playerAge(sim)));
-  return { career: c, level, title: c.titles[level], pay, requirements: reqs, odds, eligible: odds > 0 && !current, current, experienceYears: years };
+  const pay = payFor(sim, c.id, level);
+  const workplace = vacancyWorkplace(sim, c.id);
+  const directKm = kilometresBetween(s.city, p.neighbourhood, workplace);
+  const distanceKm = Math.round((p.neighbourhood === workplace ? 0.9 : directKm * 1.3) * 10) / 10;
+  return {
+    career: c, level, title: c.titles[level], pay, requirements: reqs, odds, eligible: odds > 0 && !current, current,
+    experienceYears: years, workplace, distanceKm, shiftStartMinute: careerShiftStartMinute(c.id), commuteOptions: journeyTo(sim, workplace),
+  };
 }
 
 function marketClosed(sim: Sim): string | undefined {

@@ -7,7 +7,14 @@
       "id": "el_netflix_three_part_doc",
       "stage": "senior_legacy",
       "category": "endgame_legacy",
-      "triggers": { "all": [{"path": "year", "op": ">=", "value": 2013}],
+      "triggers": {
+        "all": [
+          {
+            "path": "year",
+            "op": ">=",
+            "value": 2013
+          }
+        ],
         "minAge": 65,
         "minFame": 35,
         "cityHub": "ANY"
@@ -38,51 +45,18 @@
       "oncePerLife": true
     },
     {
-      "id": "el_tell_all_memoir_cold_case",
-      "stage": "fame_boss_era",
-      "category": "endgame_legacy",
-      "triggers": {
-        "minAge": 55,
-        "maxAge": 64,
-        "minFame": 25,
-        "cityHub": "LONDON"
-      },
-      "headline": "Ghostwriter Begs to Keep the 1998 Heist Chapter In Print",
-      "body": "With a £150,000 hardback advance waiting, your publisher warns the book falls flat unless you leave in the thinly disguised details of a notorious 1990s warehouse job.",
-      "choices": [
-        {
-          "id": "publish_unredacted_chapter",
-          "label": "Print Chapter Nine hot and cash the £150,000",
-          "effects": {
-            "cashDelta": 150000,
-            "fameDelta": 15,
-            "heatDelta": 14
-          },
-          "delayedCallback": {
-            "yearsLater": 2,
-            "callbackHeadline": "Cold Case Desk Reads Your Book",
-            "callbackBody": "Detectives use two exact street times from Chapter Nine to pull you in for questioning.",
-            "heatDelta": 18
-          }
-        },
-        {
-          "id": "cut_chapter_safe_advance",
-          "label": "Cut the dirty chapter and settle for a £60k polite memoir",
-          "effects": {
-            "cashDelta": 60000,
-            "fameDelta": 5,
-            "heatDelta": -3
-          }
-        }
-      ],
-      "oncePerLife": true
-    },
-    {
       "id": "el_defamation_writ_from_mp",
       "stage": "senior_legacy",
       "category": "endgame_legacy",
       "isWildcardShock": true,
-      "triggers": { "all": [{"path": "year", "op": ">=", "value": 2012}],
+      "triggers": {
+        "all": [
+          {
+            "path": "year",
+            "op": ">=",
+            "value": 2012
+          }
+        ],
         "minAge": 65,
         "minFame": 30,
         "cityHub": "LONDON"
@@ -394,41 +368,6 @@
       "oncePerLife": true
     },
     {
-      "id": "el_reopened_cold_case_dna",
-      "stage": "senior_legacy",
-      "category": "endgame_legacy",
-      "isWildcardShock": true,
-      "triggers": {
-        "minAge": 65,
-        "minCrimeHeat": 35,
-        "cityHub": "LONDON"
-      },
-      "headline": "Thirty-Year-Old Glove DNA Pops Up on Cold Case Desk",
-      "body": "Modern forensic labs finally pull a clean match from an abandoned getaway car in 1995. Armed officers tap your garden gate just as your grandkids pack up from Sunday lunch.",
-      "choices": [
-        {
-          "id": "fight_trial_top_silk",
-          "label": "Spend £120,000 tearing apart 1990s evidence storage in court",
-          "requirementsText": "Requires £120,000 cash",
-          "effects": {
-            "cashDelta": -120000,
-            "heatDelta": -10,
-            "stressDelta": 16
-          }
-        },
-        {
-          "id": "plead_age_health_home",
-          "label": "Plead frail health for a suspended sentence and stay home",
-          "effects": {
-            "cashDelta": -40000,
-            "fameDelta": -10,
-            "heatDelta": 12
-          }
-        }
-      ],
-      "oncePerLife": true
-    },
-    {
       "id": "el_will_shock_reveal_secret_kid",
       "stage": "senior_legacy",
       "category": "endgame_legacy",
@@ -601,7 +540,14 @@
       "id": "el_podcast_final_confession",
       "stage": "senior_legacy",
       "category": "endgame_legacy",
-      "triggers": { "all": [{"path": "year", "op": ">=", "value": 2012}],
+      "triggers": {
+        "all": [
+          {
+            "path": "year",
+            "op": ">=",
+            "value": 2012
+          }
+        ],
         "minAge": 68,
         "minFame": 30,
         "cityHub": "ANY"

@@ -17,14 +17,14 @@ import { drawClosing, drawCrown, drawHearing, drawTribunal, type Env } from './s
 import { actOf, clickOn, createSim, step, type Buttons, type CourtEvent, type Sim } from './sim';
 
 export const ENDING_HOLD_MS = 1500;
-const HINT_MS = 6400; const TIP_MS = 3400;
+const HINT_MS = 8000; const TIP_MS = 5000;
 
 const NOISE: Partial<Record<CourtEvent, readonly [KitSound, number, number]>> = {
   enter: ['step', 0.7, 0.8], line: ['tick', 0.12, 0.6], choose: ['swish', 0.35, 1.5], raise: ['swish', 0.9, 0.9], hit: ['sting', 1, 1], silence: ['sting', 1, 0.7], flop: ['thud', 0.9, 0.6], swear: ['bell', 0.4, 0.7], bore: ['boo', 0.15, 0.7], rise: ['step', 0.5, 1], sustained: ['thud', 1, 1.3], overruled: ['boo', 0.35, 0.8], early: ['boo', 0.2, 1],
   let_go: ['boo', 0.2, 1.3], pin: ['click', 1.1, 0.9], flutter: ['swish', 0.7, 0.6], ask: ['step', 0.4, 0.7], look: ['tick', 0.3, 0.9], breath: ['swish', 0.35, 0.45], truth: ['strings', 0.6, 1], glib: ['thud', 0.6, 0.6], snap: ['hit', 0.8, 0.8], steady: ['strings', 0.4, 1.3], doze: ['pop', 0.2, 0.4], rap: ['hit', 0.7, 1.6], offer: ['swish', 0.6, 0.8], deal: ['coin', 0.8, 0.8],
   barred: ['thud', 1.2, 0.5], closing: ['strings', 0.7, 0.8], juror: ['step', 0.3, 1.2], won_over: ['strings', 0.8, 1.25], unmoved: ['boo', 0.2, 0.9], missed_eyes: ['tick', 0.6, 0.5], verdict: ['strings', 0.8, 0.6],
 };
-const TIPS: Partial<Record<CourtEvent, string>> = { offer: 'A deal, if you want it', doze: 'Someone’s nodded off. Rap the table!', closing: 'Speak when they look up' };
+const TIPS: Partial<Record<CourtEvent, string>> = { offer: 'A deal, if you want it', doze: 'Someone’s nodded off. Rap the table!', closing: 'Speak when they look up', mark: 'That line’s a lie. What disproves it?' };
 
 export class CourtroomTrialGame implements MinigameHandle {
   readonly sim: Sim;

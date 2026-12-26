@@ -14,11 +14,11 @@ import type { Country } from '../world/historyTypes';
 import { countryOfCity } from '../world/countries';
 import { policyRateBp } from '../world/cycles';
 import { creditStop } from './ordinary/money';
-import { monthlyPayment, weeklyCostsWith, weeklyIncome } from './finance';
+import { monthlyPayment, mortgageRateFor, weeklyCostsWith, weeklyIncome } from './finance';
 import { askingPrice, dwellingPrice, dwellingRent, inPurse, keepMarket, kindName, listings, monthOf, rentText } from './homeMarket';
 import { DWELLING_PROPERTY, LET_COSTS, ensureLet, homeOf, setDwelling } from './homeState';
 import type { Dwelling, HomeListing, LetRecord } from './homeTypes';
-import { ONE_A_MONTH, boughtThisMonth, inArrears, incomeMultipleForYear, mortgageRateFor, planWithSavings, purchasePlan } from './housing';
+import { ONE_A_MONTH, boughtThisMonth, inArrears, incomeMultipleForYear, planWithSavings, purchasePlan } from './housing';
 
 export type Finance = 'cash' | 'mortgage' | 'btl';
 export type Leave = 'sell' | 'keep';
@@ -211,7 +211,6 @@ export function letQuote(sim: Sim, listing: Pick<HomeListing, 'price' | 'rentWee
   const blockers: string[] = [];
   const sign = signingBlock(sim);
   if (sign) blockers.push(sign);
-  if (boughtThisMonth(sim)) blockers.push(ONE_A_MONTH);
   // The same file every other lender looks up. Paying outright is nobody's business but the seller's.
   const credit = finance === 'cash' ? undefined : creditStop(sim);
   if (credit) blockers.push(credit);
@@ -302,7 +301,7 @@ export function completeLet(sim: Sim, dwelling: Dwelling, finance: Finance, quot
   const rent = dwellingRent(sim, dwelling);
   const property: OwnedProperty = {
     id: newId(sim, 'prop'), kind: DWELLING_PROPERTY[dwelling.kind], value: quote.price, mortgage: quote.loan, rateType,
-    ...(rateType === 'fixed' ? { fixedRateBp: 600 } : {}),
+    ...(rateType === 'fixed' ? { fixedRateBp: mortgageRateFor(sim, 'fixed') } : {}),
     rentWeekly: rent, costsWeekly: multiply(rent, LET_COSTS), bought: s.day,
   };
   (s.property ??= { owned: [], manager: false }).owned.push(property);

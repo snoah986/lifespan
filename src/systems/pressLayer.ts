@@ -3,6 +3,7 @@
  * years later. Every scandal starts from a story the fame layer already holds, so there is always a real thing under
  * it — which is also why denying it is a gamble. The price of fame arrives here as cards.
  */
+import { pressMercy } from './statutes';
 import { log, systemCard } from '../engine/events';
 import { yearOfDay } from '../engine/calendar';
 import { addMoney, clamp, createNpc, birthDayForAge, fullName, isAlive, playerAge, type Sim } from '../engine/sim';
@@ -75,13 +76,20 @@ function fallout(sim: Sim, scandal: Scandal): void {
 
 export function pressMonthly(sim: Sim): Card[] {
   if (!sim.state.publicLife) return [];
+  const mercy = pressMercy(sim.state);
+  if (mercy >= 100) {
+    // The presses are in your building. Nothing about you runs, and what was running stops.
+    for (const x of liveScandals(sim)) { x.strength = 0; x.stage = 'gone'; }
+    publicLife(sim).last.press = sim.state.day;
+    return [];
+  }
   openScandals(sim);
   const layer = fameLayer(sim);
   const life = publicLife(sim);
   for (const x of liveScandals(sim)) {
     const rng = sideRng(sim, `scandal:${x.id}:${sim.state.day}`);
     const answer = life.answers[x.id];
-    const drift = rng.int(-16, 7) + Math.round(layer.heat / 14) - (publicist(sim) ? 8 : 0) - (answer === 'ride' ? 5 : 0) - (isKnown(sim) ? 0 : 15);
+    const drift = rng.int(-16, 7) + Math.round(layer.heat / 14) - (publicist(sim) ? 8 : 0) - (answer === 'ride' ? 5 : 0) - (isKnown(sim) ? 0 : 15) - mercy;
     x.strength = clamp(x.strength + drift, 0, 100);
     const before = x.stage;
     const peaked = Boolean(life.last[`peak:${x.id}`]);

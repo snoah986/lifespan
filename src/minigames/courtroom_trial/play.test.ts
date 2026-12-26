@@ -45,7 +45,7 @@ describe('a hearing', () => {
     const r = buildResult(input, sim.config, sim.tally, sim.ms); expect(sim.ms - at).toBeLessThan(6000); expect(r.verdict).toBe('settled'); expect(r.metrics.won).toBe(0); expect(r.incidents).toContain('plea_agreed'); expect(r.incidents).not.toContain('verdict_won'); expect(r.score).toBeLessThan(0.55);
   });
   it('makes the witness crack in stages and the judge lose patience in stages', () => {
-    const stages: number[] = []; playThrough(courtInput(0), 'sensible', 'stages', (s) => { if (stages[stages.length - 1] !== s.stage.b) stages.push(s.stage.b); }); expect(stages).toEqual([0, 1, 2, 3]);
+    const stages: number[] = []; playThrough(courtInput(0, { targetDurationSec: 150 }), 'sensible', 'stages', (s) => { if (stages[stages.length - 1] !== s.stage.b) stages.push(s.stage.b); }); expect(stages).toEqual([0, 1, 2, 3]);
     let least = 1; let barred = false; playThrough(courtInput(0), 'masher', 'cross', (s) => { least = Math.min(least, s.patience); barred ||= s.barred; }); expect(least).toBeLessThan(0.1); expect(barred).toBe(true);
   });
 });

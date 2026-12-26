@@ -132,8 +132,9 @@ function roomCard(sim: Sim, j: JuryState): Card {
   return deal(sim, 'jury:room', lay ? 'Three chairs and a radiator' : j.rounds === 0 ? 'Twelve people and a kettle' : 'Another show of hands', `${lay ? `The judge thinks ${j.jurors[0]!.lean > 0 ? 'guilty' : 'not guilty'}; ${j.jurors[1]!.name}, ${j.jurors[1]!.job}, thinks ${j.jurors[1]!.lean > 0 ? 'guilty' : 'not guilty'}.` : `${v.guilty === 0 ? 'Nobody says' : v.guilty === 1 ? 'One says' : `${v.guilty} say`} guilty, ${v.not === 0 ? 'nobody says' : `${v.not} ${v.not === 1 ? 'says' : 'say'}`} not.${before} That leaves you.`} ${face.name}, ${face.job}, speaks first. ${TALK[face.trait][face.trait === 'hurry' ? (face.lean > 0 ? 0 : 1) : j.rounds % 2]}${majority ? ' The judge will now take ten out of twelve.' : ''}${j.notes.length ? ` Your notes: ${j.notes.slice(-3).join(' ')}` : ''}`, [
     pick('guilty', 'Vote guilty', votesHint(j, true, majority)),
     pick('not', 'Vote not guilty', votesHint(j, false, majority)),
-    ...targets.map((x) => pick(`talk_${j.jurors.indexOf(x)}`, x.trait === 'judge' ? 'Argue with the judge' : `Work on ${x.name}`, `${cap(x.job)}, ${x.age}. ${x.lean > 0 ? 'Says guilty.' : 'Says not guilty.'}`)),
-    pick('evidence', `Go back to ${lc(inc.evidence[j.rounds % inc.evidence.length]!.note).replace(/,.*$/, '')}`, 'Make everybody look at it again.'),
+    // Three people can go round a table for ever. After six goes there is only the vote.
+    ...(lay && j.rounds >= 6 ? [] : [...targets.map((x) => pick(`talk_${j.jurors.indexOf(x)}`, x.trait === 'judge' ? 'Argue with the judge' : `Work on ${x.name}`, `${cap(x.job)}, ${x.age}. ${x.lean > 0 ? 'Says guilty.' : 'Says not guilty.'}`)),
+    pick('evidence', `Go back to ${lc(inc.evidence[j.rounds % inc.evidence.length]!.note).replace(/,.*$/, '')}`, 'Make everybody look at it again.')]),
   ], { accused: who.id });
 }
 function votesHint(j: JuryState, guilty: boolean, majority: boolean): string {

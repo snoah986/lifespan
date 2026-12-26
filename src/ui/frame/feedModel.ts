@@ -194,7 +194,7 @@ export function buildFeed(s: GameState, limit = 40): FeedItem[] {
   // The economy turns over and over; a headline that keeps coming back is background.
   const titles = new Map<string, number>();
   for (const h of s.headlines ?? []) titles.set(h.title, (titles.get(h.title) ?? 0) + 1);
-  for (const h of (s.headlines ?? []).slice(-limit)) {
+  for (const h of (s.headlines ?? []).filter((x) => x.day >= s.player.birthDay || !s.player.flags.includes('later_life')).slice(-limit)) {
     out.push({ id: stable(`news-${h.day}-${h.title}`), day: h.day, kind: 'news', title: h.title, text: h.text, section: 'world', page: 'world', label: h.kind === 'counterfactual' ? 'The paper, this time' : 'In the news', weighty: titles.get(h.title) === 1 });
   }
   for (const r of (s.ripples ?? []).slice(-limit)) {
@@ -276,6 +276,6 @@ export function sinceLabel(day: Day, today: Day): string {
   if (d < 7) return `${d} days ago`;
   if (d < 31) return `${Math.round(d / 7)} week${Math.round(d / 7) === 1 ? '' : 's'} ago`;
   if (d < 365) return `${Math.round(d / 30.4)} month${Math.round(d / 30.4) === 1 ? '' : 's'} ago`;
-  const y = Math.floor(d / 365.25);
+  const y = Math.max(1, Math.floor(d / 365.25));
   return `${y} year${y === 1 ? '' : 's'} ago`;
 }

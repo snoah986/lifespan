@@ -92,3 +92,10 @@
 .abroad { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1.5rem; }
 .abroad h3 { margin: 0; font: 500 1.3rem var(--serif); }
 .abroad p { margin: 0.3rem 0 0.7rem; }
+
+.let-basket { position: sticky; top: 0; z-index: 2; padding: 0.8rem 1rem; margin-bottom: 0.8rem; border: 1px solid var(--accent-line); border-radius: 10px; background: var(--bg-raised, var(--bg)); }
+.let-offer { width: 100%; }
+.auction-live { display: grid; gap: 0.4rem; }
+.auction-bid { margin: 0; font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.auction-room { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin: 0.2rem 0; padding: 0; }
+.auction-room .out { color: var(--ink-dim); text-decoration: line-through; }

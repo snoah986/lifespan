@@ -14,6 +14,9 @@ export function relationLabel(npc: Pick<Npc, 'relation' | 'bond' | 'sex'>): stri
     case 'sibling': return 'Sibling';
     case 'child': return 'Child';
     case 'grandparent': return 'Grandparent';
+    case 'grandchild': return 'Grandchild';
+    case 'great_grandchild': return 'Great-grandchild';
+    case 'descendant': return 'Family';
     default: break;
   }
   switch (npc.bond) {

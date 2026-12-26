@@ -186,7 +186,7 @@ export const SportCareerProgressSchema = z.strictObject({
   form: z.int().min(0).max(100),
   trainingLoad: z.int().min(0).max(100),
   injury: z.strictObject({ kind: z.string(), severity: z.int().min(1).max(5), weeksRemaining: z.int().min(0), longTermDamage: z.int().min(0).max(100) }).optional(),
-  season: z.strictObject({ appearances: z.int().min(0), wins: z.int().min(0), losses: z.int().min(0), income: z.strictObject({ currency: z.enum(['GBP', 'USD', 'DEM']), units: z.bigint() }) }),
+  season: z.strictObject({ appearances: z.int().min(0), wins: z.int().min(0), losses: z.int().min(0), income: z.strictObject({ currency: z.enum(['GBP', 'USD', 'DEM', 'FRF', 'JPY', 'CNY', 'CAD', 'AUD', 'ITL', 'ESP', 'BRL', 'INR', 'NGN']), units: z.bigint() }) }),
   openMatchId: z.string().optional(),
   management: z.strictObject({
     role: z.enum(['coach', 'manager']),
@@ -233,8 +233,8 @@ export const SportCareerStateSchema = z.strictObject({
   potentialHidden: z.int().min(1).max(20),
   contract: z.strictObject({
     clubId: z.string(), role: z.enum(['youth', 'scholar', 'squad', 'first_team', 'manager', 'coach']),
-    weeklyWage: z.strictObject({ currency: z.enum(['GBP', 'USD', 'DEM']), units: z.bigint() }),
-    fromDay: z.int(), untilDay: z.int(), releaseClause: z.strictObject({ currency: z.enum(['GBP', 'USD', 'DEM']), units: z.bigint() }).optional(), onLoanFrom: z.string().optional(),
+    weeklyWage: z.strictObject({ currency: z.enum(['GBP', 'USD', 'DEM', 'FRF', 'JPY', 'CNY', 'CAD', 'AUD', 'ITL', 'ESP', 'BRL', 'INR', 'NGN']), units: z.bigint() }),
+    fromDay: z.int(), untilDay: z.int(), releaseClause: z.strictObject({ currency: z.enum(['GBP', 'USD', 'DEM', 'FRF', 'JPY', 'CNY', 'CAD', 'AUD', 'ITL', 'ESP', 'BRL', 'INR', 'NGN']), units: z.bigint() }).optional(), onLoanFrom: z.string().optional(),
   }).optional(),
   agentNpcId: z.string().optional(),
   isMainCareer: z.boolean(), mainSinceDay: z.int().optional(),

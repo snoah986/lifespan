@@ -2,6 +2,11 @@
  * The complete, serialisable state of one save. Everything the simulation knows lives here; the UI only reads it
  * (via view helpers) and calls Game methods. Money is bigint, so saves use the replacer/reviver below.
  */
+import type { TradeState } from '../world/trade/types';
+import type { UniverseState } from '../world/record';
+import type { StatuteId } from '../systems/statutes';
+import type { EchoesState } from '../systems/echoes/coldCases';
+import type { CityLife } from '../systems/city/state';
 import type { OrdinaryState } from '../systems/ordinary/types';
 import type { KinState } from '../npc/heredity';
 import type { Loves } from '../npc/loves';
@@ -98,6 +103,28 @@ export interface CareState {
   referred?: boolean;
   /** Off sick or away being treated until this day. */
   awayUntil?: Day;
+}
+
+/** Saved episodes from the broad health-condition pack; optional for older lives. */
+export interface HealthEpisode {
+  id: string;
+  conditionId: string;
+  startedDay: Day;
+  /** Absent for a long-term condition. */
+  recoveryDay?: Day;
+  workUntilDay: Day;
+  sportUntilDay: Day;
+  treatment?: 'rest' | 'clinic' | 'hospital';
+  managed: boolean;
+  lastingEffect: 'none' | 'pain' | 'mobility' | 'breathing' | 'energy' | 'vision' | 'hearing' | 'sensation' | 'mood';
+  resolvedDay?: Day;
+}
+
+export interface HealthModelState {
+  episodes: HealthEpisode[];
+  /** The last 28-day health check. */
+  lastCheckDay?: Day;
+  nextId: number;
 }
 export type TalkTopic = 'work' | 'loss' | 'habit' | 'home' | 'self';
 
@@ -394,6 +421,21 @@ export interface Job {
   raise?: number;
 }
 
+/** Work history and notice arrangements. Optional so pre-work-life saves load unchanged. */
+export interface EmploymentRecord {
+  careerId: string;
+  startedDay: Day;
+  endedDay?: Day;
+  bossId?: string;
+  exitReason?: 'resigned' | 'laid_off' | 'dismissed' | 'retired';
+  lastPerformance?: number;
+  reference?: { day: Day; grade: 'strong' | 'plain' | 'poor'; text: string };
+}
+export interface WorkLifeState {
+  jobs: EmploymentRecord[];
+  notice?: { jobStartedDay: Day; givenDay: Day; lastDay: Day };
+}
+
 export type SchoolType = 'primary' | 'grammar' | 'secondary_modern' | 'comprehensive' | 'private';
 
 export type FixtureStakes = 'league' | 'cup' | 'derby' | 'big_stage';
@@ -650,13 +692,18 @@ export interface HouseholdAssets {
 
 export interface OwnedVehicle {
   id: string;
-  kind: 'runabout' | 'family' | 'sports';
+  /** A model in src/data/cars.ts. */
+  kind: string;
+  /** Its colour, by name (cars.ts). */
+  paint?: string;
   label: string;
   value: Money;
   loanBalance: Money;
   weeklyPayment: Money;
   weeklyUpkeep: Money;
   bought: Day;
+  /** Dents nobody has had out (systems/city/journey.ts). */
+  marks?: number;
 }
 
 export interface PlayerOffice {
@@ -728,6 +775,7 @@ export interface AncestorEvent {
   eventId?: string;
   npcIds?: string[];
   causes?: AncestorMemoryCause[];
+  threads?: string[];
 }
 /** A dead ancestor's record, carried into the next generation's save. */
 export interface AncestorRecord {
@@ -863,6 +911,8 @@ export interface LogEntry {
   significance: number;
   npcIds?: string[];
   causes?: string[];
+  /** Incidents and case files this belongs to (systems/echoes/thread.ts). */
+  threads?: string[];
   /** The choice taken, when the entry records a decision (older saves lack it; `text` always carries the whole). */
   choice?: string;
   /** What came of the choice, on its own. */
@@ -913,6 +963,10 @@ export interface GameState {
   anchorLog?: AnchorRecord[];
   /** Newspaper headlines about the world: divergences and the history that did not happen. */
   headlines?: Headline[];
+  /** What the world remembers from every life lived in it, and the future being worked out (world/record.ts, world/future.ts). */
+  universe?: UniverseState;
+  /** Money borrowed from people you know (systems/interact). */
+  debtsOwed?: { npcId: string; units: string; currency: Money['currency']; due: Day; settled?: boolean }[];
   /** Set once the snitch-risk save migration has run (older saves lack it). */
   snitchRiskMigrated?: boolean;
   /** Downstream world reactions to broken anchors, and the war room (worldView.ts reads them). */
@@ -966,6 +1020,12 @@ export interface GameState {
   /** Areas, turf cells and crews (contracts/crime.ts). */
   /** Claims, jury service, side jobs, debts, family trouble and the rest of an ordinary life (systems/ordinary). */
   ordinary?: OrdinaryState;
+  /** Places this life goes, causes, lateness, and doors that have shut for good (systems/city). */
+  citylife?: CityLife;
+  /** Employment notice and references, absent in older lives. */
+  workLife?: WorkLifeState;
+  /** Old cases that came back (systems/echoes/coldCases.ts). */
+  echoes?: EchoesState;
   /** What the family hands down, who has had it, and what this life knows of it (npc/heredity.ts). */
   kin?: KinState;
   crimeWorld?: CrimeWorldState;
@@ -1017,6 +1077,8 @@ export interface GameState {
   vice?: ViceState;
   /** Doctor, treatment and talking to someone. */
   care?: CareState;
+  /** Broad conditions and recovery, absent in saves made before the health pack. */
+  healthModel?: HealthModelState;
   /** Status purchases, hidden cash and private parties. */
   lifestyle?: LifestyleState;
   /** Late-game stakes, monthly beats and their cool-downs (engine/depth.ts and the systems it calls). */
@@ -1046,7 +1108,7 @@ export interface GameState {
     currency?: Money['currency'];
     deltas?: { cashDelta?: number; fameDelta?: number; heatDelta?: number; stressDelta?: number; healthDelta?: number };
   }[];
-  creativeProject?: { format: string; genre: string; collaborator: string; rollout: string; deal: string; rights: string; marketing: number; audience: string; pr: string };
+  creativeProject?: { format: string; genre: string; collaborator: string; collaboratorId?: string; rollout: string; deal: string; dealOffer?: string; rights: string; royaltyShareBp?: number; mastersOwner?: 'artist' | 'label'; contractUntil?: Day; platform?: string; marketing: number; marketingWeeks?: number; audience: string; pr: string };
   immigration?: ImmigrationStatus;
   activeLaws: string[];
   policyModifiers: {
@@ -1070,6 +1132,12 @@ export interface GameState {
     welfareBp: number;
   };
   lawOverrides: Record<string, 'on' | 'off'>;
+  /** Laws the player has made, by the country that has them (systems/statutes.ts, systems/lawmaking.ts). */
+  statutes?: Partial<Record<Country, Partial<Record<StatuteId, StatuteEntry>>>>;
+  /** Children sent into uniform by one of those laws. */
+  calledUp?: Record<string, { from: Day; until: Day }>;
+  /** The people and unfinished business around somebody who rules without a ballot (systems/rulerEvents.ts). */
+  ruler?: RulerState;
   /** Minigame sessions (sessions.ts); absent in older saves. */
   sessions?: SessionRecord[];
   /** A path action being played right now (cleared on load: a session never survives a reload). */
@@ -1134,6 +1202,8 @@ export interface BusinessCompany {
   /** Franchise cut taken from gross operating revenue, in basis points. */
   royaltyBp?: number;
   scaleTier?: 'neighbourhood' | 'city' | 'national' | 'global';
+  /** One you run yourself (world/trade): what it sells, who works it and who it is up against. Older firms have none. */
+  trade?: TradeState;
 }
 export interface BusinessExecutive { npcId: string; title: string; competence: number; loyalty: number; scandalRisk: number; }
 export interface PortfolioPosition { id: string; companyId: string; kind: 'public_stock' | 'private_equity' | 'memecoin' | 'index_fund' | 'sector_stock'; equityPct: number; invested: Money; shares: number; currentValue: Money; assetId?: string; }
@@ -1203,8 +1273,37 @@ export interface CampaignState {
 export interface PoliticalTerm { officeId: string; party: string; from: Day; to?: Day; }
 export interface HeldOffice { officeId: string; party: string; from: Day; portfolio?: Portfolio; /** When an elected seat is next fought (paths/politics.ts). */ nextVote?: Day; }
 export interface PoliticsStanding { credibility: number; approval: number; party: number; scandal: number; rivals: number; }
-export interface PoliticsForces { troops: number; readiness: number; morale: number; /** How much the officer corps would follow an unlawful order. */ loyalty: number; /** Defence budget in weeks of average earnings. */ budgetWeeks: number; }
+export interface PoliticsForces { troops: number; readiness: number; morale: number; /** How much the officer corps would follow an unlawful order. */ loyalty: number; /** Defence budget in weeks of average earnings. */ budgetWeeks: number; /** The day each kind of order was last given. */ ordered?: Partial<Record<string, Day>>; }
 export interface RegimeState { kind: 'dictatorship'; since: Day; martialLaw: boolean; purges: number; }
+/** A law in force that the player made. */
+export interface StatuteEntry {
+  to: string;
+  since: Day;
+  by: 'vote' | 'decree';
+  /** What was on the books before a decree wrote over it; it comes back when the ruler goes. */
+  was?: string;
+  /** Exactly what it moved, so taking it off the books puts everything back. */
+  applied: Partial<GameState['policyModifiers']>;
+}
+export interface RulerState {
+  since: Day;
+  /** The person who commands the army, and the one who runs the office. */
+  generalId?: string;
+  deputyId?: string;
+  /** The child who takes over if you die in the chair. */
+  heirId?: string;
+  nextDay: Day;
+  /** The last day each event came up. */
+  seen: Record<string, Day>;
+  /** Weeks of average pay taken out of the treasury. */
+  taken: number;
+  double?: boolean;
+  statue?: boolean;
+  /** How it ended, until the player has answered for it. */
+  fallen?: { day: Day; treason: boolean; purges: number };
+  /** Sentenced to death, with one letter left to write. */
+  condemned?: { day: Day; offence: string };
+}
 export interface BillRecord {
   id: string;
   title: string;
@@ -1217,6 +1316,10 @@ export interface BillRecord {
   approval: number;
   status: 'draft' | 'passed' | 'failed';
   day: Day;
+  /** A law from the statute book (systems/statutes.ts): what passes is this setting, not a nudge. */
+  law?: { id: StatuteId; to: string };
+  /** The one on your own side who is not sure about it, until somebody talks to them. */
+  doubterId?: string;
   /** How the vote was carried (paths/politics.ts whipBill). */
   whip?: 'whip' | 'deal' | 'free';
 }
@@ -1314,6 +1417,8 @@ export interface LawState {
   rank: number;
   firm: string;
   route?: LawRoute;
+  /** On a firm's wage through the ordinary lawyer's job: the job pays and promotes, the desk is this one. */
+  employed?: boolean;
   /** Until you qualify. `lectures` ends the unpaid part: a conversion year or law school. */
   training?: { from: Day; until: Day; lectures?: Day; study: number; fails: number };
   qualifiedDay?: Day;
@@ -1333,6 +1438,16 @@ export interface LawState {
   suspendedUntil?: Day;
   /** What the month was, when no case was in it. */
   note?: string;
+  /** How far up the ten steps (systems/lawLadder.ts). Absent in older lives, which are placed by rank. */
+  step?: number;
+  /** Your own firm, and what last month left. */
+  own?: { since: Day; last?: Money };
+  /** The young lawyer you are bringing on. */
+  pupilId?: string;
+  /** Paid every month by people who do not say what they do. */
+  retained?: Day;
+  /** You struck down a law the government liked. */
+  crossed?: Day;
 }
 
 export interface VentureState {
@@ -1429,6 +1544,16 @@ export interface UniformState {
   wins?: number;
   /** Set when the career ends. */
   left?: Day;
+  /** Optional unit ledger for the command-board layer; absent in old service saves. */
+  unitState?: {
+    readiness: number;
+    morale: number;
+    supplies: number;
+    discipline: number;
+    lastTickMonth?: number;
+    lastDecisionDay?: Day;
+    decisions: { day: Day; id: string; title: string; note: string }[];
+  };
 }
 
 export interface ServiceState {
@@ -1483,6 +1608,10 @@ export interface PartnerState {
   brokenDay?: Day;
   plan?: 'trying' | 'wait' | 'done';
   expecting?: { due: Day; otherId: string };
+  /** Stable name ideas and the choice made while a baby is expected; optional for saves made before family planning. */
+  babyNaming?: { options: string[]; partnerSuggestion: string; partnerSuggestions?: string[]; selected?: string; due: Day };
+  /** Next occasional update while both partners are trying, rather than a monthly interruption. */
+  nextTryNoticeDay?: Day;
   affair?: { npcId: string; since: Day };
 }
 
@@ -1494,6 +1623,8 @@ export interface MacroState {
   rateBp: number;
   wageBp: number;
   propertyBp: number;
+  /** Where this world's booms and crashes have left house prices, against what earnings alone would make them. */
+  homeBp?: number;
   marketBp: number;
   businessBp: number;
   heatBp: number;
@@ -1673,6 +1804,12 @@ export function deserialiseState(json: string): GameState {
     position.assetId ??= position.companyId;
     position.shares ??= 1;
     position.currentValue ??= position.invested;
+    // Older saves counted a new company's shares at a price of a penny, and a small stake became billions a month later.
+    const held = state.business.companies.find((c) => c.id === position.companyId);
+    if (held && position.shares > 1000 && position.equityPct > 0) {
+      position.shares = position.equityPct * 10;
+      position.currentValue = { currency: held.valuation.currency, units: (held.valuation.units * BigInt(Math.round(position.equityPct * 100))) / 10_000n };
+    }
   }
   state.politics ??= { bills: [] };
   // Saves from the first syndicate/fraud draft used a different shape; that state is dropped rather than misread.

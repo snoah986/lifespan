@@ -8,6 +8,7 @@ import { isoFromDay, yearOfDay } from '../engine/calendar';
 import { playerAge, type Sim } from '../engine/sim';
 import type { JusticeCase } from '../engine/state';
 import { openCases } from '../engine/justiceLedger';
+import { crimeOfIncident, evidenceStrength } from './investigation';
 import { byRegion, justiceJurisdictionOf } from '../world/countries';
 import { justiceRulesAt } from '../world/historicalRuntime';
 
@@ -34,20 +35,39 @@ export const OFFENCE_NAMES: Record<string, string> = {
   syndicate: 'organised crime',
   gang_conflict: 'violent disorder',
   joint_enterprise: 'joint enterprise',
+  weapon_possession: 'carrying a weapon',
+  drug_offence: 'drug offences',
 };
+
+/** Any recorded crime type in words fit to print. */
+export const offenceWords = (type: string): string => OFFENCE_NAMES[type] ?? type.replace(/_/g, ' ');
+
+/** The open file the player is charged on, else the oldest with their name on it. */
+export function facingCase(sim: Sim, caseId?: string): JusticeCase | undefined {
+  const mine = openCases(sim).filter((item) => item.perpetratorIds.includes(sim.state.player.id));
+  return mine.find((item) => item.caseId === caseId) ?? mine.find((item) => item.status === 'charged') ?? mine[0];
+}
 
 export function isYouth(sim: Sim): boolean {
   return playerAge(sim) < 18;
 }
 
+/** What the strongest open incident with the player's name on it would be charged as. */
+export function crimeOnFile(sim: Sim): string | undefined {
+  const mine = (sim.state.incidents ?? []).filter((x) => x.offenderIds.includes(sim.state.player.id) && x.evidence.length > 0 && ['reported', 'investigating', 'charged'].includes(x.status));
+  const worst = [...mine].sort((a, b) => evidenceStrength(b) - evidenceStrength(a))[0];
+  return worst && crimeOfIncident(worst);
+}
+
 /** The offence the player is facing, named from the open case (or the last recorded case). */
-export function offenceName(sim: Sim): string {
+export function offenceName(sim: Sim, caseId?: string): string {
   const s = sim.state;
-  const open = openCases(sim).find((item) => item.perpetratorIds.includes(s.player.id));
+  const open = facingCase(sim, caseId);
   const any = open ?? [...(s.justiceLedger ?? [])].reverse().find((item) => item.perpetratorIds.includes(s.player.id));
-  const type = any?.crimeType;
+  // Saves from before every charge had a case file hold one literally called "the offence".
+  const type = any && any.crimeType !== 'the offence' ? any.crimeType : crimeOnFile(sim);
   if (!type) return 'the offence';
-  return OFFENCE_NAMES[type] ?? type.replace(/_/g, ' ');
+  return offenceWords(type);
 }
 
 export function youthCourtName(sim: Sim): string {

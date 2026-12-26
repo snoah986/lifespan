@@ -1,6 +1,7 @@
 /**
  * Event engine: eligibility, NPC role casting, card creation, choice resolution and effects.
  */
+import { crossLaws, endRule } from '../systems/lawmaking';
 import { followUps } from '../content/followUps';
 import { applyStat } from './domainHooks';
 import { createRngSet } from './rng';
@@ -95,13 +96,14 @@ export function nextStepDay(from: Day, birthDay: Day, age: number, stage: LifeSt
  * no seasonal words fire all year.
  */
 export function inSeasonalWindow(id: string, title: string, day: Day): boolean {
-  const text = `${id} ${title}`.toLowerCase();
+  // IDs use underscores as word separators too: christmas_eve is seasonal, but adventure is not Advent.
+  const text = `${id} ${title}`.toLowerCase().replace(/[_-]+/g, ' ');
   const { month, day: dom } = ymdFromDay(day);
-  if (/christmas|santa|advent|mistletoe|nativity|boxing day/.test(text)) return month === 12;
-  if (/new[ _-]?year|hogmanay|nye/.test(text)) return (month === 12 && dom >= 28) || (month === 1 && dom <= 3);
-  if (/bonfire|guy fawkes|fireworks night/.test(text)) return month === 11 && dom >= 1 && dom <= 10;
-  if (/halloween|trick or treat/.test(text)) return month === 10 && dom >= 20;
-  if (/valentine/.test(text)) return month === 2 && dom >= 7 && dom <= 15;
+  if (/\bchristmas\b|\bsanta\b|\badvent\b|\bmistletoe\b|\bnativity\b|\bboxing day\b/.test(text)) return month === 12;
+  if (/\bnew[ _-]?year\b|\bhogmanay\b|\bnye\b/.test(text)) return (month === 12 && dom >= 28) || (month === 1 && dom <= 3);
+  if (/\bbonfire\b|\bguy fawkes\b|\bfireworks night\b/.test(text)) return month === 11 && dom >= 1 && dom <= 10;
+  if (/\bhalloween\b|\btrick or treat\b/.test(text)) return month === 10 && dom >= 20;
+  if (/\bvalentines?\b/.test(text)) return month === 2 && dom >= 7 && dom <= 15;
   return true;
 }
 
@@ -682,7 +684,9 @@ export function crossBorder(sim: Sim, to: City, ownMerit = false): boolean {
   convertHeld(s.home, was, convert);
   for (const npc of Object.values(s.npcs)) convertHeld(npc.inheritance ? npc : undefined, was, convert);
   if (s.player.assets) s.player.assets.lastValuationDay = s.day;
+  endRule(sim, 'moved');
   s.city = to;
+  crossLaws(s, s.country, country);
   s.country = country;
   s.region = regionOfCountry(country);
   if (s.travel) Object.assign(s.travel, { hub: cityProfile(to).hub, since: s.day, moves: s.travel.moves + 1, exile: false });

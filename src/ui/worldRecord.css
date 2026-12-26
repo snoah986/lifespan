@@ -1,0 +1,17 @@
+.world-record { display: grid; gap: 1.25rem; max-width: 62rem; }
+.world-decade { padding: 1.1rem 1.3rem; border-inline-start: 4px solid var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); border-radius: 0 10px 10px 0; }
+.world-decade h3 { margin: .1rem 0 .4rem; font-size: 1.5rem; }
+.world-decade p { margin: 0; max-width: 60ch; }
+.world-facts { list-style: none; margin: 0; padding: 0; display: grid; }
+.world-facts li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; padding: .9rem 0; border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.world-facts li p { margin: .25rem 0; max-width: 65ch; }
+.world-when { font-variant-numeric: tabular-nums; opacity: .75; padding-top: .1rem; }
+.world-now { margin-inline-start: .6rem; font-size: .8rem; padding: .1rem .5rem; border-radius: 99px; background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.next-life { display: grid; gap: 1rem; margin: 1.5rem 0; }
+.next-life fieldset { border: 0; padding: 0; margin: 0; }
+.next-life legend { padding: 0 0 .4rem; font-weight: 600; }
+.next-life .choices { display: flex; flex-wrap: wrap; gap: .5rem; }
+.next-life .choices button[aria-pressed='true'] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.next-life-babies { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .8rem; }
+.next-life-babies button { text-align: start; display: grid; gap: .3rem; padding: 1rem; }
+@media (max-width: 700px) { .world-facts li { grid-template-columns: 1fr; gap: .2rem; } }

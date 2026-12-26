@@ -2,6 +2,7 @@
  * What the other people in the household do for a living. A partner has a job of their own, with a real wage for it, from
  * the day you meet; grown children find work the same way. Worked out from the person alone, never from a gameplay stream.
  */
+import { payShare } from '../data/pay';
 import { yearOfDay } from '../engine/calendar';
 import { createRng } from '../engine/rng';
 import { ageOf, personSeed, type Sim } from '../engine/sim';
@@ -27,19 +28,20 @@ const PATH_JOBS: Partial<Record<NonNullable<Npc['lifePath']>, readonly string[]>
 export function workFor(sim: Sim, n: Npc): NpcWork {
   const age = ageOf(n, sim.state.day);
   const year = yearOfDay(sim.state.day);
+  const where = { country: sim.state.country, city: sim.state.city, year };
   const rng = createRng(`${sim.state.seed}:work:${personSeed(n)}`, 'npc');
   const rung = (rng.next() + Math.max(0, age - 24) / 14) | 0;
   const known = n.occupation && CAREERS.find((c) => c.titles.some((t) => t.toLowerCase() === n.occupation!.toLowerCase()));
   if (n.occupation) {
     const status = { commoner: 0.9, comfortable: 1.4, wealthy: 2.5, celebrity: 4, royalty: 0 }[n.socialStatus ?? 'commoner'];
-    return { title: n.occupation, pay: known ? known.wage[known.titles.findIndex((t) => t.toLowerCase() === n.occupation!.toLowerCase())]! : status };
+    return { title: n.occupation, pay: known ? payShare(known.id, known.titles.findIndex((t) => t.toLowerCase() === n.occupation!.toLowerCase()) as 0 | 1 | 2, where) : status };
   }
   const books = n.attributes.intelligence >= 13 ? 3 : n.attributes.intelligence >= 10 ? 2 : 1;
   const open = CAREERS.filter((c) => c.id !== 'athlete' && age >= c.minAge && c.qualification <= books && (c.years?.from ?? 0) <= year && (c.years?.to ?? 9999) >= year);
   const leaning = open.filter((c) => n.lifePath && PATH_JOBS[n.lifePath]?.includes(c.id));
   const job = rng.pick(leaning.length ? leaning : open);
   const level = Math.min(2, rung) as 0 | 1 | 2;
-  return { title: job.titles[level].toLowerCase(), pay: job.wage[level] };
+  return { title: job.titles[level].toLowerCase(), pay: payShare(job.id, level, where) };
 }
 
 /** How many married women went out to work, roughly, by decade. Men nearly all did. */

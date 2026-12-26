@@ -73,6 +73,7 @@ import {
   type PressOutletsPack,
   type ShopsPack,
 } from '../contracts/fame';
+import { HealthConditionsPackSchema, type HealthConditionsPack } from './health';
 
 export const PACK_SCHEMAS = {
   events: EventPackSchema,
@@ -108,12 +109,13 @@ export const PACK_SCHEMAS = {
   sanctions_regimes: SanctionsRegimesPackSchema,
   spy_settings: SpySettingsPackSchema,
   sector_seeds: SectorSeedsPackSchema,
+  health_conditions: HealthConditionsPackSchema,
 } as const;
 
 export type PackKind = keyof typeof PACK_SCHEMAS;
 export const PACK_KINDS = Object.keys(PACK_SCHEMAS) as PackKind[];
 
-export type ContentPack = EventPack | GrammarPack | TimelinePack | EconomicsPack | LawsPack | OfficeHoldersPack | EducationPack | QualificationPack | SportsPathwayPack | JusticePack | MediaRulesPack | WorldRulesPack | MigrationRulesPack | LifeEventsPack | SportPack | CrimeAreasPack | TurfCellsPack | CrimeErasPack | MusicScenesPack | JusticeExtensionsPack | FameRulesPack | DevicesPack | PlatformsPack | ItemsPack | ShopsPack | PressOutletsPack | WarAnchorsPack | MilitaryRanksPack | CourtLaddersPack | ElectionRulesPack | SanctionsRegimesPack | SpySettingsPack | SectorSeedsPack;
+export type ContentPack = EventPack | GrammarPack | TimelinePack | EconomicsPack | LawsPack | OfficeHoldersPack | EducationPack | QualificationPack | SportsPathwayPack | JusticePack | MediaRulesPack | WorldRulesPack | MigrationRulesPack | LifeEventsPack | SportPack | CrimeAreasPack | TurfCellsPack | CrimeErasPack | MusicScenesPack | JusticeExtensionsPack | FameRulesPack | DevicesPack | PlatformsPack | ItemsPack | ShopsPack | PressOutletsPack | WarAnchorsPack | MilitaryRanksPack | CourtLaddersPack | ElectionRulesPack | SanctionsRegimesPack | SpySettingsPack | SectorSeedsPack | HealthConditionsPack;
 
 /** Validates `kind` first so errors talk about the right schema. */
 export const PackHeaderSchema = z.looseObject({

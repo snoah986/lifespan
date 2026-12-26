@@ -2,6 +2,9 @@
 import { money, multiply, type Money } from '../engine/money';
 import type { BusinessCompany } from '../engine/state';
 
+/** Shares in every company. Nobody can hold more than all of them. */
+export const SHARES = 1000;
+
 /** The player's own company: they founded or bought it and still hold a share. A company they only backed is a holding. */
 export const isOwnCompany = (c: BusinessCompany): boolean => c.playerManaged && c.equityPct > 0 && c.status !== 'exited';
 

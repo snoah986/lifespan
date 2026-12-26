@@ -93,7 +93,7 @@ export const victim: Chapter = {
         const guilty = c.verdict === 'guilty';
         if (guilty) bond(sim, who.id, { grudge: 25, liking: -20 });
         feel(sim, guilty ? { happiness: 4, stress: -6 } : { stress: 6, happiness: -4 });
-        note(sim, guilty ? 'They were convicted' : 'They walked free', guilty ? `${fullName(who)} was found guilty over ${WHAT[x.what]}. ${cap(he(who))} looked at you once, from the dock.` : `${fullName(who)} was acquitted over ${WHAT[x.what]}, and held the door for you on the way out.`, { people: [who.id] });
+        note(sim, guilty ? 'They were convicted' : 'They walked free', guilty ? `${fullName(who)} was found guilty over ${WHAT[x.what]}. ${cap(he(who))} looked at you once, from the dock.` : `${fullName(who)} was acquitted over ${WHAT[x.what]}, and held the door for you on the way out.`, { people: [who.id], threads: [x.incidentId] });
         continue;
       }
       if (!x.settled && c && !c.verdict && !x.asked && who) {
@@ -125,11 +125,12 @@ export const victim: Chapter = {
       con: { t: 'Taken in', b: y < 1995 ? 'He had a clipboard and a van with a name on it. He took the deposit for the roof. The roof is still waiting, and there is no such firm.' : 'The voice said it was your bank, and knew your middle name. It was not your bank.', e: 'A receipt with a false address', sum: 'A deposit was taken by somebody who did not exist.' },
       car: { t: 'The car has gone', b: 'There is a space where your car was, and some glass. You walk up and down the street twice in case you are the one who is wrong.', e: 'A neighbour who saw it leave', sum: 'A car was taken from the street outside its owner’s home.' },
     }[what];
-    const inc = fileIncident(sim, { kind: what === 'mugging' ? 'violence' : what === 'con' ? 'fraud' : 'theft', place: { where: s.city, neighbourhood: s.player.neighbourhood, country: s.country }, offenderIds: [by.id], victimIds: [s.player.id], severity: 2, summary: `${tale.sum} ${fullName(by)} is said to have done it.`, evidence: [{ kind: 'witness', strength: rng.int(10, 34), heldBy: 'police', note: tale.e }] }, { status: 'unreported' });
+    const inc = fileIncident(sim, { kind: what === 'mugging' ? 'robbery' : what === 'con' ? 'fraud' : 'theft', place: { where: s.city, neighbourhood: s.player.neighbourhood, country: s.country }, offenderIds: [by.id], victimIds: [s.player.id], severity: 2, summary: `${tale.sum} ${fullName(by)} is said to have done it.`, evidence: [{ kind: 'witness', strength: rng.int(10, 34), heldBy: 'police', note: tale.e }] }, { status: 'unreported' });
     const o = ordOf(sim);
     o.crimes = [...o.crimes.slice(-7), { incidentId: inc.id, offenderId: by.id, what, loss, day: s.day }];
     feel(sim, { stress: 12, happiness: -8, ...(what === 'mugging' ? { health: -3 } : {}) });
     if (what === 'car' && s.player.assets?.vehicle && !o.insured) s.player.assets.vehicle.value = { ...s.player.assets.vehicle.value, units: s.player.assets.vehicle.value.units / 2n };
+    note(sim, tale.t, tale.b, { threads: [inc.id] });
     return deal(sim, `victim:${what}`, tale.t, `${tale.b}${loss.units > 0n ? ` You are down ${show(sim, loss)}.` : ''}`, [
       pick('police', 'Call the police', 'They will come, and write things down.'),
       ...(o.insured && what !== 'mugging' ? [pick('insurance', 'Claim on the insurance', 'And tell the police, because they will ask.')] : []),

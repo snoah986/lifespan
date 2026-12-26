@@ -9,12 +9,16 @@
  *
  * No RNG and no money here.
  */
+import { officeIsJob } from '../data/pay';
+import { rulerTitle } from './lawmaking';
 import { closeStudio } from './studio';
+import { stepOf, stepTitle } from './lawLadder';
 import { royalJobBlocker, worksForTheCrown } from './court';
 import { officeById } from '../paths/politicsOffices';
 import { rankTitle } from '../paths/types';
 import { LOVES } from '../npc/lovesPool';
 import { careerById } from '../data/careers';
+import { regionTownIn } from '../world/regionTowns';
 import { TERM_DAYS } from '../engine/calendar';
 import { log } from '../engine/events';
 import { clamp, playerAge, type Sim } from '../engine/sim';
@@ -96,16 +100,20 @@ export function commitments(sim: Sim): Commitment[] {
   if (p.job && !(law && p.job.careerId === 'lawyer')) {
     const career = careerById(p.job.careerId);
     const hours = s.sport?.isMainCareer ? Math.min(28, JOB_HOURS[p.job.intensity]) : JOB_HOURS[p.job.intensity];
-    add('job', career?.titles[p.job.level] ?? 'Your job', hours);
+    const regionalHome = regionTownIn(s.city, p.neighbourhood);
+    // Modelled return travel to a London job, five days a week. The fare is a separate weekly household cost.
+    const commuteHours = regionalHome ? Math.ceil((regionalHome.centralMinutes * 10) / 60) : 0;
+    add('job', `${career?.titles[p.job.level] ?? 'Your job'}${regionalHome ? ` · train from ${regionalHome.name}` : ''}`, hours + commuteHours);
   }
-  if (law) add('law', 'Your law practice', START_HOURS.law);
+  if (law) add('law', 'Your law practice', p.job?.careerId === 'lawyer' ? JOB_HOURS[p.job.intensity] : START_HOURS.law);
   if (p.paths.intelligence.active) add('intelligence', 'Intelligence work', START_HOURS.intelligence);
   else if (p.paths.military.active) add('military', 'The armed forces', START_HOURS.military);
   if (s.venture?.active) add('founder', s.venture.name, START_HOURS.founder);
   const pol = s.politics;
-  if (pol?.office || pol?.campaign || pol?.party) {
-    const base = pol?.office ? 25 : 0;
-    add('politics', 'Politics', Math.min(45, base + (pol?.campaign ? 15 : 0) + (pol?.party ? 5 : 0)));
+  if (pol?.office || pol?.campaign || pol?.party || pol?.regime) {
+    // A seat with a salary is the working week. A councillor's is evenings.
+    const base = pol?.regime || officeIsJob(pol?.office?.officeId) ? 40 : pol?.office ? 15 : 0;
+    add('politics', pol?.regime ? rulerTitle(s) : officeById(pol?.office?.officeId)?.title ?? 'Politics', Math.min(45, base + (pol?.campaign ? 15 : 0) + (pol?.party ? 5 : 0)));
   }
   if (s.studio?.active) add('studio', s.studio.name, START_HOURS.studio);
   // A professional's fame is the football itself; a studio career's is the studio.
@@ -118,16 +126,26 @@ export function commitments(sim: Sim): Commitment[] {
   return out.sort((a, b) => b.hours - a.hours || a.id.localeCompare(b.id));
 }
 
+/** The office that is this life's main work: a paid seat, or the country itself. It comes before any other job. */
+export function mainOffice(s: Sim['state']): { title: string; ruler: boolean; since: number } | undefined {
+  const p = s.politics;
+  if (p?.regime) return { title: rulerTitle(s), ruler: true, since: p.regime.since };
+  const office = officeIsJob(p?.office?.officeId) ? officeById(p!.office!.officeId) : undefined;
+  return office && { title: office.title, ruler: false, since: p!.office!.from };
+}
+
 /** What a grown life without an ordinary job does with its days, for the line under the name (undefined = nothing). */
 export function occupationLine(sim: Sim): string | undefined {
   const s = sim.state;
   const p = s.player;
   if (playerAge(sim) < 16) return undefined;
+  const seat = mainOffice(s);
+  if (seat) return seat.title;
   for (const c of commitments(sim)) {
     switch (c.kind) {
       case 'founder': return `Founder of ${c.label}`;
       case 'business': return 'Running your own business';
-      case 'law': return 'In legal practice';
+      case 'law': return s.law ? stepTitle(s, s.law.route ?? 'solicitor', stepOf(s.law)) : 'In legal practice';
       case 'military': return rankTitle('military', p.paths.military, s.region);
       case 'intelligence': return rankTitle('intelligence', p.paths.intelligence, s.region);
       case 'politics': { const office = officeById(s.politics?.office?.officeId); if (office) return office.title; break; }
@@ -245,7 +263,7 @@ export function dropCommitment(sim: Sim, id: string): string | undefined {
       text = `You hand in your notice as ${c.label.toLowerCase()}, work it, and give back the key.`;
       break;
     case 'law':
-      if (s.law) s.law.active = false;
+      if (s.law) Object.assign(s.law, { active: false, employed: false });
       if (p.job?.careerId === 'lawyer') p.job = undefined;
       text = 'You give up your practice. Somebody else inherits the files.';
       break;
@@ -273,9 +291,11 @@ export function dropCommitment(sim: Sim, id: string): string | undefined {
 /** The monthly price of an over-full week: tiredness first, then the things you are doing badly. */
 export function weekTick(sim: Sim): void {
   const { total, used, over } = weekView(sim);
-  if (!over || total === 0) return;
+  if (total === 0) return;
   const s = sim.state;
   const p = s.player;
+  if (p.job && regionTownIn(s.city, p.neighbourhood)) p.stress = clamp(p.stress + 0.25, 0, 100);
+  if (!over) return;
   const excess = used - total;
   p.stress = clamp(p.stress + Math.min(5, 1 + Math.floor(excess / 10)), 0, 100);
   if (excess >= 20) p.health = clamp(p.health - 0.5, 0, 100);

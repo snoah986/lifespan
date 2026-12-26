@@ -170,7 +170,7 @@ Checked against the running game, by test, script or screen.
 | 41 | Already fixed | Partner heads “Your people” (seen on screen) |
 | 42 | Fixed | The year card counts the Feed's own list (`feedCards.test.ts`) |
 | 43 | No longer applies | The clashing totals are gone |
-| 44 | Partly fixed | Charged as robbery; the incident contract still files it under violence (owner's decision) |
+| 44 | Fixed | Charged and filed as robbery (DECISIONS #80) |
 | 46, 48 | No longer applies | The backdrop and the board were rebuilt |
 | 47 | Already fixed | The wrong text is gone |
 | 49 | Fixed | Officer Cadet for forty-four weeks, then the commission (`paths.test.ts`) |

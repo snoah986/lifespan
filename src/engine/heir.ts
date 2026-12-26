@@ -1,3 +1,5 @@
+import { inheritEchoes } from '../systems/echoes/coldCases';
+import { inheritRule } from '../systems/lawmaking';
 import { yearOfDay } from './calendar';
 import { inheritOrdinary } from '../systems/ordinary/heir';
 import { inheritKin } from '../npc/heredity';
@@ -109,6 +111,7 @@ export function continueAsHeir(state: GameState, heirId: string): GameState {
   };
   next.player = player;
   next.family = legacy.family;
+  inheritRule(next, heirId);
   // A parent's love life does not pass to their child.
   delete next.partner;
   delete next.dateApp;
@@ -121,8 +124,11 @@ export function continueAsHeir(state: GameState, heirId: string): GameState {
   delete next.doors;
   delete next.paced;
   delete next.uniform;
+  delete next.workLife;
   // Their claims, debts and tattoos go with them. What they never told anybody stays in the house, to be found.
   if (next.ordinary) next.ordinary = inheritOrdinary(state, heirId);
+  // Old cases: what was open closed with them. What was never found out can still be asked about.
+  next.echoes = inheritEchoes(state);
   // The genes they were born with, and what was said about them at home.
   next.kin = inheritKin(state, heirId);
   // The child is now the player. Other living and dead people remain in the world and memory ledgers.

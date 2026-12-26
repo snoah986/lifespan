@@ -4,6 +4,7 @@
  * watch, and the time controls with the next milestone. Reads state only; every action routes to an existing engine
  * call (advance, a tab, a minigame) so nothing here changes the rules.
  */
+import { offenceWords } from '../systems/youthJustice';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { formatDate, seasonOf, yearOfDay } from '../engine/calendar';
 import type { Game } from '../engine/game';
@@ -219,7 +220,7 @@ export function waitingOn(game: Game): Waiting[] {
   for (const c of s.justiceLedger ?? []) {
     if (c.status !== 'charged' && c.status !== 'investigating') continue;
     const mine = c.perpetratorIds.includes(p.id);
-    out.push({ id: `case-${c.caseId}`, urgency: mine && c.status === 'charged' ? 'high' : 'medium', pillar: 'Justice', text: mine ? `You face a ${c.crimeType.replace(/_/g, ' ')} charge` : `${c.crimeType.replace(/_/g, ' ')} case is open`, tab: 'cases' });
+    out.push({ id: `case-${c.caseId}`, urgency: mine && c.status === 'charged' ? 'high' : 'medium', pillar: 'Justice', text: mine ? `You face a ${offenceWords(c.crimeType)} charge` : `${offenceWords(c.crimeType)} case is open`, tab: 'cases' });
   }
   const camp = s.politics?.campaign;
   if (camp && !game.bridgeUnavailable({ kind: 'debate' })) out.push({ id: 'debate', urgency: 'high', pillar: 'Politics', text: `Debate night in ${camp.district} · support ${Math.round(camp.support)}%`, tab: 'politics' });

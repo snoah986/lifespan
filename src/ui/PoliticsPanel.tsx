@@ -7,16 +7,14 @@
 import { useState } from 'react';
 import type { Game } from '../engine/game';
 import type { BridgeSpec } from '../engine/bridges';
-import { BILL_OPTIONS, officePowerTags, type BillArea, type BillDirection } from '../paths/politicsOffices';
+import { officePowerTags } from '../paths/politicsOffices';
 import { WAR_COUNTRIES } from '../systems/war';
 import { claimThrone } from '../systems/royalty';
 import { officeById } from '../paths/politicsOffices';
 import {
-  LOBBY_GROUPS,
   abandonCampaign,
   bankrollCampaign,
   bribeOfficial,
-  billTags,
   campaignMajor,
   canAttemptCoup,
   canLegislate,
@@ -25,27 +23,23 @@ import {
   coupReadiness,
   fundCoup,
   currentOffice,
-  draftBill,
-  lobbyGroup,
-  martialLaw,
   officeChoices,
-  officePowers,
   politicsCountry,
   nextVoteDay,
   politicsState,
-  purgeRivals,
   resignOffice,
   seekAppointment,
   stageCoup,
   startCampaign,
   whipBill,
-  whipOdds,
-  WHIP_MODES,
-  type LobbyGroup,
 } from '../paths/politics';
 import { Action, ButtonRow, Facts, Field, Group, LockNote, Meter, PanelHead, Pill, Pills, adultReason } from './kit';
 import { byCountry } from '../world/countries';
 import { PartyPanel } from './PartyPanel';
+import { LawsPanel, RulePanel } from './RulePanel';
+import { armyLoyaltyWord } from './partyModel';
+import { lawsInForce, rulerTitle } from '../systems/lawmaking';
+import { BillPanel, billName } from './BillPanel';
 import { WarPanel } from './WarPanel';
 import type { PageId } from './frame/sections';
 import { formatDate } from '../engine/calendar';
@@ -58,16 +52,11 @@ export function PoliticsPanel({ game, war = false, onPage, onChange, onBridge, o
   const country = politicsCountry(s);
   const [note, setNote] = useState<string>();
   const [picked, setPicked] = useState<PoliticsTab>('seat');
-  const [area, setArea] = useState<BillArea>('housing');
-  const [direction, setDirection] = useState<BillDirection>('tenants');
-  const [lobby, setLobby] = useState<LobbyGroup>('unions');
-  const [billTitle, setBillTitle] = useState('');
 
   const age = adultReason(game, 18, 'Standing for office');
   const blocked = game.blocked ? 'Answer the card in front of you first.' : undefined;
   const lock = age ?? blocked;
   const office = currentOffice(s);
-  const powers = officePowers(s);
   const choices = officeChoices(game.sim);
   const campaign = p.campaign;
   const drafts = p.bills.filter((bill) => bill.status === 'draft');
@@ -75,19 +64,16 @@ export function PoliticsPanel({ game, war = false, onPage, onChange, onBridge, o
   const liveWars = (s.world?.wars ?? []).filter((war) => war.endedDay === undefined);
   const canBill = canLegislate(s);
   const debateWhy = game.bridgeUnavailable({ kind: 'debate' });
-  const billOptions = BILL_OPTIONS.filter((option) => option.area === area);
-  const pickedBill = billOptions.find((option) => option.direction === direction) ?? billOptions[0]!;
-  const previewTags = billTags({ area: pickedBill.area, direction: pickedBill.direction, lobby: [lobby], discipline: 65 });
 
   const apply = (text: string) => {
     setNote(text);
     onChange();
   };
 
-  const tabs: { id: PoliticsTab | 'war'; label: string }[] = [{ id: 'seat', label: office ? 'Your seat' : 'Getting elected' }];
+  const tabs: { id: PoliticsTab | 'war'; label: string }[] = [{ id: 'seat', label: p.regime ? 'Your rule' : office ? 'Your seat' : 'Getting elected' }];
   if (!age && (canBill || p.bills.length > 0)) tabs.push({ id: 'laws', label: drafts.length ? `Laws (${drafts.length})` : 'Laws' });
-  if (!age) tabs.push({ id: 'people', label: 'People & deals' });
-  if (!age && (p.regime || canAttemptCoup(game.sim))) tabs.push({ id: 'power', label: p.regime ? 'Your rule' : 'Seizing power' });
+  if (!age && !p.regime) tabs.push({ id: 'people', label: 'People & deals' });
+  if (!age && !p.regime && canAttemptCoup(game.sim)) tabs.push({ id: 'power', label: 'Seizing power' });
   tabs.push({ id: 'war', label: liveWars.length ? `War (${liveWars.length})` : 'War' });
   const tab = war ? 'war' : tabs.some((x) => x.id === picked) ? picked : 'seat';
 
@@ -135,7 +121,7 @@ export function PoliticsPanel({ game, war = false, onPage, onChange, onBridge, o
               Face the debate
             </button>
             <button data-nav type="button" disabled={Boolean(lock ?? debateWhy)} onClick={() => onAutoBridge({ kind: 'debate' })}>
-              Debate on the record
+              Skip the game, just hear how it went
             </button>
             <button
               data-nav
@@ -147,7 +133,7 @@ export function PoliticsPanel({ game, war = false, onPage, onChange, onBridge, o
                 apply(`${result.won ? 'Won' : 'Lost'} in ${campaign.district} on ${result.support}% support. ${result.text}`);
               }}
             >
-              Contest the election
+              Hold the vote
             </button>
             <button data-nav type="button" disabled={Boolean(lock)} onClick={() => apply(abandonCampaign(game.sim))}>
               Stand down
@@ -222,7 +208,7 @@ export function PoliticsPanel({ game, war = false, onPage, onChange, onBridge, o
         </Group>
       )}
 
-      {!age && s.royalty?.rank !== 'monarch' && (p.regime ? tab === 'power' : tab === 'seat' && officeById(s.politics?.office?.officeId)?.tier === 'executive') && (
+      {!age && !p.regime && s.royalty?.rank !== 'monarch' && tab === 'seat' && officeById(s.politics?.office?.officeId)?.tier === 'executive' && (
         <Group title="A crown of your own" meta="Nobody has ever been voted back out of one" collapsible>
           <Action
             label="Crown yourself"
@@ -233,193 +219,32 @@ export function PoliticsPanel({ game, war = false, onPage, onChange, onBridge, o
         </Group>
       )}
 
-      {tab === 'power' && !age && (p.regime || canAttemptCoup(game.sim)) && (
-        <Group title={p.regime ? 'Emergency powers' : 'The unthinkable'} meta={p.regime ? 'Martial law, purges and the loyalty of the army' : `Coup readiness ${coupReadiness(game.sim)}`} collapsible open={Boolean(p.regime)}>
-          {!p.regime && <p className="meta">The army, the street and the money decide whether it works. Readiness comes from loyalty, unrest, a crew of scale and funds.</p>}
-          {p.regime && (
-            <div className="chips">
-              <span className="chip">{p.regime.martialLaw ? 'Martial law in force' : 'No martial law'}</span>
-              <span className="chip">{p.regime.purges} purges</span>
-              <span className="chip">{Math.round(p.forces.loyalty)} army loyalty</span>
-            </div>
-          )}
+      {tab === 'power' && !age && !p.regime && canAttemptCoup(game.sim) && (
+        <Group title="The unthinkable" meta={`Coup readiness ${coupReadiness(game.sim)}`} collapsible open>
+          <p className="meta">The army, the street and the money decide whether it works. Win, and there are no more votes: you sign the laws, start the wars and answer to nobody. Lose, and it is prison or worse.</p>
           <ButtonRow>
-            {!p.regime && (
-              <button data-nav type="button" disabled={Boolean(lock)} onClick={() => { try { apply(fundCoup(game.sim, 40)); } catch (error) { apply(error instanceof Error ? error.message : 'The backers were not paid.'); } }}>
-                Fund backers · 40 weeks' pay
-              </button>
-            )}
-            {!p.regime && (
-              <button
-                data-nav
-                type="button"
-                className="btn-play"
-                disabled={Boolean(lock)}
-                onClick={() => {
-                  const result = stageCoup(game.sim);
-                  apply(result.attempted ? result.text : result.text);
-                }}
-              >
-                Move against the government
-              </button>
-            )}
-            {p.regime && (
-              <>
-                <button data-nav type="button" disabled={Boolean(lock)} onClick={() => apply(martialLaw(game.sim, !p.regime?.martialLaw).text)}>
-                  {p.regime.martialLaw ? 'Lift martial law' : 'Declare martial law'}
-                </button>
-                <button data-nav type="button" disabled={Boolean(lock)} onClick={() => apply(purgeRivals(game.sim).text)}>
-                  Purge rivals
-                </button>
-              </>
-            )}
+            <button data-nav type="button" disabled={Boolean(lock)} onClick={() => { try { apply(fundCoup(game.sim, 40)); } catch (error) { apply(error instanceof Error ? error.message : 'The backers were not paid.'); } }}>
+              Fund backers · 40 weeks' pay
+            </button>
+            <button data-nav type="button" className="btn-play" disabled={Boolean(lock)} onClick={() => apply(stageCoup(game.sim).text)}>
+              Move against the government
+            </button>
           </ButtonRow>
         </Group>
       )}
 
-      {tab === 'laws' && !age && canBill && (
-        <Group title="Draft a bill" meta="It changes a live system, not just the mood" collapsible open={drafts.length === 0}>
-          <div className="fields">
-            <Field label="Area">
-              <select
-                data-nav
-                value={area}
-                onChange={(e) => {
-                  const next = e.target.value as BillArea;
-                  setArea(next);
-                  setDirection(BILL_OPTIONS.find((option) => option.area === next)!.direction);
-                }}
-              >
-                <option value="housing">Housing & property</option>
-                <option value="policing">Crime, policing & justice</option>
-                <option value="economy">Business, tax & economy</option>
-                <option value="health">Health, welfare & services</option>
-              </select>
-            </Field>
-            <Field label="Direction">
-              <select data-nav value={direction} onChange={(e) => setDirection(e.target.value as BillDirection)}>
-                {billOptions.map((option) => (
-                  <option key={option.direction} value={option.direction}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Court a group">
-              <select data-nav value={lobby} onChange={(e) => setLobby(e.target.value as LobbyGroup)}>
-                {LOBBY_GROUPS.map((group) => (
-                  <option key={group} value={group}>
-                    {group}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Bill title" wide>
-              <input data-nav value={billTitle} onChange={(e) => setBillTitle(e.target.value)} placeholder="Homes and Opportunity Bill" maxLength={90} />
-            </Field>
-          </div>
-          <p className="meta">{pickedBill.hint}</p>
-          <div className="chips">
-            {previewTags.map((tag) => (
-              <span className="chip" key={tag}>
-                {tag}
-              </span>
-            ))}
-          </div>
-          <Action
-            submit
-            label="Table the draft"
-            hint="Then lobby, whip and live with the result."
-            reason={lock}
-            onClick={() => {
-              try {
-                draftBill(game.sim, { title: billTitle, area: pickedBill.area, direction: pickedBill.direction, lobby: [lobby], discipline: 65 });
-                setBillTitle('');
-                apply('Bill tabled. The whips are counting.');
-              } catch (error) {
-                apply(error instanceof Error ? error.message : 'That bill cannot be tabled.');
-              }
-            }}
-          />
-        </Group>
-      )}
+      {tab === 'seat' && !age && p.regime && <RulePanel game={game} lock={lock} onDone={apply} onLaws={() => setPicked('laws')} />}
 
-      {tab === 'laws' && p.bills
-        .slice()
-        .reverse()
-        .map((bill) => {
-          const lobbyWhy = game.bridgeUnavailable({ kind: 'lobby', billId: bill.id });
-          return (
-            <Group
-              key={bill.id}
-              title={bill.title}
-              meta={<span className={`status ${bill.status === 'passed' ? 'status-good' : bill.status === 'failed' ? 'status-bad' : 'status-accent'}`}>{bill.status}</span>}
-              collapsible
-              open={bill.status === 'draft'}
-            >
-              <div className="chips">
-                {billTags(bill).map((tag) => (
-                  <span className="chip" key={tag}>
-                    {tag}
-                  </span>
-                ))}
-              </div>
-              <p className="meta">Coalition: {bill.lobby.filter((group) => group !== 'backroom').join(', ') || 'the party alone'}{bill.lobby.includes('backroom') ? ' · back rooms worked' : ''}</p>
-              <Meter label="Approval" value={bill.approval} tone="good" />
-              <Meter label="Discipline" value={bill.discipline} tone="accent" />
-              {bill.status === 'draft' && !age && (
-                <ButtonRow>
-                  {!lobbyWhy && (
-                    <>
-                      <button data-nav type="button" className="btn-play" disabled={Boolean(blocked)} onClick={() => onBridge({ kind: 'lobby', billId: bill.id })}>
-                        Work the back rooms
-                      </button>
-                      <button data-nav type="button" disabled={Boolean(blocked)} onClick={() => onAutoBridge({ kind: 'lobby', billId: bill.id })}>
-                        Lobby on reputation
-                      </button>
-                    </>
-                  )}
-                </ButtonRow>
-              )}
-              {bill.status === 'draft' && !age && (
-                <div className="whip-modes">
-                  {WHIP_MODES.map((mode) => (
-                    <Action
-                      key={mode.id}
-                      label={`${mode.label} · ${Math.round(whipOdds(game.sim, bill.id, mode.id) * 100)}% to pass`}
-                      hint={mode.hint}
-                      tags={mode.tags}
-                      reason={blocked}
-                      onClick={() => apply(whipBill(game.sim, bill.id, mode.id) ? `${bill.title} passes.` : `${bill.title} is defeated.`)}
-                    />
-                  ))}
-                </div>
-              )}
-            </Group>
-          );
-        })}
-
-      {tab === 'laws' && !age && canBill && drafts.length > 0 && (
-        <Group title="Work the corridors" meta="A favour spent is a vote earned, and a favour owed" collapsible>
-          <ButtonRow>
-            {LOBBY_GROUPS.map((group) => (
-              <button
-                key={group}
-                data-nav
-                type="button"
-                disabled={Boolean(lock ?? (drafts[0] ? undefined : 'No draft to lobby'))}
-                onClick={() => {
-                  const draft = drafts[0]!;
-                  apply(lobbyGroup(game.sim, draft.id, group).text);
-                }}
-              >
-                Court {group}
-              </button>
-            ))}
-          </ButtonRow>
-          <p className="meta">Each group costs party standing. Groups that like the bill add to the whip count.</p>
+      {tab === 'laws' && !age && !p.regime && drafts.map((bill) => <BillPanel key={bill.id} game={game} bill={bill} lock={lock} onDone={apply} />)}
+      {tab === 'laws' && !age && p.regime && drafts.map((bill) => (
+        <Group key={bill.id} title={billName(bill)} meta="Never voted on">
+          <Action label="Sign it" hint="There is nobody left to vote on it." primary reason={blocked} onClick={() => { whipBill(game.sim, bill.id, 'whip'); apply(`Signed: ${billName(bill)}.`); }} />
         </Group>
-      )}
+      ))}
+
+      {tab === 'laws' && !age && canBill && <LawsPanel game={game} lock={lock} onDone={apply} />}
+
+      {tab === 'laws' && !p.regime && p.bills.filter((bill) => bill.status !== 'draft').slice(-6).reverse().map((bill) => <BillPanel key={bill.id} game={game} bill={bill} onDone={apply} />)}
 
       {tab === 'people' && office && (
         <Group title="Favours" meta="Each one is a crime somebody else knows about">
@@ -430,7 +255,7 @@ export function PoliticsPanel({ game, war = false, onPage, onChange, onBridge, o
         </Group>
       )}
       {tab === 'people' && <PartyPanel game={game} onChange={onChange} />}
-      {tab === 'seat' && !age && office && (
+      {tab === 'seat' && !age && office && !p.regime && (
         <ButtonRow>
           <button data-nav type="button" disabled={Boolean(lock)} onClick={() => apply(resignOffice(game.sim))}>Resign as {office.title}</button>
         </ButtonRow>
@@ -453,9 +278,9 @@ export function SeatCard({ game }: { game: Game }) {
   const drafts = p.bills.filter((bill) => bill.status === 'draft');
   const wars = (s.world?.wars ?? []).filter((w) => w.endedDay === undefined);
   const first = !office && !p.campaign && !p.regime && game.age >= 18 ? officeChoices(game.sim).find((c) => c.office.entry === 'election' && c.gate.open)?.office : undefined;
-  const title = p.regime ? 'You rule without a ballot' : office ? office.title : p.campaign ? `Standing for ${p.campaign.office}` : 'You hold no office';
+  const title = p.regime ? rulerTitle(s) : office ? office.title : p.campaign ? `Standing for ${p.campaign.office}` : 'You hold no office';
   const line = p.regime
-    ? `In power since ${formatDate(p.regime.since)}.`
+    ? `In power since ${formatDate(p.regime.since)}. No parliament, no opposition and no next election. What you sign is the law.`
     : office
       ? `${p.office?.party ?? 'Independent'}, in office since ${formatDate(p.office!.from)}. ${office.note}`
       : p.campaign
@@ -466,12 +291,16 @@ export function SeatCard({ game }: { game: Game }) {
   const facts: [string, string][] = [];
   if (p.campaign) facts.push(['Next vote', 'When you call the count']);
   else if (vote !== undefined) facts.push(['Next vote', formatDate(vote)]);
-  else if (office) facts.push(['Next vote', 'None. You serve until you are moved']);
-  if (office) facts.push(['The voters', MOOD(p.standing.approval)]);
-  if (office && p.office?.party !== 'Independent') facts.push(['Your party', PARTY_MOOD(p.standing.party)]);
+  else if (office && !p.regime) facts.push(['Next vote', 'None. You serve until you are moved']);
+  if (p.regime) {
+    facts.push(['The public', MOOD(p.standing.approval)]);
+    facts.push(['The army', armyLoyaltyWord(p.forces.loyalty)]);
+    facts.push(['Laws you signed', String(lawsInForce(s).filter((l) => l.by === 'decree').length)]);
+  } else if (office) facts.push(['The voters', MOOD(p.standing.approval)]);
+  if (office && !p.regime && p.office?.party !== 'Independent') facts.push(['Your party', PARTY_MOOD(p.standing.party)]);
   if (office && p.standing.scandal >= 20) facts.push(['The papers', p.standing.scandal >= 50 ? 'Running a story about you' : 'Asking questions']);
   const desk = [
-    ...drafts.map((bill) => `${bill.title}: waiting for its vote`),
+    ...drafts.map((bill) => `${billName(bill)}, waiting for its vote`),
     ...wars.map((w) => `War with ${WAR_COUNTRIES.find((c) => c.id === w.targetId)?.name ?? 'an enemy'}: ${w.casualties.toLocaleString('en-GB')} dead`),
     ...(vote !== undefined && vote - s.day <= 365 ? ['Your seat is up within the year'] : []),
   ];
