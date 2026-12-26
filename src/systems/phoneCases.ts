@@ -87,7 +87,8 @@ function exposeMessage(sim: Sim, item: PhoneCaseRecord): void {
   const npc = sim.state.npcs[dm.npcId];
   const withName = npc?.firstName ?? 'someone you know';
   const title = `A private message with ${withName} is being passed around`;
-  const detail = `A saved message from ${yearOfDay(dm.day)} was taken from a lost phone. The message itself is not printed here.`;
+  const route = item.kind === 'stolen_phone' ? 'a lost phone' : 'an old phone session';
+  const detail = `A saved message from ${yearOfDay(dm.day)} was exposed through ${route}. The message itself is not printed here.`;
   sim.state.player.stress = clamp(sim.state.player.stress + 4, 0, 100);
   feedFame(sim, { tag: 'private_life', title, detail, about: `phone_case:${item.id}`, ...(npc ? { npcIds: [npc.id] } : {}) });
   log(sim, { kind: 'event', title: 'A message gets out', text: detail, significance: 2, eventId: 'phone_private_message_leak', ...(npc ? { npcIds: [npc.id] } : {}) });
@@ -169,11 +170,7 @@ export function phoneCasesMonthly(sim: Sim): Card[] {
     const rng = sideRng(sim, `phone-open-risk:${item.id}:${sim.state.day}`);
     if (item.dataAtRisk && rng.chance(item.kind === 'stolen_phone' ? item.passcodeProtected ? 0.06 : 0.18 : 0.08)) {
       item.status = 'leaked';
-      if (item.kind === 'stolen_phone') exposeMessage(sim, item);
-      else {
-        sim.state.player.stress = clamp(sim.state.player.stress + 3, 0, 100);
-        log(sim, { kind: 'event', title: 'An old phone session was used', text: 'A saved account session was closed. There is no sign that a message was published.', significance: 1, eventId: 'phone_session_misuse' });
-      }
+      exposeMessage(sim, item);
     } else if (!item.dataAtRisk && age >= 120) {
       item.status = 'closed';
     }
