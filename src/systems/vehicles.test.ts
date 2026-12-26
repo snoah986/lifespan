@@ -4,7 +4,7 @@ import { loadContentDir } from '../content/loader';
 import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
 import { multiply } from '../engine/money';
-import { buyBlocker, forSale, partExchange, vehicleQuote, buyVehicle, sellVehicle } from './vehicles';
+import { buyBlocker, forSale, partExchange, vehicleQuote, buyVehicle, sellVehicle, burnVehicleFuel, fuelFillCost, fuelPermille, fuelRangeKm, refuelAtStation } from './vehicles';
 import { finishTestDrive } from './city/testDrive';
 
 const content = loadContentDir('content');
@@ -75,5 +75,50 @@ describe('garage', () => {
     expect(game.state.player.money.units).toBe(cash.units);
     finishTestDrive(game.sim, 'sports', 2);
     expect(game.state.player.money.units).toBeLessThan(cash.units);
+  });
+
+  it('gives new cars a full tank, burns fuel for a drive and fills it at a reached station', () => {
+    const { game } = driver('car-fuel');
+    buyVehicle(game.sim, 'runabout', 'cash');
+    const car = game.state.player.assets!.vehicle!;
+    expect(fuelPermille(car)).toBe(1_000);
+    const burn = burnVehicleFuel(game.sim, 108);
+    expect(burn.usedPermille).toBe(200);
+    expect(burn.cost.units).toBeGreaterThan(0n);
+    expect(car.fuelPermille).toBe(800);
+    const station = { id: `${game.state.city}:${game.state.player.neighbourhood}:fuel`, city: game.state.city, district: game.state.player.neighbourhood, name: 'Test Fuel Stop', kind: 'fuel_station' as const, openFromYear: 1990 };
+    const before = game.state.player.money.units;
+    expect(fuelFillCost(game.sim, car).units).toBeGreaterThan(0n);
+    expect(refuelAtStation(game.sim, station)).toMatch(/tank filled/i);
+    expect(car.fuelPermille).toBe(1_000);
+    expect(game.state.player.money.units).toBeLessThan(before);
+  });
+
+  it('treats an old missing tank field as full and refuses to fill from another district', () => {
+    const { game } = driver('old-car-fuel');
+    buyVehicle(game.sim, 'family', 'cash');
+    const car = game.state.player.assets!.vehicle!;
+    delete car.fuelPermille;
+    expect(fuelPermille(car)).toBe(1_000);
+    const burn = burnVehicleFuel(game.sim, 62);
+    expect(burn.usedPermille).toBe(100);
+    const station = { id: `${game.state.city}:far-away:fuel`, city: game.state.city, district: 'far-away', name: 'Too Far Fuel', kind: 'fuel_station' as const };
+    const before = game.state.player.money.units;
+    expect(refuelAtStation(game.sim, station)).toMatch(/need to be at the station/i);
+    expect(car.fuelPermille).toBe(900);
+    expect(game.state.player.money.units).toBe(before);
+  });
+
+  it('gives every vehicle in the shop a tank that empties and a price to fill it', () => {
+    const { game } = driver('all-fuel', 20_000);
+    for (const model of forSale(game.sim)) {
+      buyVehicle(game.sim, model.id, 'cash');
+      const car = game.state.player.assets!.vehicle!;
+      expect(car.kind, model.id).toBe(model.id);
+      expect(fuelRangeKm(car), model.id).toBeGreaterThan(50);
+      burnVehicleFuel(game.sim, 20);
+      expect(fuelPermille(car), model.id).toBeLessThan(1_000);
+      expect(fuelFillCost(game.sim, car).units, model.id).toBeGreaterThan(0n);
+    }
   });
 });
