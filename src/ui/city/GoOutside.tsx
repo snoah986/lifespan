@@ -49,7 +49,7 @@ export function GoOutside({ game, onChange, onPage, onSaid }: { game: Game; onCh
   return (
     <>
       <button data-nav type="button" className="out-go" disabled={game.blocked || s.ended} onClick={() => { onSaid?.(''); setBrief(strollBrief(sim, weatherFor(s.seed, s.day))); }}>Go outside</button>
-      {brief && <CityStage brief={brief} title="Outside your front door" onDone={done} onPlace={useDoor} doorHint={hint} />}
+      {brief && <CityStage brief={brief} title="Outside your front door" onDone={done} onPlace={useDoor} doorHint={hint} game={game} onChange={onChange} />}
       {showroom && createPortal(<div className="showroom" role="dialog" aria-modal="true" aria-label={showroom}><button data-nav data-autofocus autoFocus type="button" className="showroom-out" onClick={leave}>Back outside</button><CarShop game={game} onChange={onChange} where="store" name={showroom} /></div>, document.body)}
     </>
   );

@@ -99,14 +99,15 @@ export function burnVehicleFuel(sim: Sim, kilometres: number): FuelBurn {
   };
 }
 
-export function fuelStationReason(sim: Sim, station: FuelStationVisit): string | undefined {
+export function fuelStationReason(sim: Sim, station: FuelStationVisit, playerPosition?: { x: number; z: number }): string | undefined {
   if (station.kind !== 'fuel_station' || !station.id || !station.name) return 'That is not a petrol station.';
   if (station.city !== sim.state.city) return 'You need to be at the station to fill up.';
   const street = (sim.state.citylife as unknown as { realStreet?: { district: string; x: number; z: number } } | undefined)?.realStreet;
   const currentDistrict = street?.district ?? sim.state.player.neighbourhood;
   if (station.district !== currentDistrict) return 'You need to be at the station to fill up.';
-  if (station.position && !street) return 'Go outside and reach the pumps before filling up.';
-  if (station.position && street && Math.hypot(street.x - station.position.x, street.z - station.position.z) > 24) return 'Drive up to the pumps before filling up.';
+  const at = playerPosition ?? street;
+  if (station.position && !at) return 'Go outside and reach the pumps before filling up.';
+  if (station.position && at && Math.hypot(at.x - station.position.x, at.z - station.position.z) > 24) return 'Drive up to the pumps before filling up.';
   const year = yearOfDay(sim.state.day);
   if (station.openFromYear !== undefined && year < station.openFromYear) return 'That station is not open yet.';
   if (station.closedAfterYear !== undefined && year > station.closedAfterYear) return 'That station has closed.';
@@ -130,13 +131,14 @@ registerActionHandler('life', 'fuel_nearest', (sim) => {
 });
 
 /** One-tap fill at the map's current fuel-station POI. The map only calls this after the player reaches its pump. */
-export function refuelAtStation(sim: Sim, station: FuelStationVisit): string {
+export function refuelAtStation(sim: Sim, station: FuelStationVisit, playerPosition?: { x: number; z: number }): string {
   return resolveAction(sim, {
     system: 'life', kind: 'fuel_station_refill', actor: { type: 'player' }, origin: 'player_choice', stream: 'world',
     inputs: {
       stationId: station.id, stationCity: station.city, stationDistrict: station.district,
       stationName: station.name, stationKind: station.kind,
       ...(station.position ? { stationX: station.position.x, stationZ: station.position.z } : {}),
+      ...(playerPosition ? { playerX: playerPosition.x, playerZ: playerPosition.z } : {}),
       ...(station.openFromYear === undefined ? {} : { openFromYear: station.openFromYear }),
       ...(station.closedAfterYear === undefined ? {} : { closedAfterYear: station.closedAfterYear }),
     },
@@ -153,8 +155,9 @@ registerActionHandler('life', 'fuel_station_refill', (sim, request) => {
     ...(typeof i.openFromYear === 'number' ? { openFromYear: i.openFromYear } : {}),
     ...(typeof i.closedAfterYear === 'number' ? { closedAfterYear: i.closedAfterYear } : {}),
   };
+  const playerPosition = typeof i.playerX === 'number' && typeof i.playerZ === 'number' ? { x: i.playerX, z: i.playerZ } : undefined;
   if (!station.id) return { ok: false, outcome: 'station_missing', text: 'There is no pump here.' };
-  const why = fuelStationReason(sim, station);
+  const why = fuelStationReason(sim, station, playerPosition);
   if (why) return { ok: false, outcome: 'not_at_station', text: why };
   const vehicle = ownedVehicle(sim);
   if (!vehicle) return { ok: false, outcome: 'no_vehicle', text: 'There is nothing in the garage to fill.' };

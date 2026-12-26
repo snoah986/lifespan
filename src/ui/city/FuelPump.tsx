@@ -4,7 +4,7 @@ import type { Game } from '../../engine/game';
 import { fuelFillCost, fuelPermille, fuelRangeKm, ownedVehicle, refuelAtStation, type FuelStationVisit } from '../../systems/vehicles';
 import { cashOf } from '../kit';
 
-export function FuelPump({ game, station, onChange }: { game: Game; station: FuelStationVisit; onChange: () => void }) {
+export function FuelPump({ game, station, playerPosition, onChange }: { game: Game; station: FuelStationVisit; playerPosition?: { x: number; z: number }; onChange: () => void }) {
   const [note, setNote] = useState<string>();
   const car = ownedVehicle(game.sim);
   if (!car) return <p className="meta">You need a car before you can fill up.</p>;
@@ -28,7 +28,7 @@ export function FuelPump({ game, station, onChange }: { game: Game; station: Fue
             type="button"
             disabled={disabled}
             title={short ? `You need ${cashOf(game, { currency: cost.currency, units: cost.units - game.state.player.money.units })} more.` : undefined}
-            onClick={() => { setNote(refuelAtStation(game.sim, station)); onChange(); }}
+            onClick={() => { setNote(refuelAtStation(game.sim, station, playerPosition)); onChange(); }}
           >
             Fill tank · {cashOf(game, cost)}
           </button>
