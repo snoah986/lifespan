@@ -77,7 +77,55 @@ export const VEHICLES: Record<VehicleKind, (ask: VehicleAsk) => BufferGeometry> 
       ...lamps(2.12, -2.12, 0.78, 1.7),
     ]);
   },
-  ambulance: () => melt([box(4.8, 1.9, 1.9, 0, 1.4, 0, '#f1eee4'), ...wheels(1.5, -1.5, 0.38, 1.9), ...lamps(2.4, -2.4, 0.8, 1.9)]),
-  delivery: () => melt([box(4.4, 1.6, 1.8, 0, 1.2, 0, '#e9e4d6'), ...wheels(1.4, -1.4, 0.34, 1.8), ...lamps(2.2, -2.2, 0.7, 1.8)]),
+  ambulance: ({ year, style }) => {
+    const white = '#f1eee4';
+    const bandColour = style === 'british' ? (year < 1990 ? '#b3262a' : '#e8b21e') : style === 'american' ? '#d9742b' : '#b3262a';
+    const lightBefore = year < 1975;
+    return melt([
+      box(3.3, 1.75, 1.9, -0.75, 1.45, 0, white),
+      box(1.5, 0.75, 1.8, 1.65, 0.85, 0, white),
+      box(0.75, 0.7, 1.7, 1.25, 1.55, 0, GLASS),
+      box(0.85, 0.1, 1.75, 1.25, 1.95, 0, white),
+      box(3.3, 0.22, 1.94, -0.75, 1.3, 0, bandColour),
+      ...(lightBefore ? [tube(0.08, 0.1, 0.14, 1.25, 2.07, 0, '#3d7bd9', 10)] : [box(0.22, 0.12, 1.1, 1.25, 2.07, 0, '#3d7bd9')]),
+      box(0.18, 0.5, 1.94, -0.75, 1.85, 0, '#2f6b4f'),
+      box(0.5, 0.18, 1.94, -0.75, 1.85, 0, '#2f6b4f'),
+      ...wheels(1.5, -1.5, 0.38, 1.9),
+      ...lamps(2.4, -2.4, 0.8, 1.9),
+    ]);
+  },
+  delivery: ({ year, style }) => {
+    if (year < 1985) {
+      const bed = '#e9e4d6';
+      const crates = [];
+      const positions: [number, number][] = [[-1.5, -0.4], [-0.7, -0.4], [0.1, -0.4], [-1.5, 0.4], [-0.7, 0.4], [0.1, 0.4]];
+      for (const [cx, cz] of positions) {
+        crates.push(box(0.7, 0.4, 0.7, cx, 0.92, cz, '#8fa7b0'));
+        crates.push(tube(0.04, 0.05, 0.2, cx - 0.15, 1.22, cz, '#f1eee4', 6));
+        crates.push(tube(0.04, 0.05, 0.2, cx + 0.15, 1.22, cz, '#f1eee4', 6));
+      }
+      const posts = [-2.0, 0.6].flatMap((x) => [-0.75, 0.75].map((z) => box(0.06, 1.2, 0.06, x, 1.4, z, bed)));
+      return melt([
+        box(2.9, 0.2, 1.7, -0.7, 0.72, 0, bed),
+        box(1.2, 0.6, 1.7, 1.4, 0.6, 0, bed),
+        box(1.3, 0.1, 1.8, 1.4, 2.0, 0, bed),
+        box(2.9, 0.1, 1.8, -0.7, 2.0, 0, bed),
+        ...posts,
+        ...crates,
+        ...wheels(1.3, -1.3, 0.3, 1.7),
+        ...lamps(2.0, -2.1, 0.7, 1.7),
+      ]);
+    }
+    const paint = style === 'german' ? '#e6b522' : '#6b4a2f';
+    const noScreen = year >= 2030;
+    return melt([
+      box(3.0, 1.6, 1.8, -0.6, 1.35, 0, paint),
+      box(1.4, 0.7, 1.7, 1.5, 0.8, 0, paint),
+      ...(noScreen ? [box(0.75, 0.7, 1.7, 1.25, 1.55, 0, paint), box(0.1, 0.1, 1.7, 1.25, 1.6, 0, LAMP)] : [box(0.75, 0.7, 1.7, 1.25, 1.55, 0, GLASS), box(0.85, 0.1, 1.75, 1.25, 1.95, 0, paint)]),
+      box(4.4, 0.16, 1.83, 0, 0.78, 0, '#e9e4d6'),
+      ...wheels(1.5, -1.5, 0.34, 1.8),
+      ...lamps(2.2, -2.2, 0.7, 1.8),
+    ]);
+  },
   binlorry: () => melt([box(5.2, 2.2, 2.1, 0, 1.6, 0, '#4d6b52'), ...wheels(1.7, -1.6, 0.45, 2.1), ...lamps(2.6, -2.6, 0.8, 2.1), box(0.1, 0.3, 1.9, 2.6, 0.5, 0, DARK)]),
 };
