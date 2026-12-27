@@ -344,7 +344,7 @@
       "id": "cm_kieran_platinum_payback",
       "stage": "fame_boss_era",
       "category": "crew_memory",
-      "triggers": {
+      "triggers": { "all": [{"path": "year", "op": ">=", "value": 2010}],
         "minAge": 34,
         "maxAge": 62,
         "minFame": 30,

@@ -4,10 +4,12 @@
  * watch, and the time controls with the next milestone. Reads state only; every action routes to an existing engine
  * call (advance, a tab, a minigame) so nothing here changes the rules.
  */
+import { jobTitle } from '../data/bigJobs';
+import { offenceWords } from '../systems/youthJustice';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { formatDate, seasonOf, yearOfDay } from '../engine/calendar';
 import type { Game } from '../engine/game';
-import { estateValue } from '../engine/annals';
+import { estateValue } from '../engine/worth';
 import { formatMoney, fromMajor, toMajor } from '../engine/money';
 import { isAlive } from '../engine/sim';
 import { createRng } from '../engine/rng';
@@ -105,7 +107,7 @@ export function PulseStrip({ game }: { game: Game }) {
   const s = game.state;
   const p = s.player;
   const annals = s.annals ?? [];
-  const estate = toMajor(estateValue(s), s.day);
+  const estate = toMajor(estateValue(game.sim), s.day);
   const prior = annals.length ? toMajor(annals.at(-1)!.estate, s.day) : undefined;
   const wealthDelta = prior === undefined ? 0 : Math.sign(Math.round(estate - prior));
   const fame = p.paths.fame;
@@ -219,7 +221,7 @@ export function waitingOn(game: Game): Waiting[] {
   for (const c of s.justiceLedger ?? []) {
     if (c.status !== 'charged' && c.status !== 'investigating') continue;
     const mine = c.perpetratorIds.includes(p.id);
-    out.push({ id: `case-${c.caseId}`, urgency: mine && c.status === 'charged' ? 'high' : 'medium', pillar: 'Justice', text: mine ? `You face a ${c.crimeType.replace(/_/g, ' ')} charge` : `${c.crimeType.replace(/_/g, ' ')} case is open`, tab: 'cases' });
+    out.push({ id: `case-${c.caseId}`, urgency: mine && c.status === 'charged' ? 'high' : 'medium', pillar: 'Justice', text: mine ? `You face a ${offenceWords(c.crimeType)} charge` : `${offenceWords(c.crimeType)} case is open`, tab: 'cases' });
   }
   const camp = s.politics?.campaign;
   if (camp && !game.bridgeUnavailable({ kind: 'debate' })) out.push({ id: 'debate', urgency: 'high', pillar: 'Politics', text: `Debate night in ${camp.district} · support ${Math.round(camp.support)}%`, tab: 'politics' });
@@ -238,8 +240,6 @@ export function waitingOn(game: Game): Waiting[] {
   if (uni && (uni.open || uni.offers.length)) out.push({ id: 'uni', urgency: 'high', pillar: 'School', text: uni.used === 0 ? `${uni.scheme}: choose up to ${uni.max} courses` : `${uni.used} application${uni.used > 1 ? 's' : ''} sent · ${uni.offers.length} offer${uni.offers.length === 1 ? '' : 's'}`, tab: 'school' });
   const school = p.schooling && p.education.stage !== 'finished' ? game.schoolActions().filter((a) => a.available).length : 0;
   if (school) out.push({ id: 'school', urgency: 'medium', pillar: 'School', text: `${school} thing${school > 1 ? 's' : ''} to do this term`, tab: 'school' });
-  const unread = s.inbox.filter((i) => !i.read).length;
-  if (unread) out.push({ id: 'desk', urgency: 'low', pillar: 'Desk', text: `${unread > 99 ? '99+' : unread} unread letter${unread > 1 ? 's' : ''}`, tab: 'desk' });
   const order = { high: 0, medium: 1, low: 2 } as const;
   return out.sort((a, b) => order[a.urgency] - order[b.urgency]);
 }
@@ -298,7 +298,7 @@ function objectives(game: Game): Objective[] {
   const camp = s.politics?.campaign;
   if (camp) out.push({ id: 'seat', label: `Win ${camp.district}`, detail: `${camp.office} · a majority needs 50%`, progress: Math.min(100, camp.support * 2) });
   if (p.schooling && p.education.stage !== 'finished' && p.education.stage !== 'none') out.push({ id: 'grades', label: 'Top of the class', detail: 'Grades this year', progress: p.schooling.grades });
-  const estate = toMajor(estateValue(s), s.day);
+  const estate = toMajor(estateValue(game.sim), s.day);
   if (game.age >= 16) {
     const mark = [1e3, 1e4, 1e5, 1e6, 1e7, 1e8].find((m) => estate < m);
     if (mark) out.push({ id: 'wealth', label: `Worth ${money(game, mark)}`, detail: `Estate ${money(game, estate)}`, progress: Math.max(0, (estate / mark) * 100) });
@@ -395,7 +395,7 @@ export function IdentityLine({ game }: { game: Game }) {
       <Pill value={stageWord(game.age)} tone="accent" />
       <Pill label="Age" value={game.age} />
       <Pill value={cityName(s.city)} />
-      {career && job && <Pill value={career.titles[job.level]} />}
+      {career && job && <Pill value={jobTitle(s) ?? ''} />}
     </Pills>
   );
 }

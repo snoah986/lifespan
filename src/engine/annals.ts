@@ -2,12 +2,12 @@
  * Annals: one snapshot of the life per birthday (and one at death), for the Life / World / People analytics and the
  * Chronicle legacy recap. Pure reads of state; nothing here touches an RNG stream.
  *
- * The estate value is the whole of what the player owns: household net worth plus the player's share of their companies
- * and the market value of their portfolio. `netWorth` (sim.ts) stays the household figure the rest of the engine uses.
+ * The estate value is everything the player owns (engine/worth.ts), the same figure every page shows. `netWorth` (sim.ts)
+ * stays the household figure the rest of the engine uses.
  */
-import { add, money, multiply, type Money } from './money';
+import { add, type Money } from './money';
 import { isAlive, netWorth, type Sim } from './sim';
-import type { GameState } from './state';
+import { worthOf } from './worth';
 import { footballLevel } from '../systems/footballPay';
 
 export interface AnnalSnapshot {
@@ -16,9 +16,9 @@ export interface AnnalSnapshot {
   cash: Money;
   /** Household net worth (cash, savings, funds, pension, home equity). */
   household: Money;
-  /** Household plus business equity and portfolio. */
+  /** Everything: household, homes let, companies, start-up, shares, bets and big plays. */
   estate: Money;
-  /** Player's share of company valuations, net of company debt. */
+  /** Player's share of their companies and start-up, once company lenders are paid. */
   business: Money;
   /** 0 out of work · 1–3 job level + 1. */
   careerLevel: number;
@@ -43,46 +43,9 @@ export interface AnnalSnapshot {
 /** Keep the record bounded; a 110-year life is well inside it. */
 const MAX_ANNALS = 130;
 
-/** What the player still owned of a company on the day they died: the estate has passed on, but the life was worth it. */
-function leftOnDeath(state: GameState, companyId: string): number {
-  if (!state.ended) return 0;
-  return (state.business?.ownershipTransfers ?? [])
-    .filter((t) => t.companyId === companyId && t.reason === 'inheritance' && t.day === state.player.deathDay)
-    .reduce((sum, t) => sum + t.equityPct, 0);
-}
-
-/** The player's share of each company they hold, net of that company's debt, in the player's currency. */
-export function businessEquity(state: GameState): Money {
-  const currency = state.player.money.currency;
-  let total = money(currency, 0n);
-  for (const c of state.business?.companies ?? []) {
-    if (c.status === 'exited' || c.valuation.currency !== currency) continue;
-    const net = c.valuation.units - c.debt.units;
-    if (net <= 0n) continue;
-    total = add(total, multiply(money(currency, net), (c.equityPct + leftOnDeath(state, c.id)) / 100));
-  }
-  return total;
-}
-
-/** Market value of portfolio positions (public and private stakes, funds) in the player's currency. */
-export function portfolioValue(state: GameState): Money {
-  const currency = state.player.money.currency;
-  let total = money(currency, 0n);
-  for (const p of state.business?.positions ?? []) if (p.currentValue.currency === currency) total = add(total, p.currentValue);
-  return total;
-}
-
-/** Everything the player owns: household net worth, business equity and the portfolio. */
-export function estateValue(state: GameState): Money {
-  return add(add(netWorth(state.player), businessEquity(state)), portfolioValue(state));
-}
-
 export function snapshot(sim: Sim, age: number): AnnalSnapshot {
-  return snapshotOf(sim.state, age);
-}
-
-/** The same snapshot from a bare state (the Chronicle has no Sim). */
-export function snapshotOf(s: GameState, age: number): AnnalSnapshot {
+  const s = sim.state;
+  const worth = worthOf(sim);
   const p = s.player;
   const fame = p.paths.fame;
   const living = Object.values(s.npcs).filter(isAlive);
@@ -91,8 +54,8 @@ export function snapshotOf(s: GameState, age: number): AnnalSnapshot {
     day: s.day,
     cash: p.money,
     household: netWorth(p),
-    estate: estateValue(s),
-    business: businessEquity(s),
+    estate: worth.total,
+    business: add(worth.companies, worth.startup),
     careerLevel: Math.max(p.job ? p.job.level + 1 : 0, footballLevel(s)),
     fanbase: Math.round(fame.fanbase ?? 0),
     clout: Math.round(fame.clout ?? 0),

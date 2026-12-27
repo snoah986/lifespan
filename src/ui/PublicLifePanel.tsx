@@ -6,10 +6,10 @@
 import { useState } from 'react';
 import type { Game } from '../engine/game';
 import { formatDate, yearOfDay } from '../engine/calendar';
-import { isAlive } from '../engine/sim';
+import { fullName, isAlive } from '../engine/sim';
 import { ACTION_COOLDOWN_DAYS } from '../paths/paths';
 import { areaName, fameLayer, isKnown, myHeadlines, opinionWord, outletById, reachWord } from '../systems/fameLayer';
-import { answerBlocker, interestedOutlets, interviewBlocker, liveScandals, prBlocker, STAGE_WORDS, storyOf, type InterviewLine, type ScandalAnswer } from '../systems/pressLayer';
+import { answerBlocker, interestedOutlets, interviewBlocker, liveScandals, prBlocker, rumourBlocker, rumourTargets, STAGE_WORDS, storyOf, type InterviewLine, type ScandalAnswer } from '../systems/pressLayer';
 import { cashText, DEAL_LABEL, dealsClosedReason, weeksPay } from '../systems/publicMoney';
 import { deviceAbilities, liveAccounts } from '../systems/socialLife';
 import { platformById, platformsNow } from '../systems/platformRules';
@@ -151,6 +151,9 @@ function PressTab({ game, onChange }: { game: Game; onChange: () => void }) {
   const wanted = interestedOutlets(game.sim);
   const chosen = wanted.find((o) => o.id === outlet) ?? wanted[0];
   const blocked = interviewBlocker(game.sim) ?? (wanted.length ? undefined : 'No outlet is asking this month.');
+  const targets = rumourTargets(game.sim);
+  const [picked, setAbout] = useState('');
+  const about = targets.find((n) => n.id === picked)?.id ?? targets[0]?.id ?? '';
   const past = [...(s.press?.interviews ?? [])].reverse().slice(0, 3);
   const older = myHeadlines(game.sim, 30).slice(5);
   return (
@@ -184,6 +187,13 @@ function PressTab({ game, onChange }: { game: Game; onChange: () => void }) {
         <h3>Someone to answer the phone</h3>
         <Do label="Hire a publicist for a year" small={cashText(game.sim, weeksPay(game.sim, 4))} reason={locked ?? prBlocker(game.sim)} onClick={() => act('hire_pr')} />
       </section>}
+      {!rumourBlocker(game.sim) && targets.length > 0 && <Group title="Plant a story" meta="About somebody else" collapsible>
+        <p>You pay a man who knows a man. It may run, it may not, and it may be traced back to you.</p>
+        <div className="fl-row">
+          <label>About <select data-nav value={about} onChange={(e) => setAbout(e.target.value)}>{targets.map((n) => <option key={n.id} value={n.id}>{fullName(n)}</option>)}</select></label>
+          {([['money', 'Their money'], ['work', 'Their work'], ['private_life', 'Their private life']] as const).map(([id, label]) => <Do key={id} label={label} small={cashText(game.sim, weeksPay(game.sim, 2))} reason={locked} onClick={() => act('plant_rumour', { target: about, angle: id })} />)}
+        </div>
+      </Group>}
       {older.length > 0 && <Group title="Cuttings" meta={count(older.length, 'older story', 'older stories')} collapsible><ul className="fl-list">{older.map((x) => <li key={x.id}><b>{x.coverage[0]!.headline}</b> {outletById(game.sim, x.coverage[0]!.outletId)?.name}, {yearOfDay(x.day)}</li>)}</ul></Group>}
     </>
   );

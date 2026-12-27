@@ -3,7 +3,6 @@
  * and whatever is wrong with the place. An evening scene, lit from inside. Rooms can be clicked; the page also lists them
  * as ordinary buttons for keyboard and gamepad.
  */
-import type { City } from '../../world/historyTypes';
 import type { ReactNode } from 'react';
 import { ymdFromDay } from '../../engine/calendar';
 import type { GameState } from '../../engine/state';
@@ -82,7 +81,33 @@ function Fixtures({ box, year }: { box: RoomBox; year: number }): ReactNode {
   }
 }
 
-function RoomView({ box, paper, on, onPick, view, month, tired, damp, winterLight, marks }: { box: RoomBox; paper: Paper; on: boolean; onPick?: (() => void) | undefined; view?: 'railway' | 'wall' | 'pub' | undefined; month: number; tired: boolean; damp: boolean; winterLight: boolean; marks: number[] }) {
+/** What the building came with: a rail and a fireplace, a radiator, a door, something at the window. */
+function Bones({ box, built, heated, tint, cloth, winX }: { box: RoomBox; built: number; heated: boolean; tint: string; cloth: string; winX: number }): ReactNode {
+  const { room, w, pieces } = box;
+  const floor = ROOM_H - 15;
+  const wet = room.type === 'bath' || room.type === 'kitchen';
+  const old = built < 1939;
+  const doorAt = room.type === 'living' ? 0.13 : room.type === 'bedsit' ? 0.67 : room.type === 'bed' ? 0.76 : room.type === 'dining' ? 0.85 : room.type === 'study' ? 0.86 : room.type === 'kitchen' ? 0.62 : undefined;
+  const hearth = old && (room.type === 'living' || room.type === 'bedsit' || room.type === 'dining') && !pieces.some((p) => p.model.slot === 'heat');
+  const hearthAt = room.type === 'bedsit' ? 0.54 : room.type === 'living' ? 0.62 : 0.3;
+  const x = w * winX;
+  return (
+    <g>
+      {!wet && <rect width={w} height={ROOM_H} fill={tint} opacity={0.2} />}
+      {!wet && old && <><rect width={w} height={9} fill="#eee5d2" opacity={0.85} /><path d={`M0 9H${w}M0 ${ROOM_H * 0.17}H${w}`} stroke="#cdbf9f" strokeWidth={2.2} /><path d={`M0 11H${w}`} stroke="#8c7d62" strokeWidth={0.8} opacity={0.6} /></>}
+      {!wet && !old && <rect width={w} height={4} fill="#eee5d2" opacity={0.6} />}
+      {doorAt !== undefined && <g transform={`translate(${w * doorAt} ${floor})`}><rect x={-19} y={-88} width={38} height={88} fill="#e8dfcb" /><rect x={-15.5} y={-85} width={31} height={85} fill={old ? '#6b4a33' : built < 1980 ? '#c9b28a' : '#e2ddd0'} />
+        <path d={old ? 'M-11 -80h9v32h-9zM2 -80h9v32h-9zM-11 -40h9v32h-9zM2 -40h9v32h-9z' : 'M-11 -78h22v26h-22zM-11 -44h22v34h-22z'} fill="none" stroke="#2b1c12" strokeWidth={1} opacity={old ? 0.7 : 0.25} /><circle cx={11.5} cy={-41} r={1.6} fill="#d9b765" /></g>}
+      {!wet && <g transform={`translate(${x} ${ROOM_H * 0.2 - 9})`}><path d="M-40 0H40" stroke={old ? '#7a5a34' : '#c3c8ca'} strokeWidth={2.4} strokeLinecap="round" /><path d="M-38 1h15q-1 30 -7 62h-8zM38 1h-15q1 30 7 62h8z" fill={cloth} /><path d="M-34 3v58M-29 3v52M34 3v58M29 3v52" stroke="#000" strokeWidth={1} opacity={0.2} /></g>}
+      {(heated || built >= 1985) && !wet && <g transform={`translate(${x} ${floor - 4})`}><rect x={-26} y={-24} width={52} height={21} rx={2} fill="#e9e6dc" /><path d={Array.from({ length: 9 }, (_, i) => `M${-21 + i * 5.2} -21v15`).join('')} stroke="#b9b5a6" strokeWidth={1.2} /></g>}
+      {hearth && <g transform={`translate(${w * hearthAt} ${floor})`}><path d="M-27 0v-46h-4v-6h62v6h-4v46h-12v-32h-30v32z" fill="#e6dcc6" /><rect x={-15} y={-32} width={30} height={32} fill="#1d1614" /><path d="M-10 -2q-2 -9 3 -13q1 5 3 6q0 -9 5 -13q-1 8 4 11q4 4 2 9z" fill="#e88a3a" /><path d="M-4 -2q0 -6 4 -9q3 4 3 9z" fill="#ffd98a" /><ellipse cx={0} cy={-6} rx={38} ry={26} fill="url(#home-glow)" opacity={0.6} /><rect x={-6} y={-64} width={9} height={12} rx={1} fill="#6b4a33" /><circle cx={-1.5} cy={-58.5} r={3.2} fill="#efe7d6" /><path d="M14 -52v-9l3 -3l3 3v9z" fill="#8a9fa0" /></g>}
+    </g>
+  );
+}
+const TINTS = ['#4f7f86', '#a8623f', '#6a7f4b', '#8a5478', '#b99a3f', '#4c5f8f', '#9a4a4a', '#c9c2ae'];
+const steady = (id: string, n: number): number => { let h = 7; for (const c of id) h = (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0; return h % n; };
+
+function RoomView({ box, paper, on, onPick, view, month, tired, damp, winterLight, marks, built, heated, home }: { built: number; heated: boolean; home: string; box: RoomBox; paper: Paper; on: boolean; onPick?: (() => void) | undefined; view?: 'railway' | 'wall' | 'pub' | undefined; month: number; tired: boolean; damp: boolean; winterLight: boolean; marks: number[] }) {
   const { room, x, y, w, pieces } = box;
   const wet = room.type === 'bath' || room.type === 'kitchen';
   const bare = room.type === 'cell' || room.type === 'bunks' || room.type === 'dorm';
@@ -109,11 +134,13 @@ function RoomView({ box, paper, on, onPick, view, month, tired, damp, winterLigh
       {paper.id === 'border' && !wet && !bare && <rect y={ROOM_H * 0.56} width={w} height={7} fill="#9a6b78" opacity={0.7} />}
       <rect y={ROOM_H - 26} width={w} height={6} fill={bare ? '#434c46' : '#e4dac6'} />
       <rect y={ROOM_H - 20} width={w} height={20} fill={wet ? '#6f6a5e' : bare ? '#4c5250' : 'url(#hp-boards)'} />
+      {!wet && !bare && built >= 1960 && <rect y={ROOM_H - 20} width={w} height={20} fill={built < 1996 ? paper.cloth : '#b99a72'} opacity={built < 1996 ? 0.9 : 0.55} />}
       <Window x={w * winX} y={ROOM_H * (room.type === 'bath' ? 0.16 : 0.2)} w={room.type === 'bath' ? 28 : 46} h={room.type === 'bath' ? 32 : 46} view={room.type === 'cell' ? 'bars' : view} month={month} />
+      {!bare && <Bones box={box} built={built} heated={heated} winX={winX} tint={TINTS[steady(home + room.id, TINTS.length)]!} cloth={TINTS[steady(home, TINTS.length)]!} />}
       {damp && !wet && !bare && <g opacity={0.5}><ellipse cx={w * 0.94} cy={ROOM_H * 0.2} rx={24} ry={30} fill="#5b5a3c" opacity={0.55} /><ellipse cx={w * 0.9} cy={ROOM_H * 0.34} rx={13} ry={19} fill="#4a4a33" opacity={0.6} /></g>}
       {tired && <path d={`M${w * 0.08} 0l6 16l-5 12l9 14M${w * 0.86} 0l-5 20l7 10`} stroke="#3a2c22" strokeWidth={1.3} fill="none" opacity={0.75} />}
       <Fixtures box={box} year={paper.year} />
-      {marks.length > 0 && <g transform={`translate(${w * 0.985} ${ROOM_H - 20})`}><rect x={-7} y={-112} width={9} height={112} fill="#eee6d5" />{marks.map((cm) => <path key={cm} d={`M-6 ${-cm * 0.6}h6`} stroke="#4b4640" strokeWidth={1.2} />)}</g>}
+      {marks.length > 0 && <g transform={`translate(${w * 0.985} ${ROOM_H - 20})`}><rect x={-7} y={-112} width={9} height={112} fill="#eee6d5" />{marks.map((cm, i) => <path key={i} d={`M-6 ${-cm * 0.6}h6`} stroke="#4b4640" strokeWidth={1.2} />)}</g>}
       {pieces.map((p) => <g key={p.key} transform={`translate(${p.x} ${p.y})`} className={p.condition < 35 ? 'worn' : ''}>{drawArt(p.model.art, paper.cloth)}</g>)}
       {!lit && !bare && <g><path d={`M${w * 0.5} 0V13`} stroke="#2b241f" strokeWidth={1.4} /><circle cx={w * 0.5} cy={16} r={3.2} fill="#ffe7ae" /><circle cx={w * 0.5} cy={16} r={26} fill="url(#home-glow)" /></g>}
       <rect width={w} height={ROOM_H} fill="url(#hp-shade)" opacity={lit ? 0.75 : winterLight ? 1.15 : 1} />
@@ -153,28 +180,10 @@ export function HomeCutaway({ state, room, onRoom }: { state: GameState; room?: 
       <g transform={`translate(${left} 0)`}>
         {cut.boxes.map((b) => (
           <RoomView key={b.room.id} box={b} paper={cut.paper} on={room === b.room.id} onPick={onRoom && (() => onRoom(b.room.id))} view={view} month={month}
-            tired={d.condition < 38} damp={snag === 'damp'} winterLight={month <= 2 || month >= 11} marks={b.room.type === 'kitchen' ? heights : []} />
+            built={d.builtYear} heated={d.works.includes('heating')} home={d.id || d.address} tired={d.condition < 38} damp={snag === 'damp'} winterLight={month <= 2 || month >= 11} marks={b.room.type === 'kitchen' ? heights : []} />
         ))}
         {cut.boxes.filter((b) => b.room.type !== 'garden').map((b) => <rect key={`w${b.room.id}`} x={b.x} y={b.y} width={b.w} height={b.h} fill="none" stroke="#241d1a" strokeWidth={5} />)}
       </g>
     </svg>
   );
-}
-
-const BRICK: Record<City, string> = { london: '#7c5442', new_york: '#6d4438', berlin: '#a58f6c' };
-const FIRE_ESCAPE: Record<City, boolean> = { london: false, new_york: true, berlin: false };
-
-/** A small front elevation for a listing: the right sort of building, with its catch showing where it can. */
-export function Facade({ kind, city, garden, tired, lit }: { kind: string; city: City; garden: boolean; tired?: boolean; lit?: boolean }) {
-  const brick = tired ? '#5a4a42' : BRICK[city];
-  const win = (x: number, y: number, on: boolean) => <g key={`${x}-${y}`}><rect x={x} y={y} width={9} height={12} fill={on ? '#ffd98a' : '#26303c'} stroke="#e8dfcc" strokeWidth={1.2} /><path d={`M${x + 4.5} ${y}v12`} stroke="#e8dfcc" strokeWidth={0.8} /></g>;
-  if (kind === 'house' || kind === 'big_house') {
-    const w = kind === 'house' ? 44 : 62;
-    const x = 48 - w / 2;
-    return <svg className="facade" viewBox="0 0 96 72" aria-hidden="true"><path d={`M${x - 5} 30L${x + 8} 12H${x + w - 8}L${x + w + 5} 30Z`} fill="#3c3230" /><rect x={x} y={29} width={w} height={37} fill={brick} /><rect x={x + w - 14} y={7} width={7} height={10} fill={brick} />{win(x + 6, 33, false)}{win(x + w - 15, 33, Boolean(lit))}{win(x + 6, 50, true)}{kind === 'big_house' && win(x + 27, 33, true)}<rect x={x + w - 16} y={49} width={11} height={17} fill="#31576a" /><path d="M0 66H96" stroke="#4a5058" strokeWidth={2} />{garden && <circle cx={x - 9} cy={58} r={8} fill="#3f6b45" />}</svg>;
-  }
-  const shop = kind === 'shop_flat';
-  const tall = 4;
-  const step = 60 / tall;
-  return <svg className="facade" viewBox="0 0 96 72" aria-hidden="true"><rect x={24} y={4} width={48} height={62} fill={brick} /><rect x={21} y={2} width={54} height={4} fill="#3c3230" />{Array.from({ length: tall }, (_, r) => (r === tall - 1 && shop ? null : [30, 43.5, 57].map((x, c) => win(x, 8 + r * step, (r === 1 && c === 1) || (Boolean(lit) && c === 0)))))}{shop && <><rect x={24} y={49} width={48} height={5} fill="#a4473a" /><rect x={28} y={55} width={24} height={11} fill="#ffd98a" /><rect x={57} y={55} width={9} height={11} fill="#26303c" /></>}{FIRE_ESCAPE[city] && !shop && <path d="M41 21h14M41 36h14M42 21l12 15M42 36l12 15M41 51h14" stroke="#22262b" strokeWidth={1.4} fill="none" />}<path d="M0 66H96" stroke="#4a5058" strokeWidth={2} /></svg>;
 }

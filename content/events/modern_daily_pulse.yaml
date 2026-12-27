@@ -51,6 +51,7 @@ events:
     age: {min: 18, max: 90}
     weight: 2
     years: {from: 2013}
+    when: {path: "player.phone.smart", op: "==", value: true}
     title: "214 unread"
     body: "The group chat has been going since 6am. There is a plan, a disagreement about the plan, and a photo of someone’s new kitchen."
     choices:
@@ -123,6 +124,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 90}
     weight: 2
+    when: {path: "player.home.privateTenant", op: "==", value: true}
     title: "Just a nudge!"
     body: "The letting agent’s reminder arrives with an exclamation mark and a PDF. The rent has gone up by more than your last pay rise."
     choices:
@@ -148,6 +150,7 @@ events:
     age: {min: 20, max: 90}
     weight: 1
     years: {from: 2012}
+    when: {path: "player.phone.smart", op: "==", value: true}
     title: "Three years ago today"
     body: "A memory notification serves up a photo from a better-lit year. Everyone in it looks like they slept."
     choices:
@@ -217,6 +220,7 @@ events:
     age: {min: 16, max: 90}
     weight: 1
     years: {from: 2009}
+    when: {path: "player.phone.smart", op: "==", value: true}
     title: "14% and falling"
     body: "The phone dies on the way to somewhere you needed it. The address, the tickets and the person you were meeting all live inside it."
     choices:
@@ -258,6 +262,7 @@ events:
     age: {min: 18, max: 90}
     weight: 2
     years: {from: 2008}
+    when: {path: "player.phone.smart", op: "==", value: true}
     title: "Red across the board"
     body: "The finance feed flashes red. Rates, oil, semiconductors. Nobody on the feed agrees on why, which is how you know it is serious."
     choices:
@@ -394,6 +399,7 @@ events:
     age: {min: 18, max: 90}
     weight: 1
     years: {from: 2002}
+    when: {path: "player.phone.owned", op: "==", value: true}
     title: "You free this week?"
     body: "A friend you have not seen since before the last big thing texts out of nowhere. No preamble, just the question."
     choices:
@@ -417,6 +423,7 @@ events:
     age: {min: 16, max: 90}
     weight: 2
     years: {from: 2010}
+    when: {path: "player.phone.smart", op: "==", value: true}
     title: "Ten minutes of news"
     body: "You open the news for the weather and leave ten minutes later with a vague sense of dread and no actual facts."
     choices:

@@ -49,7 +49,7 @@
       "body": "A campaign puts your face beside the company ticker. A customer group says the advert hides a price rise and asks whether you knew about it.",
       "choices": [
         {"id":"disclose","label":"Explain what changed and why","outcomes":[{"text":"The answer is specific enough to be checked. It costs the company a clean headline, but the row cools by the evening news.","effects":[{"type":"path","path":"fame","reputation":5,"heat":-3},{"type":"policy","key":"employmentAccessBp","deltaBp":100},{"type":"correspondence","sender":"Investor relations","subject":"Customer statement issued","body":"Your explanation and the pricing schedule have been sent to shareholders and the consumer desk."}]}]},
-        {"id":"attack","label":"Blame the critics","outcomes":[{"text":"The clip travels farther than the product. The company declines to repeat the line, but the quotation stays online.","effects":[{"type":"path","path":"fame","reputation":-9,"heat":13},{"type":"correspondence","sender":"Company secretary","subject":"Board request for clarification","body":"The directors want a written account of the campaign and the claims made about customers."}]}]}
+        {"id":"attack","label":"Blame the critics","outcomes":[{"text":"The clip travels farther than the product. The company declines to repeat the line, but the quotation sticks to it.","effects":[{"type":"path","path":"fame","reputation":-9,"heat":13},{"type":"correspondence","sender":"Company secretary","subject":"Board request for clarification","body":"The directors want a written account of the campaign and the claims made about customers."}]}]}
       ]
     },
     {

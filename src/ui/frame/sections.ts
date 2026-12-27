@@ -9,12 +9,12 @@ import type { GameState } from '../../engine/state';
 export type SectionId = 'feed' | 'you' | 'people' | 'work' | 'money' | 'public' | 'crime' | 'government' | 'world';
 
 export type PageId =
-  | 'feed' | 'inbox' | 'you' | 'log' | 'health'
+  | 'feed' | 'you' | 'log' | 'health'
   | 'people' | 'family'
   | 'today' | 'clubs' | 'market' | 'career' | 'school' | 'fame' | 'phone' | 'social'
   | 'desk' | 'property' | 'business' | 'shop'
-  | 'crime' | 'politics' | 'crown' | 'law' | 'war' | 'cases' | 'football' | 'sport' | 'service' | 'studio'
-  | 'map' | 'world' | 'settings' | 'later' | 'custody' | 'help';
+  | 'crime' | 'politics' | 'crown' | 'law' | 'war' | 'cases' | 'claims' | 'football' | 'sport' | 'service' | 'studio'
+  | 'out' | 'map' | 'world' | 'settings' | 'later' | 'custody' | 'help';
 
 export interface PageDef {
   id: PageId;
@@ -30,15 +30,15 @@ export interface SectionDef {
 }
 
 export const SECTIONS: readonly SectionDef[] = [
-  { id: 'feed', label: 'Feed', glyph: '◉', pages: [{ id: 'feed', label: 'This month' }, { id: 'inbox', label: 'Inbox' }] },
+  { id: 'feed', label: 'Feed', glyph: '◉', pages: [{ id: 'feed', label: 'Your life' }] },
   { id: 'you', label: 'You', glyph: '◐', pages: [{ id: 'you', label: 'Profile' }, { id: 'log', label: 'Life story' }, { id: 'health', label: 'Health and mind' }] },
   { id: 'people', label: 'People', glyph: '❦', pages: [{ id: 'people', label: 'Your circle' }, { id: 'family', label: 'Love & family' }] },
   { id: 'work', label: 'Work & school', glyph: '▤', pages: [{ id: 'today', label: 'Today' }, { id: 'school', label: 'School' }, { id: 'clubs', label: 'Clubs' }, { id: 'football', label: 'Football' }, { id: 'sport', label: 'Sport' }, { id: 'career', label: 'Career' }, { id: 'service', label: 'Service & intelligence' }, { id: 'market', label: 'Job market' }] },
   { id: 'money', label: 'Money & home', glyph: '◈', pages: [{ id: 'desk', label: 'Money' }, { id: 'property', label: 'Home' }, { id: 'business', label: 'Business' }, { id: 'shop', label: 'Shop' }] },
   { id: 'public', label: 'Public life', glyph: '✦', pages: [{ id: 'fame', label: 'Fame' }, { id: 'studio', label: 'Label & studio' }, { id: 'crown', label: 'The Crown' }, { id: 'phone', label: 'Phone' }, { id: 'social', label: 'Social' }] },
   { id: 'crime', label: 'Crime', glyph: '●', pages: [{ id: 'crime', label: 'Underworld' }] },
-  { id: 'government', label: 'Government & law', glyph: '⚖', pages: [{ id: 'politics', label: 'Politics' }, { id: 'law', label: 'Law' }, { id: 'cases', label: 'Your case' }] },
-  { id: 'world', label: 'Explore', glyph: '◇', pages: [{ id: 'map', label: 'The city' }, { id: 'world', label: 'The world' }, { id: 'settings', label: 'Settings' }, { id: 'help', label: 'Help & glossary' }] },
+  { id: 'government', label: 'Government & law', glyph: '⚖', pages: [{ id: 'politics', label: 'Politics' }, { id: 'law', label: 'Law' }, { id: 'cases', label: 'Your case' }, { id: 'claims', label: 'Claims & courts' }] },
+  { id: 'world', label: 'Explore', glyph: '◇', pages: [{ id: 'out', label: 'Out and about' }, { id: 'map', label: 'The city' }, { id: 'world', label: 'The world' }, { id: 'settings', label: 'Settings' }, { id: 'help', label: 'Help & glossary' }] },
 ];
 
 export function sectionOf(page: PageId): SectionId {
@@ -62,7 +62,7 @@ export interface Visibility {
  * "Later in life"; prison narrows everything to custody, people, the story and the post.
  */
 export function visiblePages(s: GameState, v: Visibility): Set<PageId> {
-  if (v.imprisoned) return new Set<PageId>(['feed', 'inbox', 'custody', 'people', 'log', 'desk', 'property', 'settings']);
+  if (v.imprisoned) return new Set<PageId>(['feed', 'custody', 'people', 'log', 'desk', 'property', 'settings']);
   const out = new Set<PageId>();
   const adult = ageOf(s.player, s.day) >= 18;
   const gated: Partial<Record<PageId, boolean>> = {
@@ -95,8 +95,9 @@ export function quietPages(s: GameState): Set<PageId> {
   const out = new Set<PageId>();
   if (!s.studio?.active) out.add('studio');
   if (!s.royalty?.active) out.add('crown');
-  if (!s.law?.active) out.add('law');
-  if (!(s.justiceLedger ?? []).some((c) => (c.status === 'charged' || c.status === 'investigating') && c.perpetratorIds.includes(s.player.id))) out.add('cases');
+  if (!s.law?.active && s.player.job?.careerId !== 'lawyer') out.add('law');
+  if (!(s.justiceLedger ?? []).some((c) => (c.status === 'charged' || c.status === 'investigating') && c.perpetratorIds.includes(s.player.id)) && !s.echoes?.cold.length && !s.echoes?.stories?.length && !s.echoes?.wrongs?.length && !s.echoes?.inquiries?.length) out.add('cases');
+  if (ageOf(s.player, s.day) < 16) out.add('claims');
   return out;
 }
 

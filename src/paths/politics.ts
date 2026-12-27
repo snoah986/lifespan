@@ -6,11 +6,14 @@
  * background beats all use the isolated `political` stream, so a headline or a reshuffle can never shift the result
  * of a crime roll or an event draw.
  */
+import { officeIsJob } from '../data/pay';
+import { boldness, bringIn, decreeNow, endRule, tableBlocker } from '../systems/lawmaking';
+import { pressMercy, statuteById, statuteOf, statuteOption, type StatuteId } from '../systems/statutes';
 import { roomFor } from '../systems/week';
 import { registerActionHandler, resolveAction } from '../engine/actions';
-import type { Day } from '../engine/calendar';
+import { yearOfDay, type Day } from '../engine/calendar';
 import { log } from '../engine/events';
-import { clamp, playerAge, type Sim } from '../engine/sim';
+import { birthDayForAge, clamp, createNpc, playerAge, type Sim } from '../engine/sim';
 import type {
   BillRecord,
   CampaignState,
@@ -24,7 +27,7 @@ import type {
   RegimeState,
   WarRecord,
 } from '../engine/state';
-import { estateValue } from '../engine/annals';
+import { estateValue } from '../engine/worth';
 import { multiply, money } from '../engine/money';
 import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { recordCrimeCase } from '../engine/justiceLedger';
@@ -51,6 +54,7 @@ import {
   type Portfolio,
 } from './politicsOffices';
 import { byRegion, byCountry, isNationalLeaderOffice } from '../world/countries';
+import { electionRuleAt } from '../world/worldPacks';
 
 // ---------------------------------------------------------------------------------------------------------------------
 // State
@@ -91,10 +95,9 @@ export function currentOffice(s: GameState): PoliticalOffice | undefined {
 
 export function officePowers(s: GameState): OfficePower[] {
   const office = currentOffice(s);
-  if (office) return office.powers;
-  return s.politics?.regime
-    ? (['executive', 'war', 'defence', 'home', 'treasury', 'foreign'] as OfficePower[])
-    : [];
+  // Whoever rules has all of it, whatever small office they were holding on the day.
+  if (s.politics?.regime) return ['executive', 'legislator', 'war', 'defence', 'home', 'treasury', 'foreign'];
+  return office?.powers ?? [];
 }
 
 function rankOfAnchorOffice(id: string): number {
@@ -117,7 +120,7 @@ export function politicsContext(sim: Sim): PoliticsContext {
   const s = sim.state;
   const p = politicsState(s);
   const awe = sim.economy.averageWeeklyEarnings(s.country, s.day);
-  const estate = sim.economy.convert(estateValue(s), awe.currency, s.day);
+  const estate = sim.economy.convert(estateValue(sim), awe.currency, s.day);
   const weeks = Number(estate.units) / Math.max(1, Number(awe.units));
   const crime = s.player.paths.crime;
   return {
@@ -138,7 +141,11 @@ export function officeChoices(sim: Sim): { gate: OfficeGate; office: PoliticalOf
   return officeLadder(ctx.country)
     .filter((office) => office.rank <= ctx.heldRank + 1)
     .filter((office) => !held || (office.id !== held.id && canMoveTo(held, office)))
-    .map((office) => ({ office, gate: officeGate(office, ctx) }));
+    .map((office) => {
+      const gate = officeGate(office, ctx);
+      const done = twoTerms(sim.state, office.id);
+      return { office, gate: done ? { ...gate, open: false, blockers: [done, ...gate.blockers] } : gate };
+    });
 }
 
 /**
@@ -216,6 +223,22 @@ export function electionOdds(office: PoliticalOffice, campaign: CampaignState, c
   );
 }
 
+/** The age to stand is not always the age to vote: 21 in the UK until 2006, and the US Constitution's own ladder. */
+export function standingAge(officeId: string, country: PoliticsCountry, year: number, votingAge: number): number {
+  const federal: Record<string, number> = { us_congress: 25, us_senator: 30, us_president: 35 };
+  return federal[officeId] ?? byCountry(country, { UK: year < 2007 ? 21 : 18, US: votingAge, DE: votingAge });
+}
+
+/**
+ * Nobody is elected president of the United States more than twice (Twenty-second Amendment, ratified 27 February 1951).
+ * Counted in years served, so an older save is held to it as well. Somebody who has set the constitution aside is not.
+ */
+export function twoTerms(s: GameState, officeId: string): string | undefined {
+  if (officeId !== 'us_president' || yearOfDay(s.day) < 1951 || s.politics?.regime) return undefined;
+  const days = (s.politics?.terms ?? []).filter((t) => t.officeId === officeId).reduce((sum, t) => sum + (t.to ?? s.day) - t.from, 0);
+  return days > 6 * 365.25 ? 'You have been president twice. The constitution does not allow a third time.' : undefined;
+}
+
 function startCampaignNow(sim: Sim, input: CampaignInput): CampaignState {
   const s = sim.state;
   const p = politicsOf(sim);
@@ -223,6 +246,11 @@ function startCampaignNow(sim: Sim, input: CampaignInput): CampaignState {
   if (!office) throw new Error(`Unknown office: ${input.officeId}`);
   if (office.country !== politicsCountry(s)) throw new Error(`${office.title} is not a seat in this country.`);
   if (office.entry === 'appointment') throw new Error(`${office.title} is an appointment, not an election.`);
+  const electionRule = electionRuleAt(sim.content.electionRules, s.country, yearOfDay(s.day));
+  const oldEnough = standingAge(office.id, politicsCountry(s), yearOfDay(s.day), electionRule?.votingAge ?? 18);
+  if (playerAge(sim) < oldEnough) throw new Error(`You must be ${oldEnough} to stand for this.`);
+  const done = twoTerms(s, office.id);
+  if (done) throw new Error(done);
   const party = p.office?.party ?? 'Independent';
   const held = currentOffice(s);
   if (held && !canMoveTo(held, office)) throw new Error(`You already sit as ${held.title}. Stand for something higher, or resign first.`);
@@ -237,7 +265,7 @@ function startCampaignNow(sim: Sim, input: CampaignInput): CampaignState {
     funding: input.funding ?? 'grassroots',
     groundGame: clamp(input.groundGame ?? 55, 0, 100),
     media: clamp(input.media ?? 35, 0, 100),
-    support: campaignSupport(office, input, ctx),
+    support: clamp(campaignSupport(office, input, ctx) + (electionRule?.system === 'proportional' || electionRule?.system === 'mixed_member_proportional' ? (p.standing.party - 50) / 12 : 0), 0, 100),
     party: input.party ?? party,
     startedDay: s.day,
   };
@@ -298,7 +326,7 @@ function bribeOfficialNow(sim: Sim, target: 'official' | 'judge' = 'official', w
   }
   const record = recordCrimeCase(sim, { crimeType: `political bribe to ${target}`, perpetratorIds: [s.player.id], stolenAmount: cost.units, forensicClues: ['donor transfer', 'meeting record'], witnessIds: [] });
   record.status = 'investigating';
-  fileIncident(
+  const incident = fileIncident(
     sim,
     {
       kind: 'corruption',
@@ -317,7 +345,7 @@ function bribeOfficialNow(sim: Sim, target: 'official' | 'judge' = 'official', w
   p.standing.scandal = clamp(p.standing.scandal + 15, 0, 100);
   s.player.paths.crime.heat = clamp(s.player.paths.crime.heat + 12, 0, 100);
   addCorrespondence(sim, { kind: correspondenceKind(sim), sender: 'Case desk', subject: 'A political payment is under review', body: 'A case file now tracks the payment and the people involved. The money is gone; the questions are not.' });
-  log(sim, { kind: 'milestone', title: 'The offer is exposed', text: 'The official refuses. Investigators open a case around the payment.', significance: 5, eventId: 'politics_bribe_exposed' });
+  log(sim, { kind: 'milestone', title: 'The offer is exposed', text: 'The official refuses. Investigators open a case around the payment.', significance: 5, eventId: 'politics_bribe_exposed', threads: [record.caseId, incident.id] });
   return { ok: false, text: 'The offer is exposed. A case is open, and your standing takes a hit.' };
 }
 
@@ -345,7 +373,11 @@ function closeTerm(p: ResolvedPolitics, day: Day, officeId: string): void {
 /** Years between votes for a seat. Everything not listed runs its country's usual term. */
 const TERM_YEARS: Record<string, number> = { us_state_rep: 2, us_congress: 2, us_senator: 6 };
 const NATIONAL_TERM: Record<PoliticsCountry, number> = { UK: 5, US: 4, DE: 4 };
-const termDays = (office: PoliticalOffice): number => Math.round((TERM_YEARS[office.id] ?? (office.rank > 0 ? NATIONAL_TERM[office.country] : 4)) * 365.25);
+const termDays = (office: PoliticalOffice, sim?: Sim): number => {
+  const years = TERM_YEARS[office.id] ?? (office.rank > 0 ? NATIONAL_TERM[office.country] : 4);
+  const datedMaximum = sim ? electionRuleAt(sim.content.electionRules, sim.state.country, yearOfDay(sim.state.day))?.maxTermYears : undefined;
+  return Math.round(Math.min(years, TERM_YEARS[office.id] === undefined ? (datedMaximum ?? years) : years) * 365.25);
+};
 
 /** The day the held seat is next fought, or undefined for appointments, regimes and people with no seat. */
 export function nextVoteDay(s: GameState): Day | undefined {
@@ -369,8 +401,17 @@ function defendSeat(sim: Sim, office: PoliticalOffice): string {
   const s = sim.state;
   const p = politicsOf(sim);
   const held = p.office!;
+  if (twoTerms(s, office.id)) {
+    closeTerm(p, s.day, office.id);
+    p.office = undefined;
+    if (s.player.office && s.player.office.office === office.historyOffice) s.player.office = undefined;
+    const text = 'Your eight years are up, and the constitution does not have a ninth. You leave a letter in the desk for the next one, and walk out to the helicopter, and salute somebody.';
+    log(sim, { kind: 'milestone', title: `Two terms: ${office.title}`, text, significance: 5, eventId: 'politics_election' });
+    return text;
+  }
   if (sim.rng.political.chance(holdOdds(s))) {
-    held.nextVote = s.day + termDays(office);
+    // Counted from the day it was due, so terms do not drift longer.
+    held.nextVote = Math.max((held.nextVote ?? s.day) + termDays(office, sim), s.day + 1);
     p.standing.credibility = clamp(p.standing.credibility + 4, 0, 100);
     p.standing.party = clamp(p.standing.party + 3, 0, 100);
     const text = `The voters send you back as ${office.title}. The speech is short and the night is long.`;
@@ -396,9 +437,14 @@ function installOffice(sim: Sim, office: PoliticalOffice, party: string): HeldOf
     party,
     from: s.day,
     ...(office.portfolio ? { portfolio: office.portfolio } : {}),
-    ...(office.entry === 'election' ? { nextVote: s.day + termDays(office) } : {}),
+    ...(office.entry === 'election' ? { nextVote: s.day + termDays(office, sim) } : {}),
   };
   p.office = held;
+  // A paid seat is the day job. The old one is handed back.
+  if (officeIsJob(office.id) && s.player.job) {
+    s.player.job = undefined;
+    log(sim, { kind: 'system', title: 'You hand in your notice', text: `${office.title} is a working week. Somebody else has your desk by Monday.`, significance: 2 });
+  }
   (p.terms ??= []).push({ officeId: office.id, party, from: s.day });
   p.standing.credibility = clamp(p.standing.credibility + 4 + office.rank * 4, 0, 100);
   p.standing.approval = clamp(45 + (office.rank === 0 ? 8 : 0), 0, 100);
@@ -455,6 +501,7 @@ export interface AppointmentOutcome {
 function seekAppointmentNow(sim: Sim, officeId: string): AppointmentOutcome {
   const s = sim.state;
   const office = officeById(officeId);
+  if (s.politics?.regime) throw new Error('You make the appointments now.');
   if (!office) throw new Error(`Unknown office: ${officeId}`);
   if (office.entry !== 'appointment') throw new Error(`${office.title} is fought at an election.`);
   const p = politicsOf(sim);
@@ -478,6 +525,15 @@ function seekAppointmentNow(sim: Sim, officeId: string): AppointmentOutcome {
 function resignOfficeNow(sim: Sim, reason = 'resigned'): string {
   const s = sim.state;
   const p = politicsOf(sim);
+  if (p.regime) {
+    endRule(sim, 'given');
+    p.standing.approval = clamp(p.standing.approval + 12, 0, 100);
+    s.policyModifiers.unrestBp = clamp(s.policyModifiers.unrestBp - 600, -5000, 5000);
+    if (s.world?.sanctions) s.world.sanctions = s.world.sanctions.filter((x) => x.by !== 'United Nations');
+    (s.headlines ??= []).push({ day: s.day, kind: 'divergence', title: 'Power handed back', text: 'There will be an election in the spring. It takes the country most of a day to believe it.' });
+    log(sim, { kind: 'milestone', title: 'You give it back', text: 'You sign one last paper, and it is the one that says there will be no more of them. The guard at the door does not know whether to salute.', significance: 5, eventId: 'politics_resign' });
+    return 'You give the country back. In return for going quietly, nobody comes after you for how you ran it. What you did before that is another matter.';
+  }
   const office = currentOffice(s);
   if (!office) return 'You hold no office.';
   closeTerm(p, s.day, office.id);
@@ -499,6 +555,8 @@ export interface DraftBillInput {
   direction: BillDirection;
   lobby?: string[];
   discipline?: number;
+  /** A law from the statute book, in place of a nudge. */
+  law?: { id: StatuteId; to: string };
 }
 
 /** Councillors move motions; bills belong to a parliament. */
@@ -511,6 +569,11 @@ function draftBillNow(sim: Sim, input: DraftBillInput): string {
   const s = sim.state;
   if (!canLegislate(s)) throw new Error('Only an office holder can table a bill.');
   const p = politicsOf(sim);
+  if (input.law) {
+    const office = currentOffice(s);
+    const why = tableBlocker(s, input.law.id, input.law.to, office?.tier === 'local', office?.tier === 'executive');
+    if (why) throw new Error(why);
+  }
   const lobby = input.lobby ?? [];
   const bill: BillRecord = {
     id: `bill_${s.nextId++}`,
@@ -518,12 +581,18 @@ function draftBillNow(sim: Sim, input: DraftBillInput): string {
     area: input.area,
     direction: input.direction,
     clauses: [input.area, input.direction],
+    ...(input.law ? { law: input.law } : {}),
     lobby,
     discipline: clamp(input.discipline ?? 60, 0, 100),
     approval: clamp(40 + lobby.length * 4 + (input.discipline ?? 60) / 8, 0, 95),
     status: 'draft',
     day: s.day,
   };
+  if (input.law) {
+    const doubter = createNpc(sim, sim.rng.npc, { birthDay: birthDayForAge(sim, sim.rng.npc, sim.rng.npc.int(34, 68)), context: 'work', bond: 'acquaintance', occupation: currentOffice(s)?.tier === 'local' ? 'Councillor' : 'Politician' });
+    doubter.tier = 'background';
+    bill.doubterId = doubter.id;
+  }
   p.bills.push(bill);
   return bill.id;
 }
@@ -531,6 +600,7 @@ function draftBillNow(sim: Sim, input: DraftBillInput): string {
 /** Groups that can be courted for a bill. Each one that likes the bill gives the whip more to work with. */
 export const LOBBY_GROUPS = ['unions', 'business', 'press', 'police'] as const;
 export type LobbyGroup = (typeof LOBBY_GROUPS)[number];
+export const GROUP_NAME: Record<LobbyGroup, string> = { unions: 'The unions', business: 'Business owners', press: 'The newspapers', police: 'The police' };
 
 const GROUP_WINNERS: Record<LobbyGroup, string[]> = {
   unions: ['unions, low earners and the public sector', 'patients, carers and health workers', 'renters and tenants'],
@@ -539,7 +609,8 @@ const GROUP_WINNERS: Record<LobbyGroup, string[]> = {
   police: ['homeowners, the tabloids and the police federation'],
 };
 
-function groupBacks(group: string, area: BillArea, direction: BillDirection): boolean {
+/** Whether a group likes what a bill does, so the page can say so before anybody spends a favour. */
+export function groupBacks(group: string, area: BillArea, direction: BillDirection): boolean {
   const effect = billEffect(area, direction);
   return GROUP_WINNERS[group as LobbyGroup]?.includes(effect.winners) ?? false;
 }
@@ -547,11 +618,11 @@ function groupBacks(group: string, area: BillArea, direction: BillDirection): bo
 /** Court a group for a draft bill: favours owed now, a better whip count later. */
 function lobbyGroupNow(sim: Sim, billId: string, group: LobbyGroup): { ok: boolean; text: string } {
   const s = sim.state;
-  if (!canLegislate(s)) return { ok: false, text: 'Only an office holder can work the corridors.' };
+  if (!canLegislate(s)) return { ok: false, text: 'Only somebody who has been elected can do that.' };
   const p = politicsOf(sim);
   const bill = p.bills.find((candidate) => candidate.id === billId);
-  if (!bill || bill.status !== 'draft') return { ok: false, text: 'There is no draft to lobby for.' };
-  if (bill.lobby.includes(group)) return { ok: false, text: `You have already spent that favour with ${group}.` };
+  if (!bill || bill.status !== 'draft') return { ok: false, text: 'There is no vote coming up on that.' };
+  if (bill.lobby.includes(group)) return { ok: false, text: 'You have asked them already.' };
   bill.lobby.push(group);
   const backs = groupBacks(group, bill.area, bill.direction);
   bill.approval = clamp(bill.approval + (backs ? 7 : -4), 0, 95);
@@ -560,10 +631,51 @@ function lobbyGroupNow(sim: Sim, billId: string, group: LobbyGroup): { ok: boole
   return {
     ok: true,
     text: backs
-      ? `${group} are with you, and they will say so where it counts.`
-      : `${group} take the meeting, take the favour, and promise nothing.`,
+      ? `${GROUP_NAME[group]} say they are with you, and they say it loudly.`
+      : `${GROUP_NAME[group]} listen politely, and then tell everybody they are against it.`,
   };
 }
+
+export type Persuasion = 'listen' | 'promise' | 'threaten';
+export const PERSUASIONS: readonly { id: Persuasion; label: string; hint: string; tags: string[] }[] = [
+  { id: 'listen', label: 'Listen to their worries', hint: 'Always helps a little. Costs you nothing but an evening.', tags: ['A few more votes'] },
+  { id: 'promise', label: 'Promise something for their area', hint: 'A new road, a new school. The papers will hear about it.', tags: ['More votes', '−The voters'] },
+  { id: 'threaten', label: 'Threaten their job', hint: 'It works a little more often than not. If it does not, you have made an enemy.', tags: ['A lot more votes', 'Or fewer, and a rival'] },
+];
+
+/** One talk with the doubter on your own side. How it goes moves the vote and what they think of you. */
+function persuadeNow(sim: Sim, billId: string, how: Persuasion): { ok: boolean; text: string } {
+  const p = politicsOf(sim);
+  const bill = p.bills.find((candidate) => candidate.id === billId);
+  if (!canLegislate(sim.state) || !bill || bill.status !== 'draft') return { ok: false, text: 'There is no vote coming up on that.' };
+  if (bill.lobby.includes('backroom')) return { ok: false, text: 'You have had that talk already.' };
+  bill.lobby.push('backroom');
+  const who = bill.doubterId ? sim.state.npcs[bill.doubterId] : undefined;
+  const name = who?.firstName ?? 'They';
+  const feel = (n: number) => { if (who) who.relationship = clamp(who.relationship + n, -100, 100); };
+  const votes = (n: number) => { bill.approval = clamp(bill.approval + n, 0, 95); };
+  if (how === 'listen') {
+    votes(10); feel(12);
+    return { ok: true, text: `${name} talks for two hours, and you take notes. At the end of it you have a vote, and a couple of their friends.` };
+  }
+  if (how === 'promise') {
+    votes(22); feel(8);
+    p.standing.approval = clamp(p.standing.approval - 3, 0, 100);
+    return { ok: true, text: `${name} is with you now, and brings others. The local paper prints what it cost.` };
+  }
+  if (sim.rng.political.chance(0.6)) {
+    votes(34); feel(-25);
+    if (who) who.grudge = clamp(who.grudge + 2, 0, 10);
+    return { ok: true, text: `${name} goes white, and votes how you tell them to. So does everybody they told.` };
+  }
+  votes(-14); feel(-40);
+  if (who) who.grudge = clamp(who.grudge + 4, 0, 10);
+  p.standing.rivals += 1;
+  return { ok: true, text: `${name} repeats every word of it to anyone who will listen. You have lost votes, and made an enemy.` };
+}
+
+/** How many in every hundred would vote for it today. It takes 51, and people do change their minds on the day. */
+export const likelyVotes = (odds: number): number => clamp(Math.round(51 + (odds - 0.5) * 40), 5, 95);
 
 /** How much of a bill's nominal effect actually lands, from its coalition and discipline. */
 export function billWeight(bill: BillRecord): number {
@@ -622,9 +734,9 @@ function applyPolicy(sim: Sim, modifiers: Partial<GameState['policyModifiers']>,
 /** How a vote is carried: the whips, a deal with waverers, or a free vote. */
 export type WhipMode = 'whip' | 'deal' | 'free';
 export const WHIP_MODES: readonly { id: WhipMode; label: string; hint: string; tags: string[] }[] = [
-  { id: 'whip', label: 'Three-line whip', hint: 'Party discipline. A defeat costs you with the party.', tags: ['Full effect', 'Loss: −Party, +Rivals'] },
-  { id: 'deal', label: 'Cut a deal', hint: 'Concessions and a cheque for the waverers.', tags: ['Better odds', 'Watered down', 'Costs 40 weeks or party goodwill'] },
-  { id: 'free', label: 'Free vote', hint: 'Let the chamber decide. Nobody blames you if it falls.', tags: ['Worse odds', 'Pass: +Approval', 'Loss: no party cost'] },
+  { id: 'whip', label: 'Tell your side to vote for it', hint: 'The usual way. If it loses, your own side blames you.', tags: ['Full effect', 'If it loses: −Your party, another rival'] },
+  { id: 'deal', label: 'Buy the last few votes', hint: 'Favours for the ones who are still not sure. They are not cheap.', tags: ['Better chance', 'Watered down', 'Costs 40 weeks’ pay, or −Your party'] },
+  { id: 'free', label: 'Let everybody choose', hint: 'Harder to win. Nobody blames you if it loses.', tags: ['Worse chance', 'If it wins: +The voters'] },
 ];
 const DEAL_WEEKS = 40;
 
@@ -634,8 +746,9 @@ export function whipOdds(sim: Sim, id: string, mode: WhipMode = 'whip'): number 
   const p = politicsState(s);
   const bill = p.bills.find((candidate) => candidate.id === id);
   if (!bill) return 0;
-  const office = currentOffice(s);
-  const rank = office?.rank ?? (s.politics?.regime ? 3 : 0);
+  // There is nobody left to vote against it.
+  if (s.politics?.regime) return 1;
+  const rank = currentOffice(s)?.rank ?? 0;
   const base =
     0.18 +
     bill.discipline / 220 +
@@ -643,8 +756,26 @@ export function whipOdds(sim: Sim, id: string, mode: WhipMode = 'whip'): number 
     bill.lobby.length * 0.03 +
     rank * 0.04 +
     p.standing.party / 500 -
-    p.standing.scandal / 400;
+    p.standing.scandal / 400 -
+    boldness(bill);
   return clamp(base + (mode === 'deal' ? 0.15 : mode === 'free' ? -0.12 : 0), 0.05, 0.95);
+}
+
+/** A law from the statute book has its votes. One of them ends the voting. */
+function enactLaw(sim: Sim, law: { id: StatuteId; to: string }, p: ResolvedPolitics): true {
+  const s = sim.state;
+  if (law.id !== 'power') {
+    bringIn(sim, law.id, law.to, 'vote');
+    return true;
+  }
+  p.regime = { kind: 'dictatorship', since: s.day, martialLaw: false, purges: 0 };
+  p.standing.approval = clamp(p.standing.approval - 8, 0, 100);
+  s.policyModifiers.unrestBp = clamp(s.policyModifiers.unrestBp + 300, -5000, 5000);
+  allianceList(s);
+  sanction(sim, 'United Nations');
+  (s.headlines ??= []).push({ day: s.day, kind: 'divergence', title: 'The last vote', text: 'They vote to stop voting. It passes with room to spare, and several of them clap.' });
+  log(sim, { kind: 'milestone', title: 'Everything is yours', text: 'Emergency powers, with no end date in the bill. Somebody pointed that out during the debate, and was thanked for the contribution.', significance: 5, eventId: 'politics_coup' });
+  return true;
 }
 
 /** Whip the vote. Returns whether the bill passed; the effects land in the same call. */
@@ -664,10 +795,11 @@ function whipBillNow(sim: Sim, id: string, mode: WhipMode = 'whip', causedBy?: s
     bill.status = 'passed';
     const effect = billEffect(bill.area, bill.direction);
     const weight = billWeight(bill) * (mode === 'deal' ? 0.75 : 1);
-    applyPolicy(sim, effect.modifiers, weight);
-    p.standing.approval = clamp(p.standing.approval + Math.round(effect.approval * weight) + (mode === 'free' ? 3 : 0), 0, 100);
+    if (!bill.law) applyPolicy(sim, effect.modifiers, weight);
+    p.standing.approval = clamp(p.standing.approval + (bill.law ? 0 : Math.round(effect.approval * weight)) + (mode === 'free' ? 3 : 0), 0, 100);
     p.standing.party = clamp(p.standing.party + Math.round(effect.party * weight), 0, 100);
     p.standing.credibility = clamp(p.standing.credibility + 3, 0, 100);
+    if (bill.law) return enactLaw(sim, bill.law, p);
     if (effect.heat !== 0) s.player.paths.crime.heat = clamp(s.player.paths.crime.heat + Math.round(effect.heat * weight), 0, 100);
     const lawId = `political_${bill.id}`;
     if (!s.activeLaws.includes(lawId)) s.activeLaws.push(lawId);
@@ -682,7 +814,7 @@ function whipBillNow(sim: Sim, id: string, mode: WhipMode = 'whip', causedBy?: s
     log(sim, {
       kind: 'milestone',
       title: `Bill passed: ${bill.title}`,
-      text: `The coalition holds. ${effect.winners} gain; ${effect.losers} have already started complaining.`,
+      text: `The coalition holds. ${effect.winners[0]!.toUpperCase()}${effect.winners.slice(1)} gain; ${effect.losers} have already started complaining.`,
       significance: 4,
       eventId: 'politics_bill',
     });
@@ -704,8 +836,8 @@ function whipBillNow(sim: Sim, id: string, mode: WhipMode = 'whip', causedBy?: s
       title: `Bill defeated: ${bill.title}`,
       text:
         mode === 'free'
-          ? 'A free vote, and the chamber says no. Nobody blames you; nobody thanks you either.'
-          : `The whip count falls short. ${bill.lobby.join(', ') || 'The party'} will remember who asked them for what.`,
+          ? 'Everybody votes how they like, and most of them say no. Nobody blames you, and nobody thanks you either.'
+          : 'You counted the votes twice beforehand, and both times you were wrong. Your own side will want to know why.',
       significance: 4,
       eventId: 'politics_bill',
     });
@@ -733,12 +865,21 @@ const clampForces = (forces: PoliticsForces): void => {
   forces.budgetWeeks = Math.max(1, Math.round(forces.budgetWeeks * 10) / 10);
 };
 
+/** The ministry carries out each kind of order once a month. */
+export function defenceOrderBlocker(state: GameState, order: DefenceOrder): string | undefined {
+  const last = state.politics?.forces?.ordered?.[order];
+  return last !== undefined && state.day - last < 30 ? 'They are still carrying out the last one. Try next month.' : undefined;
+}
+
 /** Running the ministry: recruitment, equipment, readiness, morale and the budget line. */
 function defenceOrderNow(sim: Sim, order: DefenceOrder): DefenceOutcome {
   const s = sim.state;
   if (!officePowers(s).includes('defence')) return { ok: false, text: 'You do not hold the defence portfolio.', tags: [], reason: 'No defence portfolio' };
+  const busy = defenceOrderBlocker(s, order);
+  if (busy) return { ok: false, text: busy, tags: [], reason: busy };
   const p = politicsOf(sim);
   const f = p.forces;
+  (f.ordered ??= {})[order] = s.day;
   let text = '';
   switch (order) {
     case 'recruit':
@@ -755,7 +896,7 @@ function defenceOrderNow(sim: Sim, order: DefenceOrder): DefenceOutcome {
       f.budgetWeeks += 1.2;
       p.standing.approval = clamp(p.standing.approval + 2, 0, 100);
       p.standing.party = clamp(p.standing.party + 2, 0, 100);
-      text = 'The order goes to a domestic yard: slower, dearer, and a ribbon-cutting photograph in the constituency.';
+      text = p.regime ? 'The order goes to a domestic yard: slower, dearer, and a ribbon for you to cut.' : 'The order goes to a domestic yard: slower, dearer, and a ribbon-cutting photograph in the constituency.';
       break;
     case 'import':
       f.readiness = clamp(f.readiness + 9, 0, 100);
@@ -933,10 +1074,12 @@ function declareWarNow(sim: Sim, targetId: string): WarOutcome {
   world.wars.push(war);
   world.tension = clamp((world.tension ?? 20) + 25 + Math.round(target.strength / 4), 0, 100);
   const allies = allianceList(s);
-  if (target.patron) {
-    const index = allies.findIndex((ally) => ally === target.patron);
+  // Nobody recalls an ambassador from themselves.
+  const patron = target.patron === byCountry(s.country, { UK: '', US: 'the United States', DE: '' }) ? undefined : target.patron;
+  if (patron) {
+    const index = allies.findIndex((ally) => ally === patron);
     if (index >= 0) allies.splice(index, 1);
-    sanction(sim, target.patron);
+    sanction(sim, patron);
   }
   if (p.regime) sanction(sim, 'United Nations');
   s.policyModifiers.incomeTaxBp = clamp(s.policyModifiers.incomeTaxBp + 150, -5000, 5000);
@@ -948,7 +1091,7 @@ function declareWarNow(sim: Sim, targetId: string): WarOutcome {
   p.standing.party = clamp(p.standing.party + 3, 0, 100);
   s.headlines ??= [];
   s.headlines.push({ day: s.day, kind: 'divergence', title: `War with ${target.name}`, text: p.regime ? 'No vote, no debate, no dissent worth the name. The columns move at dawn.' : 'The House votes. The country rallies, for now.' });
-  log(sim, { kind: 'milestone', title: `War declared: ${target.name}`, text: `The order is signed. ${target.patron ? `${target.patron} has already recalled its ambassador.` : 'The first reports are of movement, not casualties.'}`, significance: 5, eventId: 'politics_war' });
+  log(sim, { kind: 'milestone', title: `War declared: ${target.name}`, text: `The order is signed. ${patron ? `${patron.replace(/^the /, 'The ')} has condemned it before you put the pen down.` : 'The first reports are of movement, not casualties.'}`, significance: 5, eventId: 'politics_war' });
   return { ok: true, warId: war.id, text: `The country is at war with ${target.name}.` };
 }
 
@@ -959,9 +1102,20 @@ function launchStrikeNow(sim: Sim, targetId: string): WarOutcome {
   const target = warCountry(targetId);
   if (!target) return { ok: false, text: 'No such country.' };
   if (!officePowers(s).includes('war')) return { ok: false, reason: 'No war powers.', text: 'You do not have the power to order an operation.' };
-  if (p.forces.readiness < 35) return { ok: false, reason: 'The forces are not ready.', text: 'The chiefs say the force is not ready. Readiness is the first thing a strike spends.' };
+  if (p.forces.readiness < 35 && !p.regime) return { ok: false, reason: 'The forces are not ready.', text: 'The chiefs say the force is not ready. Readiness is the first thing a strike spends.' };
   const world = (s.world ??= {});
   world.tension = clamp((world.tension ?? 20) + 8, 0, 100);
+  if (p.forces.readiness < 35) {
+    // Nobody will tell a ruler that the force is not ready. They find out afterwards, from the names.
+    const lost = 40 + sim.rng.political.int(0, 160);
+    p.forces.troops = Math.max(0, p.forces.troops - lost);
+    p.forces.loyalty = clamp(p.forces.loyalty - 8, 0, 100);
+    p.standing.approval = clamp(p.standing.approval - 4, 0, 100);
+    const text = `The chiefs say yes, sir, and look at each other. The force was not ready and it goes in anyway. ${lost} do not come back from ${target.name}.`;
+    (s.headlines ??= []).push({ day: s.day, kind: 'divergence', title: `Strike on ${target.name} fails`, text: `${lost} dead. The statement calls it a rehearsal.` });
+    log(sim, { kind: 'milestone', title: `A strike goes wrong: ${target.name}`, text, significance: 4, eventId: 'politics_strike' });
+    return { ok: true, text };
+  }
   p.forces.readiness = clamp(p.forces.readiness - 6, 0, 100);
   p.standing.approval = clamp(p.standing.approval + 2, 0, 100);
   s.headlines ??= [];
@@ -1089,7 +1243,7 @@ function tickPoliticsNow(sim: Sim): string[] {
   const rng = sim.rng.political;
 
   live.standing.approval = clamp(live.standing.approval + Math.round((45 - live.standing.approval) * 0.12), 0, 100);
-  if (live.standing.scandal > 0) live.standing.scandal = Math.max(0, live.standing.scandal - 2);
+  if (live.standing.scandal > 0) live.standing.scandal = Math.max(0, live.standing.scandal - 2 - pressMercy(s));
 
   const vote = nextVoteDay(s);
   const seat = currentOffice(s);
@@ -1134,9 +1288,7 @@ function tickPoliticsNow(sim: Sim): string[] {
   if (live.regime) {
     s.policyModifiers.unrestBp = clamp(s.policyModifiers.unrestBp + 150, -5000, 5000);
     if (live.forces.loyalty < 30 && s.policyModifiers.unrestBp > 3500 && rng.chance(0.35)) {
-      live.regime = undefined;
-      if (live.office) closeTerm(live, s.day, live.office.officeId);
-      live.office = undefined;
+      endRule(sim, 'fallen');
       live.standing.scandal = clamp(live.standing.scandal + 20, 0, 100);
       s.headlines ??= [];
       s.headlines.push({ day: s.day, kind: 'divergence', title: 'The regime falls', text: 'The garrison changes sides at breakfast. By lunch the broadcast is a different face reading a different statement.' });
@@ -1385,6 +1537,7 @@ registerActionHandler('politics', 'draft_bill', (sim, request) => {
     direction: inputText(inputs.direction) as DraftBillInput['direction'],
     ...(lobby ? { lobby } : {}),
     ...(typeof inputs.discipline === 'number' ? { discipline: inputs.discipline } : {}),
+    ...(typeof inputs.lawId === 'string' && typeof inputs.lawTo === 'string' ? { law: { id: inputs.lawId as StatuteId, to: inputs.lawTo } } : {}),
   };
   try {
     const billId = draftBillNow(sim, input);
@@ -1402,6 +1555,16 @@ registerActionHandler('politics', 'draft_bill', (sim, request) => {
   }
 });
 
+registerActionHandler('politics', 'persuade', (sim, request) => {
+  const result = persuadeNow(sim, inputText(request.inputs.billId), inputText(request.inputs.how) as Persuasion);
+  return { ok: result.ok, outcome: result.ok ? 'persuaded' : 'refused', text: result.text, tags: ['politics', 'persuade'] };
+});
+/** Talk to the doubter on your own side about a law that is waiting for its vote. */
+export function persuade(sim: Sim, billId: string, how: Persuasion): { ok: boolean; text: string } {
+  const outcome = playPolitics(sim, 'persuade', { billId, how });
+  return { ok: outcome?.ok ?? false, text: outcome?.text ?? '' };
+}
+
 registerActionHandler('politics', 'lobby_group', (sim, request) => {
   const billId = inputText(request.inputs.billId);
   const group = inputText(request.inputs.group) as LobbyGroup;
@@ -1412,7 +1575,7 @@ registerActionHandler('politics', 'lobby_group', (sim, request) => {
     outcome: result.ok ? 'lobbied' : 'refused',
     text,
     inbox: {
-      title: result.ok ? `Lobbying: ${group}` : 'Lobbying refused',
+      title: result.ok ? `You asked for help: ${GROUP_NAME[group].toLowerCase()}` : 'Nobody to ask',
       text,
       tone: result.ok ? ('neutral' as const) : ('warning' as const),
       importance: 2,
@@ -1606,9 +1769,36 @@ export function draftBill(sim: Sim, input: DraftBillInput): string {
     direction: input.direction,
     ...(input.lobby ? { lobby: JSON.stringify(input.lobby) } : {}),
     ...(input.discipline !== undefined ? { discipline: input.discipline } : {}),
+    ...(input.law ? { lawId: input.law.id, lawTo: input.law.to } : {}),
   });
   if (!outcome?.ok) throw new Error(outcome?.text ?? 'Bill failed.');
   return String(outcome.data?.billId ?? '');
+}
+
+/** Put a law from the statute book before a vote. */
+export function tableLaw(sim: Sim, id: StatuteId, to: string): string {
+  const law = statuteById(id)!;
+  const now = statuteOption(id, statuteOf(sim.state, id));
+  const option = statuteOption(id, to);
+  // Going back to how it was is argued for by whoever lost the first time.
+  const shape = option?.area ? option : now;
+  return draftBill(sim, { title: to === 'as_is' ? `Undo the ${law.bill}` : law.bill, area: shape?.area ?? 'economy', direction: shape?.direction ?? 'growth', law: { id, to } });
+}
+
+registerActionHandler('politics', 'decree', (sim, request) => {
+  politicsOf(sim);
+  const result = decreeNow(sim, inputText(request.inputs.id), inputText(request.inputs.to));
+  return {
+    ok: result.ok,
+    outcome: result.ok ? 'decreed' : 'refused',
+    text: result.text,
+    tags: ['politics', result.ok ? 'decree' : 'refused'],
+  };
+});
+/** Sign a law into force with no vote. Only for somebody who rules without a ballot. */
+export function decree(sim: Sim, id: StatuteId, to: string): { ok: boolean; text: string } {
+  const outcome = playPolitics(sim, 'decree', { id, to });
+  return { ok: outcome?.ok ?? false, text: outcome?.text ?? '' };
 }
 
 /** Lobby a group for a bill through the shared action flow. */

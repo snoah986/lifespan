@@ -1,5 +1,5 @@
 /** Date-resolved adapters for the historical education, sport, justice and media packs. */
-import type { Country, EducationPack, JusticePack, Law, MediaRulesPack, SportsPathwayPack } from './historyTypes';
+import type { Country, CountryCode, EducationPack, JusticePack, Law, MediaRulesPack, SportsPathwayPack } from './historyTypes';
 
 export interface HistoricalPacks {
   education: readonly EducationPack[];
@@ -87,10 +87,10 @@ export function mediaDistributionAt(packs: readonly MediaRulesPack[], country: C
  * Media hooks dated in (after, through]. With a country, only hooks whose regime or law belongs to that country are
  * returned, so a New York cable ruling never reaches a life in London or Berlin.
  */
-export function mediaHooksBetween(packs: readonly MediaRulesPack[], after: string, through: string, country?: Country, laws?: ReadonlyMap<string, Law>) {
+export function mediaHooksBetween(packs: readonly MediaRulesPack[], after: string, through: string, country?: CountryCode, laws?: ReadonlyMap<string, Law>) {
   const start = stamp(after), end = stamp(through);
   const regimeCountry = new Map(packs.flatMap((pack) => pack.regimes.map((regime) => [regime.id, regime.country] as const)));
-  const hookCountry = (hook: MediaRulesPack['timelineHooks'][number]): Country | undefined =>
+  const hookCountry = (hook: MediaRulesPack['timelineHooks'][number]): CountryCode | undefined =>
     (hook.regimeId ? regimeCountry.get(hook.regimeId) : undefined) ?? (hook.lawId ? laws?.get(hook.lawId)?.country : undefined);
   return packs.flatMap((pack) => pack.timelineHooks).filter((hook) => {
     if (!(stamp(hook.date) > start && stamp(hook.date) <= end)) return false;

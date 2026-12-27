@@ -66,6 +66,23 @@ export function weeklySalaryEstimate(packs: readonly WorldRulesPack[], economy: 
   return multiply(economy.averageWeeklyEarnings(country, date), market.era.tiers[tier].salaryMultiplier);
 }
 
+/** ASSUMED for a trade the dated profiles do not describe: roughly what a factory or a shop makes of a record. */
+const PLAIN_BARRIER = { unspent: 2_500, spent: 800 } as const;
+
+/**
+ * How much a record costs an applicant here. The dated profiles stop at the last recorded year and leave some trades and
+ * countries out; the nearest profile then speaks for them, so no gap in the pack reads as "nobody will have you".
+ */
+export function recordBarrierBp(packs: readonly WorldRulesPack[], country: Country, career: string, year: number, record: 'none' | 'spent' | 'unspent'): { barrierBp: number; reviewRequired: boolean } {
+  if (record === 'none') return { barrierBp: 0, reviewRequired: false };
+  const dated = jobMarketAt(packs, country, career, year)?.era;
+  const last = dated ?? packs.flatMap((pack) => pack.jobMarkets ?? []).filter((x) => x.country === country && x.career === career)
+    .flatMap((x) => x.eras).filter((era) => era.fromYear <= year).sort((a, b) => b.fromYear - a.fromYear)[0];
+  if (!last) return { barrierBp: PLAIN_BARRIER[record], reviewRequired: record === 'unspent' };
+  const { vetting } = last;
+  return { barrierBp: vetting.recordCheck === 'none' ? 0 : record === 'unspent' ? vetting.unspentRecordBarrierBp : vetting.spentRecordBarrierBp, reviewRequired: vetting.reviewRequired };
+}
+
 /** Qualification, experience and record checks shape hiring odds, without making a conviction a universal ban. */
 export function assessJobOffer(
   packs: readonly WorldRulesPack[],

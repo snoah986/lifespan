@@ -15,6 +15,7 @@ import { write } from '../engine/sim';
 import type { EventDef, LifeStage } from '../engine/eventTypes';
 import { parseTemplate } from '../writing/types';
 import type { City } from '../world/historyTypes';
+import { isPlayableCityCode } from '../world/countries';
 
 const content = loadContentDir('content');
 
@@ -112,7 +113,9 @@ describe('the 2026-12 event pass', () => {
       // The middle of the card's own age window, inside its own era and city, must be eligible.
       const age = Math.floor(((ev.age?.min ?? 0) + (ev.age?.max ?? 0)) / 2);
       const year = ev.years?.from ?? ev.years?.to ?? 2000;
-      const city = ev.cities?.[0] ?? 'london';
+      const cityCode = ev.cities?.[0] ?? 'london';
+      if (!isPlayableCityCode(cityCode)) continue;
+      const city = cityCode;
       expect(isEligible(gameAt(year, age, city).sim, ev), `${ev.id} at age ${age} in ${year} (${city})`).toBe(true);
     }
   });

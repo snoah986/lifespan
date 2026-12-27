@@ -12,20 +12,23 @@ import type { Country } from '../world/historyTypes';
 
 /** Weekly wage of an ordinary first-team player as a multiple of average earnings, by year. */
 const SCALE: Record<string, readonly [number, number][]> = {
-  // England: the maximum wage (£20 by 1958) until 1961, then slow growth, then television.
-  uk1: [[1945, 1.8], [1960, 1.5], [1964, 2.2], [1975, 2.4], [1985, 3], [1992, 5], [2000, 18], [2010, 38], [2020, 60]],
-  uk2: [[1945, 1.5], [1960, 1.3], [1975, 1.6], [1992, 2.4], [2000, 6], [2010, 9], [2020, 12]],
+  // England: the maximum wage (£20 by 1958) until 1961, then slow growth, then television. docs/research/PAY.md.
+  uk1: [[1945, 1.8], [1960, 1.5], [1964, 2.5], [1969, 3.9], [1985, 3.9], [1992, 7], [2000, 25], [2010, 51], [2020, 95], [2026, 98]],
+  uk2: [[1945, 1.5], [1960, 1.3], [1975, 1.6], [1992, 3], [2000, 7], [2010, 12], [2020, 18]],
   uk3: [[1945, 1.2], [1975, 1.2], [1992, 1.4], [2005, 2.2], [2020, 3.2]],
   uk4: [[1958, 1.05], [1992, 1.1], [2005, 1.5], [2020, 2]],
-  de1: [[1963, 1.6], [1975, 3], [1990, 5], [2000, 16], [2010, 25], [2020, 38]],
+  de1: [[1963, 1.6], [1975, 3], [1990, 5], [2000, 18], [2010, 30], [2020, 40], [2026, 42]],
   de2: [[1974, 1.4], [1990, 2], [2005, 4], [2020, 7]],
   de3: [[2008, 1.4], [2020, 2.2]],
-  us1: [[1968, 1], [1978, 1.6], [1984, 1.5], [1990, 0.9], [1996, 1.6], [2010, 2.2], [2020, 5]],
+  us1: [[1968, 1], [1978, 1.6], [1984, 1.5], [1990, 0.9], [1996, 1.8], [2010, 3], [2020, 6.5], [2025, 10.7]],
   us2: [[1995, 0.7], [2010, 0.8], [2020, 0.95]],
   ukw1: [[2018, 0.85], [2022, 1.5], [2030, 2.4]],
   dew1: [[2016, 0.95], [2022, 1.2], [2030, 1.8]],
   usw1: [[2001, 0.95], [2009, 0.8], [2013, 0.6], [2021, 0.9], [2024, 1.4], [2030, 2.2]],
 };
+
+/** How far above an ordinary first-teamer the best are paid: twice as much when clubs were poor, eight times now. */
+export const starCap = (year: number): number => year < 1992 ? 2.4 : year < 2000 ? 4 : year < 2010 ? 5.5 : 8;
 
 /** Full-time wage as a multiple of average earnings. */
 export function wageShare(country: Country, ladder: 'men' | 'women', tier: number, year: number): number {

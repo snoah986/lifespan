@@ -171,7 +171,10 @@ describe('business bridge', () => {
     expect(input.targetDurationSec).toBe(MAJOR_SECONDS);
     const ipo = bridgeSessionInput(g.sim, { kind: 'market', target: { kind: 'company', id: c.id }, deal: 'ipo' }, 'm2');
     expect(resolveMarketSkin(ipo).id).toBe('equities');
-    const trade = bridgeSessionInput(g.sim, { kind: 'market', target: { kind: 'asset', id: 'digital_token' }, deal: 'trade' }, 'm3');
+    // Tokens are sold from 2014; before that there is no such market.
+    const late = adult('biz-late', 'london', 2010);
+    late.state.day += 6 * 365;
+    const trade = bridgeSessionInput(late.sim, { kind: 'market', target: { kind: 'asset', id: 'digital_token' }, deal: 'trade' }, 'm3');
     expect(resolveMarketSkin(trade).id).toBe('memecoin');
     expect(trade.targetDurationSec).toBe(ROUTINE_SECONDS);
   });

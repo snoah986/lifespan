@@ -167,7 +167,12 @@ export function givenName(region: Region, sex: Sex, birthYear: number, rng: Rand
       us: usGroup ? US_SURNAME_GIVEN[usGroup] : undefined,
       de: undefined,
     });
-    if (fit) return rng.pick(fit[sex]);
+    if (fit) {
+      // Ali is a first name and a surname. Nobody is called Ali Ali.
+      const names = fit[sex];
+      const first = rng.pick(names);
+      return first === familySurname ? names[(names.indexOf(first) + 1) % names.length]! : first;
+    }
   }
   const table = byRegion(region, { uk: UK_GIVEN, us: US_GIVEN, de: DE_GIVEN });
   return rng.pick(table[bucket(birthYear)]![sex]);

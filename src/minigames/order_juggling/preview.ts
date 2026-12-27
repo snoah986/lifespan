@@ -1,5 +1,5 @@
 /**
- * Preview host for Order Juggling.
+ * Preview host for the Rush.
  *
  * Like the game's own MinigameHost, this file translates real keyboard and pointer events into the
  * contract's normalised actions; the module itself never listens to input devices.
@@ -15,6 +15,7 @@ import {
   type MinigameInput,
 } from '../types';
 import orderJuggling from './index';
+import { SKIN_FOR } from './testFixtures';
 
 const host = document.querySelector<HTMLDivElement>('#host');
 const skinSelect = document.querySelector<HTMLSelectElement>('#skin');
@@ -36,18 +37,6 @@ const resultElement = resultLine;
 const liveElement = liveScore;
 let handle: MinigameHandle | null = null;
 
-const JOB_FOR_SKIN: Record<string, string> = {
-  shop_counter_1970s: 'shop_assistant',
-  cafe_kitchen_1950s: 'waitress',
-  hospital_ward_1960s: 'nurse',
-};
-
-const LABEL_FOR_SKIN: Record<string, string> = {
-  shop_counter_1970s: 'Shop assistant',
-  cafe_kitchen_1950s: 'Counter hand',
-  hospital_ward_1960s: 'Staff nurse',
-};
-
 const TARGET_SECONDS: Record<Intensity, number> = { minimal: 30, standard: 75, intense: 150 };
 
 function buildInput(): MinigameInput {
@@ -58,7 +47,7 @@ function buildInput(): MinigameInput {
   return MinigameInputSchema.parse({
     sessionId: `preview-${Date.now()}`,
     archetype: 'order_juggling',
-    skin: { id: skinId, jobId: JOB_FOR_SKIN[skinId] ?? 'shop_assistant', label: LABEL_FOR_SKIN[skinId] ?? 'Shift', palette },
+    skin: { id: skinId, jobId: Object.values(SKIN_FOR).find((s) => s.id === skinId)?.jobId ?? 'shop_assistant', label: 'Shift', palette },
     intensity,
     difficulty: Number(difficultyElement.value) / 100,
     year: Number(decade),

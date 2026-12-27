@@ -7,13 +7,13 @@
 import { AIR_RANKS, NAVY_RANKS, type UniformBranch } from './serviceRules';
 import type { Day } from '../engine/calendar';
 import type { Money } from '../engine/money';
-import { type Region } from '../world/countries';
+import { byRegion, type Region } from '../world/countries';
 
 export const PATH_IDS = ['crime', 'fame', 'military', 'intelligence'] as const;
 export type PathId = (typeof PATH_IDS)[number];
 
 /** Why a path is temporarily out of the player's hands. */
-export type PathBusy = 'prison' | 'deployment' | 'assignment' | 'tour';
+export type PathBusy = 'prison' | 'deployment' | 'assignment' | 'tour' | 'training';
 
 export interface PathState {
   active: boolean;
@@ -97,6 +97,9 @@ export interface PathState {
   /** Mission count beyond deployments, and a cover identity at intelligence scale. */
   missions?: number;
   cover?: 'none' | 'civilian' | 'deep';
+  /** Saved field mission record; optional so older lives remain valid. */
+  missionLog?: IntelligenceMissionRecord[];
+  activeMissionId?: string;
 
   // Fame
   /** Public standing, 0–100. Separate from rank: a star can be loathed. */
@@ -180,6 +183,11 @@ export interface FameWork {
   quality: number;
   /** Royalties per week when new (halving every two years). */
   royalty: Money;
+  /** Optional release plan details; absent from older saves. */
+  platform?: string;
+  collaboratorId?: string;
+  mastersOwner?: 'artist' | 'label';
+  contractUntil?: Day;
 }
 
 export type CrewRole = 'driver' | 'muscle' | 'fixer' | 'lookout' | 'hacker';
@@ -195,6 +203,16 @@ export interface CrewMember {
   lieutenant?: boolean;
   /** People under this lieutenant. */
   squadSize?: number;
+}
+
+export interface IntelligenceMissionRecord {
+  id: string;
+  title: string;
+  method: string;
+  riskBp?: number;
+  startedDay: Day;
+  completedDay?: Day;
+  result: 'open' | 'success' | 'failed' | 'exposed';
 }
 
 export type PathsState = Record<PathId, PathState>;
@@ -267,6 +285,8 @@ export function migratePaths(raw: unknown): PathsState {
         const sentenceDays = prison.sentenceDays ?? Math.max(30, (paths.crime.busyUntil ?? startDay) - startDay);
         const sentenceMonths = prison.sentenceMonths ?? Math.max(1, Math.round(sentenceDays / 30.4));
         paths.crime.prison = {
+          // Everything saved is kept; the lines below only fill in what an older save lacked.
+          ...prison,
           facilityCategory: prison.facilityCategory ?? (sentenceMonths >= 60 ? 'high_security' : sentenceMonths >= 18 ? 'regional' : 'local'),
           securityTier: prison.securityTier ?? (sentenceMonths >= 60 ? 4 : sentenceMonths >= 36 ? 3 : sentenceMonths >= 18 ? 2 : 1),
           sentenceMonths,
@@ -281,17 +301,6 @@ export function migratePaths(raw: unknown): PathsState {
           licenceMonths: prison.licenceMonths ?? Math.max(6, Math.min(24, Math.ceil(sentenceMonths / 3))),
           startDay,
           sentenceDays,
-          ...(prison.alliance ? { alliance: prison.alliance } : {}),
-          ...(prison.appealed !== undefined ? { appealed: prison.appealed } : {}),
-          ...(prison.paroleHeard !== undefined ? { paroleHeard: prison.paroleHeard } : {}),
-          ...(prison.paroleHearings !== undefined ? { paroleHearings: prison.paroleHearings } : {}),
-          ...(prison.lastParoleMonth !== undefined ? { lastParoleMonth: prison.lastParoleMonth } : {}),
-          ...(prison.lastTickMonth !== undefined ? { lastTickMonth: prison.lastTickMonth } : {}),
-          ...(prison.commissary ? { commissary: prison.commissary } : {}),
-          ...(prison.name ? { name: prison.name } : {}),
-          ...(prison.cellmateId ? { cellmateId: prison.cellmateId } : {}),
-          ...(prison.officerId ? { officerId: prison.officerId } : {}),
-          ...(prison.prisonJob ? { prisonJob: prison.prisonJob } : {}),
           educationCredits: prison.educationCredits ?? 0,
           certificates: prison.certificates ?? [],
           rehabPrograms: prison.rehabPrograms ?? [],
@@ -355,6 +364,8 @@ export function rankTitle(id: PathId, path: PathState, region: Region): string {
     case 'fame':
       return FAME_RANKS[r]!;
     case 'military':
+      // Nobody holds a commission until officer school is behind them.
+      if (path.busy === 'training' && path.track === 'officer') return byRegion(region, { uk: 'Officer Cadet', us: 'Officer Candidate', de: 'Officer Cadet' });
       return (path.branch === 'navy' ? NAVY_RANKS : path.branch === 'air_force' ? AIR_RANKS : MILITARY_RANKS)[region][path.track ?? 'enlisted'][r]!;
     case 'intelligence':
       return INTELLIGENCE_RANKS[region][r]!;

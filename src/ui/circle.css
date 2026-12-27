@@ -8,3 +8,17 @@
 .circle-note { margin-top: 0.3rem !important; font-style: italic; color: var(--accent); }
 .circle-list li.lost { opacity: 0.75; }
 .circle-list .lost .portrait { filter: grayscale(1); }
+
+.web { position: relative; max-width: 46rem; margin: 0 auto; }
+.web > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.web line { stroke-width: 2.5; stroke-linecap: round; }
+.web .tie-close { stroke: #6fae8d; }
+.web .tie-couple { stroke: #d98aa6; stroke-width: 4; }
+.web .tie-feud { stroke: #cf6a55; stroke-dasharray: 3 8; }
+.web-who { position: absolute; transform: translate(-50%, -28px); display: grid; justify-items: center; gap: 0.2rem; }
+.web-name { font-size: 0.9rem; padding: 0 0.35rem; border-radius: 0.3rem; background: var(--panel, #14161c); }
+.web-key { display: flex; gap: 1.5rem; justify-content: center; margin: 0.75rem 0; font-size: 0.9rem; }
+.web-key span::before { content: ''; display: inline-block; width: 1.6rem; margin-right: 0.45rem; vertical-align: middle; border-top: 3px solid #6fae8d; }
+.web-key .tie-couple::before { border-color: #d98aa6; }
+.web-key .tie-feud::before { border-color: #cf6a55; border-top-style: dashed; }
+.web-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 0.4rem 1.5rem; }

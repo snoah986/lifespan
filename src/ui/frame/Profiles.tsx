@@ -2,6 +2,7 @@
  * Profiles and drill-downs (docs/UI_DESIGN.md): any name opens that person's file; any stat opens its history. One
  * drawer on the right, opened from anywhere through context, stacking so you can follow a thread person to person.
  */
+import { talkAbout } from '../../systems/ordinary/talk';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Game } from '../../engine/game';
 import { formatDate } from '../../engine/calendar';
@@ -87,6 +88,7 @@ function PersonFile({ game, id }: { game: Game; id: string }) {
   const s = game.state;
   const d = personDossier(s, id);
   const { openPerson } = useProfiles();
+  const talk = talkAbout(game.sim, id);
   const n = s.npcs[id];
   if (!d || !n) return <p className="empty">No file on this person.</p>;
   return (
@@ -129,6 +131,12 @@ function PersonFile({ game, id }: { game: Game; id: string }) {
               return <Portrait key={k} who={subjectOf(o, s.day)} size={52} onClick={() => openPerson(k)} />;
             })}
           </div>
+        </section>
+      )}
+      {talk.length > 0 && (
+        <section>
+          <h3>Talk</h3>
+          {talk.map((line) => <p key={line}>{line}</p>)}
         </section>
       )}
       <section>

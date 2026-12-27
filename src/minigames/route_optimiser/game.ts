@@ -1,693 +1,179 @@
 /**
- * Route Optimiser — canvas presentation.
+ * The Run — the shell: canvas, clock, input, sound and the order things are drawn in. The drive itself is logic.ts.
  *
- * Draws the street grid, one-ways, traffic, blocked roads and dispatch board. Input arrives only
- * through `handleAction` / `handlePointer`; the class owns the canvas and the animation loop.
+ * Arrows or stick drive; confirm is the horn; alt (or either shoulder) is the handbrake. With a mouse, hold the button
+ * and the vehicle makes for the pointer; clicking the vehicle sounds the horn. No page listeners live here.
  */
-import type {
-  MinigameAction,
-  MinigameHandle,
-  MinigameInput,
-  MinigamePointer,
-  MinigameSessionCallbacks,
-} from '../types';
-import { resolveRouteSkin, type RouteSkin } from './skins';
-import {
-  MAX_STEP_MS,
-  buildRouteResult,
-  summarizeRoute,
-  createRouteState,
-  endShift,
-  moveVehicle,
-  nodeXY,
-  tickRoute,
-  type RouteEdge,
-  type RouteState,
-} from './logic';
+import type { MinigameAction, MinigameDebugSnapshot, MinigameHandle, MinigameInput, MinigamePointer, MinigameSessionCallbacks } from '../types';
+import { type BotWarning, Camera, type CanvasSize, clamp01, fitCanvas, FixedLoop, Fx, InputState, measureHost, prefersReducedMotion, resetContext, SoundBoard } from '../kit';
+import { hash01 } from './city';
+import { drawBuildings, drawDecals, drawGround, drawProps, drawRailway, drawTops, visibleBlocks } from './drawCity';
+import { drawBeams, drawClosures, drawGuide, drawHazards, drawPeds, drawStop, drawTraffic } from './drawPeople';
+import { drawEnding } from './ending';
+import { drawHud } from './hud';
+import { drawInside, insideFrame } from './inside';
+import { createRun, durationMsOf, finished, metricsOf, pointerControls, resultOf, scoreOf, stepRun } from './logic';
+import { type Ctx, enterWorld, type Eye, eyeOf, inView, type Look, lookOf, round, toWorld } from './look';
+import { resolveRouteSkin } from './skins';
+import type { Cue, RunState } from './state';
+import type { Controls } from './vehicle';
 
-interface Rect {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
-
-export interface RouteLayout {
-  width: number;
-  height: number;
-  margin: number;
-  header: Rect;
-  timerBar: Rect;
-  map: Rect;
-  panel: Rect | null;
-  hint: Rect;
-  nodePoints: { x: number; y: number }[];
-  radius: number;
-  fonts: { tiny: number; small: number; body: number; heading: number; title: number };
-}
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, value));
-}
-
-function inside(rect: Rect, x: number, y: number): boolean {
-  return x >= rect.x && x <= rect.x + rect.w && y >= rect.y && y <= rect.y + rect.h;
-}
-
-export function computeRouteLayout(
-  width: number,
-  height: number,
-  cols: number,
-  rows: number,
-  withPanel: boolean,
-): RouteLayout {
-  const w = Math.max(360, Number.isFinite(width) ? width : 1280);
-  const h = Math.max(260, Number.isFinite(height) ? height : 720);
-  const margin = clamp(w * 0.022, 10, 30);
-  const heading = clamp(h * 0.034, 16, 26);
-  const title = clamp(h * 0.026, 12, 18);
-  const body = clamp(h * 0.02, 11, 16);
-  const small = clamp(h * 0.017, 9, 13);
-  const tiny = clamp(h * 0.014, 8, 10);
-
-  const headerH = clamp(h * 0.16, 78, 130);
-  const hintH = clamp(h * 0.05, 26, 42);
-  const header: Rect = { x: margin, y: margin * 0.7, w: w - margin * 2, h: headerH };
-  const timerBar: Rect = { x: header.x, y: header.y + header.h - 7, w: header.w, h: 7 };
-
-  const top = header.y + header.h + margin * 0.5;
-  const bottom = h - hintH - margin * 0.5;
-  const contentW = w - margin * 2;
-  const panelW = withPanel ? clamp(contentW * 0.26, 180, 380) : 0;
-  const gap = withPanel ? margin * 0.6 : 0;
-  const mapW = contentW - panelW - gap;
-  const map: Rect = { x: margin, y: top, w: mapW, h: Math.max(80, bottom - top) };
-  const panel: Rect | null = withPanel
-    ? { x: margin + mapW + gap, y: top, w: panelW, h: Math.max(80, bottom - top) }
-    : null;
-
-  const pad = clamp(mapW * 0.06, 16, 44);
-  const usableW = Math.max(40, map.w - pad * 2);
-  const usableH = Math.max(40, map.h - pad * 2);
-  const step = Math.min(usableW / Math.max(1, cols - 1), usableH / Math.max(1, rows - 1));
-  const originX = map.x + (map.w - step * (cols - 1)) / 2;
-  const originY = map.y + (map.h - step * (rows - 1)) / 2;
-
-  const nodePoints: { x: number; y: number }[] = [];
-  for (let row = 0; row < rows; row++) {
-    for (let col = 0; col < cols; col++) {
-      nodePoints.push({ x: originX + col * step, y: originY + row * step });
-    }
-  }
-
-  return {
-    width: w,
-    height: h,
-    margin,
-    header,
-    timerBar,
-    map,
-    panel,
-    hint: { x: margin, y: h - hintH - margin * 0.3, w: contentW, h: hintH },
-    nodePoints,
-    radius: clamp(step * 0.16, 5, 13),
-    fonts: { tiny, small, body, heading, title },
-  };
-}
+const HORNS: readonly MinigameAction[] = ['confirm']; const SLIDES: readonly MinigameAction[] = ['alt', 'tab_prev', 'tab_next'];
 
 export class RouteOptimiserGame implements MinigameHandle {
-  private readonly host: HTMLElement;
-  private readonly input: MinigameInput;
-  private readonly callbacks: MinigameSessionCallbacks;
-  private readonly skin: RouteSkin;
-  private readonly state: RouteState;
-  private readonly canvas: HTMLCanvasElement;
-  private readonly ctx: CanvasRenderingContext2D | null;
-  private layout: RouteLayout;
+  private readonly canvas: HTMLCanvasElement; private readonly ctx: Ctx | null;
+  private readonly keys = new InputState(); private readonly camera: Camera; private readonly sound = new SoundBoard(); private readonly loop: FixedLoop;
+  private readonly run: RunState; private readonly look: Look; private readonly fx: Fx;
+  private size: { width: number; height: number }; private fit: CanvasSize;
+  private paused = false; private reported = false; private destroyed = false; private punch = 0; private roll = 0; private said = ''; private mouse = false;
 
-  private raf = 0;
-  private lastFrame = 0;
-  private paused = false;
-  private reported = false;
-  private destroyed = false;
-  private size = { width: 0, height: 0 };
-  private statusLife = 2400;
-
-  constructor(host: HTMLElement, input: MinigameInput, callbacks: MinigameSessionCallbacks) {
-    this.host = host;
-    this.input = input;
-    this.callbacks = callbacks;
-    this.skin = resolveRouteSkin(input);
-    this.state = createRouteState(input, this.skin, callbacks.rng);
-
-    this.canvas = document.createElement('canvas');
-    this.canvas.dataset.minigame = 'route_optimiser';
-    this.canvas.style.display = 'block';
-    this.canvas.style.width = '100%';
-    this.canvas.style.height = '100%';
-    this.canvas.style.touchAction = 'none';
-    this.canvas.setAttribute('aria-label', `${this.skin.venue}: plan a route and deliver every ${this.skin.jobNoun}`);
-    host.appendChild(this.canvas);
-    this.ctx = this.canvas.getContext('2d');
-
-    const measured = this.measure();
-    this.size = measured;
-    this.layout = computeRouteLayout(
-      measured.width,
-      measured.height,
-      this.state.graph.cols,
-      this.state.graph.rows,
-      measured.width >= 720 && measured.width / measured.height >= 1.1,
-    );
-    this.applyCanvasSize();
-    if (!this.ctx) this.showFailure();
+  constructor(private readonly host: HTMLElement, input: MinigameInput, private readonly callbacks: MinigameSessionCallbacks) {
+    const skin = resolveRouteSkin(input);
+    this.run = createRun(input, skin, callbacks.rng); this.look = lookOf(this.run.city.key, input.year, skin.night);
+    const reducedMotion = prefersReducedMotion(); this.camera = new Camera({ width: 1280, height: 720, reducedMotion }); this.fx = new Fx({ max: 420, reducedMotion, seed: 77 });
+    this.canvas = document.createElement('canvas'); this.canvas.dataset.minigame = 'route_optimiser'; this.canvas.setAttribute('aria-label', 'Driving'); host.appendChild(this.canvas);
+    this.ctx = this.canvas.getContext('2d'); this.size = measureHost(host); this.fit = fitCanvas(this.canvas, this.size.width, this.size.height); this.camera.resize(this.size.width, this.size.height);
+    this.loop = new FixedLoop({ maxFrameSec: 0.25, time: this.paced(durationMsOf(input) * 0.05), onStep: this.step, onDraw: () => this.draw(), onPauseChange: (p) => { this.paused = p; if (p) this.sound.pause(); else this.sound.resume(); } });
+    if (!this.ctx) { const note = document.createElement('div'); note.textContent = 'This display cannot draw the drive.'; host.appendChild(note); }
   }
-
-  start(): void {
-    if (this.destroyed) return;
-    this.lastFrame = performance.now();
-    this.raf = requestAnimationFrame(this.tick);
-  }
-
-  pause(): void {
-    this.paused = true;
-  }
-
-  resume(): void {
-    this.paused = false;
-    this.lastFrame = performance.now();
-  }
-
+  start(): void { if (!this.destroyed) this.loop.start(); }
+  pause(): void { this.loop.setPaused(true); this.paused = true; }
+  resume(): void { this.loop.setPaused(false); this.paused = false; }
   resize(width?: number, height?: number): void {
     if (this.destroyed) return;
-    const measured =
-      width !== undefined && height !== undefined && width > 0 && height > 0
-        ? { width: Math.round(width), height: Math.round(height) }
-        : this.measure();
-    if (measured.width === this.size.width && measured.height === this.size.height) return;
-    this.size = measured;
-    this.layout = computeRouteLayout(
-      measured.width,
-      measured.height,
-      this.state.graph.cols,
-      this.state.graph.rows,
-      measured.width >= 720 && measured.width / measured.height >= 1.1,
-    );
-    this.applyCanvasSize();
+    this.size = width && height && width > 0 && height > 0 ? { width: Math.max(320, Math.round(width)), height: Math.max(240, Math.round(height)) } : measureHost(this.host);
+    this.fit = fitCanvas(this.canvas, this.size.width, this.size.height); this.camera.resize(this.size.width, this.size.height); this.draw();
+  }
+  destroy(): void { if (this.destroyed) return; this.destroyed = true; this.loop.destroy(); this.sound.dispose(); this.canvas.parentNode?.removeChild(this.canvas); }
+
+  /** Freezes and slow motion are borrowed from the clock on the wall: a twentieth of the session at most. */
+  private paced(budget: number): { readonly timeScale: number; consumeFreeze(realMs: number): number } {
+    const camera = this.camera; const run = this.run;
+    return {
+      get timeScale() { return run.borrowedMs < budget ? camera.timeScale : 1; },
+      consumeFreeze(realMs) { if (run.borrowedMs >= budget) return realMs; const left = camera.consumeFreeze(realMs); run.borrowedMs += realMs - left * camera.timeScale; return left; },
+    };
   }
 
-  /** Live read-only view for the shared debug harness. */
-  debugSnapshot(): { score: number; metrics: Record<string, number> } {
-    const summary = summarizeRoute(this.state);
-    return { score: summary.score, metrics: summary.metrics };
-  }
-
-  destroy(): void {
-    if (this.destroyed) return;
-    this.destroyed = true;
-    cancelAnimationFrame(this.raf);
-    if (this.canvas.parentNode) this.canvas.parentNode.removeChild(this.canvas);
-  }
-
-  /** Arrow keys drive one street · Tab ends the shift. */
   handleAction(action: MinigameAction, pressed = true): void {
-    if (this.destroyed || !pressed) return;
-    if (action === 'pause') {
-      this.paused = !this.paused;
-      this.lastFrame = performance.now();
-      return;
-    }
-    if (this.paused) {
-      if (action === 'confirm' || action === 'back') this.paused = false;
-      return;
-    }
-    if (this.state.finished) return;
-
-    switch (action) {
-      case 'up':
-        moveVehicle(this.state, 0, -1);
-        break;
-      case 'down':
-        moveVehicle(this.state, 0, 1);
-        break;
-      case 'left':
-        moveVehicle(this.state, -1, 0);
-        break;
-      case 'right':
-        moveVehicle(this.state, 1, 0);
-        break;
-      case 'tab_next':
-        endShift(this.state, 'ended');
-        break;
-      default:
-        break;
-    }
-    this.statusLife = 2000;
-    if (this.state.finished) this.finish();
-  }
-
-  handlePointer(pointer: MinigamePointer): void {
-    if (this.destroyed || this.paused || this.state.finished) return;
-    if (pointer.kind !== 'down') return;
-    if (!inside(this.layout.map, pointer.x, pointer.y)) return;
-
-    const node = this.layout.nodePoints.findIndex(
-      (point) => Math.hypot(point.x - pointer.x, point.y - pointer.y) <= this.layout.radius + 12,
-    );
-    if (node < 0 || node === this.state.current) return;
-    const from = nodeXY(this.state.graph, this.state.current);
-    const to = nodeXY(this.state.graph, node);
-    const dx = to.x - from.x;
-    const dy = to.y - from.y;
-    if (Math.abs(dx) + Math.abs(dy) !== 1) return;
-    moveVehicle(this.state, dx, dy);
-    this.statusLife = 2000;
-    if (this.state.finished) this.finish();
-  }
-
-  /* -------------------------------------------------------------- simulation */
-
-  private measure(): { width: number; height: number } {
-    const rect = this.host.getBoundingClientRect();
-    const width = Math.round(rect.width) || this.host.clientWidth || 1280;
-    const height = Math.round(rect.height) || this.host.clientHeight || 720;
-    return { width: Math.max(360, width), height: Math.max(260, height) };
-  }
-
-  private applyCanvasSize(): void {
-    const dpr = Math.min(2, globalThis.devicePixelRatio || 1);
-    this.canvas.width = Math.max(1, Math.round(this.size.width * dpr));
-    this.canvas.height = Math.max(1, Math.round(this.size.height * dpr));
-    this.ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-
-  private readonly tick = (now: number): void => {
     if (this.destroyed) return;
-    const dt = clamp(now - this.lastFrame, 0, MAX_STEP_MS);
-    this.lastFrame = now;
+    if (action === 'pause') { if (pressed && !this.reported) this.loop.togglePaused(); return; }
+    if (this.paused || this.loop.paused) { if (pressed && (action === 'confirm' || action === 'back')) this.resume(); if (!pressed) this.keys.release(action); return; }
+    this.mouse = false; if (pressed) this.keys.press(action); else this.keys.release(action);
+  }
+  handlePointer(pointer: MinigamePointer): void { 
+    if (this.destroyed) return;
+    // Letting go always counts, or the drive would carry on by itself after a pause.
+    if (this.paused || this.loop.paused) { if (pointer.kind === 'up') this.keys.setPointer(pointer); else if (pointer.kind === 'down') this.resume(); return; }
+    this.mouse = true; this.keys.setPointer(pointer);
+  }
 
-    if (!this.paused && !this.state.finished) {
-      tickRoute(this.state, dt);
-      this.statusLife = Math.max(0, this.statusLife - dt);
-      this.callbacks.onProgress?.(
-        clamp(this.state.elapsedMs / (this.state.config.sessionSeconds * 1000), 0, 1),
-      );
-      if (this.state.finished) this.finish();
-    }
-    this.draw();
-    this.raf = requestAnimationFrame(this.tick);
-  };
+  debugSnapshot(): MinigameDebugSnapshot & { readonly warnings: readonly BotWarning[]; readonly desired: { readonly up: boolean; readonly down: boolean; readonly left: boolean; readonly right: boolean } } {
+    const s = this.run; const w = s.wish;
+    return { score: clamp01(scoreOf(s)), metrics: metricsOf(s), status: s.outcome ?? (s.stop ? s.stop.kind : 'driving'), warnings: s.warnings, desired: { up: w.up, down: w.down, left: w.left, right: w.right } };
+  }
 
-  private finish(): void {
+  // -------------------------------------------------------------------------------------------------------------------
+
+  private readonly step = (dt: number): void => {
     if (this.reported) return;
-    this.reported = true;
-    this.paused = true;
-    this.callbacks.onFinish(
-      buildRouteResult(this.state, this.input, this.state.elapsedMs, false),
-    );
+    const s = this.run; const k = this.keys; k.update(dt * 1000); this.camera.update(dt);
+    let c: Controls = { throttle: k.held('up') ? 1 : 0, brake: k.held('down') ? 1 : 0, steer: (k.held('right') ? 1 : 0) - (k.held('left') ? 1 : 0), hand: SLIDES.some((a) => k.held(a)) };
+    let horn = HORNS.some((a) => k.wasPressed(a));
+    const p = k.pointer; const keys = c.throttle || c.brake || c.steer || c.hand;
+    if (p.down && !keys) { const at = toWorld(this.eye(false), p.screenX, p.screenY); const m = pointerControls(s, at.x, at.y); c = m; if (m.self && p.justDown) horn = true; }
+    stepRun(s, c, horn, dt);
+    this.react(dt);
+    this.callbacks.onProgress?.(clamp01((s.ms / s.durationMs) * 0.97));
+    if (finished(s)) this.finish();
+  };
+  private finish(): void { if (this.reported) return; this.reported = true; this.sound.stopEngine(); this.sound.stopCrowd(); this.sound.stopStrings(); this.callbacks.onProgress?.(1); this.callbacks.onFinish(resultOf(this.run)); }
+
+  /** What happened becomes noise, dust and a shaken camera. */
+  private react(dt: number): void {
+    const s = this.run; const snd = this.sound;
+    for (const q of s.cues) this.show(q);
+    s.cues.length = 0; this.fx.update(dt); this.punch = Math.max(0, this.punch - dt * 3.4); this.roll += (-s.sway.x * 0.004 - this.roll) * Math.min(1, dt * 6);
+    if (s.steps % 6 !== 0) return;
+    const v = Math.abs(s.me.v) / s.me.spec.max; const over = s.arrivedMs >= 0; snd.setEngine(over ? 0.08 : 0.16 + v * 0.7 + s.me.revving * 0.12, !over || s.pictureMs < 0);
+    const parade = s.closures.some((c) => c.kind === 'parade' && Math.hypot(c.x - s.me.x, c.y - s.me.y) < 900); snd.setCrowd(s.outcome === 'won' && s.pictureMs >= 0 ? 0.8 : parade ? 0.4 : s.skin.id === 'tour' ? 0.12 : 0.05);
+    snd.setStrings(!over && s.ms > s.durationMs * 0.7, Math.floor(s.ms / 2600) % 4);
+    const line = s.cabin ? `${s.cabin.text}${s.cabin.atMs}` : ''; if (line !== this.said) { this.said = line; snd.play('pop', { volume: 0.3, pitch: 1.1 }); }
+  }
+  private show(q: Cue): void {
+    const { sound: snd, camera: cam, fx } = this; const s = this.run; const late = s.ms > s.durationMs * 0.7;
+    switch (q.kind) {
+      case 'horn': snd.play('whistle', { volume: 0.5, pitch: s.me.spec.len > 90 ? 0.34 : 0.5 }); snd.play('sting', { volume: 0.4, pitch: s.me.spec.len > 90 ? 0.5 : 0.75 }); fx.ring(q.x + Math.cos(s.me.h) * 40, q.y + Math.sin(s.me.h) * 40, { size: 26, color: '#fff3c4', lifeMs: 300 }); break;
+      case 'crash': snd.play('hit', { volume: 1.1 }); snd.play('thud', { volume: 1 }); cam.shake(8 + q.n * 9, 320); cam.freeze(70); if (q.n > 0.95) cam.slowMo(0.35, 0.3); this.punch = 1; fx.sparks(q.x, q.y, { count: 14, speed: 240 }); fx.smoke(q.x, q.y, { count: 6, size: 10 }); fx.dust(q.x, q.y, { count: 8, speed: 130 }); break;
+      case 'bump': snd.play('thud', { volume: 0.5 * q.n + 0.15, pitch: 1.3 }); cam.shake(3 + 3 * q.n, 140); fx.sparks(q.x, q.y, { count: 4, speed: 120 }); break;
+      case 'knock': snd.play(q.n === 4 ? 'swish' : 'thud', { volume: 0.7, pitch: 0.8 + q.n * 0.15 }); cam.shake(5, 180); fx.dust(q.x, q.y, { count: 9, speed: 120 }); break;
+      case 'slide': fx.smoke(s.me.x - Math.cos(q.a) * s.me.spec.len * 0.4, s.me.y - Math.sin(q.a) * s.me.spec.len * 0.4, { count: 2, size: 8, speed: 30, color: s.rain > 0.5 ? '#bcd2de' : '#d8d4cc' }); if (s.steps % 27 === 0) snd.play('swish', { volume: 0.35, pitch: 1.5 }); break;
+      case 'boost': snd.play('swish', { volume: 0.8, pitch: 0.8 }); cam.shake(3, 120); for (let i = 0; i < 6; i++) fx.trail(q.x - Math.cos(q.a) * (30 + i * 5), q.y - Math.sin(q.a) * (30 + i * 5), { size: 9 - i, color: '#ffd35c', lifeMs: 380 }); break;
+      case 'near': snd.play('swish', { volume: 0.7, pitch: 1.3 }); fx.ring(q.x, q.y, { size: 20, color: '#ffffff', lifeMs: 260 }); break;
+      case 'leap': snd.play('boo', { volume: 0.12 + q.n * 0.08, pitch: 1.9 }); fx.dust(q.x, q.y, { count: 5, speed: 70 }); break;
+      case 'glass': snd.play('sting', { volume: 0.9, pitch: 2.2 }); snd.play('coin', { volume: 0.8, pitch: 1.6 }); snd.play('coin', { volume: 0.5, pitch: 2.1 }); cam.slowMo(0.3, 0.35); cam.shake(6, 240); fx.sparks(q.x, q.y, { count: 20, speed: 200, colors: ['#e6fbff', '#a9d3dc', '#ffffff'] }); break;
+      case 'jolt': snd.play('thud', { volume: 0.7, pitch: 0.7 }); cam.shake(5, 220); this.punch = Math.max(this.punch, 0.6); break;
+      case 'spill': snd.play('thud', { volume: 0.8, pitch: 0.6 }); fx.dust(q.x, q.y, { count: 7, angle: q.a, speed: 150 }); break;
+      case 'splash': fx.emit('sweat', { x: q.x, y: q.y, count: 4 * q.n, speed: 150, angle: q.a + Math.PI / 2, spread: 0.5 }); fx.emit('sweat', { x: q.x, y: q.y, count: 4 * q.n, speed: 150, angle: q.a - Math.PI / 2, spread: 0.5 }); if (q.n > 1) snd.play('swish', { volume: 0.5, pitch: 0.6 }); break;
+      case 'served': snd.play('coin', { volume: 0.7 }); snd.play('bell', { volume: 0.45, pitch: 1.3 }); fx.confetti(q.x, q.y, { count: Math.round(5 + q.n * 14), speed: 170 }); fx.ring(q.x, q.y, { size: 34, color: '#7ce09a', lifeMs: 420 }); break;
+      case 'cheer': snd.play('crowd', { volume: 0.5 * q.n + 0.2 }); break;
+      case 'door': snd.play('click', { volume: 0.8 }); break;
+      case 'late': snd.play('boo', { volume: 0.4 }); break;
+      case 'last': snd.play('bell', { volume: 0.9, pitch: 0.7 }); snd.play('sting', { volume: 0.5 }); break;
+      case 'beat': snd.play('tick', { volume: 0.3 + 0.35 * clamp01((q.n - 0.7) / 0.3), pitch: late ? 0.6 : 1 }); break;
+      case 'siren': snd.play('sting', { volume: 0.7, pitch: 0.9 }); break;
+      case 'lost': snd.play('bell', { volume: 0.6, pitch: 1.5 }); break;
+      case 'seen': snd.play('sting', { volume: 0.7, pitch: 1.2 }); break;
+      case 'whistle': snd.play('whistle', { volume: 0.7 }); break;
+      case 'pole': snd.play('hit', { volume: 0.9, pitch: 1.4 }); cam.slowMo(0.35, 0.35); cam.shake(8, 260); fx.sparks(q.x, q.y, { count: 14, speed: 210, colors: ['#f4efe2', '#d8332c'] }); break;
+      case 'geyser': snd.play('swish', { volume: 0.7, pitch: 0.5 }); break;
+      case 'board': case 'kerb': snd.play('step', { volume: 0.4 }); break;
+    }
   }
 
-  private showFailure(): void {
-    const message = document.createElement('div');
-    message.textContent = 'Route Optimiser: this display could not give the canvas a 2D context.';
-    message.style.color = this.skin.palette.text;
-    message.style.background = this.skin.palette.panel;
-    message.style.padding = '24px';
-    message.style.fontFamily = 'Arial, sans-serif';
-    this.host.appendChild(message);
-  }
-
-  /* ---------------------------------------------------------------- drawing */
+  private eye(shake: boolean): Eye { const o = shake ? this.camera.shakeOffset() : { x: 0, y: 0 }; return eyeOf(this.run, this.size.width, this.size.height, o.x, o.y); }
 
   private draw(): void {
-    const ctx = this.ctx;
-    if (!ctx) return;
-    const { width: w, height: h } = this.layout;
-    const p = this.skin.palette;
-
-    const bg = ctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, p.bg);
-    bg.addColorStop(1, p.bgDeep);
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, w, h);
-
-    this.drawHeader(ctx);
-    this.drawMap(ctx);
-    if (this.layout.panel) this.drawPanel(ctx);
-    this.drawHint(ctx);
-
-    if (this.paused && !this.state.finished) {
-      ctx.fillStyle = 'rgba(8,10,9,0.6)';
-      ctx.fillRect(0, 0, w, h);
-      this.text(ctx, 'PAUSED', w / 2, h / 2, {
-        font: `800 ${this.layout.fonts.heading}px Arial, sans-serif`,
-        color: p.text,
-        align: 'center',
-      });
+    const ctx = this.ctx; if (!ctx || this.destroyed) return;
+    resetContext(ctx, this.fit, true); const s = this.run; const L = this.look; const { width: w, height: h } = this.size;
+    if (s.pictureMs >= 0) { drawEnding(ctx, s, L, w, h); }
+    else {
+      const e = this.eye(true); const blocks = visibleBlocks(s, e);
+      ctx.fillStyle = L.road; ctx.fillRect(0, 0, w, h);
+      ctx.save(); if (this.punch > 0) { ctx.translate(w / 2, h / 2); ctx.scale(1 + this.punch * 0.025, 1 + this.punch * 0.025); ctx.translate(-w / 2, -h / 2); }
+      if (this.roll) { ctx.translate(w / 2, h * 0.66); ctx.rotate(this.roll); ctx.translate(-w / 2, -h * 0.66); }
+      ctx.save(); enterWorld(ctx, e);
+      drawGround(ctx, s, e, L, blocks); drawDecals(ctx, s, e, L); drawGuide(ctx, s, e, L);
+      if (L.night) this.dusk(ctx, e);
+      drawProps(ctx, s, e, L, blocks); drawPeds(ctx, s, e, L); for (const st of s.stops) if (st === s.stop || s.ms - st.sinceMs < 9000) drawStop(ctx, s, e, L, st);
+      drawHazards(ctx, s, e, L); drawTraffic(ctx, s, e, L); drawClosures(ctx, s, e, L);
+      if (L.night) { this.glow(ctx, e, blocks); drawBeams(ctx, s, e); }
+      this.fx.draw(ctx, { x: e.cx - e.r, y: e.cy - e.r, w: e.r * 2, h: e.r * 2 });
+      drawBuildings(ctx, s, e, L, blocks); drawTops(ctx, s, e, L, blocks); drawRailway(ctx, s, e, L);
+      if (s.rain > 0.02) this.drips(ctx, e);
+      ctx.restore(); this.weather(ctx, e); ctx.restore();
+      const f = insideFrame(w, h, e.u); const at = drawInside(ctx, s, L, f, e.u); drawHud(ctx, s, e, L, at, this.mouse);
     }
+    if (this.paused && !this.reported) this.pauseCard(ctx, w, h);
   }
-
-  private drawHeader(ctx: CanvasRenderingContext2D): void {
-    const p = this.skin.palette;
-    const { header, timerBar, fonts } = this.layout;
-    const { state, skin } = this;
-
-    ctx.fillStyle = p.panel;
-    this.roundRect(ctx, header.x, header.y, header.w, header.h, 10);
-    ctx.fill();
-
-    const delivered = state.jobs.filter((job) => job.status === 'delivered').length;
-    this.text(ctx, `${skin.venue}  ·  ${state.graph.cols}×${state.graph.rows} STREETS`, header.x + 14, header.y + fonts.small + 8, {
-      font: `700 ${fonts.small}px Arial, sans-serif`,
-      color: p.accentSoft,
-    });
-
-    const remaining = Math.max(
-      0,
-      (state.config.sessionSeconds * 1000 - state.elapsedMs) / 1000,
-    );
-    const clockColor = remaining < 8 ? p.bad : remaining < 18 ? p.warn : p.text;
-    this.text(ctx, `${remaining.toFixed(1)}s`, header.x + header.w - 14, header.y + fonts.heading, {
-      font: `800 ${fonts.heading}px Arial, sans-serif`,
-      color: clockColor,
-      align: 'right',
-    });
-
-    this.text(ctx, `${delivered}/${state.jobs.length} ${skin.jobNounPlural} delivered`, header.x + 14, header.y + fonts.small + fonts.heading + 10, {
-      font: `800 ${fonts.heading}px "Arial Black", Arial, sans-serif`,
-      color: p.text,
-      maxWidth: header.w * 0.62,
-    });
-
-    const fuelFraction = state.fuelStart === 0 ? 0 : state.fuel / state.fuelStart;
-    const fuelColor = fuelFraction < 0.2 ? p.bad : fuelFraction < 0.45 ? p.warn : p.good;
-    this.text(ctx, `FUEL ${state.fuel}/${state.fuelStart}`, header.x + header.w - 14, header.y + fonts.heading + fonts.small + 6, {
-      font: `800 ${fonts.small}px Arial, sans-serif`,
-      color: fuelColor,
-      align: 'right',
-    });
-    const fuelBarW = clamp(header.w * 0.26, 90, 240);
-    const fuelBar = { x: header.x + header.w - 14 - fuelBarW, y: header.y + fonts.heading + fonts.small + 14, w: fuelBarW, h: 6 };
-    ctx.fillStyle = 'rgba(0,0,0,0.35)';
-    this.roundRect(ctx, fuelBar.x, fuelBar.y, fuelBar.w, fuelBar.h, 3);
-    ctx.fill();
-    ctx.fillStyle = fuelColor;
-    this.roundRect(ctx, fuelBar.x, fuelBar.y, fuelBar.w * fuelFraction, fuelBar.h, 3);
-    ctx.fill();
-
-    const cargoNames = state.jobs
-      .filter((job) => job.status === 'carried')
-      .map((job) => job.dropoffName)
-      .join(' · ');
-    this.text(
-      ctx,
-      cargoNames ? `ABOARD: ${cargoNames}` : `Load ${state.cargo.length}/${state.config.capacity} · collect at the pins`,
-      header.x + 14,
-      header.y + header.h - 22,
-      {
-        font: `600 ${fonts.small}px Arial, sans-serif`,
-        color: state.cargo.length > 0 ? p.accentSoft : p.dim,
-        maxWidth: header.w * 0.72,
-      },
-    );
-
-    const timeProgress = clamp(1 - remaining / state.config.sessionSeconds, 0, 1);
-    ctx.fillStyle = 'rgba(0,0,0,0.35)';
-    this.roundRect(ctx, timerBar.x, timerBar.y, timerBar.w, timerBar.h, 3);
-    ctx.fill();
-    ctx.fillStyle = clockColor;
-    this.roundRect(ctx, timerBar.x, timerBar.y, timerBar.w * timeProgress, timerBar.h, 3);
-    ctx.fill();
+  /** Night falls on the ground first; the lamps push it back. */
+  private dusk(ctx: Ctx, e: Eye): void { ctx.fillStyle = 'rgba(12,18,52,0.56)'; ctx.fillRect(e.cx - e.r - 60, e.cy - e.r - 60, e.r * 2 + 120, e.r * 2 + 120); }
+  private glow(ctx: Ctx, e: Eye, blocks: ReturnType<typeof visibleBlocks>): void {
+    const s = this.run; ctx.globalCompositeOperation = 'lighter'; const pool = ctx.createRadialGradient(0, 0, 4, 0, 0, 105); pool.addColorStop(0, 'rgba(255,208,125,0.5)'); pool.addColorStop(0.4, 'rgba(255,196,110,0.2)'); pool.addColorStop(1, 'rgba(255,190,100,0)');
+    for (const b of blocks) for (const p of b.props) if (p.kind === 'lamp' && !p.gone && p.hitMs < 0 && inView(e, p.x, p.y, 90)) { ctx.save(); ctx.translate(p.x, p.y); ctx.fillStyle = pool; ctx.fillRect(-105, -105, 210, 210); ctx.restore(); }
+    const beam = (x: number, y: number, a: number, len: number, r: number, k: number): void => { ctx.save(); ctx.translate(x, y); ctx.rotate(a); const g = ctx.createLinearGradient(len / 2, 0, len / 2 + r, 0); g.addColorStop(0, `rgba(255,236,170,${k})`); g.addColorStop(1, 'rgba(255,236,170,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(len / 2 - 2, -9); ctx.lineTo(len / 2 + r, -r * 0.34); ctx.lineTo(len / 2 + r, r * 0.34); ctx.lineTo(len / 2 - 2, 9); ctx.closePath(); ctx.fill(); ctx.restore(); };
+    for (const c of s.cars) if (inView(e, c.x, c.y, 60)) beam(c.x, c.y, c.h + c.oa, c.len, 130, 0.26); for (const c of s.cops) if (inView(e, c.car.x, c.car.y, 60)) beam(c.car.x, c.car.y, c.car.h, 70, 190, 0.34); beam(s.me.x, s.me.y, s.me.h, s.me.spec.len, 330, 0.46);
+    const flip = Math.floor(s.ms / 150) % 2 === 0; for (const c of s.cops) if (c.mode === 'chase' && inView(e, c.car.x, c.car.y, 120)) { ctx.fillStyle = flip ? 'rgba(70,140,255,0.2)' : 'rgba(255,70,60,0.16)'; ctx.beginPath(); ctx.arc(c.car.x, c.car.y, 110, 0, Math.PI * 2); ctx.fill(); }
+    ctx.globalCompositeOperation = 'source-over';
   }
-
-  private drawMap(ctx: CanvasRenderingContext2D): void {
-    const p = this.skin.palette;
-    const { map } = this.layout;
-    ctx.fillStyle = p.panel;
-    this.roundRect(ctx, map.x, map.y, map.w, map.h, 10);
-    ctx.fill();
-
-    const points = this.layout.nodePoints;
-    for (const edge of this.state.graph.edges) {
-      this.drawEdge(ctx, edge);
-    }
-
-    for (let node = 0; node < points.length; node++) {
-      const point = points[node]!;
-      const isDepot = node === this.state.depot;
-      ctx.fillStyle = isDepot ? p.accent : p.node;
-      ctx.beginPath();
-      ctx.arc(point.x, point.y, this.layout.radius * (isDepot ? 1.4 : 1), 0, Math.PI * 2);
-      ctx.fill();
-      if (isDepot) {
-        this.text(ctx, this.skin.depotLabel, point.x, point.y - this.layout.radius * 2.2, {
-          font: `800 ${this.layout.fonts.tiny}px Arial, sans-serif`,
-          color: p.accentSoft,
-          align: 'center',
-        });
-      }
-    }
-
-    this.drawJobs(ctx);
-    this.drawVehicle(ctx);
+  private drips(ctx: Ctx, e: Eye): void { const s = this.run; ctx.strokeStyle = `rgba(225,238,248,${0.35 * s.rain})`; ctx.lineWidth = 1.4; ctx.beginPath(); for (let i = 0; i < 46; i++) { const n = Math.floor(s.ms / 420 + i * 0.37); const t = (s.ms / 420 + i * 0.37) % 1; const x = Math.floor(e.cx / 900) * 900 + hash01(n * 31 + i) * 1800 - 450; const y = Math.floor(e.cy / 900) * 900 + hash01(n * 17 + i * 5) * 1800 - 450; ctx.moveTo(x + 2 + t * 13, y); ctx.arc(x, y, 2 + t * 13, 0, Math.PI * 2); } ctx.stroke(); }
+  private weather(ctx: Ctx, e: Eye): void {
+    const s = this.run; const { w, h, u } = e; const v = clamp01(s.me.v / s.me.spec.max);
+    if (s.fog > 0.02) { const g = ctx.createRadialGradient(w / 2, h * 0.62, h * 0.16, w / 2, h * 0.62, h * 0.72); const c = this.look.night ? '70,78,110' : '208,208,196'; g.addColorStop(0, `rgba(${c},0)`); g.addColorStop(0.55, `rgba(${c},${0.55 * s.fog})`); g.addColorStop(1, `rgba(${c},${0.93 * s.fog})`); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); }
+    if (s.rain > 0.02) { ctx.fillStyle = `rgba(40,58,84,${0.2 * s.rain})`; ctx.fillRect(0, 0, w, h); ctx.strokeStyle = `rgba(222,236,248,${0.5 * s.rain})`; ctx.lineWidth = 1.6 * u; ctx.beginPath(); for (let i = 0; i < 120; i++) { const q = (hash01(i) + s.ms / (330 + hash01(i + 9) * 160)) % 1; const x = (hash01(i + 300) * 1.2 - 0.1) * w - q * 40 * u; const y = q * (h + 60 * u) - 40 * u; ctx.moveTo(x, y); ctx.lineTo(x - 5 * u, y + (24 + v * 16) * u); } ctx.stroke(); }
+    // Wind in the corners of your eyes when it is going well.
+    const fast = clamp01((v - 0.72) / 0.28); if (fast > 0) { ctx.strokeStyle = `rgba(255,255,255,${0.3 * fast})`; ctx.lineWidth = 2.4 * u; ctx.beginPath(); for (let i = 0; i < 20; i++) { const a = hash01(i * 3 + Math.floor(s.ms / 90)) * Math.PI * 2; const r = h * 0.62; ctx.moveTo(w / 2 + Math.cos(a) * r, h / 2 + Math.sin(a) * r); ctx.lineTo(w / 2 + Math.cos(a) * (r + 90 * u), h / 2 + Math.sin(a) * (r + 90 * u)); } ctx.stroke(); }
+    const g = ctx.createRadialGradient(w / 2, h / 2, h * 0.5, w / 2, h / 2, Math.hypot(w, h) * 0.56); g.addColorStop(0, 'rgba(10,10,24,0)'); g.addColorStop(1, `rgba(10,10,24,${s.ms > s.durationMs * 0.7 ? 0.42 : 0.26})`); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
   }
-
-  private drawEdge(ctx: CanvasRenderingContext2D, edge: RouteEdge): void {
-    const p = this.skin.palette;
-    const a = this.layout.nodePoints[edge.a]!;
-    const b = this.layout.nodePoints[edge.b]!;
-    const midX = (a.x + b.x) / 2;
-    const midY = (a.y + b.y) / 2;
-
-    ctx.save();
-    if (edge.blocked) {
-      ctx.strokeStyle = p.bad;
-      ctx.lineWidth = 2;
-      ctx.setLineDash([4, 5]);
-      ctx.beginPath();
-      ctx.moveTo(a.x, a.y);
-      ctx.lineTo(b.x, b.y);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      const size = this.layout.radius * 1.1;
-      ctx.beginPath();
-      ctx.moveTo(midX - size, midY - size);
-      ctx.lineTo(midX + size, midY + size);
-      ctx.moveTo(midX + size, midY - size);
-      ctx.lineTo(midX - size, midY + size);
-      ctx.stroke();
-      ctx.restore();
-      return;
-    }
-
-    ctx.strokeStyle = edge.traffic ? p.warn : p.road;
-    ctx.lineWidth = edge.traffic ? 6 : 4;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.lineTo(b.x, b.y);
-    ctx.stroke();
-
-    if (edge.oneWay !== 0) {
-      const from = edge.oneWay === 1 ? a : b;
-      const to = edge.oneWay === 1 ? b : a;
-      const angle = Math.atan2(to.y - from.y, to.x - from.x);
-      const head = this.layout.radius * 0.9;
-      ctx.fillStyle = p.accentSoft;
-      ctx.beginPath();
-      ctx.moveTo(midX + Math.cos(angle) * head, midY + Math.sin(angle) * head);
-      ctx.lineTo(midX + Math.cos(angle + 2.5) * head, midY + Math.sin(angle + 2.5) * head);
-      ctx.lineTo(midX + Math.cos(angle - 2.5) * head, midY + Math.sin(angle - 2.5) * head);
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  private drawJobs(ctx: CanvasRenderingContext2D): void {
-    const p = this.skin.palette;
-    const { fonts } = this.layout;
-    const { state, skin } = this;
-    const points = this.layout.nodePoints;
-
-    state.jobs.forEach((job, index) => {
-      if (job.status === 'delivered') return;
-      const isCarried = job.status === 'carried';
-      const node = isCarried ? job.dropoff : job.pickup;
-      const point = points[node]!;
-      const x = point.x;
-      const y = point.y;
-      const size = this.layout.radius * 1.35;
-      const color = isCarried ? p.good : job.priority === 'urgent' ? p.bad : p.accent;
-
-      ctx.save();
-      ctx.shadowColor = 'rgba(0,0,0,0.4)';
-      ctx.shadowBlur = 5;
-      ctx.fillStyle = color;
-      if (isCarried) {
-        ctx.beginPath();
-        ctx.arc(x, y, size, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        ctx.beginPath();
-        ctx.moveTo(x, y + size);
-        ctx.lineTo(x - size, y - size * 0.3);
-        ctx.lineTo(x - size * 0.35, y - size);
-        ctx.lineTo(x + size * 0.35, y - size);
-        ctx.lineTo(x + size, y - size * 0.3);
-        ctx.closePath();
-        ctx.fill();
-      }
-      ctx.restore();
-
-      this.text(ctx, String(index + 1), x, y + fonts.tiny * 0.35, {
-        font: `800 ${fonts.tiny}px Arial, sans-serif`,
-        color: '#ffffff',
-        align: 'center',
-      });
-      this.text(ctx, isCarried ? skin.dropLabel : skin.pickupLabel, x, y - size - 3, {
-        font: `700 ${fonts.tiny}px Arial, sans-serif`,
-        color,
-        align: 'center',
-      });
-      if (job.priority === 'urgent') {
-        this.text(ctx, skin.urgentLabel, x, y + size + fonts.tiny + 2, {
-          font: `800 ${fonts.tiny}px Arial, sans-serif`,
-          color: p.warn,
-          align: 'center',
-        });
-      }
-    });
-  }
-
-  private drawVehicle(ctx: CanvasRenderingContext2D): void {
-    const p = this.skin.palette;
-    const points = this.layout.nodePoints;
-    const here = points[this.state.current]!;
-    const there = this.state.previous !== null ? points[this.state.previous]! : null;
-    const angle = there ? Math.atan2(here.y - there.y, here.x - there.x) : -Math.PI / 2;
-    const size = this.layout.radius * 1.15;
-
-    ctx.save();
-    ctx.translate(here.x, here.y);
-    ctx.rotate(angle);
-    ctx.shadowColor = 'rgba(0,0,0,0.5)';
-    ctx.shadowBlur = 8;
-    ctx.fillStyle = p.text;
-    ctx.beginPath();
-    ctx.moveTo(size, 0);
-    ctx.lineTo(-size * 0.8, size * 0.8);
-    ctx.lineTo(-size * 0.45, 0);
-    ctx.lineTo(-size * 0.8, -size * 0.8);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = p.ink;
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  private drawPanel(ctx: CanvasRenderingContext2D): void {
-    const panel = this.layout.panel;
-    if (!panel) return;
-    const p = this.skin.palette;
-    const { fonts } = this.layout;
-    ctx.fillStyle = p.panel;
-    this.roundRect(ctx, panel.x, panel.y, panel.w, panel.h, 10);
-    ctx.fill();
-
-    const pad = clamp(panel.w * 0.06, 8, 16);
-    this.text(ctx, 'DISPATCH BOARD', panel.x + pad, panel.y + pad + fonts.small, {
-      font: `800 ${fonts.small}px Arial, sans-serif`,
-      color: p.accentSoft,
-    });
-
-    const rowsTop = panel.y + pad + fonts.small + 10;
-    const rowH = Math.max(34, (panel.y + panel.h - rowsTop - pad) / Math.max(1, this.state.jobs.length));
-    this.state.jobs.forEach((job, index) => {
-      const top = rowsTop + index * rowH;
-      const carried = job.status === 'carried';
-      const delivered = job.status === 'delivered';
-      const color = delivered ? p.good : carried ? p.accentSoft : job.priority === 'urgent' ? p.bad : p.accent;
-
-      ctx.fillStyle = delivered ? 'rgba(80,150,90,0.16)' : 'rgba(255,255,255,0.05)';
-      this.roundRect(ctx, panel.x + pad, top, panel.w - pad * 2, rowH - 6, 6);
-      ctx.fill();
-
-      this.text(ctx, String(index + 1), panel.x + pad + 10, top + fonts.body + 4, {
-        font: `800 ${fonts.body}px Arial, sans-serif`,
-        color,
-      });
-      this.text(
-        ctx,
-        delivered ? 'DELIVERED' : carried ? 'ABOARD' : job.priority === 'urgent' ? this.skin.urgentLabel : 'WAITING',
-        panel.x + pad + 10 + fonts.body * 1.2,
-        top + fonts.tiny + 10,
-        {
-          font: `800 ${fonts.tiny}px Arial, sans-serif`,
-          color,
-          maxWidth: panel.w - pad * 2 - 20,
-        },
-      );
-      this.text(ctx, carried || delivered ? job.dropoffName : job.pickupName, panel.x + pad + 10, top + fonts.tiny + fonts.small + 14, {
-        font: `600 ${fonts.small}px Arial, sans-serif`,
-        color: delivered ? p.dim : p.text,
-        maxWidth: panel.w - pad * 2 - 20,
-      });
-    });
-  }
-
-  private drawHint(ctx: CanvasRenderingContext2D): void {
-    const p = this.skin.palette;
-    const { hint, fonts } = this.layout;
-    const showStatus = this.statusLife > 0 || this.state.lastOutcome === 'bad';
-    const text = showStatus
-      ? this.state.status
-      : `↑↓←→ drive one street  ·  click a neighbouring junction  ·  Tab ${this.skin.endLabel.toLowerCase()}`;
-    this.text(ctx, text, hint.x, hint.y + fonts.body, {
-      font: `600 ${fonts.small}px Arial, sans-serif`,
-      color:
-        this.state.lastOutcome === 'good'
-          ? p.good
-          : this.state.lastOutcome === 'bad'
-            ? p.bad
-            : p.accentSoft,
-      maxWidth: hint.w,
-    });
-  }
-
-  private text(
-    ctx: CanvasRenderingContext2D,
-    value: string,
-    x: number,
-    y: number,
-    options: { font: string; color: string; align?: CanvasTextAlign; maxWidth?: number },
-  ): void {
-    ctx.save();
-    ctx.font = options.font;
-    ctx.fillStyle = options.color;
-    ctx.textAlign = options.align ?? 'left';
-    ctx.textBaseline = 'alphabetic';
-    if (options.maxWidth !== undefined) ctx.fillText(value, x, y, options.maxWidth);
-    else ctx.fillText(value, x, y);
-    ctx.restore();
-  }
-
-  private roundRect(
-    ctx: CanvasRenderingContext2D,
-    x: number,
-    y: number,
-    w: number,
-    h: number,
-    radius: number,
-  ): void {
-    const r = Math.min(radius, w / 2, h / 2);
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-  }
+  private pauseCard(ctx: Ctx, w: number, h: number): void { const u = Math.max(0.5, Math.min(w / 1280, h / 720)); ctx.fillStyle = 'rgba(10,11,18,0.6)'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = '#fffaf0'; round(ctx, w / 2 - 190 * u, h / 2 - 78 * u, 380 * u, 156 * u, 18 * u); ctx.fill(); ctx.fillStyle = '#221d18'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `800 ${Math.round(44 * u)}px Georgia, serif`; ctx.fillText('Paused', w / 2, h / 2 - 18 * u); ctx.font = `600 ${Math.round(20 * u)}px Georgia, serif`; ctx.fillText('Enter to drive on', w / 2, h / 2 + 34 * u); }
 }

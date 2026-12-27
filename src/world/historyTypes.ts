@@ -18,13 +18,19 @@ import type { Currency } from '../engine/money';
 export const ID_RE = /^[a-z][a-z0-9_]*$/;
 export const IdSchema = z.string().regex(ID_RE, 'ids are lower_snake_case, e.g. moon_landing_1969');
 
-export const COUNTRIES = ['UK', 'US', 'DE'] as const;
-export type Country = (typeof COUNTRIES)[number];
-export const CountrySchema = z.enum(COUNTRIES);
+export const COUNTRIES = ['UK', 'US', 'DE', 'FR', 'JP', 'CN', 'CA', 'AU', 'IT', 'ES', 'BR', 'IN', 'NG'] as const;
+export type CountryCode = (typeof COUNTRIES)[number];
+/** Countries with complete runtime worlds. New codes stay content-only until their depth pack is finished. */
+export type Country = 'UK' | 'US' | 'DE';
+export const CountryCodeSchema = z.enum(COUNTRIES);
+export const CountrySchema = z.enum(['UK', 'US', 'DE']);
 
-export const CITIES = ['london', 'new_york', 'berlin'] as const;
-export type City = (typeof CITIES)[number];
-export const CitySchema = z.enum(CITIES);
+export const CITIES = ['london', 'new_york', 'berlin', 'paris', 'tokyo', 'beijing', 'toronto', 'sydney', 'rome', 'madrid', 'sao_paulo', 'mumbai', 'lagos'] as const;
+export type CityCode = (typeof CITIES)[number];
+/** Cities with complete runtime worlds. New codes stay content-only until their depth pack is finished. */
+export type City = 'london' | 'new_york' | 'berlin';
+export const CityCodeSchema = z.enum(CITIES);
+export const CitySchema = z.enum(['london', 'new_york', 'berlin']);
 
 /** Decimal Day — the UK switched from £sd to decimal currency. */
 export const DECIMAL_DAY = '1971-02-15';
@@ -85,7 +91,15 @@ const sourced = {
  * `euro_cents` from 1 Jan 1999 (book money; cash from 2002). When a second euro country arrives, `euro_cents` must
  * resolve by the pack's country — today it means German euros.
  */
-export const MONEY_UNITS = ['old_pence', 'pence', 'cents', 'reichspfennig', 'pfennig', 'euro_cents'] as const;
+export const MONEY_UNITS = [
+  'old_pence', 'pence', 'cents', 'reichspfennig', 'pfennig', 'euro_cents',
+  'franc_centime', 'old_franc', 'fr_euro_cents', 'yen', 'yuan_fen', 'canadian_cents',
+  'australian_cents', 'australian_old_pence', 'lira_centesimo', 'it_euro_cents',
+  'peseta_centimo', 'es_euro_cents', 'cruzeiro_old_centavo', 'cruzeiro_pre67_whole', 'cruzeiro_novo_centavo',
+  'cruzeiro_centavo', 'cruzeiro_whole',
+  'cruzado_centavo', 'cruzado_novo_centavo', 'cruzeiro_1990_centavo', 'cruzeiro_real_centavo', 'real_centavo',
+  'rupee_paise', 'naira_kobo', 'nigerian_old_pence',
+] as const;
 export type MoneyUnit = (typeof MONEY_UNITS)[number];
 
 export function currencyOfUnit(unit: MoneyUnit): Currency {
@@ -99,6 +113,17 @@ export function currencyOfUnit(unit: MoneyUnit): Currency {
     case 'pfennig':
     case 'euro_cents':
       return 'DEM';
+    case 'franc_centime': case 'old_franc': case 'fr_euro_cents': return 'FRF';
+    case 'yen': return 'JPY';
+    case 'yuan_fen': return 'CNY';
+    case 'canadian_cents': return 'CAD';
+    case 'australian_cents': case 'australian_old_pence': return 'AUD';
+    case 'lira_centesimo': case 'it_euro_cents': return 'ITL';
+    case 'peseta_centimo': case 'es_euro_cents': return 'ESP';
+    case 'cruzeiro_old_centavo': case 'cruzeiro_pre67_whole': case 'cruzeiro_novo_centavo': case 'cruzeiro_centavo': case 'cruzeiro_whole':
+    case 'cruzado_centavo': case 'cruzado_novo_centavo': case 'cruzeiro_1990_centavo': case 'cruzeiro_real_centavo': case 'real_centavo': return 'BRL';
+    case 'rupee_paise': return 'INR';
+    case 'naira_kobo': case 'nigerian_old_pence': return 'NGN';
   }
 }
 
@@ -121,12 +146,35 @@ function markUnitDateError(unit: MoneyUnit, year: number, date?: string): string
   return null;
 }
 
+function countryUnitDateError(unit: MoneyUnit, year: number): string | null {
+  if (unit === 'old_franc' && year >= 1960) return 'old_franc used after the 1960 new-franc reform';
+  if (unit === 'franc_centime' && year < 1960) return 'franc_centime used before the 1960 new-franc reform';
+  if ((unit === 'fr_euro_cents' || unit === 'it_euro_cents' || unit === 'es_euro_cents') && year < 1999) return 'euro cents used before euro book money began';
+  if (unit === 'australian_old_pence' && year >= 1966) return 'Australian old pence used after decimalisation';
+  if (unit === 'australian_cents' && year < 1966) return 'Australian cents used before decimalisation';
+  if (unit === 'naira_kobo' && year < 1973) return 'naira kobo used before the Nigerian pound was replaced';
+  if (unit === 'nigerian_old_pence' && year >= 1973) return 'Nigerian old pence used after the naira replaced the pound';
+  if (unit === 'cruzeiro_old_centavo' && year >= 1965) return 'centavos of the first cruzeiro were withdrawn in December 1964';
+  if (unit === 'cruzeiro_pre67_whole' && (year < 1964 || year >= 1967)) return 'whole old cruzeiros without centavos were used from December 1964 until February 1967';
+  if (unit === 'cruzeiro_novo_centavo' && (year < 1967 || year >= 1970)) return 'the cruzeiro novo was used from 1967 through 1969';
+  if (unit === 'cruzeiro_centavo' && (year < 1970 || year >= 1984)) return 'cruzeiro centavos were used from 1970 through 1983';
+  if (unit === 'cruzeiro_whole' && (year < 1984 || year >= 1986)) return 'whole cruzeiros without centavos were used from August 1984 through February 1986';
+  if (unit === 'cruzado_centavo' && (year < 1986 || year >= 1989)) return 'the cruzado was used from 1986 through 1988';
+  if (unit === 'cruzado_novo_centavo' && year !== 1989) return 'the cruzado novo was used during 1989';
+  if (unit === 'cruzeiro_1990_centavo' && (year < 1990 || year >= 1993)) return 'this cruzeiro was used from March 1990 through July 1993';
+  if (unit === 'cruzeiro_real_centavo' && (year < 1993 || year >= 1994)) return 'the cruzeiro real was used from August 1993 through June 1994';
+  if (unit === 'real_centavo' && year < 1994) return 'the real replaced the cruzeiro real on 1 July 1994';
+  return null;
+}
+
 /**
  * Check that a GBP unit matches the date (old pence before Decimal Day, new pence from it).
  * Returns an error message or null. 1971 with only a year given accepts either unit.
  */
 export function moneyUnitDateError(unit: MoneyUnit, year: number, date?: string): string | null {
   if (unit === 'cents') return null;
+  const countryError = countryUnitDateError(unit, year);
+  if (countryError) return countryError;
   if (currencyOfUnit(unit) === 'DEM') return markUnitDateError(unit, year, date);
   if (date !== undefined && date.length === 10) {
     const preDecimal = date < DECIMAL_DAY;
@@ -215,8 +263,8 @@ export const HistoricalEventSchema = z
     endDate: HistoricalDateSchema.optional(),
     /** global = news everywhere; national = one country; city = London or New York only. */
     scope: z.enum(['global', 'national', 'city']),
-    countries: z.array(CountrySchema).min(1),
-    cities: z.array(CitySchema).optional(),
+    countries: z.array(CountryCodeSchema).min(1),
+    cities: z.array(CityCodeSchema).optional(),
     category: z.enum(HISTORY_CATEGORIES),
     title: TextTemplateSchema,
     /** Newspaper/broadcast headline. */
@@ -292,8 +340,8 @@ export const EconomicsPackSchema = z
     kind: z.literal('economics'),
     id: IdSchema,
     description: z.string().optional(),
-    country: CountrySchema,
-    city: CitySchema.optional(),
+    country: CountryCodeSchema,
+    city: CityCodeSchema.optional(),
     metric: EconomicMetricSchema,
     /** For occupation_weekly_wage: which job (matches job ids in career content). */
     occupation: IdSchema.optional(),
@@ -347,12 +395,16 @@ export const JURISDICTIONS = [
   'greater_london',
   'de_federal',
   'berlin',
+  'fr_national', 'paris', 'jp_national', 'tokyo', 'cn_national', 'beijing',
+  'ca_federal', 'ontario', 'toronto', 'au_federal', 'new_south_wales', 'sydney',
+  'it_national', 'rome', 'es_national', 'madrid', 'br_federal', 'sao_paulo',
+  'in_national', 'maharashtra', 'mumbai', 'ng_national', 'lagos',
 ] as const;
 
 export const LawSchema = z
   .strictObject({
     id: IdSchema,
-    country: CountrySchema,
+    country: CountryCodeSchema,
     jurisdiction: z.enum(JURISDICTIONS),
     title: z.string().min(3),
     enacted: HistoricalDateSchema,
@@ -384,7 +436,14 @@ export type LawsPack = z.infer<typeof LawsPackSchema>;
 // ---------------------------------------------------------------------------------------------------------------------
 // Office holders (who is PM / President / Mayor until the player diverges history)
 
-export const OFFICES = ['uk_prime_minister', 'us_president', 'nyc_mayor', 'london_mayor', 'glc_leader', 'de_chancellor', 'berlin_mayor'] as const;
+export const OFFICES = [
+  'uk_prime_minister', 'us_president', 'nyc_mayor', 'london_mayor', 'glc_leader', 'de_chancellor', 'berlin_mayor',
+  'fr_president', 'fr_prime_minister', 'paris_mayor', 'jp_emperor', 'jp_prime_minister', 'tokyo_governor',
+  'cn_president', 'cn_premier', 'beijing_mayor', 'ca_governor_general', 'ca_prime_minister', 'toronto_mayor',
+  'au_governor_general', 'au_prime_minister', 'sydney_lord_mayor', 'it_president', 'it_prime_minister', 'rome_mayor',
+  'es_king', 'es_prime_minister', 'madrid_mayor', 'br_president', 'sao_paulo_mayor', 'in_president', 'in_prime_minister',
+  'mumbai_mayor', 'ng_president', 'ng_prime_minister', 'lagos_governor',
+] as const;
 
 export const OfficeHolderSchema = z
   .strictObject({
@@ -419,7 +478,7 @@ const CareerTrackIdSchema = z.enum(['factory_worker', 'shop_assistant', 'office_
 export const EducationPackSchema = z.strictObject({
   kind: z.literal('education'),
   id: IdSchema,
-  country: CountrySchema,
+  country: CountryCodeSchema,
   systemName: z.string().min(3),
   stages: z.array(z.strictObject({
     id: IdSchema,
@@ -480,7 +539,7 @@ export type EducationPack = z.infer<typeof EducationPackSchema>;
 export const QualificationPackSchema = z.strictObject({
   kind: z.literal('qualifications'),
   id: IdSchema,
-  country: CountrySchema,
+  country: CountryCodeSchema,
   mappings: z.array(z.strictObject({
     credential: IdSchema,
     label: z.string().min(2),
@@ -497,7 +556,7 @@ export type QualificationPack = z.infer<typeof QualificationPackSchema>;
 export const SportsPathwayPackSchema = z.strictObject({
   kind: z.literal('sports_pathways'),
   id: IdSchema,
-  country: CountrySchema,
+  country: CountryCodeSchema,
   sports: z.array(z.strictObject({
     id: IdSchema,
     name: z.string().min(2),
@@ -525,7 +584,7 @@ export const JusticePackSchema = z.strictObject({
   id: IdSchema,
   systems: z.array(z.strictObject({
     id: IdSchema,
-    country: CountrySchema,
+    country: CountryCodeSchema,
     jurisdiction: z.enum(['national', 'england_wales', 'scotland', 'us_federal', 'new_york_state']),
     from: HistoricalDateSchema,
     to: HistoricalDateSchema.optional(),
@@ -551,7 +610,7 @@ export const MediaRulesPackSchema = z.strictObject({
   id: IdSchema,
   regimes: z.array(z.strictObject({
     id: IdSchema,
-    country: CountrySchema,
+    country: CountryCodeSchema,
     from: HistoricalDateSchema,
     to: HistoricalDateSchema.optional(),
     medium: z.enum(['radio', 'television', 'music', 'cable', 'internet', 'social_media', 'press', 'advertising']),
@@ -605,7 +664,7 @@ export const WorldRulesPackSchema = z.strictObject({
     if (r.toYear !== undefined && r.toYear < r.fromYear) ctx.addIssue({ code: 'custom', path: ['toYear'], message: 'toYear is before fromYear' });
   })).default([]),
   jobMarkets: z.array(z.strictObject({
-    country: CountrySchema,
+    country: CountryCodeSchema,
     career: CareerTrackIdSchema,
     sector: z.enum(['manufacturing', 'retail', 'transport', 'healthcare', 'education', 'administration']),
     eras: z.array(z.strictObject({
@@ -629,7 +688,7 @@ export const MigrationRulesPackSchema = z.strictObject({
   id: IdSchema,
   rules: z.array(z.strictObject({
     id: IdSchema,
-    destination: CountrySchema,
+    destination: CountryCodeSchema,
     fromYear: z.int().min(1945).max(2200),
     toYear: z.int().min(1945).max(2200).optional(),
     routes: z.array(z.enum(['student', 'work', 'family', 'exceptional_ability'])).min(1),
@@ -647,8 +706,8 @@ export const MigrationRulesPackSchema = z.strictObject({
     if (r.toYear !== undefined && r.toYear < r.fromYear) ctx.addIssue({ code: 'custom', path: ['toYear'], message: 'toYear is before fromYear' });
   })).min(1),
   credentialEquivalences: z.array(z.strictObject({
-    sourceCountry: CountrySchema,
-    destination: CountrySchema,
+    sourceCountry: CountryCodeSchema,
+    destination: CountryCodeSchema,
     credential: IdSchema,
     career: CareerTrackIdSchema,
     fromYear: z.int().min(1945).max(2200),

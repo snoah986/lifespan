@@ -1,6 +1,7 @@
 /**
  * Profile page model (B-LP-02): wishes, rivals and what is on its way. Pure data so it can be tested without a DOM.
  */
+import { occupationLine } from '../../systems/week';
 import type { Game } from '../../engine/game';
 import { footballIsMain } from '../../systems/footballPay';
 import { careerById } from '../../data/careers';
@@ -32,7 +33,7 @@ export function wishLines(game: Game): string[] {
   if (camp) say(`win ${camp.district} at the polls`);
   const career = p.job && careerById(p.job.careerId);
   if (p.job && career && p.job.level < 2) say(`be made ${career.titles[p.job.level + 1]!.toLowerCase()} before long`);
-  if (!p.job && game.age >= 18 && game.age < 65 && p.education.stage === 'finished' && !p.retired && !football && !PATH_IDS.some((id) => p.paths[id].active)) say('find work');
+  if (!p.job && game.age >= 18 && game.age < 65 && p.education.stage === 'finished' && !p.retired && !football && !PATH_IDS.some((id) => p.paths[id].active) && !occupationLine(game.sim)) say('find work');
   const housing = p.assets?.housing;
   if (housing?.tenure === 'mortgaged') say('own your home outright');
   else if (housing?.tenure === 'renting' && game.age >= 25) say('have a front door that is yours');

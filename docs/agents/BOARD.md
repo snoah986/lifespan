@@ -106,7 +106,7 @@ Claude Code's contracts. Social app and fame overlay wait for the fame rework su
 | A-SP-02 | Sports | A | One sport engine; football as first config; merge football.ts, footballCareer.ts and the notable track; fixes A-PT-01 and A-PT-07 | REVIEW | codex/sports-all: shared non-football engine and boxing, rugby union, basketball, athletics, handball packs; football files untouched |
 | A-SP-03 | Sports | A | Main-or-side rule from income share; turning-point event; switch back; job market and Work hero follow it | REVIEW | codex/sports-all: sport income switches main/side, updates Career and Job Market; career transition notice |
 | A-SP-04 | Sports | A | Skills, age curves, hidden potential, scout estimates; season-plan + club-led training with load and injury | REVIEW | codex/sports-all: words-based skills, hidden potential, noisy scout estimate, monthly form/load/injury and sport age curves |
-| A-SP-05 | Sports | A | Transfers full flow: rumour → bid → negotiation → agent and terms → medical → signing; agent NPC; push / block; loans, free agency | TODO | codex/sports-all has direct club/promoter moves and basketball free agency; multi-step rumour/bid/medical flow remains |
+| A-SP-05 | Sports | A | Transfers full flow: rumour → bid → negotiation → agent and terms → medical → signing; agent NPC; push / block; loans, free agency | DONE | Football: scout visit, add-ons and sell-on, unveiling, new deal, strike, leaks, agents who act. Rugby, handball, basketball, boxing: src/systems/sportMoves.ts |
 | A-SP-06 | Sports | A | Management career, anyone any time: squad, tactics, transfers, board, fans; players remember | REVIEW | codex/sports-all: coach/manager routes, squad, tactics, recruitment, monthly results and board/fan pressure; squad transfers remain simple |
 | A-SP-07 | Sports | A | After the game: coaching, punditry, business, fall from grace as their own routes | REVIEW | codex/sports-all: coach, manager, pundit, sport-business, comeback and sacking routes |
 | B-SP-01 | Sports | B | Sport screen, matchday-programme look, player view (Me, Club, Training, Contract, Media, Life, Pathway); replaces FootballPanel / FootballWorkspace / Pitch & Locker Room | TODO | |
@@ -127,10 +127,10 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 |----|-----------|------|-------|--------|-------------|
 | X-FM-01 | Fame | X | Contracts: fame layer, device and platform packs, social model, item and shop packs, press model + schemas | DONE | |
 | A-FM-02 | Fame | A | Fame layer engine: reach by area, audiences, love / heat, decay; event â†’ fame mapping; move fame path onto it | DONE | fameLayer.ts |
-| A-FM-03 | Fame | A | Phones: ownership routes, era devices, ageing and lag, theft / hack / search risks, contracts and bills | PARTIAL | left: hacking, police search, lag, leaks from a stolen phone |
+| A-FM-03 | Fame | A | Phones: ownership routes, era devices, ageing and lag, theft / hack / search risks, contracts and bills | DONE | phoneCases.ts; B-FM-01 screen details remain with UI lane |
 | A-FM-04 | Fame | A | Social engine: posts, comments (NPCs + crowd), DMs, followers, algorithm, trends, collabs, beefs, money, consequences | DONE | socialLife.ts |
 | A-FM-05 | Fame | A | Shops by era and neighbourhood, online shopping, inventory with effects and wear, status and style | DONE | goods.ts |
-| A-FM-06 | Fame | A | Press engine: outlets by era, headlines from events, interviews, scandal lifecycle, PR team | PARTIAL | left: rumour planting, phone-hacking plots |
+| A-FM-06 | Fame | A | Press engine: outlets by era, headlines from events, interviews, scandal lifecycle, PR team | PARTIAL | planted rumours and phone leaks feed press; named source behind phone intrusion remains |
 | A-FM-07 | Fame | A | Fame effects: perks, privacy, people change, pressure on the mind; lanes into careers (acting, author / TV) | PARTIAL | left: acting and author/TV lanes |
 | B-FM-01 | Fame | B | Phone page: real phone screen per era, home, lock screen, notifications, lag and cracks; messages app | PARTIAL | left: lock screen, notifications, cracks |
 | B-FM-02 | Fame | B | Social app screens (feed, profile, post composer, comments, DMs, analytics) for each era's platform | PARTIAL | left: analytics |
@@ -216,23 +216,23 @@ Owner approved the plan on 19 Dec 2026. Systems work is isolated on `codex/busin
 
 | ID | Area | Lane | Task | Status | Notes |
 |----|------|------|------|--------|-------|
-| CX-PV-01 | Business | Codex | Losses come out of company cash → debt → owner; valuation follows profit; Max Profit never a loss (items 1–3) | TODO | business.ts:543, :553 |
-| CX-PV-02 | Business | Codex | Borrowing in sensible amounts, one debt figure everywhere, no cash-out of borrowed money; every business button gives feedback (9, 10) | TODO | |
-| CX-PV-03 | Business | Codex | Inbox business notes as sentences, not `quarter:Name:` keys (32) | TODO | business.ts:551/694 |
-| CX-PV-04 | Phone/Social | Codex | One follower count; reply queue; post limit per week; era-correct device list (21, 29, 36, 37) | TODO | |
+| CX-PV-01 | Business | Codex | Losses come out of company cash → debt → owner; valuation follows profit; Max Profit never a loss (items 1–3) | DONE | checked bug by bug in docs/PLAYTEST_VIDEO_BUGS.md |
+| CX-PV-02 | Business | Codex | Borrowing in sensible amounts, one debt figure everywhere, no cash-out of borrowed money; every business button gives feedback (9, 10) | DONE | checked bug by bug in docs/PLAYTEST_VIDEO_BUGS.md |
+| CX-PV-03 | Business | Codex | Inbox business notes as sentences, not `quarter:Name:` keys (32) | DONE | checked bug by bug in docs/PLAYTEST_VIDEO_BUGS.md |
+| CX-PV-04 | Phone/Social | Codex | One follower count; reply queue; post limit per week; era-correct device list (21, 29, 36, 37) | DONE | checked bug by bug in docs/PLAYTEST_VIDEO_BUGS.md |
 | A-PV-01 | Property | A | Flat prices and rents from the same city figures as the typical home (4–6% yield); enforce 4.5× income; one purchase per month (4, 5) | DONE | claude/pensive-ptolemy-tp1kae (homeMarket.ts, property.ts) |
 | A-PV-02 | Careers | A | Time budget or exclusivity across notable careers; Career page counts notable careers as work (15, 16) | DONE | claude/pensive-ptolemy-tp1kae (week.ts (limited week)) |
 | A-PV-03 | Justice | A | Record blocks vetting; spent record no longer cuts job odds; no conviction without evidence or plea (17–19) | DONE | jobMarket.ts:135 |
 | A-PV-04 | Engine | A | Action limits per day/week for operations, posts and purchases; costly choices disabled when you can't pay (6, 20, 21) | DONE | claude/pensive-ptolemy-tp1kae (pace.ts; costly choices closed in events.ts) |
-| A-PV-05 | Stats | A | Clamp dirty money ≥ 0, heat radar ≥ 0, clout ≤ 100, compliance ≥ 0; stress/mood/health consistent; economy confidence vs inflation (11–13, 26, 39) | PARTIAL | claude/pensive-ptolemy-tp1kae: no out-of-range value in spot checks (Dec 2026); no test pins it |
-| A-PV-06 | Paths | A | Councillors vote motions not private member's bills; fame rung follows charts; crime rank implies crew; no duplicate knock-on effects (23–25, 35) | PARTIAL | claude/pensive-ptolemy-tp1kae: council motions, crews and limits done; fame rung against chart figures not rechecked |
-| B-PV-01 | UI | B | Bill board shows the real vote; one net worth everywhere incl. property and stakes; Accounts shows portfolio; Feed count matches (7, 8, 22, 38) | TODO | workspaces.tsx:166 |
-| B-PV-02 | UI | B | Headline under the player's name only when relevant; "A year on" says it stops at decisions (33, 40) | TODO | |
-| C-PV-01 | Content | C | Gate "The pile-on" on a social account and "The crack is spreading" on a smartphone; remove "Musketry" after 1900; fix "Untitled Labs" headline; currency signs in text (14, 27, 28, 30, 34) | TODO | |
-| A-PV-07 | Paths/Justice | A | Mugging is robbery; no injured crew without a crew; real reason text on disabled actions; officer training time; notable-career state ticks monthly; explain every cash change (44, 45, 47, 49–51) | PARTIAL | claude/pensive-ptolemy-tp1kae: robbery charged by name; incident contract still files it under violence (needs owner OK); officer training takes no game time |
-| B-PV-03 | UI | B | Partner in Your people; one people count; year summary matches Feed; Feed backdrop on return; officer board in words; "−£4k" format (41–43, 46, 48, 55) | TODO | |
-| C-PV-02 | Content | C | Four-day week hits the business and needs one; small-favour loan repaid or reworded; money-stated costs when no income (53, 54, 56) | TODO | |
-| C-PV-03 | Content | C | "Just a nudge!" (letting agent emails a PDF) fired in 1967; gate it to the email era | TODO | found taking README screenshots |
+| A-PV-05 | Stats | A | Clamp dirty money ≥ 0, heat radar ≥ 0, clout ≤ 100, compliance ≥ 0; stress/mood/health consistent; economy confidence vs inflation (11–13, 26, 39) | DONE | checked bug by bug in docs/PLAYTEST_VIDEO_BUGS.md |
+| A-PV-06 | Paths | A | Councillors vote motions not private member's bills; fame rung follows charts; crime rank implies crew; no duplicate knock-on effects (23–25, 35) | DONE | checked bug by bug in docs/PLAYTEST_VIDEO_BUGS.md |
+| B-PV-01 | UI | B | Bill board shows the real vote; one net worth everywhere incl. property and stakes; Accounts shows portfolio; Feed count matches (7, 8, 22, 38) | DONE | checked bug by bug in docs/PLAYTEST_VIDEO_BUGS.md |
+| B-PV-02 | UI | B | Headline under the player's name only when relevant; "A year on" says it stops at decisions (33, 40) | DONE | checked bug by bug in docs/PLAYTEST_VIDEO_BUGS.md |
+| C-PV-01 | Content | C | Gate "The pile-on" on a social account and "The crack is spreading" on a smartphone; remove "Musketry" after 1900; fix "Untitled Labs" headline; currency signs in text (14, 27, 28, 30, 34) | DONE | checked bug by bug in docs/PLAYTEST_VIDEO_BUGS.md |
+| A-PV-07 | Paths/Justice | A | Mugging is robbery; no injured crew without a crew; real reason text on disabled actions; officer training time; notable-career state ticks monthly; explain every cash change (44, 45, 47, 49–51) | PARTIAL | officer school now takes 44 weeks; the incident contract still files a mugging under violence (needs owner OK); bug 50 not reproduced |
+| B-PV-03 | UI | B | Partner in Your people; one people count; year summary matches Feed; Feed backdrop on return; officer board in words; "−£4k" format (41–43, 46, 48, 55) | DONE | checked bug by bug in docs/PLAYTEST_VIDEO_BUGS.md |
+| C-PV-02 | Content | C | Four-day week hits the business and needs one; small-favour loan repaid or reworded; money-stated costs when no income (53, 54, 56) | DONE | checked bug by bug in docs/PLAYTEST_VIDEO_BUGS.md |
+| C-PV-03 | Content | C | "Just a nudge!" (letting agent emails a PDF) fired in 1967; gate it to the email era | DONE | checked bug by bug in docs/PLAYTEST_VIDEO_BUGS.md |
 | CX-PV-05 | Business | Codex | Founder Console startup appears under Business and in net worth (52) | DONE | Business page only; the header and Accounts net worth are B-PV-01 |
 
 

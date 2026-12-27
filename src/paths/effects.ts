@@ -3,6 +3,7 @@
  * log lines here (the caller tells the story), so the content resolver can use it without an import cycle.
  */
 import { serviceEraBlocker } from './serviceRules';
+import { recordCrimeCase } from '../engine/justiceLedger';
 import { money } from '../engine/money';
 import { ageRuleReason } from '../engine/ageRules';
 import { clamp, playerAge, type Sim } from '../engine/sim';
@@ -145,6 +146,16 @@ export interface PathEffectSpec {
   flag?: string;
 }
 
+/** A conviction a card handed down goes in the same dated ledger as any other, so it can be declared and, in time, spent. */
+export function fileConviction(sim: Sim, crimeType: string): void {
+  const p = sim.state.player;
+  const item = recordCrimeCase(sim, { crimeType });
+  item.status = 'convicted';
+  item.youth = playerAge(sim) < 18;
+  item.recordIds = [`record_${item.caseId}`];
+  if (!p.flags.includes('criminal_record')) p.flags.push('criminal_record');
+}
+
 /** Apply a content effect. Standing / heat / reputation only move on a path the player is on (or just joined). */
 export function applyPathEffect(sim: Sim, fx: PathEffectSpec): void {
   const p = sim.state.player;
@@ -155,7 +166,7 @@ export function applyPathEffect(sim: Sim, fx: PathEffectSpec): void {
     const crime = p.paths.crime;
     crime.convictions = (crime.convictions ?? 0) + 1;
     crime.heat = Math.max(0, crime.heat - 20);
-    if (!p.flags.includes('criminal_record')) p.flags.push('criminal_record');
+    fileConviction(sim, 'court_conviction');
   }
   if (fx.leave) leavePath(sim, fx.path);
   if (fx.flag && !p.flags.includes(fx.flag)) p.flags.push(fx.flag);

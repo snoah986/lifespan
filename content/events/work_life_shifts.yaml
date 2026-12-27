@@ -1,0 +1,575 @@
+kind: events
+id: work_life_shifts
+description: A difficult day at an ordinary job, with choices that leave a mark.
+events:
+- id: hard_shift_nurse_family_phone
+  category: work
+  title: "The family phone"
+  body: "The ward phone rings during handover. A daughter wants an update, and the patient has not said who may hear what."
+  stages: [adulthood, old_age]
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: nurse
+  weight: 1
+  cooldownYears: 1.4
+  roles:
+  - id: them
+    select: colleague
+    createIfMissing: true
+  choices:
+  - id: check_first
+    label: "Ask the patient before calling back"
+    outcomes:
+    - text: "The patient says what can be shared. You call back with exactly that, and the family hears a clear answer."
+      effects:
+      - { type: set_flag, flag: shift_went_well }
+      - { type: life_stat, stat: happiness, delta: 4 }
+    - text: "The patient is asleep. You make a note for the next round and explain the delay. Nobody is pleased, but nobody is shut out."
+      effects:
+      - { type: set_flag, flag: shift_went_ok }
+      - { type: life_stat, stat: stress, delta: 2 }
+  - id: ask_senior
+    label: "Ask the senior nurse to take it"
+    outcomes:
+    - text: "{{role.them.firstName}} has the words for it. You stay to listen, and learn what the family needed to hear."
+      effects:
+      - { type: set_flag, flag: shift_went_ok }
+      - { type: memory, role: them, interaction: worked_through_a_hard_call, domain: professional, valence: 2, severity: 1 }
+    - text: "The senior nurse is already on another call. You have to decide what to do while the phone keeps ringing."
+      effects:
+      - { type: set_flag, flag: shift_went_badly }
+      - { type: life_stat, stat: stress, delta: 4 }
+  - id: give_a_general_update
+    label: "Give a brief general update"
+    outcomes:
+    - text: "You stick to what the patient has agreed to share. It is not much, but it is theirs to share."
+      effects:
+      - { type: set_flag, flag: shift_went_well }
+      - { type: life_stat, stat: happiness, delta: 2 }
+    - text: "You speak too quickly and have to ring back to correct one detail. The family accepts the correction; you still feel it."
+      effects:
+      - { type: set_flag, flag: shift_went_badly }
+      - { type: life_stat, stat: stress, delta: 4 }
+
+- id: hard_shift_nurse_missing_handover
+  category: work
+  title: "The missing handover"
+  body: "The notes for the next shift are thin. {{role.them.firstName}} has been here since yesterday and has started packing up."
+  stages: [adulthood, old_age]
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: nurse
+  weight: 1
+  cooldownYears: 1.4
+  roles:
+  - id: them
+    select: colleague
+    createIfMissing: true
+  choices:
+  - id: write_the_detail
+    label: "Stay and finish the important notes"
+    outcomes:
+    - text: "You stay long enough to leave the changes, the checks and the one thing that could be missed. The next shift starts safer."
+      effects:
+      - { type: set_flag, flag: shift_went_well }
+      - { type: life_stat, stat: stress, delta: 2 }
+    - text: "You stay, but tiredness makes the notes hard to follow. You check them again with the incoming nurse."
+      effects:
+      - { type: set_flag, flag: shift_went_ok }
+      - { type: life_stat, stat: stress, delta: 4 }
+  - id: ask_them_to_finish
+    label: "Ask {{role.them.firstName}} to finish their part"
+    outcomes:
+    - text: "They stop at the door and add the missing detail. You both leave late, but the handover makes sense."
+      effects:
+      - { type: set_flag, flag: shift_went_well }
+      - { type: memory, role: them, interaction: shared_a_late_handover, domain: professional, valence: 1, severity: 1 }
+    - text: "They are too worn out to do another page. You divide the notes and take the part that cannot wait."
+      effects:
+      - { type: set_flag, flag: shift_went_ok }
+      - { type: life_stat, stat: stress, delta: 2 }
+  - id: tell_the_shift_lead
+    label: "Tell the shift lead the handover is not ready"
+    outcomes:
+    - text: "The lead keeps someone back to check it. Nobody loves the delay, but the right information reaches the right people."
+      effects:
+      - { type: set_flag, flag: shift_went_well }
+      - { type: life_stat, stat: happiness, delta: 2 }
+    - text: "The lead says to use what is there. You record what is missing, and spend the drive home thinking about it."
+      effects:
+      - { type: set_flag, flag: shift_went_badly }
+      - { type: life_stat, stat: stress, delta: 3 }
+
+- id: hard_shift_shop_queue
+  category: work
+  title: "The queue at six"
+  body: "The till queue reaches the bread. The card machine is slow, and {{role.them.firstName}} is trying to restock without blocking the aisle."
+  stages: [adulthood, old_age]
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: shop_assistant
+  weight: 1
+  cooldownYears: 1.4
+  roles:
+  - id: them
+    select: colleague
+    createIfMissing: true
+  choices:
+  - id: open_second_till
+    label: "Open the second till"
+    outcomes:
+    - text: "You get the second till running and split the queue. The bread is visible again before anyone starts a speech."
+      effects:
+      - { type: set_flag, flag: shift_went_well }
+      - { type: life_stat, stat: happiness, delta: 3 }
+    - text: "The till freezes on the first card. You call the supervisor, who arrives with a key and no apology."
+      effects:
+      - { type: set_flag, flag: shift_went_ok }
+      - { type: life_stat, stat: stress, delta: 3 }
+  - id: keep_stock_moving
+    label: "Keep the aisle clear with {{role.them.firstName}}"
+    outcomes:
+    - text: "You move the boxes together and guide people round. It takes longer, but nobody trips over a crate of tins."
+      effects:
+      - { type: set_flag, flag: shift_went_well }
+      - { type: memory, role: them, interaction: kept_a_busy_shop_moving, domain: professional, valence: 2, severity: 1 }
+    - text: "A customer knocks a box over. You stop to pick it up, and the queue gets another five minutes longer."
+      effects:
+      - { type: set_flag, flag: shift_went_badly }
+      - { type: life_stat, stat: stress, delta: 3 }
+  - id: call_supervisor
+    label: "Call the supervisor and explain the wait"
+    outcomes:
+    - text: "The supervisor takes the till while you tell people what is happening. A few grumble; most stop guessing."
+      effects:
+      - { type: set_flag, flag: shift_went_ok }
+      - { type: life_stat, stat: stress, delta: 1 }
+    - text: "The supervisor is on a delivery. You apologise, keep the line moving, and get a look that says it was still your fault."
+      effects:
+      - { type: set_flag, flag: shift_went_badly }
+      - { type: life_stat, stat: happiness, delta: -2 }
+
+- id: hard_shift_shop_till_short
+  category: work
+  title: "Four pounds missing"
+  body: "The cash-up is short by four pounds. {{role.them.firstName}} counted the float; you closed the till."
+  stages: [adulthood, old_age]
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: shop_assistant
+  weight: 1
+  cooldownYears: 1.4
+  roles:
+  - id: them
+    select: colleague
+    createIfMissing: true
+  choices:
+  - id: count_again
+    label: "Count the till again together"
+    outcomes:
+    - text: "A receipt was entered twice. The count matches, and {{role.them.firstName}} stops looking like a suspect."
+      effects:
+      - { type: set_flag, flag: shift_went_well }
+      - { type: memory, role: them, interaction: checked_the_till_fairly, domain: professional, valence: 2, severity: 1 }
+    - text: "The second count is still short. You write down the figure and leave the decision to the manager."
+      effects:
+      - { type: set_flag, flag: shift_went_ok }
+      - { type: life_stat, stat: stress, delta: 2 }
+  - id: report_the_shortfall
+    label: "Report the shortfall as it stands"
+    outcomes:
+    - text: "You record the amount and who handled the till. Nobody is accused, and the next shift can check the figures."
+      effects:
+      - { type: set_flag, flag: shift_went_ok }
+      - { type: life_stat, stat: happiness, delta: 1 }
+    - text: "The manager is annoyed that you did not solve it first. The record is still accurate, which is the point."
+      effects:
+      - { type: set_flag, flag: shift_went_badly }
+      - { type: life_stat, stat: stress, delta: 2 }
+  - id: cover_shortfall
+    label: "Put your own money in"
+    outcomes:
+    - text: "The till balances, but the manager now expects you to make it right whenever the count is off."
+      effects:
+      - { type: set_flag, flag: shift_went_badly }
+      - { type: life_stat, stat: happiness, delta: -3 }
+    - text: "You cover it and say nothing. The next count is short too, and nobody knows where to look."
+      effects:
+      - { type: set_flag, flag: shift_went_badly }
+      - { type: life_stat, stat: stress, delta: 4 }
+
+- id: hard_shift_shop_delivery
+  category: work
+  title: "The late delivery"
+  body: "The van arrives after closing with chilled goods on board. {{role.them.firstName}} says the back room is already full."
+  stages: [adulthood, old_age]
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: shop_assistant
+  weight: 1
+  cooldownYears: 1.4
+  roles:
+  - id: them
+    select: colleague
+    createIfMissing: true
+  choices:
+  - id: sort_cold_first
+    label: "Put the cold goods away first"
+    outcomes:
+    - text: "You clear one shelf and work the chilled crates first. The driver is gone before the road quiets."
+      effects:
+      - { type: set_flag, flag: shift_went_well }
+      - { type: life_stat, stat: stress, delta: 1 }
+    - text: "There is not room for all of it. You tell the manager what can safely go out and what must wait."
+      effects:
+      - { type: set_flag, flag: shift_went_ok }
+      - { type: life_stat, stat: stress, delta: 2 }
+  - id: refuse_unsafe_stack
+    label: "Refuse to stack boxes by the fire door"
+    outcomes:
+    - text: "You find a safe corner and move the boxes twice. It is slow, but the fire door opens properly."
+      effects:
+      - { type: set_flag, flag: shift_went_well }
+      - { type: life_stat, stat: happiness, delta: 2 }
+    - text: "The manager says to do it anyway. You point to the door and ask them to put that instruction in writing. They change their mind."
+      effects:
+      - { type: set_flag, flag: shift_went_ok }
+      - { type: life_stat, stat: stress, delta: 2 }
+  - id: ask_for_help
+    label: "Ask {{role.them.firstName}} to clear space"
+    outcomes:
+    - text: "You move the stock together, leaving the aisle open. It is not graceful, but the morning staff can find everything."
+      effects:
+      - { type: set_flag, flag: shift_went_ok }
+      - { type: memory, role: them, interaction: stayed_for_the_delivery, domain: professional, valence: 1, severity: 1 }
+    - text: "The last crate is too heavy to move safely. You leave it for the morning and write exactly where it is."
+      effects:
+      - { type: set_flag, flag: shift_went_ok }
+      - { type: life_stat, stat: stress, delta: 1 }
+
+- id: hard_shift_shop_customer_return
+  category: work
+  title: "The return without a receipt"
+  body: "A customer wants their money back for a kettle that stopped working. There is no receipt, and the queue can hear every word."
+  stages: [adulthood, old_age]
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: shop_assistant
+  weight: 1
+  cooldownYears: 1.4
+  roles:
+  - id: them
+    select: boss
+    createIfMissing: true
+  choices:
+  - id: check_the_policy
+    label: "Check the return policy with {{role.them.firstName}}"
+    outcomes:
+    - text: "You check the policy before promising anything. The answer is fair, even if it is not what the customer hoped for."
+      effects:
+      - { type: set_flag, flag: shift_went_well }
+      - { type: life_stat, stat: happiness, delta: 2 }
+    - text: "The policy is unclear. {{role.them.firstName}} asks for the kettle and a day to look into it. The queue moves again."
+      effects:
+      - { type: set_flag, flag: shift_went_ok }
+      - { type: life_stat, stat: stress, delta: 1 }
+  - id: offer_exchange
+    label: "Offer an exchange if the manager agrees"
+    outcomes:
+    - text: "The manager agrees to an exchange. The customer leaves with a working kettle and a folded receipt."
+      effects:
+      - { type: set_flag, flag: shift_went_well }
+      - { type: life_stat, stat: happiness, delta: 3 }
+    - text: "The customer asks for cash, not another kettle. You explain the limit and keep your voice even."
+      effects:
+      - { type: set_flag, flag: shift_went_ok }
+      - { type: life_stat, stat: stress, delta: 1 }
+  - id: call_next_customer
+    label: "Ask them to step aside while you help the queue"
+    outcomes:
+    - text: "You make space to help the next person, then return to the kettle with the manager. Nobody is ignored for long."
+      effects:
+      - { type: set_flag, flag: shift_went_ok }
+      - { type: life_stat, stat: happiness, delta: 1 }
+    - text: "They hear 'step aside' as 'go away'. You apologise and ask {{role.them.firstName}} to take over."
+      effects:
+      - { type: set_flag, flag: shift_went_badly }
+      - { type: life_stat, stat: stress, delta: 2 }
+
+- id: hard_shift_shop_rota_change
+  category: work
+  title: "The rota changed overnight"
+  body: "A new rota is on the board. {{role.them.firstName}} has been given the shift you promised to your family."
+  stages: [adulthood, old_age]
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: shop_assistant
+  weight: 1
+  cooldownYears: 1.4
+  roles:
+  - id: them
+    select: colleague
+    createIfMissing: true
+  choices:
+  - id: ask_for_trade
+    label: "Ask {{role.them.firstName}} if they will swap"
+    outcomes:
+    - text: "They can swap. You put it in writing before anyone changes their mind. The family meal survives."
+      effects:
+      - { type: set_flag, flag: shift_went_well }
+      - { type: memory, role: them, interaction: swapped_a_shop_shift, domain: professional, valence: 2, severity: 1 }
+    - text: "They cannot swap because of their own plans. You thank them and speak to the manager instead."
+      effects:
+      - { type: set_flag, flag: shift_went_ok }
+      - { type: life_stat, stat: stress, delta: 1 }
+  - id: speak_to_manager
+    label: "Ask the manager to put the rota back"
+    outcomes:
+    - text: "The manager had copied last week by mistake. The board is corrected before anybody has to cancel anything."
+      effects:
+      - { type: set_flag, flag: shift_went_well }
+      - { type: life_stat, stat: happiness, delta: 2 }
+    - text: "The rota is staying. You ask for the change to be noted and start working out who can collect the children."
+      effects:
+      - { type: set_flag, flag: shift_went_badly }
+      - { type: life_stat, stat: stress, delta: 3 }
+  - id: take_the_shift
+    label: "Take the shift and tell your family"
+    outcomes:
+    - text: "You take it. The shop keeps the cover it needs, and you arrange another evening at home."
+      effects:
+      - { type: set_flag, flag: shift_went_ok }
+      - { type: life_stat, stat: happiness, delta: -2 }
+    - text: "You say yes before checking the dates. The promise you miss is not forgotten."
+      effects:
+      - { type: set_flag, flag: shift_went_badly }
+      - { type: life_stat, stat: stress, delta: 3 }
+
+- id: hard_shift_shop_price_label
+  category: work
+  title: "The wrong price on the shelf"
+  body: "A shelf label says less than the till. {{role.them.firstName}} says to blame the customer for reading it carefully."
+  stages: [adulthood, old_age]
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: shop_assistant
+  weight: 1
+  cooldownYears: 1.4
+  roles:
+  - id: them
+    select: colleague
+    createIfMissing: true
+  choices:
+  - id: honour_label
+    label: "Honour the price and fix the shelf"
+    outcomes:
+    - text: "You adjust the price once and replace the label. The customer thanks you; the manager asks why you did not just change it."
+      effects:
+      - { type: set_flag, flag: shift_went_well }
+      - { type: life_stat, stat: happiness, delta: 2 }
+    - text: "The shelf has two labels. You get the supervisor to check which one is current before deciding."
+      effects:
+      - { type: set_flag, flag: shift_went_ok }
+      - { type: life_stat, stat: stress, delta: 1 }
+  - id: call_supervisor_price
+    label: "Get the supervisor to make the call"
+    outcomes:
+    - text: "The supervisor checks the delivery note and sorts it. You learn which label was wrong and why."
+      effects:
+      - { type: set_flag, flag: shift_went_ok }
+      - { type: life_stat, stat: happiness, delta: 1 }
+    - text: "The supervisor changes the price without checking. You write down what happened in case the customer complains."
+      effects:
+      - { type: set_flag, flag: shift_went_badly }
+      - { type: life_stat, stat: stress, delta: 2 }
+  - id: blame_customer
+    label: "Back your colleague"
+    outcomes:
+    - text: "The customer leaves without the item and makes a complaint. Your colleague says you were right to back them."
+      effects:
+      - { type: set_flag, flag: shift_went_badly }
+      - { type: life_stat, stat: happiness, delta: -2 }
+    - text: "The customer takes a photograph of the label. Your colleague stops talking to you for the rest of the shift."
+      effects:
+      - { type: set_flag, flag: shift_went_badly }
+      - { type: life_stat, stat: stress, delta: 3 }
+
+- id: hard_shift_shop_short_staffed
+  category: work
+  title: "Two people down"
+  body: "Two people call in sick before lunch. {{role.them.firstName}} is already covering the stock room and the till is unattended."
+  stages: [adulthood, old_age]
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: shop_assistant
+  weight: 1
+  cooldownYears: 1.4
+  roles:
+  - id: them
+    select: colleague
+    createIfMissing: true
+  choices:
+  - id: take_till
+    label: "Take the till while they restock"
+    outcomes:
+    - text: "You keep the till moving and {{role.them.firstName}} gets the shelves ready. The late delivery is still there, but people can shop."
+      effects:
+      - { type: set_flag, flag: shift_went_well }
+      - { type: memory, role: them, interaction: covered_a_short_staffed_shift, domain: professional, valence: 2, severity: 1 }
+    - text: "The queue is steady, but the stockroom falls behind. You ask the manager to get cover instead of pretending two people are enough."
+      effects:
+      - { type: set_flag, flag: shift_went_ok }
+      - { type: life_stat, stat: stress, delta: 2 }
+  - id: call_for_cover
+    label: "Ask the manager to bring in cover"
+    outcomes:
+    - text: "A part-timer agrees to come in. You hold the shop together until they arrive."
+      effects:
+      - { type: set_flag, flag: shift_went_well }
+      - { type: life_stat, stat: stress, delta: 1 }
+    - text: "Nobody is free. The manager takes the till for an hour, looking as though this was your idea."
+      effects:
+      - { type: set_flag, flag: shift_went_ok }
+      - { type: life_stat, stat: happiness, delta: -1 }
+  - id: refuse_extra_hours
+    label: "Do your shift, then go home"
+    outcomes:
+    - text: "You finish your hours and leave a clear handover. The shop is short, but the rota is not your promise to fix."
+      effects:
+      - { type: set_flag, flag: shift_went_ok }
+      - { type: life_stat, stat: happiness, delta: 2 }
+    - text: "You leave on time. The manager notes it, and {{role.them.firstName}} has to close alone."
+      effects:
+      - { type: set_flag, flag: shift_went_badly }
+      - { type: memory, role: them, interaction: left_them_to_close_alone, domain: professional, valence: -2, severity: 1 }
+
+- id: hard_shift_shop_training_new_starter
+  category: work
+  title: "The new starter"
+  body: "A new starter cannot get the stock system to match the shelf. The manager wants the count done before the doors open."
+  stages: [adulthood, old_age]
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: shop_assistant
+  weight: 1
+  cooldownYears: 1.4
+  roles:
+  - id: them
+    select: colleague
+    createIfMissing: true
+  choices:
+  - id: show_slowly
+    label: "Show {{role.them.firstName}} the count again"
+    outcomes:
+    - text: "You show the count in small steps. The total matches, and they can do the next aisle without you standing over them."
+      effects:
+      - { type: set_flag, flag: shift_went_well }
+      - { type: life_stat, stat: happiness, delta: 3 }
+    - text: "You hurry through it. They nod, then ask you to go over the last step once more. The doors wait."
+      effects:
+      - { type: set_flag, flag: shift_went_ok }
+      - { type: life_stat, stat: stress, delta: 2 }
+  - id: count_together
+    label: "Count the aisle together"
+    outcomes:
+    - text: "You split the shelves and compare totals. One line is wrong, but it is found before opening."
+      effects:
+      - { type: set_flag, flag: shift_went_well }
+      - { type: memory, role: them, interaction: learned_the_stock_count, domain: professional, valence: 2, severity: 1 }
+    - text: "You get through half the aisle. The manager opens the doors and sends one of you to the till."
+      effects:
+      - { type: set_flag, flag: shift_went_ok }
+      - { type: life_stat, stat: stress, delta: 1 }
+  - id: tell_manager
+    label: "Tell the manager the deadline will slip"
+    outcomes:
+    - text: "The manager moves the opening task to another team. The new starter gets the proper training tomorrow."
+      effects:
+      - { type: set_flag, flag: shift_went_well }
+      - { type: life_stat, stat: happiness, delta: 2 }
+    - text: "The manager says the doors open on time. You leave the unfinished count clearly marked and take the till."
+      effects:
+      - { type: set_flag, flag: shift_went_ok }
+      - { type: life_stat, stat: stress, delta: 1 }
+
+- id: hard_shift_shop_closing_mistake
+  category: work
+  title: "The shutter will not close"
+  body: "The front shutter stops halfway down. A customer is still inside, and the key is in the office with the manager."
+  stages: [adulthood, old_age]
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: shop_assistant
+  weight: 1
+  cooldownYears: 1.4
+  roles:
+  - id: them
+    select: boss
+    createIfMissing: true
+  choices:
+  - id: secure_front
+    label: "Keep the entrance watched and call the manager"
+    outcomes:
+    - text: "The manager arrives with the key. You keep the entrance watched and the customer walks out safely."
+      effects:
+      - { type: set_flag, flag: shift_went_well }
+      - { type: life_stat, stat: stress, delta: 1 }
+    - text: "{{role.them.firstName}} is delayed. You ask the customer to wait inside, away from the shutter, and call again."
+      effects:
+      - { type: set_flag, flag: shift_went_ok }
+      - { type: life_stat, stat: stress, delta: 2 }
+  - id: use_emergency_stop
+    label: "Use the emergency stop and wait"
+    outcomes:
+    - text: "The shutter stops moving. An engineer checks it in the morning, and the shop stays shut until then."
+      effects:
+      - { type: set_flag, flag: shift_went_well }
+      - { type: life_stat, stat: happiness, delta: 1 }
+    - text: "You cannot find the stop quickly. You keep people back and call for help instead of forcing it."
+      effects:
+      - { type: set_flag, flag: shift_went_ok }
+      - { type: life_stat, stat: stress, delta: 2 }
+  - id: ask_customer_out
+    label: "Ask the customer to leave through the front"
+    outcomes:
+    - text: "They walk out carefully. The shutter stays where it is until someone qualified can look at it."
+      effects:
+      - { type: set_flag, flag: shift_went_ok }
+      - { type: life_stat, stat: stress, delta: 1 }
+    - text: "They rush beneath it and catch a sleeve. Nobody is hurt, but the manager wants a written account."
+      effects:
+      - { type: set_flag, flag: shift_went_badly }
+      - { type: life_stat, stat: stress, delta: 4 }

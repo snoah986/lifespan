@@ -15,7 +15,17 @@
       "enum": [
         "UK",
         "US",
-        "DE"
+        "DE",
+        "FR",
+        "JP",
+        "CN",
+        "CA",
+        "AU",
+        "IT",
+        "ES",
+        "BR",
+        "IN",
+        "NG"
       ]
     },
     "mappings": {

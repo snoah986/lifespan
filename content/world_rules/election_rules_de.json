@@ -1,0 +1,9 @@
+{
+  "kind": "election_rules",
+  "id": "german_election_rules_postwar",
+  "country": "DE",
+  "rules": [
+    { "id": "de_vote_21", "from": 1949, "to": 1969, "votingAge": 21, "maxTermYears": 4, "system": "mixed_member_proportional", "note": "The Federal Republic's original voting age was 21; the 1970 constitutional amendment lowered it to 18.", "sources": [{ "title": "Voting age", "publisher": "German Bundestag", "url": "https://www.bundestag.de/resource/blob/196082/c9d98c864b20b34cced8e7d16245d578/Kapitel_01_03_Wahlalter-data.pdf" }, { "title": "Basic Law, Article 38", "publisher": "German Bundestag", "url": "https://www.bundestag.de/resource/blob/189732/12f31382e6855396ce43b5bb7b9f0062/memlaw-data.pdf" }], "confidence": "high" },
+    { "id": "de_vote_18", "from": 1970, "to": 2026, "votingAge": 18, "maxTermYears": 4, "system": "mixed_member_proportional", "note": "The voting age became 18 in 1970. Federal elections choose the Bundestag for a four-year term, subject to early dissolution.", "sources": [{ "title": "Voting age", "publisher": "German Bundestag", "url": "https://www.bundestag.de/resource/blob/196082/c9d98c864b20b34cced8e7d16245d578/Kapitel_01_03_Wahlalter-data.pdf" }, { "title": "Basic Law, Article 38", "publisher": "German Bundestag", "url": "https://www.bundestag.de/resource/blob/189732/12f31382e6855396ce43b5bb7b9f0062/memlaw-data.pdf" }], "confidence": "high" }
+  ]
+}

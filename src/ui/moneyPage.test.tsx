@@ -10,7 +10,7 @@ import { startJob } from '../systems/career';
 import { contribute, householdAccount, weeklyCosts, weeklyIncome, withdraw } from '../systems/finance';
 import { partnerState } from '../systems/partner';
 import { MoneyPage } from './MoneyPage';
-import { inboxCount, needsAnswer } from './inboxModel';
+import { feedCount, needsAnswer } from './inboxModel';
 
 const content = loadContentDir('content');
 
@@ -67,9 +67,9 @@ describe('Money', () => {
   it('counts what is waiting for an answer', () => {
     const g = worker('money-wait');
     createNpc(g.sim, g.sim.rng.npc, { birthDay: g.state.player.birthDay, bond: 'spouse', relationship: 70 });
-    const before = inboxCount(g.sim);
+    const before = feedCount(g.sim);
     partnerState(g.sim)!.wishes = [{ kind: 'away', asked: g.state.day, by: g.state.day + 100 }];
     expect(needsAnswer(g.sim).map((w) => w.page)).toContain('family');
-    expect(inboxCount(g.sim)).toBe(before + 1);
+    expect(feedCount(g.sim)).toBe(before + 1);
   });
 });

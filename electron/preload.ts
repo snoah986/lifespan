@@ -9,7 +9,7 @@ contextBridge.exposeInMainWorld('lifespan', {
     write: (id: string, json: string): Promise<void> => ipcRenderer.invoke('saves:write', id, json),
     remove: (id: string): Promise<void> => ipcRenderer.invoke('saves:remove', id),
   },
-  toggleFullscreen: (): Promise<void> => ipcRenderer.invoke('app:toggleFullscreen'),
+  toggleFullscreen: (on?: boolean): Promise<void> => ipcRenderer.invoke('app:toggleFullscreen', on),
   quit: (): Promise<void> => ipcRenderer.invoke('app:quit'),
   updates: {
     get: (): Promise<unknown> => ipcRenderer.invoke('updates:get'),

@@ -4,10 +4,11 @@
  *
  * This is the ONLY place hidden traits are revealed (AGENTS.md invariant 6).
  */
+import { carriedInWords } from '../npc/heredity';
 import { fameRecord } from '../systems/fameLegacy';
 import { HIDDEN_ATTRIBUTE_IDS, attributeLabel } from './attributes';
 import { formatDate, yearOfDay } from './calendar';
-import { formatMoney } from './money';
+import { formatMoney, type Money } from './money';
 import { schoolLevelName } from '../systems/jobMarket';
 import { ageOf, fullName, isAlive, netWorth, withArticle } from './sim';
 import { describeSchooling } from './schooling';
@@ -74,7 +75,7 @@ function papers(state: GameState): string {
 const bornIn = (state: GameState): string => `${state.player.birthplace?.area ?? state.player.neighbourhood}, ${cityName(state.player.birthplace?.city ?? state.city)}`;
 
 function relationOf(n: Npc): string {
-  if (n.relation) return n.relation;
+  if (n.relation) return n.relation.replace('_', '-');
   if (n.nemesis) return 'nemesis';
   if (n.isBoss) return 'boss';
   if (n.bond !== 'acquaintance') return n.bond.replace('_', '-');
@@ -83,6 +84,12 @@ function relationOf(n: Npc): string {
 
 function byKind(log: LogEntry[], kinds: LogEntry['kind'][], min = 1): LogEntry[] {
   return log.filter((l) => kinds.includes(l.kind) && l.significance >= min);
+}
+
+/** The record made on the day, before the estate was shared out; older saves only have the household figure. */
+export function worthAtDeath(state: GameState): Money {
+  const last = state.annals?.at(-1);
+  return last && last.day === state.player.deathDay ? last.estate : netWorth(state.player);
 }
 
 export function buildChronicle(state: GameState): Chronicle {
@@ -112,7 +119,7 @@ export function buildChronicle(state: GameState): Chronicle {
     ...(lastJobTitle ? [{ label: 'Occupation', value: lastJobTitle }] : []),
     ...(spouses.length ? [{ label: 'Spouse', value: spouses.map(fullName).join(', ') }] : []),
     { label: 'Children', value: String(children.length) },
-    { label: 'Net worth at death', value: formatMoney(netWorth(p), { date: end }) },
+    { label: 'Net worth at death', value: formatMoney(worthAtDeath(state), { date: end }) },
   ];
 
   const parents = npcs.filter((n) => n.relation === 'mother' || n.relation === 'father');
@@ -157,6 +164,8 @@ export function buildChronicle(state: GameState): Chronicle {
   ];
 
   const fameLegacy = fameRecord(state);
+  // What no page would say while they were alive.
+  const blood = p.deathDay !== undefined ? carriedInWords(state) : [];
   const sections: ChronicleSection[] = [
     { heading: 'Early life', paragraphs: early },
     { heading: 'Education', paragraphs: education },
@@ -165,6 +174,7 @@ export function buildChronicle(state: GameState): Chronicle {
     { heading: 'Lived through', paragraphs: history.length ? history : ['Nothing that made the papers.'] },
     ...(divergence.length ? [{ heading: 'How history diverged', paragraphs: divergence }] : []),
     { heading: 'Documentary: a life in the record', paragraphs: documentary.length ? documentary : ['The record is a quiet one: no court lists, no uniform, no headlines.'] },
+    ...(blood.length ? [{ heading: 'In the blood', paragraphs: blood }] : []),
     ...(fameLegacy.length ? [{ heading: 'In the public eye', paragraphs: fameLegacy }] : []),
     { heading: 'Estate record', paragraphs: [
       p.will ? `A will was signed in ${yearOfDay(p.will.signedDay)} for ${p.will.beneficiaries.length} named beneficiary${p.will.beneficiaries.length === 1 ? '' : 'ies'}.` : 'No signed will was found in the surviving papers.',

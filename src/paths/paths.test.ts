@@ -10,9 +10,10 @@ import { canLookForWork, startJob } from '../systems/career';
 import { weeklyCosts, weeklyIncome } from '../systems/finance';
 import { deserialiseState, serialiseState } from '../engine/state';
 import { recordCrimeCase, setCaseStatus } from '../engine/justiceLedger';
-import { listPathActions, resolvePathChoice, resolveTrialSession, runPathAction, tickPaths, yearlyPaths } from './paths';
-import { migratePaths } from './types';
+import { listPathActions, resolvePathChoice, resolveTrialSession, runPathAction, spyMissionAccess, tickPaths, yearlyPaths } from './paths';
+import { migratePaths, rankTitle } from './types';
 import { CAREERS } from '../data/careers';
+import { ensureStreets } from '../world/streets';
 
 const content = loadContentDir('content');
 const check = (game: Game, cond: Condition) => checkCondition(game.sim, cond);
@@ -184,6 +185,28 @@ describe('fame', () => {
 });
 
 describe('military', () => {
+  it('keeps a serious street injury from starting or continuing a military posting', () => {
+    const game = adult('army-injury-block', { age: 20 });
+    const m = game.state.player.paths.military;
+    m.active = true;
+    m.track = 'enlisted';
+    const streets = ensureStreets(game.sim)!.st;
+    streets.lastingInjuries = [{
+      id: 'street_injury_1', kind: 'limited_breathing', day: game.state.day,
+      recoveryUntilDay: game.state.day + 60, followUp: 'due',
+    }];
+    expect(listPathActions(game.sim).find((action) => action.id === 'military_deploy')).toMatchObject({
+      available: false,
+      reason: expect.stringMatching(/serious injury/),
+    });
+    m.busy = 'deployment';
+    m.busyUntil = game.state.day + 120;
+    m.heat = 100;
+    tickPaths(game.sim);
+    expect(m.busy).toBe('deployment');
+    expect(m.successes).toBe(0);
+  });
+
   it('replaces a civilian job with service pay, deploys, comes home, and pensions a long career', () => {
     const game = adult('army', { age: 20 });
     startJob(game.sim, CAREERS[0]!.id);
@@ -193,7 +216,11 @@ describe('military', () => {
     expect(m.track).toBe('enlisted');
     expect(canLookForWork(game.sim)).toBe(false);
     expect(weeklyIncome(game.sim).units).toBeGreaterThan(0n);
-    later(game, 30);
+    // Recruit training lasts twelve real weeks before a first field posting is available.
+    for (let week = 0; week < 12; week++) {
+      later(game, 7);
+      tickPaths(game.sim);
+    }
     act(game, 'military_deploy');
     expect(m.busy).toBe('deployment');
     expect(listPathActions(game.sim).filter((a) => a.path === 'military').every((a) => !a.available)).toBe(true);
@@ -214,6 +241,25 @@ describe('military', () => {
     }
   });
 
+  it('sends an officer through forty-four weeks of school before the commission (playtest bug 49)', () => {
+    const game = adult('sandhurst', { age: 21, level: 3 });
+    const m = () => game.state.player.paths.military;
+    for (let i = 0; i < 6 && !m().active; i++) { act(game, 'military_commission'); later(game, 31); }
+    expect(m().track).toBe('officer');
+    const joined = m().joinedDay!;
+    expect(rankTitle('military', m(), 'uk')).toBe('Officer Cadet');
+    expect(listPathActions(game.sim).find((a) => a.id === 'military_deploy')).toMatchObject({ available: false, reason: expect.stringMatching(/officer school/) });
+    let done: string | undefined;
+    for (let i = 0; i < 14 && !done; i++) {
+      later(game, 30);
+      done = tickPaths(game.sim).find((c) => c.title === 'Commissioned')?.title;
+    }
+    expect(done).toBeDefined();
+    expect(game.state.day - joined).toBeGreaterThanOrEqual(44 * 7);
+    expect(rankTitle('military', m(), 'uk')).toBe('Second Lieutenant');
+    expect(game.state.log.some((entry) => entry.title === 'Commissioned' && entry.text.includes('Second Lieutenant'))).toBe(true);
+  });
+
   it('calls up eighteen-year-old men for National Service and asks at the end whether they will sign on', () => {
     const game = adult('national-service', { age: 18, year: 1950, sex: 'male' });
     const cards = yearlyPaths(game.sim);
@@ -232,6 +278,14 @@ describe('military', () => {
 });
 
 describe('intelligence', () => {
+  it('keeps briefings for serving intelligence staff and gives everybody else a plain reason', () => {
+    const civilian = adult('intel-access-civilian');
+    expect(spyMissionAccess(civilian.sim)).toEqual({ allowed: false, reason: 'Only serving intelligence staff can take a mission briefing.' });
+    const officer = adult('intel-access-serving', { level: 3 });
+    applyEffects(officer.sim, [{ type: 'path', path: 'intelligence', join: true }], {});
+    expect(spyMissionAccess(officer.sim)).toEqual({ allowed: true });
+  });
+
   it('will not take anyone with a conviction, and needs clearance to climb', () => {
     const crook = adult('intel-crook', { level: 3 });
     applyEffects(crook.sim, [{ type: 'path', path: 'crime', conviction: true }], {});
@@ -262,6 +316,12 @@ describe('intelligence', () => {
     const back = tickPaths(game.sim);
     expect(back.length).toBeGreaterThan(0);
     expect(i.busy).toBeUndefined();
+    const mission = i.missionLog?.find((entry) => entry.id === i.activeMissionId || entry.completedDay === game.state.day);
+    expect(mission).toBeDefined();
+    expect(mission?.method.length).toBeGreaterThan(10);
+    expect(mission?.result).not.toBe('open');
+    expect(mission?.completedDay).toBe(game.state.day);
+    expect(Game.load(game.save(), content).state.player.paths.intelligence.missionLog).toEqual(i.missionLog);
   });
 });
 
