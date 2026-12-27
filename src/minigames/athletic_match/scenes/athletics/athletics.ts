@@ -67,6 +67,7 @@ export interface AthState {
   poseUntilMs: number;
   outcome: 'none' | 'hit' | 'miss';
   outcomeAtMs: number;
+  inputFeedbackAtMs: number;
 
   warnings: BotWarning[];
   look: PersonLook;
@@ -76,7 +77,7 @@ export interface AthState {
 }
 
 const FIRST_STRIDE_AT_MS = 420;
-const STRIDE_TARGET_MS = 325;
+const STRIDE_TARGET_MS = 210;
 const BREATHE_ENERGY = 0.34;
 const BREATHE_COOLDOWN_MS = 520;
 const BREATHE_HOLD_MS = 220;
@@ -113,7 +114,7 @@ function create(ctx: SceneContext): AthState {
     rng: ctx.rng,
     elapsedMs: 0,
     strideCadenceMs: cadence,
-    strideWindowMs: 75,
+    strideWindowMs: 220,
     expectedStrides: expected,
     nextStrideAtMs: FIRST_STRIDE_AT_MS,
     strideActive: false,
@@ -144,6 +145,7 @@ function create(ctx: SceneContext): AthState {
     poseUntilMs: 0,
     outcome: 'none',
     outcomeAtMs: -10000,
+    inputFeedbackAtMs: -10000,
     warnings: [],
     look: defaultLook(101, { year: ctx.year, age: 0.24, outfit: 'sport' }),
     rival: defaultLook(202, { year: ctx.year, age: 0.3, outfit: 'sport' }),
@@ -247,6 +249,10 @@ function step(state: AthState, frame: SceneFrame): boolean | void {
   state.elapsedMs = Math.min(frame.elapsedMs, state.durationMs);
   const dtMs = frame.stepMs;
 
+  if (['left', 'right', 'up', 'down', 'confirm', 'alt', 'tab_prev', 'tab_next'].some((action) => input.wasPressed(action as Parameters<typeof input.wasPressed>[0]))) {
+    state.inputFeedbackAtMs = state.elapsedMs;
+  }
+
   state.breatheCooldownMs = Math.max(0, state.breatheCooldownMs - dtMs);
   if (state.poseUntilMs <= state.elapsedMs && state.pose !== 'idle') state.pose = 'idle';
 
@@ -312,10 +318,11 @@ function step(state: AthState, frame: SceneFrame): boolean | void {
 function scoreOf(state: AthState): number {
   const race = state.eventMode === 'sprint' || state.eventMode === 'distance';
   if (race) {
-    const timing = clamp01(state.strideQualitySum / Math.max(1, state.strideCount || 1));
+    const timing = clamp01(state.strideQualitySum / Math.max(1, state.expectedStrides));
     const completion = state.progress;
     const control = clamp01(state.energy);
-    return clamp01(0.55 * timing + 0.3 * completion + 0.15 * control);
+    const missed = clamp01(state.strideMisses / Math.max(1, state.expectedStrides));
+    return clamp01(0.55 * timing + 0.3 * completion + 0.15 * control - 0.5 * missed);
   }
   const best = clamp01(state.bestAttemptQuality);
   const participation = clamp01(state.attempts / Math.max(1, state.attemptTimes.length));
@@ -354,7 +361,7 @@ function metricsOf(state: AthState): Record<string, number> {
     base.strides = state.strideCount;
     base.expectedStrides = state.expectedStrides;
     base.strideMisses = state.strideMisses;
-    base.strideTiming = round3(clamp01(state.strideQualitySum / Math.max(1, state.strideCount || 1)));
+    base.strideTiming = round3(clamp01(state.strideQualitySum / Math.max(1, state.expectedStrides)));
     base.progress = round3(state.progress);
   } else {
     base.attempts = state.attempts;

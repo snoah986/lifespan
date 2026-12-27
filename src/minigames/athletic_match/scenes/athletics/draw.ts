@@ -83,6 +83,14 @@ export function drawAthletics(ctx: CanvasRenderingContext2D, state: AthState, vi
     ctx.fillStyle = p.roadLine;
     ctx.fillRect(x - 2 * ui, track.y - 8 * ui, 4 * ui, track.h + 16 * ui);
   }
+  // Lane marks move past the runners, so even an untouched race feels underway.
+  const markerSpacing = track.w / 18;
+  const markerTravel = (state.elapsedMs * 0.22) % markerSpacing;
+  ctx.fillStyle = p.roadLine;
+  for (let i = 0; i < 18; i++) {
+    const x = track.x + i * markerSpacing - markerTravel;
+    ctx.fillRect(x, track.y + track.h * 0.78, Math.max(3, 7 * ui), Math.max(2, 3 * ui));
+  }
 
   // Crowd stands.
   ctx.fillStyle = p.wallDark;
@@ -98,7 +106,7 @@ export function drawAthletics(ctx: CanvasRenderingContext2D, state: AthState, vi
   ctx.fillStyle = p.road;
   ctx.fillRect(bar.x, bar.y, bar.w, bar.h);
   ctx.fillStyle = state.eventMode === 'field' || state.eventMode === 'throw' ? p.accent : p.good;
-  ctx.fillRect(bar.x, bar.y, bar.w * clamp(state.progress || scoreOfState(state), 0, 1), bar.h);
+  ctx.fillRect(bar.x, bar.y, bar.w * clamp(state.progress, 0, 1), bar.h);
   ctx.strokeStyle = p.text;
   ctx.lineWidth = Math.max(1, 2 * ui);
   ctx.strokeRect(bar.x, bar.y, bar.w, bar.h);
@@ -120,6 +128,24 @@ export function drawAthletics(ctx: CanvasRenderingContext2D, state: AthState, vi
     phase: state.elapsedMs / 420,
     time: state.elapsedMs / 1000,
   });
+
+  // A sharp flash of lane marks confirms a press before the next stride cue.
+  const feedbackAge = state.elapsedMs - state.inputFeedbackAtMs;
+  if (feedbackAge >= 0 && feedbackAge < 420) {
+    const alpha = 1 - feedbackAge / 420;
+    ctx.save();
+    ctx.strokeStyle = p.accent;
+    ctx.globalAlpha = alpha;
+    ctx.lineWidth = Math.max(2, 4 * ui);
+    const radius = layout.player.scale * (0.78 + feedbackAge / 1200);
+    for (let i = 0; i < 8; i++) {
+      const angle = (i / 8) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.arc(layout.player.x, layout.player.y - layout.player.scale * 0.6, radius, angle, angle + Math.PI / 10);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
 
   const yourPose: 'run' | 'cheer' | 'idle' | 'duck' | 'throw' | 'kick' | 'jump' =
     view.ending ? 'cheer' : state.pose === 'idle' ? 'idle' : state.pose === 'throw' ? 'throw' : state.pose === 'duck' ? 'duck' : 'run';
@@ -221,10 +247,11 @@ function clamp01(value: number): number { return Math.max(0, Math.min(1, Number.
 function scoreOfState(state: AthState): number {
   const race = state.eventMode === 'sprint' || state.eventMode === 'distance';
   if (race) {
-    const timing = clamp01(state.strideQualitySum / Math.max(1, state.strideCount || 1));
+    const timing = clamp01(state.strideQualitySum / Math.max(1, state.expectedStrides));
     const completion = state.progress;
     const control = clamp01(state.energy);
-    return clamp01(0.55 * timing + 0.3 * completion + 0.15 * control);
+    const missed = clamp01(state.strideMisses / Math.max(1, state.expectedStrides));
+    return clamp01(0.55 * timing + 0.3 * completion + 0.15 * control - 0.5 * missed);
   }
   const best = clamp01(state.bestAttemptQuality);
   const participation = clamp01(state.attempts / Math.max(1, state.attemptTimes.length));
