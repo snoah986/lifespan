@@ -1,5 +1,5 @@
 /** Real London street controller. It owns only the rendered scene; life, money and actions stay in GameState. */
-import { AmbientLight, BoxGeometry, Color, DirectionalLight, Fog, Group, Mesh, MeshLambertMaterial, PerspectiveCamera, Raycaster, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from 'three';
+import { AmbientLight, BoxGeometry, CanvasTexture, Color, DirectionalLight, Fog, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, PerspectiveCamera, PlaneGeometry, Raycaster, Scene, SRGBColorSpace, Texture, Vector3, WebGLRenderer } from 'three';
 import type { MapSquare } from '../../../world/map/chunk';
 import { CHUNK, squareKey } from '../../../world/map/chunk';
 import { route, netOf } from '../../../world/map/net';
@@ -21,6 +21,33 @@ export interface RealPlay { destroy: () => void; pause: (v: boolean) => void; us
 interface TrafficCar { mesh: Mesh; line: { x: number; z: number }[]; at: number; speed: number }
 interface Walker { figure: Figure; line: { x: number; z: number }[]; at: number; speed: number }
 const stableHash = (text: string): number => { let n = 2166136261; for (const c of text) n = Math.imul(n ^ c.charCodeAt(0), 16777619); return n >>> 0; };
+const makePlaceMarker = (id: string, name: string, x: number, z: number, facing: number): Group => {
+  const kind = id.slice(id.lastIndexOf(':') + 1);
+  const outdoor = kind === 'park' || kind === 'pitch' || kind === 'allotment';
+  const group = new Group();
+  const timber = new MeshLambertMaterial({ color: outdoor ? '#d8c49a' : '#56362b' });
+  const post = (px: number): Mesh => { const mesh = new Mesh(new BoxGeometry(0.09, outdoor ? 1.8 : 2.25, 0.1), timber); mesh.position.set(px, outdoor ? 0.9 : 1.125, 0); return mesh; };
+  group.add(post(-0.63), post(0.63));
+  if (!outdoor) {
+    const door = new Mesh(new BoxGeometry(1.12, 2.08, 0.08), new MeshLambertMaterial({ color: '#56362b' }));
+    door.position.set(0, 1.04, 0); group.add(door);
+  }
+  const boardColour = kind === 'pitch' ? '#8c6d27' : kind === 'allotment' ? '#586d3b' : kind === 'park' ? '#376849' : kind === 'home' ? '#3d6681' : kind === 'pub' ? '#8c472d' : kind === 'shop' ? '#805830' : kind === 'cafe' ? '#785547' : '#4d5367';
+  const board = new Mesh(new BoxGeometry(1.5, 0.48, 0.13), new MeshLambertMaterial({ color: boardColour }));
+  board.position.set(0, outdoor ? 1.93 : 2.52, 0); group.add(board);
+  const canvas = document.createElement('canvas'); canvas.width = 512; canvas.height = 128;
+  const context = canvas.getContext('2d');
+  if (context) {
+    context.fillStyle = boardColour; context.fillRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = '#fff8e8'; context.font = 'bold 50px system-ui, sans-serif'; context.textAlign = 'center'; context.textBaseline = 'middle';
+    const label = name.length > 20 ? `${name.slice(0, 18)}…` : name;
+    context.fillText(label, canvas.width / 2, canvas.height / 2, canvas.width - 24);
+    const texture = new CanvasTexture(canvas); texture.colorSpace = SRGBColorSpace;
+    const face = new Mesh(new PlaneGeometry(1.38, 0.35), new MeshBasicMaterial({ map: texture }));
+    face.position.set(0, outdoor ? 1.93 : 2.52, 0.071); group.add(face);
+  }
+  group.position.set(x, 0, z); group.rotation.y = Math.PI / 2 - facing; return group;
+};
 
 export function mountRealMap(host: HTMLElement, brief: SceneBrief, events: RealPlayEvents, options: { start: { x: number; z: number; angle: number }; places?: readonly { id: string; name: string; x: number; z: number; facing: number }[]; vehicle?: RealVehicle; canDrive: boolean; saved?: Partial<RealState> }): RealPlay {
   const look = lookFor(brief); const renderer = new WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); renderer.outputColorSpace = SRGBColorSpace; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35)); renderer.domElement.style.cssText = 'width:100%;height:100%;display:block;touch-action:none'; host.appendChild(renderer.domElement);
@@ -30,7 +57,7 @@ export function mountRealMap(host: HTMLElement, brief: SceneBrief, events: RealP
   const streamer = new Streamer(look, brief.year, fetch, material.material); scene.add(streamer.group);
   const camera = new PerspectiveCamera(brief.mode === 'car' ? 62 : 56, 1, 0.2, 500); const saved = options.saved; const p: RealState = { x: saved?.x ?? options.start.x, z: saved?.z ?? options.start.z, angle: saved?.angle ?? options.start.angle, inCar: Boolean(saved?.inCar && options.vehicle && options.canDrive && (!saved.vehicleDistrict || saved.vehicleDistrict === brief.plan.district)), speed: saved?.speed ?? 0, sideSpeed: saved?.sideSpeed ?? 0, yaw: saved?.yaw ?? 0, fuel: saved?.fuel ?? options.vehicle?.fuel ?? 100, marks: saved?.marks ?? options.vehicle?.marks ?? 0, vehicleX: saved?.vehicleX ?? options.start.x, vehicleZ: saved?.vehicleZ ?? options.start.z, vehicleAngle: saved?.vehicleAngle ?? options.start.angle, vehicleDistrict: saved?.vehicleDistrict ?? brief.plan.district };
   const traffic: TrafficCar[]=[]; const walkers: Walker[]=[]; let trafficBuilt=0;
-  const doors=(options.places??[]).map((q)=>{const mesh=new Mesh(new BoxGeometry(1,2.15,0.08),new MeshLambertMaterial({color:'#56362b'}));mesh.position.set(q.x,1.08,q.z);mesh.rotation.y=-q.facing;scene.add(mesh);return mesh;});
+  const doors=(options.places??[]).map((q)=>{const marker=makePlaceMarker(q.id,q.name,q.x,q.z,q.facing);scene.add(marker);return marker;});
   const auto = options.vehicle ? new Mesh(carShape(brief.year), new MeshLambertMaterial({ color: options.vehicle.colour ?? look.cars[0] })) : undefined; if (auto) scene.add(auto);
   const keys = new Set<string>(); let paused = false; let drag = false; let lastX = 0; let orbit = 0; let seconds = 0; let bumps = 0; let lastSpeed = 0; let usePressed = false; let padUse=false; let frame = 0; let previous = performance.now(); let lastUi = 0; let goalRoute: { x: number; z: number }[] = []; let roadNet=netOf([]); let netBuilt=0;
   const target = brief.to?.spot; const updateRoute = (): void => { roadNet=netOf([...cache.values()]);netBuilt=seconds;if (target) goalRoute = route(roadNet, p, target); if (!walkers.length && roadNet.nodes.length > 8) { const seed=stableHash(`${brief.id}:${brief.plan.district}:${brief.year}`), count=Math.max(3,Math.min(12,Math.round(3+brief.crowds*9))); for(let i=0;i<count;i++){const a=(seed+i*73)%roadNet.nodes.length,b=(a+Math.max(5,Math.floor(roadNet.nodes.length*(0.08+(i%4)*0.025))))%roadNet.nodes.length,line=route(roadNet,roadNet.nodes[a]!,roadNet.nodes[b]!);if(line.length<2)continue;const coat=look.coats[(seed+i*11)%look.coats.length]!,skin=SKINS[(seed+i*7)%SKINS.length]!,hair=HAIR[(seed+i*13)%HAIR.length]!;const figure=new Figure((colour)=>new MeshLambertMaterial({color:colour}),{coat,skin,hair,legs:'#343942'});figure.group.scale.setScalar(0.9+((seed+i*17)%20)/100);scene.add(figure.group);walkers.push({figure,line,at:0,speed:0.75+((seed+i*19)%70)/100});}} }; const routeTimer = window.setInterval(updateRoute, 1500);
@@ -40,7 +67,7 @@ export function mountRealMap(host: HTMLElement, brief: SceneBrief, events: RealP
   const resize = (): void => { const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }; const ro = new ResizeObserver(resize); ro.observe(host); resize();
   const near = (): { id: string; distance: number } | undefined => options.places?.map((d) => ({ id: d.id, distance: Math.hypot(d.x - p.x, d.z - p.z) })).filter((d) => d.distance < 2.2).sort((a,b)=>a.distance-b.distance)[0];
   const state = (): RealState => ({ ...p });
-  const finish = (): void => { if (disposed) return; disposed = true; cancelAnimationFrame(frame); window.clearInterval(routeTimer); ro.disconnect(); renderer.domElement.removeEventListener('pointerdown', pointerDown); window.removeEventListener('pointermove', pointerMove); window.removeEventListener('pointerup', pointerUp); window.removeEventListener('keydown', down, true); window.removeEventListener('keyup', up, true); window.removeEventListener('blur', blur); streamer.dispose(); for (const w of walkers) { scene.remove(w.figure.group); for (const child of w.figure.group.children) { const mesh = child as Mesh; mesh.geometry.dispose(); (mesh.material as MeshLambertMaterial).dispose(); } } material.dispose(); auto?.geometry.dispose(); (auto?.material as MeshLambertMaterial | undefined)?.dispose(); for(const d of traffic){scene.remove(d.mesh);d.mesh.geometry.dispose();(d.mesh.material as MeshLambertMaterial).dispose();} for(const d of doors){scene.remove(d);d.geometry.dispose();(d.material as MeshLambertMaterial).dispose();} for(const d of landmarks){scene.remove(d);d.geometry.dispose();(d.material as MeshLambertMaterial).dispose();} renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove(); };
+  const finish = (): void => { if (disposed) return; disposed = true; cancelAnimationFrame(frame); window.clearInterval(routeTimer); ro.disconnect(); renderer.domElement.removeEventListener('pointerdown', pointerDown); window.removeEventListener('pointermove', pointerMove); window.removeEventListener('pointerup', pointerUp); window.removeEventListener('keydown', down, true); window.removeEventListener('keyup', up, true); window.removeEventListener('blur', blur); streamer.dispose(); for (const w of walkers) { scene.remove(w.figure.group); for (const child of w.figure.group.children) { const mesh = child as Mesh; mesh.geometry.dispose(); (mesh.material as MeshLambertMaterial).dispose(); } } material.dispose(); auto?.geometry.dispose(); (auto?.material as MeshLambertMaterial | undefined)?.dispose(); for(const d of traffic){scene.remove(d.mesh);d.mesh.geometry.dispose();(d.mesh.material as MeshLambertMaterial).dispose();} for(const d of doors){scene.remove(d);const geometries=new Set<Mesh['geometry']>(),materials=new Set<MeshLambertMaterial | MeshBasicMaterial>(),textures=new Set<Texture>();d.traverse((child)=>{if(child instanceof Mesh){geometries.add(child.geometry);if(Array.isArray(child.material))child.material.forEach((m)=>materials.add(m as MeshLambertMaterial | MeshBasicMaterial));else materials.add(child.material as MeshLambertMaterial | MeshBasicMaterial);}});for(const geometry of geometries)geometry.dispose();for(const mat of materials){if(mat instanceof MeshBasicMaterial && mat.map)textures.add(mat.map);mat.dispose();}for(const texture of textures)texture.dispose();} for(const d of landmarks){scene.remove(d);d.geometry.dispose();(d.material as MeshLambertMaterial).dispose();} renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove(); };
   const collide = (x: number, z: number, radius: number): boolean => {
     let hit = false;
     for (const building of streamer.buildings()) { const pts = building.p; let inside = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i]!, b = pts[j]!; if ((a.z > z) !== (b.z > z) && x < ((b.x - a.x) * (z - a.z)) / (b.z - a.z) + a.x) inside = !inside; } let best = Infinity, px = x, pz = z; for (let i = 0; i < pts.length; i++) { const a = pts[i]!, b = pts[(i + 1) % pts.length]!, dx = b.x-a.x, dz=b.z-a.z, t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1))), qx=a.x+dx*t,qz=a.z+dz*t,d=Math.hypot(x-qx,z-qz); if(d<best){best=d;px=qx;pz=qz;} } if(!inside&&best>=radius)continue; const d=Math.hypot(x-px,z-pz)||1; p.x=px+(x-px)/d*(radius+0.08); p.z=pz+(z-pz)/d*(radius+0.08); hit=true; }

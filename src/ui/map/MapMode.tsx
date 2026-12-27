@@ -17,6 +17,7 @@ import { hasStreets, isOpen, wayThrough } from '../../world/map/sectors';
 import { middleOf } from '../../world/map/sectors';
 import { cityOf } from '../../systems/city/state';
 import { taxiToRealDistrict } from '../../systems/city/journey';
+import { StreetMap } from './StreetMap';
 
 const RAMP: Record<LayerId, [string, string]> = {
   live: ['#1f3a2c', '#c9e08a'],
@@ -46,6 +47,7 @@ export function MapMode({ game, onChange, onPage }: { game: Game; onChange: () =
   const [selected, setSelected] = useState<string>(s.player.neighbourhood);
   const [view, setView] = useState({ scale: 1, x: 0, y: 0 });
   const [note, setNote] = useState<string>();
+  const [streetMap, setStreetMap] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; vx: number; vy: number; moved: boolean } | undefined>(undefined);
@@ -120,6 +122,7 @@ export function MapMode({ game, onChange, onPage }: { game: Game; onChange: () =
           <button data-nav aria-label="Zoom in" onClick={() => zoomAt(1.4, (stage.current?.clientWidth ?? 0) / 2, (stage.current?.clientHeight ?? 0) / 2)}>+</button>
           <button data-nav aria-label="Zoom out" onClick={() => zoomAt(1 / 1.4, (stage.current?.clientWidth ?? 0) / 2, (stage.current?.clientHeight ?? 0) / 2)}>−</button>
           <button data-nav onClick={() => setView({ scale: 1, x: 0, y: 0 })}>Whole city</button>
+          {isLondon && <button data-nav aria-pressed={streetMap} onClick={() => setStreetMap((v) => !v)}>{streetMap ? 'District map' : '3D streets'}</button>}
         </div>
       </aside>
       <div
@@ -127,19 +130,23 @@ export function MapMode({ game, onChange, onPage }: { game: Game; onChange: () =
         ref={stage}
         style={{ aspectRatio: String(map.aspect) }}
         onWheel={(e) => {
+          if (streetMap) return;
           const r = e.currentTarget.getBoundingClientRect();
           zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - r.left, e.clientY - r.top);
         }}
         onPointerDown={(e) => {
+          if (streetMap) return;
           drag.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false };
         }}
         onPointerMove={(e) => {
+          if (streetMap) return;
           const d = drag.current;
           if (!d || e.buttons === 0) return;
           if (Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 4) d.moved = true;
           if (d.moved) setView((v) => ({ ...v, x: d.vx + e.clientX - d.x, y: d.vy + e.clientY - d.y }));
         }}
         onPointerUp={(e) => {
+          if (streetMap) return;
           const d = drag.current;
           drag.current = undefined;
           if (d?.moved) return;
@@ -153,7 +160,7 @@ export function MapMode({ game, onChange, onPage }: { game: Game; onChange: () =
           if (owner >= 0) pick(map.districts[owner]!);
         }}
       >
-        <div className="map-world" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}>
+        {streetMap ? <StreetMap key={`${s.city}:${sel.name}:${s.day}`} city={s.city} district={sel.name} day={s.day} /> : <div className="map-world" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}>
           <canvas ref={canvas} className="map-canvas" />
           <svg className="map-rivers" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden>
             {map.rivers.map((r, i) => (
@@ -182,8 +189,8 @@ export function MapMode({ game, onChange, onPage }: { game: Game; onChange: () =
               )}
             </button>
           ))}
-        </div>
-        <p className="map-hint">Scroll to zoom · drag to move · click a district</p>
+        </div>}
+        {!streetMap && <p className="map-hint">Scroll to zoom · drag to move · click a district</p>}
         {isLondon && <p className="map-attribution">Map data © OpenStreetMap contributors</p>}
       </div>
       <aside className="map-card" key={sel.name}>

@@ -355,6 +355,10 @@ button.stat-word:hover:not(:disabled) { background: var(--accent-soft); }
 .map-zoom button { padding: 0.4rem 0.8rem; background: var(--bg-raised); border: 1px solid var(--line-strong); color: var(--ink); font: inherit; cursor: pointer; }
 .map-stage { position: relative; width: 100%; max-height: calc(100vh - 9rem); overflow: hidden; border-radius: var(--radius-lg); border: 1px solid var(--line-strong); background: #101317; cursor: grab; touch-action: none; user-select: none; }
 .map-stage:active { cursor: grabbing; }
+.map-3d-view { position: absolute; inset: 0; min-height: 24rem; overflow: hidden; background: #101317; cursor: crosshair; }
+.map-3d-status, .map-3d-controls { position: absolute; z-index: 2; left: 0.8rem; padding: 0.55rem 0.75rem; color: #f1ede4; background: rgba(10, 12, 15, 0.78); border: 1px solid rgba(255,255,255,0.15); border-radius: 0.55rem; pointer-events: none; }
+.map-3d-status { top: 0.8rem; font-size: 0.9rem; }
+.map-3d-controls { bottom: 0.8rem; font-size: 0.78rem; }
 .map-world { position: absolute; inset: 0; transform-origin: 0 0; transition: transform var(--t-med) var(--ease); }
 .map-canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: auto; }
 .map-rivers { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
