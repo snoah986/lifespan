@@ -41,7 +41,7 @@ export const STILL_FAILING: Readonly<Record<string, readonly Rule[]>> = {
   'Trial': [],
   'Performance': [],
   'Interview room': [],
-  'Diagnosis': ['alive', 'answers', 'skill', 'length', 'few_words'],
+  'Diagnosis': [],
   'Carpenter': [],
   'Hairdresser': [],
   'Vet': [],

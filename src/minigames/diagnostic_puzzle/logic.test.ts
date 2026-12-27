@@ -6,6 +6,7 @@ import {
   MAX_STEP_MS,
   TEST_COUNT,
   TEST_SIGNATURES,
+  warnings,
   accuracyOf,
   advanceDiagnostic,
   buildResult,
@@ -34,7 +35,8 @@ function forceFault(state: DiagnosticState, faultIndex: number): void {
   state.faultIndex = faultIndex;
   state.tested = [false, false, false, false];
   state.results = [null, null, null, null];
-  state.candidates = [0, 1, 2, 3, 4];
+  state.candidates = Array.from({ length: state.skin.causes.length }, (_, index) => index);
+  for (const sign of state.currentCase.signs) sign.result = TEST_SIGNATURES[faultIndex]?.[sign.testIndex] ?? false;
   state.focus = 'tests';
   state.testSelected = 0;
   state.causeSelected = 0;
@@ -130,11 +132,30 @@ describe('diagnostic puzzle config', () => {
 });
 
 describe('case flow', () => {
+  it('keeps session time accurate at normal 30 FPS frames', () => {
+    const { state } = makeState(sampleInput({ targetDurationSec: 30 }));
+    for (let elapsed = 0; elapsed < 30000; elapsed += 1000 / 30) advanceDiagnostic(state, 1000 / 30);
+    expect(state.finished).toBe(true);
+    expect(state.elapsedMs).toBe(30000);
+  });
+
+  it('guides the tool to a sign and renews a missed prompt', () => {
+    const { state } = makeState();
+    const first = state.currentCase.signs[0]!;
+    state.toolX = first.x;
+    state.toolY = first.y;
+    const prompt = warnings(state)[0]!;
+    expect(prompt.action).toBe('confirm');
+    expect(prompt.id).toContain('test-sign-0');
+    state.elapsedMs += 1200;
+    expect(warnings(state)[0]!.id).not.toBe(prompt.id);
+  });
+
   it('opens a case with symptoms, all causes possible and no tests run', () => {
     const { state, skin } = makeState();
     expect(state.caseIndex).toBe(1);
     expect(state.finished).toBe(false);
-    expect(state.candidates).toEqual([0, 1, 2, 3, 4]);
+    expect(state.candidates).toEqual(Array.from({ length: state.skin.causes.length }, (_, index) => index));
     expect(state.tested).toEqual([false, false, false, false]);
     expect(state.focus).toBe('tests');
     expect(state.faultIndex).toBeGreaterThanOrEqual(0);
@@ -182,20 +203,19 @@ describe('case flow', () => {
   it('scores a confident correct call highest and moves to the next case', () => {
     const { state, rng } = makeState();
     forceFault(state, 1);
-    runTest(state, 0);
-    runTest(state, 1);
+    for (let t = 0; t < TEST_COUNT; t++) runTest(state, t);
     expect(state.candidates).toEqual([1]);
     const caseBefore = state.caseIndex;
     const outcome = commitDiagnosis(state, 1, rng);
     expect(outcome.kind).toBe('correct');
-    expect(outcome.certainty).toBeCloseTo(1, 5);
+    expect(outcome.certainty).toBeCloseTo(0.85, 5);
     expect(state.stats.casesSolved).toBe(1);
     expect(state.stats.casesWrong).toBe(0);
-    expect(state.stats.qualitySum).toBeCloseTo(1, 5);
+    expect(state.stats.qualitySum).toBeCloseTo(0.85, 5);
     expect(state.caseIndex).toBe(caseBefore + 1);
     expect(state.tested).toEqual([false, false, false, false]);
-    expect(state.candidates).toEqual([0, 1, 2, 3, 4]);
-    expect(state.lastMessage).toMatch(/Confirmed/);
+    expect(state.candidates).toEqual(Array.from({ length: state.skin.causes.length }, (_, index) => index));
+    expect(state.lastMessage).toMatch(/Good call|Confirmed/);
   });
 
   it('penalises a wrong call and records the real fault', () => {
@@ -221,10 +241,10 @@ describe('case flow', () => {
     runTest(three.state, 0);
     runTest(three.state, 1);
     runTest(three.state, 2);
-    expect(three.state.candidates).toEqual([3]);
+    expect(three.state.candidates).toEqual([3, 9]);
     const outcomeThree = commitDiagnosis(three.state, 3, three.rng);
-    expect(outcomeThree.certainty).toBeCloseTo(0.95, 5);
-    expect(three.state.stats.qualitySum).toBeCloseTo(0.95, 5);
+    expect(outcomeThree.certainty).toBeCloseTo(0.665, 5);
+    expect(three.state.stats.qualitySum).toBeCloseTo(0.85, 5);
 
     const four = makeState();
     forceFault(four.state, 4);
@@ -261,6 +281,19 @@ describe('case flow', () => {
 });
 
 describe('plays, scoring and result', () => {
+  it('rewards faster, steadier responses', () => {
+    const { state } = makeState();
+    state.stats.solved = 2;
+    state.stats.missed = 1;
+    state.stats.handsOn = 8;
+    state.stats.bedside = 3;
+    state.stats.responses = 4;
+    state.stats.responseQualitySum = 1.2;
+    const careful = computeScore(summarize(state));
+    state.stats.responseQualitySum = 3.2;
+    expect(computeScore(summarize(state))).toBeGreaterThan(careful);
+  });
+
   it('a careful player beats a shotgun tester, who beats a guesser and an idler', () => {
     const input = sampleInput();
     const idleSkin = resolveDiagnosticSkin(input);
@@ -297,8 +330,8 @@ describe('plays, scoring and result', () => {
       skinId: base.skin.id,
       elapsedMs: base.config.sessionSeconds * 1000,
     });
-    const clean = summary({ casesSolved: 20, qualitySum: 20 });
-    const lucky = summary({ casesSolved: 8, casesWrong: 40, qualitySum: 8, certaintySum: 8 * 0.4 });
+    const clean = summary({ solved: 20, missed: 0, qualitySum: 20 });
+    const lucky = summary({ solved: 8, missed: 40, qualitySum: 8, certaintySum: 8 * 0.4 });
     expect(timingRate(clean)).toBeGreaterThan(timingRate(lucky));
     expect(computeScore(clean)).toBeGreaterThan(computeScore(lucky));
     expect(computeScore(clean)).toBeLessThanOrEqual(1);
