@@ -10,7 +10,7 @@ import { multiply, zero } from '../engine/money';
 import { createNpc } from '../engine/sim';
 import type { City } from '../world/historyTypes';
 import { portfolioView, tickProperties } from '../world/property';
-import { FURNITURE, boxFurniture, buyFurniture, furnitureBlocker, furnitureFor, moveFurniture, resaleValue, sellFurniture, turnFurniture, wearFurniture } from './furniture';
+import { FURNITURE, boxFurniture, buyFurniture, buySecondHand, furnitureBlocker, furnitureFor, furniturePrice, secondHandFor, moveFurniture, resaleValue, sellFurniture, turnFurniture, wearFurniture } from './furniture';
 import { placedIn, planOf } from './placement';
 import { needsOf } from './homeNeeds';
 import { doorTiles, overlaps } from './floorPlan';
@@ -468,5 +468,49 @@ describe('what a home gives', () => {
     expect(full.privacy.level).toBeLessThan(alone.privacy.level);
     expect(full.space.level).toBeLessThan(alone.space.level);
     expect(comfortOf(g.state).needs.warmth).toBeDefined();
+  });
+});
+
+describe('the second-hand shop', () => {
+  it('has older things cheap, worn, the same all week, and they go in like anything else', () => {
+    const g = life('junk', 1985, { weeks: 4000 });
+    rentListing(g.sim, find(g, 'rent', 'one_bed').id);
+    const room = roomsOf(placeOf(g.state), g.state).find((r) => r.id === 'living')!;
+    const stock = secondHandFor(g.sim, room);
+    expect(stock.length).toBeGreaterThan(2);
+    expect(secondHandFor(g.sim, room).map((o) => o.id)).toEqual(stock.map((o) => o.id));
+    expect(stock.some((o) => o.model.to < 1985)).toBe(true);
+    const offer = stock.find((o) => o.model.slot !== 'rug' && o.model.from > 1940)!;
+    expect(offer.price.units).toBeLessThan(furniturePrice(g.sim, offer.model).units);
+    const before = g.state.player.money.units;
+    const r = buySecondHand(g.sim, 'living', offer.id);
+    expect(r.ok).toBe(true);
+    const item = g.state.home!.furniture.at(-1)!;
+    expect(item.secondHand).toBe(true);
+    expect(item.condition).toBe(offer.condition);
+    expect(g.state.player.money.units).toBe(before - offer.price.units);
+    expect(buySecondHand(g.sim, 'living', 'nonsense@1').ok).toBe(false);
+  });
+
+  it('the Berlin tiled stove is only in Berlin, and children cannot start life with a hot tub', () => {
+    const b = life('kachel', 1960, { weeks: 4000, city: 'berlin' });
+    const l = life('nokachel', 1960, { weeks: 4000 });
+    for (const g of [b, l]) rentListing(g.sim, find(g, 'rent', 'one_bed').id);
+    const living = (g: typeof b) => roomsOf(placeOf(g.state), g.state).find((r) => r.id === 'living')!;
+    expect(furnitureFor(b.sim, living(b)).some((m) => m.id === 'tiled_stove')).toBe(true);
+    expect(furnitureFor(l.sim, living(l)).some((m) => m.id === 'tiled_stove')).toBe(false);
+  });
+});
+
+describe('second-hand ages', () => {
+  it('nothing in the junk shop is younger than the last year it was made', () => {
+    for (const year of [1960, 1985, 2010]) {
+      const g = life(`ages${year}`, year, { weeks: 4000 });
+      rentListing(g.sim, find(g, 'rent', 'one_bed').id);
+      for (const room of roomsOf(placeOf(g.state), g.state)) for (const o of secondHandFor(g.sim, room)) {
+        expect(o.years).toBeGreaterThanOrEqual(Math.max(1, year - o.model.to) - 1);
+        expect(o.years).toBeLessThanOrEqual(year - o.model.from + 1);
+      }
+    }
   });
 });

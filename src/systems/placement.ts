@@ -22,11 +22,14 @@ const SIZE: Partial<Record<Art, [number, number]>> = {
   bookcase: [2, 1], wardrobe: [3, 2], flat_shelves: [2, 1], writing_desk: [2, 1], computer_desk: [3, 2],
   range: [2, 2], gas_cooker: [2, 2], electric_oven: [2, 2], fridge: [2, 2], fridge_freezer: [2, 2], twin_tub: [2, 2], washing_machine: [2, 2],
   gas_fire: [2, 1], oil_radiator: [2, 1], bench: [3, 1], swing: [3, 3], barbecue: [2, 2], toy_box: [2, 1],
+  four_poster: [4, 5], bunk_bed: [2, 4], cot: [2, 3], rocking_chair: [2, 2], recliner: [2, 2], sideboard: [4, 1], cocktail_cabinet: [2, 1],
+  chest: [2, 1], dressing_table: [3, 1], computer: [2, 1], console: [1, 1], jukebox: [2, 1], clock: [1, 1], desk_lamp: [1, 1], microwave: [1, 1],
+  stove: [2, 2], shed: [4, 4], trampoline: [6, 6], hot_tub: [4, 4], rocking_horse: [3, 1], dolls_house: [2, 1],
 };
 const FLOOR_ART: ReadonlySet<Art> = new Set<Art>(['rag_rug', 'swirl_rug', 'plain_rug', 'bath_mat', 'train_set']);
-const WALL_ART: ReadonlySet<Art> = new Set<Art>(['picture', 'ducks', 'poster', 'mirror', 'towel_rail']);
+const WALL_ART: ReadonlySet<Art> = new Set<Art>(['picture', 'ducks', 'poster', 'mirror', 'towel_rail', 'clock']);
 /** Things that stand in the middle of a room by choice. */
-const CENTRE_ART: ReadonlySet<Art> = new Set<Art>(['kitchen_chairs', 'dining_table', 'coffee_table', 'gateleg', 'rag_rug', 'swirl_rug', 'plain_rug', 'train_set', 'swing', 'barbecue', 'beanbag']);
+const CENTRE_ART: ReadonlySet<Art> = new Set<Art>(['kitchen_chairs', 'dining_table', 'coffee_table', 'gateleg', 'rag_rug', 'swirl_rug', 'plain_rug', 'train_set', 'swing', 'barbecue', 'beanbag', 'trampoline', 'hot_tub', 'rocking_horse']);
 
 export const footprintOf = (m: Pick<FurnitureModel, 'art'> & { size?: readonly [number, number] }): [number, number] => {
   const s = m.size ?? SIZE[m.art] ?? [1, 1];

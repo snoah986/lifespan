@@ -10,7 +10,9 @@ import { yearOfDay } from '../../engine/calendar';
 import { regionTownIn } from '../../world/regionTowns';
 import type { Game } from '../../engine/game';
 import { add, formatMoney, multiply, type Money } from '../../engine/money';
-import { FURNITURE, SLOT_WORD, buyFurniture, familyThings, furnitureBlocker, furnitureFor, furniturePrice, inOwnRoom, moveFurniture, resaleValue, sellFurniture, wearWord, type FurnitureModel } from '../../systems/furniture';
+import { finishesFor } from '../../systems/decor';
+import { NEED_IDS, NEED_WORD } from '../../systems/homeNeeds';
+import { FURNITURE, SLOT_WORD, buyFurniture, buySecondHand, familyThings, furnitureBlocker, furnitureFor, furniturePrice, secondHandFor, inOwnRoom, moveFurniture, resaleValue, sellFurniture, wearWord, type FurnitureModel } from '../../systems/furniture';
 import { abroadOffers, moveAbroad, seekWorkAbroad, tiesList } from '../../systems/emigration';
 import { catchText, dwellingRent, kindName, listings, openCatch, rentText } from '../../systems/homeMarket';
 import { LET_LOANS, buyToLet, buyToLive, letQuote, liveQuote, moveInBlocker, moveIntoOwned, rentListing, rentQuote, sellPresentHome, type BuyQuote, type Finance, type Leave } from '../../systems/homeMoves';
@@ -110,7 +112,11 @@ function YourHome({ game, say }: { game: Game; say: Say }) {
   const stored = have.filter((f) => !f.room);
   const theirs = familyThings(s, room).filter((m) => !here.some((f) => FURNITURE[f.model]?.slot === m.slot));
   const shop = mine ? furnitureFor(game.sim, room) : [];
+  const used = mine ? secondHandFor(game.sim, room) : [];
+  const [market, setMarket] = useState<'new' | 'used'>('new');
+  const [colours, setColours] = useState<Record<string, string>>({});
   const m = roundly(game);
+  const year = yearOfDay(s.day);
   const snag = openCatch(d).comfort < 0;
   return (
     <>
@@ -123,6 +129,17 @@ function YourHome({ game, say }: { game: Game; say: Say }) {
       <div className="home-under">
         <section className="home-live">
           <h3>{comfort.word}</h3>
+          <div className="home-needs" role="list" aria-label="What the home gives you">
+            {NEED_IDS.map((id) => {
+              const need = comfort.needs[id];
+              return (
+                <div key={id} role="listitem" className="need" title={need.reasons.map((r) => r.text).join(' ')}>
+                  <span>{NEED_WORD[id]}</span>
+                  <span className="need-bar"><span className={need.level < 35 ? 'low' : need.level < 60 ? 'mid' : 'high'} style={{ width: `${need.level}%` }} /></span>
+                </div>
+              );
+            })}
+          </div>
           {comfort.reasons.length > 0 && <ul>{comfort.reasons.map((r) => <li key={r.text} className={r.good ? 'good' : 'bad'}>{r.text}</li>)}</ul>}
           {snag && place.status !== 'cell' && place.status !== 'barracks' && <p className="home-catch">{catchText(d)}</p>}
           {place.waiting && <p className="home-catch">Outside, {place.waiting.address} is waiting, and so are its bills.</p>}
@@ -166,26 +183,58 @@ function YourHome({ game, say }: { game: Game; say: Say }) {
             </div>
           </>
         )}
-        {shop.length > 0 && (
+        {mine && shop.length + used.length > 0 && (
           <>
-            <h4>In the shops, {yearOfDay(s.day)}</h4>
-            <div className="fur-grid fur-shop">
-              {shop.map((model) => {
-                const why = furnitureBlocker(game.sim, room, model);
-                return (
-                  <article key={model.id} className={`fur-card${why ? ' fur-shut' : ''}`}>
-                    <FurnitureThumb art={model.art} />
-                    <div>
-                      <strong>{model.name}</strong>
-                      <span className="fur-sub">{SLOT_WORD[model.slot]} · {effect(model)}</span>
-                      <span className="fur-line">{model.line}</span>
-                      <button data-nav type="button" disabled={Boolean(why)} onClick={() => say(buyFurniture(game.sim, room.id, model.id))}>Buy · {m(furniturePrice(game.sim, model))}</button>
-                      {why && <span className="deal-note">{why}</span>}
-                    </div>
-                  </article>
-                );
-              })}
+            <div className="home-rooms" role="group" aria-label="Where to buy">
+              <button data-nav type="button" aria-pressed={market === 'new'} className={market === 'new' ? 'active' : ''} onClick={() => setMarket('new')}>In the shops, {year}</button>
+              <button data-nav type="button" aria-pressed={market === 'used'} className={market === 'used' ? 'active' : ''} onClick={() => setMarket('used')}>Second-hand this week</button>
             </div>
+            {market === 'new' && (
+              <div className="fur-grid fur-shop">
+                {shop.map((model) => {
+                  const why = furnitureBlocker(game.sim, room, model);
+                  const finishes = finishesFor(model, year);
+                  const colour = colours[model.id] ?? finishes[0]?.id;
+                  return (
+                    <article key={model.id} className={`fur-card${why ? ' fur-shut' : ''}`}>
+                      <FurnitureThumb art={model.art} />
+                      <div>
+                        <strong>{model.name}</strong>
+                        <span className="fur-sub">{SLOT_WORD[model.slot]} · {effect(model)}</span>
+                        <span className="fur-line">{model.line}</span>
+                        {finishes.length > 1 && (
+                          <span className="fur-finishes" role="group" aria-label="Colour">
+                            {finishes.map((f) => <button key={f.id} data-nav type="button" title={f.name} aria-label={f.name} aria-pressed={f.id === colour} className={`swatch${f.id === colour ? ' on' : ''}`} style={{ background: f.colour }} onClick={() => setColours({ ...colours, [model.id]: f.id })} />)}
+                          </span>
+                        )}
+                        <button data-nav type="button" disabled={Boolean(why)} onClick={() => say(buyFurniture(game.sim, room.id, model.id, undefined, colour))}>Buy · {m(furniturePrice(game.sim, model))}</button>
+                        {why && <span className="deal-note">{why}</span>}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+            {market === 'used' && (
+              <div className="fur-grid fur-shop">
+                {used.length === 0 && <p className="meta">Nothing worth having this week.</p>}
+                {used.map((o) => {
+                  const why = furnitureBlocker(game.sim, room, o.model, o.price);
+                  return (
+                    <article key={o.id} className={`fur-card${why ? ' fur-shut' : ''}`}>
+                      <FurnitureThumb art={o.model.art} tired={o.condition < 35} />
+                      <div>
+                        <strong>{o.model.name}</strong>
+                        <span className="fur-sub">{SLOT_WORD[o.model.slot]} · {o.years} {o.years === 1 ? 'year' : 'years'} old · {o.condition >= 70 ? 'good' : o.condition >= 45 ? 'worn' : 'tired'}</span>
+                        <span className="fur-line">{o.model.line}</span>
+                        <button data-nav type="button" disabled={Boolean(why)} onClick={() => say(buySecondHand(game.sim, room.id, o.id))}>Buy · {m(o.price)}</button>
+                        {why && <span className="deal-note">{why}</span>}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
           </>
         )}
       </section>

@@ -55,6 +55,8 @@ export interface FurnitureItem {
   at?: { x: number; y: number; rot: 0 | 1 | 2 | 3 };
   /** The colour or material it was bought in (systems/decor.ts). */
   finish?: string;
+  /** Bought used, from the second-hand shop. */
+  secondHand?: boolean;
   bought: Day;
   paid: Money;
   /** 0–100; it wears with the years. */

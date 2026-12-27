@@ -5,7 +5,9 @@
 import { yearOfDay, type Day } from '../engine/calendar';
 import { formatMoney, multiply, sub, zero, type Money } from '../engine/money';
 import { ageOf, type Sim } from '../engine/sim';
+import { createRng } from '../engine/rng';
 import type { GameState } from '../engine/state';
+import type { City } from '../world/historyTypes';
 import type { FurnitureItem } from './homeTypes';
 import { homeOf, placeOf, roomsOf, type Room, type RoomType } from './homeState';
 import { findSpot, placedIn, planOf, spotBlocker, turned } from './placement';
@@ -24,7 +26,10 @@ export type Art =
   | 'gateleg' | 'standard_lamp' | 'lava_lamp' | 'uplighter' | 'smart_lamp' | 'rag_rug' | 'swirl_rug' | 'plain_rug' | 'wireless' | 'bush_tv' | 'colour_tv' | 'flat_tv'
   | 'gramophone' | 'radiogram' | 'hifi' | 'speaker' | 'piano' | 'picture' | 'ducks' | 'poster' | 'mirror' | 'aspidistra' | 'cheese_plant' | 'fig' | 'bookcase' | 'wardrobe'
   | 'flat_shelves' | 'writing_desk' | 'computer_desk' | 'range' | 'gas_cooker' | 'electric_oven' | 'meat_safe' | 'fridge' | 'fridge_freezer' | 'twin_tub' | 'washing_machine'
-  | 'paraffin' | 'gas_fire' | 'oil_radiator' | 'bench' | 'swing' | 'barbecue' | 'toy_box' | 'train_set' | 'bath_mat' | 'towel_rail';
+  | 'paraffin' | 'gas_fire' | 'oil_radiator' | 'bench' | 'swing' | 'barbecue' | 'toy_box' | 'train_set' | 'bath_mat' | 'towel_rail'
+  // Round 2 (drawn in 3D; the old cutaway borrows the nearest drawing)
+  | 'four_poster' | 'bunk_bed' | 'cot' | 'rocking_chair' | 'recliner' | 'sideboard' | 'cocktail_cabinet' | 'chest' | 'dressing_table' | 'computer' | 'console'
+  | 'jukebox' | 'clock' | 'desk_lamp' | 'microwave' | 'stove' | 'shed' | 'trampoline' | 'hot_tub' | 'rocking_horse' | 'dolls_house';
 
 export interface FurnitureModel {
   id: string;
@@ -44,6 +49,8 @@ export interface FurnitureModel {
   line: string;
   /** Something a child may buy for their own room. */
   kids?: boolean;
+  /** Sold only in these cities (a Berlin tiled stove). */
+  cities?: City[];
 }
 
 const BEDS: RoomType[] = ['bed', 'bedsit'];
@@ -132,6 +139,89 @@ export const MODELS: readonly FurnitureModel[] = [
   // A child's own
   F('toy_box', { name: 'Toy box', slot: 'play', rooms: ['bed'], art: 'toy_box', from: 1900, to: 9999, weeks: 0.05, comfort: 0, mood: 2, company: 0, years: 12, kids: true, line: 'Everything important is at the bottom.' }),
   F('train_set', { name: 'Clockwork train set', slot: 'play', rooms: ['bed', 'study'], art: 'train_set', from: 1920, to: 9999, weeks: 0.4, comfort: 0, mood: 3, company: 1, years: 20, kids: true, line: 'An oval, a tunnel and a serious accident at the points.' }),
+  // ---- Round 2: more of everything, by era ----
+  // Beds
+  F('brass_bed', { name: 'Brass bedstead', slot: 'bed', rooms: BEDS, art: 'iron_bed', from: 1972, to: 2002, weeks: 2.4, comfort: 5, mood: 2, company: 0, years: 50, line: 'Victorian, apparently. The knobs unscrew and get lost.' }),
+  F('waterbed', { name: 'Tidal waterbed', slot: 'bed', rooms: BEDS, art: 'low_bed', from: 1978, to: 1996, weeks: 2.8, comfort: 6, mood: 2, company: 0, years: 10, line: 'Heated, sloshing, and a worry for the people downstairs.' }),
+  F('futon', { name: 'Futon', slot: 'bed', rooms: [...BEDS, 'study'], art: 'low_bed', from: 1986, to: 9999, weeks: 0.6, comfort: 3, mood: 1, company: 0, years: 8, line: 'A bed by night, a regret by day.' }),
+  F('four_poster', { name: 'Four-poster bed', slot: 'bed', rooms: ['bed'], art: 'four_poster', from: 1900, to: 9999, weeks: 6, comfort: 9, mood: 3, company: 0, years: 70, line: 'Curtains on a bed. You feel like minor royalty, and dust it like staff.' }),
+  F('bunk_beds', { name: 'Bunk beds', slot: 'bed', rooms: ['bed'], art: 'bunk_bed', from: 1955, to: 9999, weeks: 1.2, comfort: 4, mood: 2, company: 1, years: 14, kids: true, line: 'Two to a room and a long war over the top one.' }),
+  F('cot', { name: 'Drop-side cot', slot: 'bed', rooms: ['bed'], art: 'cot', from: 1900, to: 9999, weeks: 0.7, comfort: 4, mood: 1, company: 0, years: 20, kids: true, line: 'Rattled by three babies and teethed on by all of them.' }),
+  // Seats
+  F('rocking_chair', { name: 'Rocking chair', slot: 'seat', rooms: [...SIT, 'bed', 'study'], art: 'rocking_chair', from: 1900, to: 9999, weeks: 0.9, comfort: 4, mood: 2, company: 0, years: 40, line: 'Creaks at the speed of your thoughts.' }),
+  F('chesterfield', { name: 'Chesterfield', slot: 'seat', rooms: SIT, art: 'settee', from: 1900, to: 9999, weeks: 4.5, comfort: 6, mood: 2, company: 3, years: 50, line: 'Buttoned leather that has heard everything.' }),
+  F('egg_chair', { name: 'Egg chair', slot: 'seat', rooms: SIT, art: 'armchair', from: 1962, to: 1978, weeks: 2.2, comfort: 5, mood: 3, company: 0, years: 20, line: 'Swivels. Makes anybody in it look like a villain.' }),
+  F('recliner', { name: 'Leisureman recliner', slot: 'seat', rooms: SIT, art: 'recliner', from: 1972, to: 9999, weeks: 1.8, comfort: 7, mood: 2, company: 0, years: 14, line: 'There is a lever. Nobody else is allowed to touch the lever.' }),
+  F('sofa_bed', { name: 'Sofa bed', slot: 'seat', rooms: [...SIT, 'study'], art: 'settee', from: 1970, to: 9999, weeks: 1.6, comfort: 4, mood: 1, company: 2, years: 10, line: 'Neither a good sofa nor a good bed, which is why guests leave on time.' }),
+  F('gaming_chair', { name: 'Racing-seat gaming chair', slot: 'seat', rooms: ['bed', 'study', 'bedsit'], art: 'armchair', from: 2012, to: 9999, weeks: 0.6, comfort: 4, mood: 2, company: 0, years: 6, kids: true, line: 'Built for a racing car. Used for nine hours of something else.' }),
+  // Tables
+  F('nest_tables', { name: 'Nest of tables', slot: 'table', rooms: ['living', 'bedsit'], art: 'coffee_table', from: 1935, to: 1995, weeks: 0.5, comfort: 1, mood: 1, company: 1, years: 30, line: 'Three tables pretending to be one, out for visitors.' }),
+  F('pine_table', { name: 'Farmhouse pine table', slot: 'table', rooms: ['kitchen', 'dining'], art: 'dining_table', from: 1975, to: 2012, weeks: 1.1, comfort: 3, mood: 1, company: 4, years: 30, line: 'Ringed by twenty years of mugs.' }),
+  F('glass_table', { name: 'Glass dining table', slot: 'table', rooms: ['dining', 'living', 'kitchen'], art: 'dining_table', from: 1995, to: 9999, weeks: 1.4, comfort: 2, mood: 1, company: 4, years: 15, line: 'You can see everybody’s knees.' }),
+  // Storage
+  F('sideboard', { name: 'Teak sideboard', slot: 'storage', rooms: ['living', 'dining'], art: 'sideboard', from: 1953, to: 1982, weeks: 2.1, comfort: 2, mood: 1, company: 1, years: 40, line: 'Holds the good glasses, the will and a bag of old batteries.' }),
+  F('dresser', { name: 'Oak dresser', slot: 'storage', rooms: ['kitchen', 'dining'], art: 'sideboard', from: 1900, to: 9999, weeks: 2.6, comfort: 2, mood: 1, company: 1, years: 80, line: 'Plates on display that nobody may eat off.' }),
+  F('cocktail_cabinet', { name: 'Cocktail cabinet', slot: 'storage', rooms: ['living', 'dining'], art: 'cocktail_cabinet', from: 1950, to: 1988, weeks: 1.9, comfort: 1, mood: 2, company: 3, years: 30, line: 'Lights up when opened. Contains advocaat.' }),
+  F('chest_drawers', { name: 'Chest of drawers', slot: 'storage', rooms: ['bed', 'bedsit'], art: 'chest', from: 1900, to: 9999, weeks: 0.8, comfort: 2, mood: 0, company: 0, years: 40, kids: true, line: 'The bottom drawer has not opened since 1974.' }),
+  F('dressing_table', { name: 'Kidney dressing table', slot: 'storage', rooms: ['bed'], art: 'dressing_table', from: 1930, to: 1985, weeks: 1.3, comfort: 2, mood: 2, company: 0, years: 35, line: 'Three mirrors, so you can see the back of your head, if you must.' }),
+  F('fitted_wardrobe', { name: 'Fitted wardrobes', slot: 'storage', rooms: ['bed'], art: 'wardrobe', from: 1972, to: 9999, weeks: 2.4, comfort: 4, mood: 1, company: 0, years: 25, line: 'Mirrored sliding doors. You meet yourself every morning.' }),
+  F('display_cabinet', { name: 'Display cabinet', slot: 'storage', rooms: ['living', 'dining'], art: 'bookcase', from: 1930, to: 2000, weeks: 1.5, comfort: 1, mood: 1, company: 1, years: 40, line: 'For the wedding china and a commemorative mug.' }),
+  F('pax_wardrobe', { name: 'Garderob wardrobe, flat-packed', slot: 'storage', rooms: ['bed', 'bedsit'], art: 'wardrobe', from: 1990, to: 9999, weeks: 0.5, comfort: 3, mood: 0, company: 0, years: 12, line: 'Fourteen hours to build. Leans like a tired man.' }),
+  // Desks
+  F('bureau', { name: 'Walnut bureau', slot: 'desk', rooms: ['living', 'study', 'dining'], art: 'writing_desk', from: 1900, to: 1985, weeks: 1.6, comfort: 1, mood: 1, company: 0, years: 60, line: 'The flap comes down and the bills come out.' }),
+  F('office_desk', { name: 'Sit-stand desk', slot: 'desk', rooms: ['study', 'bed', 'bedsit', 'living'], art: 'computer_desk', from: 2014, to: 9999, weeks: 0.9, comfort: 2, mood: 1, company: 0, years: 10, line: 'Stood at for a week, sat at for ever after.' }),
+  // Screens and computers
+  F('tv_video', { name: 'Television and video recorder', slot: 'screen', rooms: SIT, art: 'colour_tv', from: 1979, to: 2004, weeks: 4.2, comfort: 1, mood: 4, company: 4, years: 10, line: 'The clock flashes 12:00 for the rest of its life.' }),
+  F('widescreen_tv', { name: 'Widescreen television', slot: 'screen', rooms: SIT, art: 'colour_tv', from: 1998, to: 2010, weeks: 2.2, comfort: 1, mood: 4, company: 3, years: 9, line: 'Everybody looks slightly wider, and nobody minds.' }),
+  F('big_flat_tv', { name: 'Pansung sixty-five inch', slot: 'screen', rooms: SIT, art: 'flat_tv', from: 2012, to: 9999, weeks: 1.6, comfort: 2, mood: 4, company: 3, years: 8, line: 'The room is now arranged around it, like a shrine.' }),
+  F('home_computer', { name: 'Spectre 48K home computer', slot: 'screen', rooms: ['bed', 'living', 'study'], art: 'computer', from: 1982, to: 1993, weeks: 1.4, comfort: 0, mood: 4, company: 1, years: 6, kids: true, line: 'Loads a game from tape in seven minutes, if nobody breathes.' }),
+  F('family_pc', { name: 'Beige family computer', slot: 'desk', rooms: ['study', 'living', 'bed', 'bedsit'], art: 'computer', from: 1994, to: 2010, weeks: 3, comfort: 1, mood: 3, company: 1, years: 6, line: 'Shared by four people and one virus.' }),
+  F('games_console', { name: 'Nintoy games console', slot: 'play', rooms: ['living', 'bed', 'bedsit', 'study'], art: 'console', from: 1986, to: 2001, weeks: 0.8, comfort: 0, mood: 4, company: 2, years: 7, kids: true, line: 'Blow in the cartridge. It never helps. You always do it.' }),
+  F('modern_console', { name: 'PlayStage console', slot: 'play', rooms: ['living', 'bed', 'bedsit', 'study'], art: 'console', from: 1995, to: 9999, weeks: 0.6, comfort: 0, mood: 4, company: 2, years: 7, kids: true, line: 'One more go, said at eleven and again at two.' }),
+  // Music
+  F('jukebox', { name: 'Wurlitzen jukebox', slot: 'music', rooms: ['living', 'dining'], art: 'jukebox', from: 1950, to: 9999, weeks: 9, comfort: 0, mood: 5, company: 5, years: 40, line: 'Forty records, all of them yours, all of them 1958.' }),
+  F('turntable', { name: 'Turntable', slot: 'music', rooms: ANY, art: 'gramophone', from: 2008, to: 9999, weeks: 0.7, comfort: 0, mood: 3, company: 2, years: 12, line: 'Your parents threw theirs away for this.' }),
+  F('boombox', { name: 'Ghettoblaster', slot: 'music', rooms: [...ANY, 'kitchen'], art: 'hifi', from: 1979, to: 1998, weeks: 0.7, comfort: 0, mood: 3, company: 1, years: 7, kids: true, line: 'Eats batteries. Plays one tape louder than strictly necessary.' }),
+  // Walls
+  F('clock', { name: 'Wall clock', slot: 'wall', rooms: ['living', 'kitchen', 'dining', 'bedsit', 'study'], art: 'clock', from: 1900, to: 9999, weeks: 0.15, comfort: 1, mood: 0, company: 0, years: 40, line: 'Five minutes fast, on purpose, for thirty years.' }),
+  F('sunburst_mirror', { name: 'Sunburst mirror', slot: 'wall', rooms: ['living', 'dining', 'bed'], art: 'mirror', from: 1955, to: 1975, weeks: 0.4, comfort: 0, mood: 2, company: 0, years: 40, line: 'Gilt rays and a round face in the middle: yours.' }),
+  F('family_photos', { name: 'Family photographs', slot: 'wall', rooms: ANY, art: 'picture', from: 1900, to: 9999, weeks: 0.08, comfort: 1, mood: 2, company: 1, years: 60, line: 'Weddings, schools, a christening and a haircut everybody regrets.' }),
+  F('weeping_lad', { name: 'Print of a weeping boy', slot: 'wall', rooms: ['living', 'bed', 'dining'], art: 'picture', from: 1970, to: 1990, weeks: 0.06, comfort: 0, mood: 1, company: 0, years: 20, line: 'Hung in a million front rooms. Nobody knows why he is upset.' }),
+  F('canvas', { name: 'Abstract canvas', slot: 'wall', rooms: ANY, art: 'picture', from: 1998, to: 9999, weeks: 0.3, comfort: 1, mood: 1, company: 0, years: 30, line: 'Chosen to go with the sofa. Goes with the sofa.' }),
+  F('bathroom_cabinet', { name: 'Mirrored bathroom cabinet', slot: 'wall', rooms: ['bath'], art: 'mirror', from: 1930, to: 9999, weeks: 0.3, comfort: 2, mood: 0, company: 0, years: 25, line: 'Out-of-date tablets and somebody else’s razor.' }),
+  // Plants
+  F('spider_plant', { name: 'Spider plant', slot: 'plant', rooms: [...ANY, 'kitchen', 'bath'], art: 'aspidistra', from: 1968, to: 9999, weeks: 0.03, comfort: 0, mood: 1, company: 0, years: 20, line: 'Has babies faster than you can find pots.' }),
+  F('yucca', { name: 'Yucca', slot: 'plant', rooms: ANY, art: 'fig', from: 1978, to: 2002, weeks: 0.1, comfort: 1, mood: 1, company: 0, years: 15, line: 'Spiky, upright and in the corner of every office too.' }),
+  F('monstera', { name: 'Monstera in a basket', slot: 'plant', rooms: ANY, art: 'cheese_plant', from: 2015, to: 9999, weeks: 0.15, comfort: 1, mood: 2, company: 0, years: 15, line: 'Your grandmother’s cheese plant, at four times the price.' }),
+  // Light
+  F('anglepoise', { name: 'Angled desk lamp', slot: 'light', rooms: ['study', 'bed', 'bedsit', 'living'], art: 'desk_lamp', from: 1935, to: 9999, weeks: 0.2, comfort: 2, mood: 1, company: 0, years: 30, line: 'Leans over your work like an interested heron.' }),
+  F('arc_lamp', { name: 'Arc floor lamp', slot: 'light', rooms: ['living', 'bedsit', 'dining'], art: 'uplighter', from: 2005, to: 9999, weeks: 0.5, comfort: 2, mood: 2, company: 0, years: 15, line: 'Swoops over the sofa like a crane on a building site.' }),
+  // Floors
+  F('shag_rug', { name: 'Shagpile rug', slot: 'rug', rooms: ANY, art: 'plain_rug', from: 1968, to: 1984, weeks: 0.5, comfort: 4, mood: 2, company: 0, years: 10, line: 'Swallows earrings, coins and small toys whole.' }),
+  F('persian_rug', { name: 'Persian rug', slot: 'rug', rooms: ANY, art: 'plain_rug', from: 1900, to: 9999, weeks: 2.5, comfort: 3, mood: 2, company: 0, years: 80, line: 'Older than the house and worth more than the car.' }),
+  // Kitchen
+  F('microwave', { name: 'Microwave oven', slot: 'cooker', rooms: ['kitchen', 'bedsit'], art: 'microwave', from: 1979, to: 9999, weeks: 0.5, comfort: 3, mood: 1, company: 0, years: 9, line: 'Ping. Scalding at the edges, frozen at the heart.' }),
+  F('aga', { name: 'Rayne cast-iron range', slot: 'cooker', rooms: ['kitchen'], art: 'range', from: 1930, to: 9999, weeks: 9, comfort: 7, mood: 2, company: 2, years: 60, line: 'Always on. The dog sleeps against it. So, at times, do you.' }),
+  F('american_fridge', { name: 'American fridge-freezer', slot: 'fridge', rooms: ['kitchen'], art: 'fridge_freezer', from: 1998, to: 9999, weeks: 2.2, comfort: 6, mood: 1, company: 0, years: 12, line: 'Dispenses ice, water and, eventually, a plumber.' }),
+  F('chest_freezer', { name: 'Chest freezer', slot: 'fridge', rooms: ['kitchen'], art: 'fridge_freezer', from: 1965, to: 9999, weeks: 1.4, comfort: 4, mood: 0, company: 0, years: 18, line: 'Archaeology at the bottom: a joint from a previous government.' }),
+  F('dishwasher', { name: 'Dishwasher', slot: 'washer', rooms: ['kitchen'], art: 'washing_machine', from: 1972, to: 9999, weeks: 1.6, comfort: 4, mood: 1, company: 0, years: 11, line: 'Ends one argument about the washing up and starts one about loading it.' }),
+  F('tumble_dryer', { name: 'Tumble dryer', slot: 'washer', rooms: ['kitchen'], art: 'washing_machine', from: 1968, to: 9999, weeks: 1.2, comfort: 3, mood: 0, company: 0, years: 10, line: 'Shrinks one jumper a year, at random.' }),
+  // Heat
+  F('bar_fire', { name: 'Two-bar electric fire', slot: 'heat', rooms: ['bedsit', 'living', 'bed'], art: 'gas_fire', from: 1935, to: 1990, weeks: 0.4, comfort: 3, mood: 0, company: 0, years: 15, line: 'Scorches your shins and leaves your back in Siberia.' }),
+  F('storage_heater', { name: 'Night storage heater', slot: 'heat', rooms: ['bedsit', 'living', 'bed', 'study'], art: 'oil_radiator', from: 1962, to: 2015, weeks: 0.9, comfort: 3, mood: 0, company: 0, years: 25, line: 'Roasting at seven in the morning, stone cold by tea time.' }),
+  F('wood_burner', { name: 'Wood-burning stove', slot: 'heat', rooms: ['living', 'dining'], art: 'stove', from: 2003, to: 9999, weeks: 4, comfort: 6, mood: 3, company: 2, years: 30, line: 'Everyone sits in front of it, nobody admits to the cost of logs.' }),
+  F('tiled_stove', { name: 'Tiled coal stove', slot: 'heat', rooms: ['living', 'bed', 'dining'], art: 'stove', from: 1900, to: 1995, weeks: 3, comfort: 6, mood: 2, company: 1, years: 80, cities: ['berlin'], line: 'Floor to ceiling, glazed green, and warm until the small hours if you carried up the coal.' }),
+  // Outside
+  F('deckchair', { name: 'Striped deckchair', slot: 'outside', rooms: ['garden'], art: 'bench', from: 1900, to: 9999, weeks: 0.1, comfort: 1, mood: 2, company: 1, years: 8, line: 'Folds up on you, and occasionally with you in it.' }),
+  F('patio_set', { name: 'Patio table and chairs', slot: 'outside', rooms: ['garden'], art: 'kitchen_chairs', from: 1975, to: 9999, weeks: 0.6, comfort: 1, mood: 2, company: 4, years: 10, line: 'White plastic, green by the second summer.' }),
+  F('shed', { name: 'Garden shed', slot: 'outside', rooms: ['garden'], art: 'shed', from: 1900, to: 9999, weeks: 2, comfort: 1, mood: 3, company: 0, years: 30, line: 'A door you can shut, and a radio, and a tin of screws nobody needs.' }),
+  F('trampoline', { name: 'Trampoline', slot: 'play', rooms: ['garden'], art: 'trampoline', from: 1995, to: 9999, weeks: 0.9, comfort: 0, mood: 3, company: 3, years: 8, kids: true, line: 'Netted, after the first summer.' }),
+  F('paddling_pool', { name: 'Paddling pool', slot: 'play', rooms: ['garden'], art: 'trampoline', from: 1965, to: 9999, weeks: 0.1, comfort: 0, mood: 2, company: 2, years: 3, kids: true, line: 'Twenty minutes to fill, two to fill with grass.' }),
+  F('hot_tub', { name: 'Hot tub', slot: 'outside', rooms: ['garden'], art: 'hot_tub', from: 2002, to: 9999, weeks: 5, comfort: 2, mood: 4, company: 4, years: 10, line: 'For the neighbours to talk about, mostly.' }),
+  F('gnome', { name: 'Garden gnome', slot: 'outside', rooms: ['garden'], art: 'aspidistra', from: 1950, to: 9999, weeks: 0.04, comfort: 0, mood: 1, company: 0, years: 40, line: 'Fishing for fifty years and has not caught a thing.' }),
+  // A child's own
+  F('rocking_horse', { name: 'Rocking horse', slot: 'play', rooms: ['bed', 'study'], art: 'rocking_horse', from: 1900, to: 9999, weeks: 1.5, comfort: 0, mood: 3, company: 1, years: 60, kids: true, line: 'Dapple grey, glass-eyed, and ridden to exhaustion by three generations.' }),
+  F('dolls_house', { name: 'Dolls’ house', slot: 'play', rooms: ['bed', 'study'], art: 'dolls_house', from: 1900, to: 9999, weeks: 0.8, comfort: 0, mood: 3, company: 1, years: 40, kids: true, line: 'A smaller home with better furniture than yours.' }),
 ];
 
 export const FURNITURE: Readonly<Record<string, FurnitureModel>> = Object.fromEntries(MODELS.map((m) => [m.id, m]));
@@ -160,13 +250,14 @@ export function wearWord(f: FurnitureItem): string {
   return f.condition >= 85 ? 'Like new' : f.condition >= 60 ? 'Good' : f.condition >= 35 ? 'Worn' : 'On its last legs';
 }
 
+const soldIn = (m: FurnitureModel, s: GameState): boolean => !m.cities || m.cities.includes(s.city);
 const minor = (s: GameState): boolean => ageOf(s.player, s.day) < 18;
 
 /** What the shops have for this room this year, cheapest first. */
 export function furnitureFor(sim: Sim, room: Room): FurnitureModel[] {
   const year = yearOfDay(sim.state.day);
   const place = placeOf(sim.state);
-  return MODELS.filter((m) => m.rooms.includes(room.type) && m.from <= year && year <= m.to && (place.furnish !== 'own_room' || m.kids)).sort((a, b) => a.weeks - b.weeks || a.id.localeCompare(b.id));
+  return MODELS.filter((m) => m.rooms.includes(room.type) && m.from <= year && year <= m.to && soldIn(m, sim.state) && (place.furnish !== 'own_room' || m.kids)).sort((a, b) => a.weeks - b.weeks || a.id.localeCompare(b.id));
 }
 
 /** Where a new piece would go in a room, if it fits at all. */
@@ -175,13 +266,13 @@ function spotFor(sim: Sim, roomId: string, model: FurnitureModel, ignore?: strin
   return findSpot(plan, placedIn(plan, sim.state.home?.furniture ?? []), model, roomId, ignore);
 }
 
-export function furnitureBlocker(sim: Sim, room: Room, model: FurnitureModel): string | undefined {
+export function furnitureBlocker(sim: Sim, room: Room, model: FurnitureModel, at?: Money): string | undefined {
   const s = sim.state;
   if (!inOwnRoom(s, room)) return placeOf(s).furnish === 'none' ? 'Nothing here is yours to change.' : 'Only your own room is yours to change.';
   const age = ageOf(s.player, s.day);
   if (age < 5) return 'You have opinions, but no money.';
   if (minor(s) && !model.kids) return 'Your parents choose the big things.';
-  const price = furniturePrice(sim, model);
+  const price = at ?? furniturePrice(sim, model);
   if (s.player.money.units < price.units) return `You are ${formatMoney(sub(price, s.player.money), { date: s.day })} short.`;
   if (!spotFor(sim, room.id, model)) return `There is no space for it in the ${room.label.toLowerCase()}.`;
   return undefined;
@@ -207,6 +298,58 @@ export function buyFurniture(sim: Sim, roomId: string, modelId: string, spot?: S
   const colour = finish && finishesFor(model, yearOfDay(s.day)).some((f) => f.id === finish) ? finish : undefined;
   home.furniture.push({ id: `f${home.seq++}`, model: model.id, room: room.id, at, bought: s.day, paid: price, condition: 100, ...(colour ? { finish: colour } : {}) });
   return { ok: true, message: `${model.name}, ${formatMoney(price, { date: s.day })}. ${model.line}` };
+}
+
+/** One piece in the second-hand shop this week. */
+export interface SecondHand { id: string; model: FurnitureModel; condition: number; price: Money; years: number }
+
+/**
+ * The junk shop, the small ads and the house clearances: older things, some no longer made, at a fraction of the price
+ * and with somebody else's wear on them. The stock changes every week and is the same for everyone who looks.
+ */
+export function secondHandFor(sim: Sim, room: Room): SecondHand[] {
+  const s = sim.state;
+  const year = yearOfDay(s.day);
+  const week = Math.floor(s.day / 7);
+  const place = placeOf(s);
+  const pool = MODELS.filter((m) => m.rooms.includes(room.type) && m.from <= year && m.from >= year - 70 && soldIn(m, s) && (place.furnish !== 'own_room' || m.kids) && m.slot !== 'fittings');
+  if (!pool.length) return [];
+  const rng = createRng(`secondhand:${s.city}:${room.type}`, String(week));
+  const out: SecondHand[] = [];
+  const taken = new Set<string>();
+  for (let i = 0; i < 8 && taken.size < pool.length; i++) {
+    const model = pool[rng.int(0, pool.length - 1)]!;
+    if (taken.has(model.id)) continue;
+    taken.add(model.id);
+    // Anything older than its working life is either a bargain or an antique.
+    // Nothing is younger than the last year it was made.
+    const youngest = Math.max(1, year - model.to);
+    const oldest = Math.max(youngest, year - model.from);
+    const age = Math.min(oldest, youngest + rng.int(0, Math.max(0, Math.round(model.years * 1.2))));
+    const condition = Math.max(20, Math.min(85, Math.round(90 - (age / model.years) * 55 + rng.int(-10, 10))));
+    const antique = year - model.from >= 50 && model.years >= 40;
+    const share = antique ? 0.6 + condition / 250 : 0.15 + (condition / 100) * 0.3;
+    const units = (furniturePrice(sim, model).units * BigInt(Math.round(share * 1000))) / 1000n;
+    out.push({ id: `${model.id}@${week}`, model, condition, price: { ...s.player.money, units }, years: age });
+  }
+  return out.sort((a, b) => (a.price.units < b.price.units ? -1 : 1));
+}
+
+export function buySecondHand(sim: Sim, roomId: string, offerId: string, spot?: Spot): Result {
+  const s = sim.state;
+  const room = roomsOf(placeOf(s), s).find((r) => r.id === roomId);
+  const offer = room && secondHandFor(sim, room).find((o) => o.id === offerId);
+  if (!room || !offer) return { ok: false, message: 'Somebody else got there first.' };
+  const why = furnitureBlocker(sim, room, offer.model, offer.price);
+  if (why) return { ok: false, message: why };
+  const plan = planOf(s);
+  const at = spot ?? spotFor(sim, roomId, offer.model);
+  const blocked = at ? spotBlocker(plan, placedIn(plan, s.home?.furniture ?? []), offer.model, roomId, at) : 'It does not fit there.';
+  if (blocked || !at) return { ok: false, message: blocked ?? 'It does not fit there.' };
+  const home = homeOf(sim);
+  s.player.money = sub(s.player.money, offer.price);
+  home.furniture.push({ id: `f${home.seq++}`, model: offer.model.id, room: room.id, at, bought: s.day, paid: offer.price, condition: offer.condition, secondHand: true });
+  return { ok: true, message: `${offer.model.name}, second-hand, ${formatMoney(offer.price, { date: s.day })}. ${offer.condition < 45 ? 'It has seen things.' : 'Somebody looked after it.'}` };
 }
 
 export function sellFurniture(sim: Sim, itemId: string): Result {
@@ -282,7 +425,7 @@ export function familyThings(s: GameState, room: Room, day: Day = s.day): Furnit
   const slots: Slot[] = furnished ? ['bed', 'table', 'cooker', 'light'] : room.mine ? ['bed', 'storage'] : ['bed', 'seat', 'table', 'light', 'rug', 'screen', 'cooker', 'fridge', 'washer', 'wall', 'storage', 'outside'];
   const out: FurnitureModel[] = [];
   for (const slot of slots) {
-    const options = MODELS.filter((m) => m.slot === slot && m.rooms.includes(room.type) && m.from <= year && year <= m.to && (cheap ? m.weeks < 4 : true)).sort((a, b) => a.weeks - b.weeks || a.id.localeCompare(b.id));
+    const options = MODELS.filter((m) => m.slot === slot && m.rooms.includes(room.type) && m.from <= year && year <= m.to && soldIn(m, s) && !m.kids && (cheap ? m.weeks < 4 : true)).sort((a, b) => a.weeks - b.weeks || a.id.localeCompare(b.id));
     const pick = cheap ? options[0] : options[Math.min(options.length - 1, Math.floor(options.length * 0.7))];
     if (pick) out.push(pick);
   }
