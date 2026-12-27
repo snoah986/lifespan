@@ -12,8 +12,11 @@ import type { GameState, Npc, OwnedProperty, Tenancy } from '../engine/state';
 import { neighbourhoodsOf } from '../world/countries';
 import type { City } from '../world/historyTypes';
 import type { DwellingKind, Dwelling, FurnitureItem, HomeState, LetRecord } from './homeTypes';
-import { KINDS, dealDwelling, dwellingPrice, dwellingRent, fitPrice, kindName, monthOf, openCatch, roomRent, socialRent } from './homeMarket';
-import { FURNITURE, inOwnRoom, itemWorks, starterItems } from './furniture';
+import { KINDS, dealDwelling, dwellingPrice, dwellingRent, fitPrice, kindName, monthOf, roomRent, socialRent } from './homeMarket';
+import { FURNITURE, inOwnRoom, starterItems } from './furniture';
+import { NEED_IDS, needsOf, type Need, type NeedId } from './homeNeeds';
+import { findSpot, placedIn, planOfPlace, spotBlocker, type Placed } from './placement';
+import type { Spot } from './floorPlan';
 
 type Housing = NonNullable<GameState['player']['assets']>['housing'];
 
@@ -226,59 +229,22 @@ export interface Comfort {
   word: string;
   /** What is making the difference, in plain words. */
   reasons: { text: string; good: boolean }[];
+  /** The standing needs behind the score (systems/homeNeeds.ts). */
+  needs: Record<NeedId, Need>;
 }
 
 export function comfortOf(s: GameState): Comfort {
-  const place = placeOf(s);
-  const d = place.dwelling;
-  const reasons: Comfort['reasons'] = [];
-  let score = 29;
-  let company = 0;
-  let mood = 0;
-  const rooms = new Set(roomsOf(place, s).map((r) => r.id));
-  const things = (s.home?.furniture ?? []).filter((f) => f.room && rooms.has(f.room) && itemWorks(f));
-  let fromThings = 0;
-  for (const f of things) {
-    const model = FURNITURE[f.model];
-    if (!model) continue;
-    fromThings += model.comfort;
-    company += model.company;
-    mood += model.mood;
-  }
-  if (d.furnished) fromThings += 5;
-  score += Math.min(40, fromThings);
-  if (fromThings >= 14) reasons.push({ text: 'It is well furnished.', good: true });
-  else if (fromThings < 4) reasons.push({ text: 'There is hardly anything in it.', good: false });
-  const repair = (d.condition - 60) / 5;
-  score += repair;
-  if (d.condition < 35) reasons.push({ text: 'It is falling to bits.', good: false });
-  else if (d.condition >= 80) reasons.push({ text: 'It is in good repair.', good: true });
-  const snag = openCatch(d).comfort;
-  score += snag;
-  if (snag <= -3 && d.catch !== 'needs_work') reasons.push({ text: SNAG_WORDS[d.catch] ?? 'It has its drawbacks.', good: false });
-  if (d.works.includes('heating')) { score += 6; reasons.push({ text: 'There is heating in every room.', good: true }); }
-  if (d.works.includes('kitchen')) score += 4;
-  if (d.works.includes('glazing')) score += 3;
-  if (d.works.includes('attic')) score += 3;
-  if (place.status !== 'cell' && place.status !== 'barracks' && place.status !== 'family') {
-    const short = bedroomsNeeded(s) - bedroomsOf(d);
-    if (short > 0) { score -= short * 6; reasons.push({ text: 'There are not enough bedrooms to go round.', good: false }); }
-  }
-  if (s.home?.lodger) { score -= 3; company += 2; reasons.push({ text: 'You share the bathroom with a lodger.', good: false }); }
-  for (const n of s.home?.neighbours?.dwellingId === d.id ? s.home.neighbours.people : []) {
-    const npc = s.npcs[n.npcId];
-    if (n.noisy && npc && isAlive(npc) && npc.relationship < 30) { score -= 3; reasons.push({ text: `${npc.firstName} next door ${n.habit}.`, good: false }); }
-  }
-  score = Math.round(Math.max(0, Math.min(100, score)));
+  const h = needsOf(s);
+  // A home that meets its needs half-way is one you neither love nor mind (35 on the old scale).
+  const score = Math.round(Math.max(0, Math.min(100, (h.overall - 25) * 1.35)));
   const word = score < 18 ? 'Grim' : score < 30 ? 'Bare' : score < 44 ? 'Getting by' : score < 60 ? 'Comfortable' : score < 75 ? 'Very comfortable' : 'Hard to leave';
-  return { score, company, mood, word, reasons };
+  const ranked = NEED_IDS.map((id) => h.needs[id]).sort((a, b) => a.level - b.level);
+  const reasons: Comfort['reasons'] = [];
+  for (const need of ranked) if (need.level < 45) reasons.push(...need.reasons.filter((r) => !r.good).slice(0, 1));
+  for (const need of [...ranked].reverse()) if (need.level >= 65) reasons.push(...need.reasons.filter((r) => r.good).slice(0, 1));
+  return { score, company: h.company, mood: h.mood, word, reasons: reasons.slice(0, 5), needs: h.needs };
 }
 
-const SNAG_WORDS: Partial<Record<Dwelling['catch'], string>> = {
-  railway: 'The trains run past the window.', no_bath: 'There is no bathroom.', damp: 'The back wall is damp.', needs_work: 'It needs everything doing.',
-  top_floor: 'It is a long way up.', pub: 'The bar downstairs keeps late hours.', thin_walls: 'The walls are thin.', meter: 'The gas runs on coins.',
-  cold: 'It is cold from October to May.', the_wall: 'The Wall is at the end of the street.', main_road: 'The traffic never quite stops.',
-};
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Keeping the place and the paperwork in step
@@ -319,23 +285,36 @@ export function giveStarter(sim: Sim): void {
   for (const item of starterItems(sim)) home.furniture.push(item);
 }
 
-/** Put every piece where it fits in the current home; what does not fit goes in a box. */
+/**
+ * Put every piece where it fits in the current home; what does not fit goes in a box. A piece keeps its spot if it still
+ * stands there; otherwise it finds one in its own room, then in any room it suits.
+ */
 export function arrange(sim: Sim): void {
   const home = homeOf(sim);
-  const rooms = roomsOf(placeOf(sim.state), sim.state);
-  const taken = new Set<string>();
-  const place = (f: FurnitureItem, want?: string): boolean => {
-    const model = FURNITURE[f.model];
-    if (!model) return false;
-    const room = rooms.find((r) => (want ? r.id === want : true) && model.rooms.includes(r.type) && inOwnRoom(sim.state, r) && !taken.has(`${r.id}:${model.slot}`));
-    if (!room) return false;
-    taken.add(`${room.id}:${model.slot}`);
-    f.room = room.id;
-    return true;
+  const s = sim.state;
+  const place = placeOf(s);
+  const plan = planOfPlace(place, s);
+  const rooms = roomsOf(place, s).filter((r) => inOwnRoom(s, r));
+  const placed: Placed[] = [];
+  const keep = (f: FurnitureItem, roomId: string, spot: Spot) => {
+    f.room = roomId;
+    f.at = spot;
+    placed.push(...placedIn(plan, [f]));
   };
   const loose: FurnitureItem[] = [];
-  for (const f of home.furniture) if (!f.room || !place(f, f.room)) loose.push(f);
-  for (const f of loose) if (!place(f)) delete f.room;
+  for (const f of home.furniture) {
+    const model = FURNITURE[f.model];
+    const room = model && f.room ? rooms.find((r) => r.id === f.room && model.rooms.includes(r.type)) : undefined;
+    if (model && room && f.at && !spotBlocker(plan, placed, model, room.id, f.at)) keep(f, room.id, f.at);
+    else loose.push(f);
+  }
+  for (const f of loose) {
+    const model = FURNITURE[f.model];
+    const order = model ? [...rooms.filter((r) => r.id === f.room), ...rooms.filter((r) => r.id !== f.room)].filter((r) => model.rooms.includes(r.type)) : [];
+    const found = order.map((r) => ({ r, spot: findSpot(plan, placed, model!, r.id) })).find((o) => o.spot);
+    if (found) keep(f, found.r.id, found.spot!);
+    else { delete f.room; delete f.at; }
+  }
 }
 
 export function recordPast(sim: Sim): void {

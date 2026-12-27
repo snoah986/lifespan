@@ -107,3 +107,15 @@
 .keepsakes .deal-row { margin-bottom: 0.9rem; }
 .ledger ol { list-style: none; margin: 0.5rem 0 0; padding: 0 0 0 0.9rem; border-left: 2px solid var(--line); display: grid; gap: 0.3rem; }
 .ledger .meta { display: inline-block; min-width: 3.2rem; }
+
+/* What the home gives: one bar per need. */
+.home-needs { display: grid; gap: 0.25rem; margin: 0.3rem 0 0.6rem; }
+.home-needs .need { display: grid; grid-template-columns: 8.5rem 1fr; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--ink-soft); }
+.need-bar { height: 0.45rem; border-radius: 0.3rem; background: var(--bg-hover); overflow: hidden; }
+.need-bar > span { display: block; height: 100%; border-radius: inherit; }
+.need-bar .low { background: #c0573e; }
+.need-bar .mid { background: #c9a03f; }
+.need-bar .high { background: #5f9b62; }
+.fur-finishes { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.15rem 0 0.35rem; }
+.fur-shop .fur-finishes .swatch { width: 1.3rem; height: 1.3rem; padding: 0; border-radius: 50%; border: 2px solid var(--line-strong); }
+.fur-shop .fur-finishes .swatch.on { outline: 2px solid var(--accent); outline-offset: 1px; }

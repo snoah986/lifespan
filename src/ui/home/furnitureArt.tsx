@@ -18,7 +18,15 @@ const C = (cx: number, cy: number, r: number, fill: string): ReactNode => <circl
 const P = (d: string, fill: string, stroke?: string, w = 1.5): ReactNode => <path d={d} fill={fill} {...(stroke ? { stroke, strokeWidth: w, strokeLinecap: 'round', strokeLinejoin: 'round' } : {})} />;
 
 /** `cloth` is the room's upholstery colour. */
-export function drawArt(art: Art, cloth: string): ReactNode {
+/** Round-2 pieces drawn only in 3D: the cutaway shows the nearest older drawing. */
+const BORROW: Partial<Record<Art, Art>> = {
+  four_poster: 'pine_bed', bunk_bed: 'pine_bed', cot: 'iron_bed', rocking_chair: 'armchair', recliner: 'armchair', sideboard: 'flat_shelves', cocktail_cabinet: 'radiogram',
+  chest: 'flat_shelves', dressing_table: 'writing_desk', computer: 'computer_desk', console: 'hifi', jukebox: 'radiogram', clock: 'picture', desk_lamp: 'standard_lamp',
+  microwave: 'hifi', stove: 'range', shed: 'bench', trampoline: 'swing', hot_tub: 'barbecue', rocking_horse: 'toy_box', dolls_house: 'toy_box',
+};
+
+export function drawArt(given: Art, cloth: string): ReactNode {
+  const art = BORROW[given] ?? given;
   switch (art) {
     case 'iron_bed': return <>{P('M-46 0V-40M-46 -36H-34M-34 0V-40M46 0V-28M36 0V-28M36 -26H46', 'none', '#3c4044', 2.5)}{R(-44, -20, 88, 9, CREAM, 3)}{R(-20, -23, 64, 12, cloth, 3)}{R(-42, -27, 20, 8, '#f4efe2', 4)}</>;
     case 'divan': return <>{P('M-48 0V-38Q-48 -46 -40 -46H-40V0Z', cloth)}{R(-44, -16, 92, 14, '#cbb9a0', 2)}{R(-44, -25, 92, 11, '#efe8d8', 4)}{R(-16, -27, 64, 14, cloth, 4)}{R(-42, -32, 24, 9, '#fbf7ee', 4)}</>;

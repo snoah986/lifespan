@@ -4,6 +4,7 @@
  * lenders wrote them, fees on top, and one completion a month. Every quote carries the reasons it cannot go ahead, so the
  * page can put them beside the button.
  */
+import { decorCharge } from './decor';
 import { yearOfDay, type Day } from '../engine/calendar';
 import { log } from '../engine/events';
 import { add, formatMoney, min, multiply, scale, sub, zero, type Money } from '../engine/money';
@@ -63,7 +64,8 @@ export function leavingCash(sim: Sim, leave: Leave): Money {
   const h = housingOf(sim)!;
   if (h.tenure === 'renting') {
     if (!h.tenancy) return zero(sim.state.player.money.currency);
-    return sub(h.tenancy.depositHeld, h.tenancy.arrearsOwed);
+    // Walls and floors changed without a yes are put back out of the deposit.
+    return sub(sub(h.tenancy.depositHeld, h.tenancy.arrearsOwed), decorCharge(sim, h.tenancy.depositHeld));
   }
   if (leave === 'keep') return zero(sim.state.player.money.currency);
   return sub(multiply(h.homeValue, 1 - SELLING_FEE), h.mortgageBalance);
