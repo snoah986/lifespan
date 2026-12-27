@@ -180,6 +180,9 @@ For B (`src/ui/`):
 - For C: intestacy law by era (C-M2-01) is needed for A-M2-02; current engine fallback is living children only, split equally.
 
 ## For the owner
+### 2026-12-27 — Modern starts first on the year step; optional Past eras switch (by B-modern-start)
+- `src/ui/frame/Descent.tsx`: the "When" step shows modern starts (2000 and later, newest first, Present 2026 first and auto-focused) as cards with the plain line "Born <year>", then an optional switch (`Past eras · 1950–1990`) that reveals the older years. Every card and the switch have `data-nav`.
+- `docs/UI_DESIGN.md` line 37 still says "Each start year is a star". The owner may wish to update it; lane B did not edit that doc.
 
 ## Agent B — round 2 handoff (feat/b-round2)
 
