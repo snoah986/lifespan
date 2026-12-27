@@ -28,7 +28,7 @@ export const GAMES_UNDER_TEST: readonly GameUnderTest[] = [
 export const STILL_FAILING: Readonly<Record<string, readonly Rule[]>> = {
   'Boxing': [],
   'Track and field': ['alive', 'answers', 'skill'],
-  'Team play': ['alive', 'answers', 'skill'],
+  'Team play': [],
   'Goal Rush': [],
   'Factory line': [],
   'Packing': ['alive', 'answers', 'not_mashing', 'skill', 'few_words'],

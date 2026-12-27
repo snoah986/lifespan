@@ -60,6 +60,9 @@ interface TeamState {
   scored: number;
   goodChoices: number;
   assists: number;
+  timingQualitySum: number;
+  chanceQuality: number;
+  fakeQuality: number;
 
   pose: PoseName;
   poseUntilMs: number;
@@ -109,6 +112,8 @@ function pickChanceType(index: number, sportId: SceneContext['sportId']): Chance
 function startChance(state: TeamState): void {
   state.chanceType = pickChanceType(state.chanceIndex, state.sportId);
   state.fakeDone = false;
+  state.chanceQuality = 0;
+  state.fakeQuality = 0;
   state.failed = false;
   state.shootStartMs = 0;
   state.resolved = false;
@@ -179,6 +184,11 @@ function resolveChance(state: TeamState, scored: boolean, good: boolean, assist:
   }
   if (good) state.goodChoices += 1;
   if (assist) state.assists += 1;
+  if (scored) state.timingQualitySum += state.chanceQuality;
+}
+
+function timingQuality(ageMs: number): number {
+  return clamp01(1 - Math.abs(ageMs - 220) / 500);
 }
 
 function finishChance(state: TeamState): void {
@@ -196,10 +206,9 @@ function finishChance(state: TeamState): void {
 function scoreOf(state: TeamState): number {
   const chances = Math.max(1, state.chances + (state.chanceIndex < state.chanceCount ? 1 : 0));
   const scored = state.scored;
-  const good = state.goodChoices;
   const chancePart = clamp(scored / chances, 0, 1);
-  const goodPart = clamp(good / chances, 0, 1);
-  return clamp(0.7 * chancePart + 0.3 * goodPart, 0, 1);
+  const qualityPart = clamp(state.timingQualitySum / chances, 0, 1);
+  return clamp(0.6 * chancePart + 0.4 * qualityPart, 0, 1);
 }
 
 function metricsOf(state: TeamState): Record<string, number> {
@@ -210,6 +219,7 @@ function metricsOf(state: TeamState): Record<string, number> {
     goodChoices: state.goodChoices,
     assists: state.assists,
     completedChances: state.chances,
+    timingQuality: round3(state.timingQualitySum / chances),
     sessionSeconds: round3(state.elapsedMs / 1000),
   };
 }
@@ -254,6 +264,9 @@ export function createTeam(ctx: SceneContext): TeamState {
     scored: 0,
     goodChoices: 0,
     assists: 0,
+    timingQualitySum: 0,
+    chanceQuality: 0,
+    fakeQuality: 0,
     pose: 'idle',
     poseUntilMs: 0,
     outcome: 'none',
@@ -325,6 +338,7 @@ export function stepTeam(state: TeamState, frame: SceneFrame): boolean {
       const decisionAge = state.elapsedMs - state.decisionStartMs;
       if (decisionAge >= 150 && decisionAge <= 700) {
         state.fakeDone = true;
+        state.fakeQuality = timingQuality(decisionAge);
         state.goodThisChance = true;
         state.shootStartMs = state.elapsedMs;
         state.pose = 'run';
@@ -337,17 +351,25 @@ export function stepTeam(state: TeamState, frame: SceneFrame): boolean {
     const decisionAge = state.elapsedMs - state.decisionStartMs;
     const inWindow = decisionAge >= 150 && decisionAge <= 700;
     if (input.wasPressed('tab_prev') && state.chanceType === 'pass_left' && inWindow) {
+      state.chanceQuality = timingQuality(decisionAge);
       resolveChance(state, true, true, true);
     }
     if (input.wasPressed('tab_next') && state.chanceType === 'pass_right' && inWindow) {
+      state.chanceQuality = timingQuality(decisionAge);
       resolveChance(state, true, true, true);
     }
     if (input.wasPressed('confirm')) {
       if (state.chanceType === 'shoot') {
-        if (inWindow) resolveChance(state, true, true, false);
+        if (inWindow) {
+          state.chanceQuality = timingQuality(decisionAge);
+          resolveChance(state, true, true, false);
+        }
       } else if (state.chanceType === 'fake_shoot' && state.fakeDone) {
         const shootAge = state.elapsedMs - state.shootStartMs;
-        if (shootAge >= 100 && shootAge <= 1000) resolveChance(state, true, true, false);
+        if (shootAge >= 100 && shootAge <= 1000) {
+          state.chanceQuality = (state.fakeQuality + timingQuality(shootAge)) / 2;
+          resolveChance(state, true, true, false);
+        }
       }
     }
   }
@@ -392,7 +414,7 @@ export function teamAuto(ctx: SceneContext, ability: number): SceneResult {
   const count = chanceCount(ctx.durationMs);
   const scored = Math.min(count, Math.round(count * clamp01(a * 1.05)));
   const good = Math.min(count, Math.round(count * (0.5 + 0.5 * a)));
-  const score = clamp(0.7 * (scored / count) + 0.3 * (good / count), 0, 1);
+  const score = clamp(0.6 * (scored / count) + 0.4 * (good / count), 0, 1);
   return {
     score: round3(Math.min(0.7, score)),
     metrics: {
@@ -401,6 +423,7 @@ export function teamAuto(ctx: SceneContext, ability: number): SceneResult {
       goodChoices: good,
       assists: Math.round(good * 0.5),
       completedChances: count,
+      timingQuality: round3(good / count),
       sessionSeconds: round3(ctx.durationMs / 1000),
     },
     incidents: [],
@@ -485,6 +508,17 @@ function drawTeam(ctx: CanvasRenderingContext2D, state: TeamState, view: SceneVi
   const { width: w, height: h, ui } = layout;
 
   drawField(ctx, layout, p, state.sportId);
+
+  // Court markings slide gently during play; the whole attack moves before any button is pressed.
+  const fieldLeft = w * 0.08;
+  const fieldWidth = w * 0.84;
+  const markSpacing = fieldWidth / 18;
+  const markTravel = (state.elapsedMs * 0.18) % markSpacing;
+  ctx.fillStyle = 'rgba(255,255,255,0.72)';
+  for (let i = 0; i < 18; i++) {
+    const x = fieldLeft + i * markSpacing - markTravel;
+    ctx.fillRect(x, layout.groundY - h * 0.055, Math.max(5, 10 * ui), Math.max(2, 3 * ui));
+  }
 
   // stands
   ctx.fillStyle = p.wallDark;

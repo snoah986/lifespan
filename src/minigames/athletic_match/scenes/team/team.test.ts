@@ -22,6 +22,7 @@ const KEY = 'team' as const;
 interface RunOptions {
   readonly bot: BotKind;
   readonly botSeed?: string;
+  readonly botOptions?: Parameters<typeof createBot>[1];
   readonly difficulty?: number;
   readonly targetDurationSec?: number;
   readonly sessionId?: string;
@@ -42,7 +43,7 @@ function runStandin(options: RunOptions) {
   const context = createSceneContext(input, skin, key, new SoundBoard({ headless: true }), new Camera(), seeded(input.sessionId));
   const state = sceneModule.create(context);
   const kitInput = new InputState();
-  const bot = createBot(options.bot, { seed: options.botSeed ?? 'bot' });
+  const bot = createBot(options.bot, { seed: options.botSeed ?? 'bot', ...options.botOptions });
   const duration = targetDurationMs(input);
   const stepMs = 1000 / 120;
 
@@ -96,6 +97,19 @@ describe('stand-in scene — bots', () => {
       }
     }
   }, 30_000);
+
+  it('rewards sharper timing with a stronger team result', () => {
+    const careful = runStandin({ bot: 'sensible', botSeed: 'timing-check', sessionId: 'timing-careful' });
+    const practised = runStandin({
+      bot: 'sensible',
+      botSeed: 'timing-check',
+      botOptions: { reactionMinMs: 160, reactionMaxMs: 240, errorRate: 0.05 },
+      sessionId: 'timing-practised',
+    });
+    expect(typeof careful.raw.metrics.timingQuality).toBe('number');
+    expect(practised.raw.metrics.timingQuality).toBeGreaterThan(careful.raw.metrics.timingQuality ?? 0);
+    expect(practised.result.score).toBeGreaterThan(careful.result.score);
+  });
 
   it('a different bot seed gives a different performance; the same seed gives the same result', () => {
     const a = runStandin({ bot: 'sensible', botSeed: 'same', sessionId: 'det-a' });
