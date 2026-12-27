@@ -304,6 +304,11 @@ button.portrait { cursor: pointer; }
 .file h2 { margin: 0; font-size: 2.2rem; font-weight: 400; }
 .file h3 { margin: 0 0 0.6rem; font-size: 1.15rem; color: var(--accent); }
 .file-id { display: flex; gap: 1.2rem; align-items: center; }
+.see-in-person { display: grid; justify-items: start; gap: 0.6rem; }
+.in-person { width: 100%; }
+.in-person-view { position: relative; width: 100%; height: clamp(18rem, 46vh, 34rem); border-radius: var(--radius); background: #9aa4ab; overflow: hidden; }
+.in-person-view > .meta { position: absolute; inset: 0; display: grid; place-items: center; color: #20262b; }
+.in-person-keys { display: flex; justify-content: center; gap: 1.4rem; padding-top: 0.6rem; }
 .file-id .meta { margin: 0.3rem 0 0; color: var(--ink-dim); }
 .file-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.6rem; margin: 0; }
 .file-facts > div { padding: 0.7rem 0.9rem; background: var(--bg-sunk); border-radius: var(--radius); border-left: 3px solid var(--line-strong); }

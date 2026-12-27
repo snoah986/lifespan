@@ -8,6 +8,7 @@ import type { Game } from '../../engine/game';
 import { formatDate } from '../../engine/calendar';
 import { focusFirst, useNav } from '../nav';
 import { Portrait } from './Portrait';
+import { SeeInPerson } from './InPerson';
 import { subjectOf } from './YouPanel';
 import { personDossier, statDrill, type StatKey } from './dossier';
 import { sinceLabel } from './feedModel';
@@ -101,6 +102,7 @@ function PersonFile({ game, id }: { game: Game; id: string }) {
           <p className="meta">{d.line}</p>
         </div>
       </div>
+      <SeeInPerson who={subjectOf(n, s.day)} />
       <dl className="file-facts">
         {d.facts.map((f) => (
           <div key={f.label} className={`tone-${f.tone ?? 'neutral'}`} title={f.exact}>

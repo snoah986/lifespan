@@ -5,7 +5,9 @@ import { VISIBLE_ATTRIBUTE_IDS, attributeLabel } from '../engine/attributes';
 import { reputationTagLabel } from '../engine/lifeEvents';
 import { PersonLink } from './frame/Profiles';
 import { comingLine, rivalsOf, wishLines } from './frame/profileModel';
-import { StatWordView, YouPanel } from './frame/YouPanel';
+import { SeeInPerson } from './frame/InPerson';
+import { StatWordView, YouPanel, subjectOf } from './frame/YouPanel';
+import { looksOf } from '../systems/ordinary/look';
 import { youPageAccess } from './lifeGates';
 
 export function ProfilePage({ game, onChange }: { game: Game; onChange: () => void }) {
@@ -19,6 +21,7 @@ export function ProfilePage({ game, onChange }: { game: Game; onChange: () => vo
       <div className="you-page-top">
         <YouPanel game={game} onProfile={() => undefined} />
         <div className="profile-side">
+          <SeeInPerson who={subjectOf(game.state.player, game.state.day, looksOf(game.state))} label="Look in the mirror" />
           <section>
             <h2>What you want</h2>
             <ul className="profile-lines">{wishLines(game).map((line) => <li key={line}>{line}</li>)}</ul>

@@ -15,7 +15,7 @@ const parts = {
 };
 
 export interface Pose { x: number; z: number; angle: number; swing: number; height: number }
-const HIP = 0.82;
+export const HIP = 0.82;
 const SHOULDER = 1.36;
 
 /** Many people in seven draw calls. */

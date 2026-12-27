@@ -9,6 +9,7 @@ import { finishTestDrive, testDriveBrief } from '../systems/city/testDrive';
 import { byRegion } from '../world/countries';
 import { buyBlocker, buyVehicle, fillUp, fillUpReason, forSale, fuelFillCost, fuelPermille, fuelRangeKm, inWords, ownedVehicle, partExchange, rideReason, sellVehicle, vehicleQuote } from '../systems/vehicles';
 import { CityStage } from './city/CityStage';
+import { facesOf } from './city/faces';
 import { weatherFor } from './streetView';
 import './carShop.css';
 
@@ -36,7 +37,7 @@ export function CarShop({ game, onChange, where, name }: CarShopProps) {
   const c = stock.find((x) => x.id === open);
   const buy = (mode: 'cash' | 'finance') => { setSaid(buyVehicle(sim, c!.id, mode, paint)); setOpen(undefined); onChange(); };
 
-  if (drive) return <CityStage brief={drive} title="Test drive" leave="Hand the keys back" onDone={(r) => { const t = trying!; setTrying(undefined); setSaid(finishTestDrive(sim, t, r.bumps)); onChange(); }} />;
+  if (drive) return <CityStage brief={drive} faces={facesOf(game)} title="Test drive" leave="Hand the keys back" onDone={(r) => { const t = trying!; setTrying(undefined); setSaid(finishTestDrive(sim, t, r.bumps)); onChange(); }} />;
   return (
     <section className={`cars cars-${where}`} aria-label={where === 'phone' ? 'Cars for sale' : 'Showroom'}>
       <header>
