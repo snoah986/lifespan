@@ -53,7 +53,7 @@ import { leaderAt, resolveFuture, tickFuture } from '../world/future';
 import { echoFromBefore, resolveWorldEcho } from '../world/worldEchoes';
 import { actionPath, listPathActions, resolvePathChoice, runPathAction, tickPaths, yearlyPaths, type PathActionView, type PathPerformance } from '../paths/paths';
 import { tickPolitics } from '../paths/politics';
-import { runDueActions } from './actions';
+import { resolveAction, runDueActions } from './actions';
 import { tickMacro } from '../world/cycles';
 import { royalTick } from '../systems/royalty';
 import { courtMonthly, foundCourt } from '../systems/court';
@@ -100,7 +100,7 @@ import { settleHome } from '../systems/homeState';
 import { auditStash } from '../systems/lifestyle';
 import { resetStoredSnitchRisk, tickNpcMemory } from '../systems/npcMemory';
 import { finishYouth } from '../systems/youth';
-import { footballBirthday, tickFootball } from '../systems/football';
+import { footballBirthday, tickFootball, type FootballTrialRouteId } from '../systems/football';
 import { retireCard } from '../systems/footballAfter';
 import { footballDo, openMoment, resolveFootballCard, type FootballActionId, type MomentSession } from '../systems/footballActions';
 import { recordMoment } from '../systems/footballMoments';
@@ -420,6 +420,16 @@ export class Game {
   /** The buttons on the Football page (systems/footballActions.ts). Returns the line to show, or undefined if it can't be done. */
   footballAction(action: FootballActionId, arg?: string): string | undefined {
     if (this.state.ended || this.blocked || inPrison(this.sim)) return undefined;
+    if (action === 'ask_trial') {
+      if (!arg) return 'Choose a trial route first.';
+      const resolution = resolveAction(this.sim, {
+        system: 'sport', kind: 'request_football_trial', actor: { type: 'player' }, origin: 'player_choice',
+        inputs: { route: arg as FootballTrialRouteId }, stream: 'events',
+      });
+      const encoded = resolution.outcome?.data.card;
+      if (typeof encoded === 'string') this.push(JSON.parse(encoded) as Card);
+      return resolution.outcome?.text;
+    }
     const senior = this.state.player.football?.tier === 4;
     const said = footballDo(this.sim, action, arg);
     // Walking away from the top game asks what comes next, however you do it.

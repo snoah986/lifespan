@@ -113,6 +113,22 @@ export interface PathState {
   fallen?: boolean;
   /** Deep fame (src/paths/fame.ts, DECISIONS.md #71). */
   lane?: FameLane;
+  /** Careers opened by this life. `lane` remains the first/current headline lane for old saves and summaries. */
+  lanes?: FameLane[];
+  /** Optional plan for a film, series or book; absent from older saves. */
+  careerPlan?: FameCareerPlan;
+  /** Ongoing acting and writing work. Projects move on monthly beats and may overlap when time allows. */
+  careerProjects?: FameCareerProject[];
+  /** Acting or writing has become the main source of work income. */
+  mainCareer?: 'acting' | 'author';
+  /** Consecutive months that project income has covered the ordinary job threshold. */
+  careerIncomeLeadMonths?: number;
+  /** Last time the main-career check opened; prevents repeatedly interrupting a player who declines. */
+  careerMainOfferDay?: Day;
+  /** Which lane met the main-career income check. */
+  careerOfferLane?: 'acting' | 'author';
+  /** Last month checked for an unsolicited acting or publishing offer. */
+  careerOfferCheckedMonth?: number;
   /** Released work: records, films, books, seasons, channels. Royalties decay with age. */
   works?: FameWork[];
   /** Fixed-term income: a TV series, a season contract, a sponsorship, a presenting job. */
@@ -175,6 +191,34 @@ export interface PathState {
 }
 
 export type FameLane = 'music' | 'acting' | 'sports' | 'creator' | 'author';
+export type FameCareerKind = 'film' | 'series' | 'book';
+export type FameCareerDeal = 'independent' | 'small' | 'major';
+export interface FameCareerPlan {
+  lane: 'acting' | 'author';
+  kind: FameCareerKind;
+  subject: string;
+  deal: FameCareerDeal;
+  collaboratorId?: string;
+  plannedDay: Day;
+}
+export interface FameCareerProject {
+  id: string;
+  lane: 'acting' | 'author';
+  kind: FameCareerKind;
+  stage: 'offer' | 'draft' | 'revision' | 'submission' | 'production' | 'premiere' | 'release';
+  title: string;
+  subject: string;
+  source: 'audition' | 'own_pitch' | 'agent_offer' | 'publisher_offer' | 'contact';
+  deal: FameCareerDeal;
+  startedDay: Day;
+  nextMilestoneDay: Day;
+  /** Internal project quality. Never include this field in a player-facing view. */
+  quality: number;
+  royaltyShareBp: number;
+  mastersOwner: 'artist' | 'label';
+  contractUntil?: Day;
+  collaboratorId?: string;
+}
 export interface FameWork {
   kind: string;
   title: string;

@@ -131,7 +131,7 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 | A-FM-04 | Fame | A | Social engine: posts, comments (NPCs + crowd), DMs, followers, algorithm, trends, collabs, beefs, money, consequences | DONE | socialLife.ts |
 | A-FM-05 | Fame | A | Shops by era and neighbourhood, online shopping, inventory with effects and wear, status and style | DONE | goods.ts |
 | A-FM-06 | Fame | A | Press engine: outlets by era, headlines from events, interviews, scandal lifecycle, PR team | PARTIAL | planted rumours and phone leaks feed press; named source behind phone intrusion remains |
-| A-FM-07 | Fame | A | Fame effects: perks, privacy, people change, pressure on the mind; lanes into careers (acting, author / TV) | PARTIAL | left: acting and author/TV lanes |
+| A-FM-07 | Fame | A | Fame effects: perks, privacy, people change, pressure on the mind; lanes into careers (acting, author / TV) | REVIEW | codex/acting-author-scouting: acting and author project stages, publisher/agent offers, royalties and main-career income |
 | B-FM-01 | Fame | B | Phone page: real phone screen per era, home, lock screen, notifications, lag and cracks; messages app | PARTIAL | left: lock screen, notifications, cracks |
 | B-FM-02 | Fame | B | Social app screens (feed, profile, post composer, comments, DMs, analytics) for each era's platform | PARTIAL | left: analytics |
 | B-FM-03 | Fame | B | Shop and inventory screens; Public life becomes the fame view | DONE |  |

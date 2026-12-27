@@ -13,7 +13,7 @@ import { clubById, competitionOf, footballPack, levelStandard } from './football
 import { ATTITUDES, ability, skillIds } from './footballCore';
 import { FORMATIONS, STYLES, boardWord, eleven, qualityWord } from './footballManager';
 import { COMP_WORD, moodOf, roleOf, scoreLine, trustOf, type Role } from './footballMatch';
-import { TRAINING, averageWage, canJoinFootball, football, ordinalPlace, positionLocked, schoolFixturesOpen, trialBar, type TrainingFocus } from './football';
+import { TRAINING, averageWage, canJoinFootball, football, footballScoutingRoutes, ordinalPlace, positionLocked, schoolFixturesOpen, trialBar, type FootballTrialRoute, type TrainingFocus } from './football';
 import { ageBracket, ladderNote, tierLabel, tierPay, type FootballTier } from './footballWords';
 import { nextFixture, seasonLabel, tableOf, tieBreak, type TableRow } from './footballSeason';
 import { AGENTS, personName, ruleFor, transferBlocked, windowOpen, type TransferAsk } from './footballTransfers';
@@ -42,6 +42,8 @@ export interface FootballView {
   ladderNote?: string;
   /** Why scouts won't call right now (police heat, a caution, exhaustion), in one line. */
   trialBar?: string;
+  /** Routes to a trial; no hidden potential is included. */
+  scoutingRoutes?: FootballTrialRoute[];
   role?: Role;
   rival?: string;
 }
@@ -67,6 +69,7 @@ export function footballView(sim: Sim): FootballView {
     outWeeks: Math.ceil(f.outDays / 7),
     ...(note ? { ladderNote: note } : {}),
     ...(bar ? { trialBar: bar } : {}),
+    scoutingRoutes: footballScoutingRoutes(sim),
     ...(f.tier >= 2 ? { role: roleOf(f) } : {}),
     ...(f.rival ? { rival: f.rival.name } : {}),
   };

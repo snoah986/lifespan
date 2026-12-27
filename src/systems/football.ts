@@ -18,7 +18,7 @@ import { roomFor } from './week';
 import { careerBeat } from './footballCareer';
 import { transferTick, loanEnds, contractExpires } from './footballTransfers';
 import { afterMatch, nudgeClub, openingScore, ownMatch, rate, roleOf, scoreLine, type Approach } from './footballMatch';
-import { ATTITUDES, averageWage, clubLabel, ensureFootball, findClub, promise, refreshYouthPay, seasonFor, signContract, sportEvent, tierOf, trainSkills, trialStandard, wageAt } from './footballCore';
+import { ATTITUDES, ability, averageWage, clubLabel, ensureFootball, findClub, promise, refreshYouthPay, seasonFor, signContract, sportEvent, tierOf, trainSkills, trialStandard, wageAt } from './footballCore';
 import { clubById, competitionOf, keyed, ladderAt } from './footballClubs';
 import { currentSetting, keyFixture, nextDay, nextFixture, ownFixture, playNext, seasonOver, tableOf, weekday, type OwnFixture } from './footballSeason';
 import { SCHOOL_NAMES } from './footballNames';
@@ -30,7 +30,7 @@ import { FAILING_GRADES, streetBar } from '../engine/earlyLife';
 import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { log, systemCard } from '../engine/events';
 import { formatMoney } from '../engine/money';
-import { clamp, playerAge, weeklyWage, type Sim } from '../engine/sim';
+import { clamp, isAlive, playerAge, weeklyWage, type Sim } from '../engine/sim';
 import type { Card, CardChoice, FixtureStakes, FootballLife } from '../engine/state';
 import { schooling } from '../engine/schooling';
 import { joinFameLane } from '../paths/fame';
@@ -40,6 +40,15 @@ import { streetRecoveryDays } from './injuries';
 export { ageBracket, ladderNote, tierLabel, tierPay, type FootballTier } from './footballWords';
 
 export type TrainingFocus = FootballLife['focus'];
+export type FootballTrialRouteId = 'open_trial' | 'school_coach' | 'referral';
+
+export interface FootballTrialRoute {
+  id: FootballTrialRouteId | 'matches' | 'tournaments';
+  label: string;
+  detail: string;
+  available: boolean;
+  reason?: string;
+}
 
 /** Youngest and oldest ages to join a club. */
 export const FOOTBALL_MIN_AGE = 5;
@@ -67,7 +76,7 @@ export function football(sim: Sim): FootballLife | undefined {
 
 /**
  * The next rung a scout can offer. Children go park → top grassroots → academy (from U9); non-league is the 16+
- * route (and where released academy players drop to); the professional trial is for 18–23s.
+ * route (and where released academy players drop to). Strong late starters can still earn a professional trial up to 29.
  */
 export function nextRung(sim: Sim, tier: FootballTier, age: number): FootballTier | undefined {
   if (closedLadder(sim)) return tier < 1 ? 1 : undefined;
@@ -75,7 +84,11 @@ export function nextRung(sim: Sim, tier: FootballTier, age: number): FootballTie
   if (age < 16) return tier === 0 ? 1 : tier < 3 ? 3 : undefined;
   if (age < 18) return tier <= 1 ? 2 : tier === 2 ? 3 : undefined;
   if (age <= 23) return tier <= 1 ? 2 : tier < 4 ? 4 : undefined;
-  if (age <= 29) return tier <= 1 ? 2 : undefined;
+  if (age <= 29) {
+    if (tier <= 1) return 2;
+    const me = football(sim)?.me;
+    return tier === 2 && me && ability(sim, me) >= 14.2 ? 4 : undefined;
+  }
   return undefined;
 }
 
@@ -525,7 +538,19 @@ function trialChance(sim: Sim, f: FootballLife, to: FootballTier, club: Football
   return clamp(1 / (1 + Math.exp(-x)), 0.03, 0.88);
 }
 
-function offerTrial(sim: Sim, f: FootballLife): Card | undefined {
+function trialEstimate(sim: Sim, f: FootballLife, to: FootballTier, club: FootballClub, hurt: boolean): string {
+  // This is a noisy read of recent form and condition. In particular, it never reads the hidden potential field.
+  const visibleRead = ability(sim, f.me!) + (f.form - 50) / 12 - f.fatigue / 24 - (hurt ? 1.5 : 0);
+  const noise = keyed(sim, `trial-estimate:${f.trials}:${sim.state.day}:${club.id}`).int(-3, 3);
+  const gap = visibleRead + noise - trialStandard(sim, to, club);
+  return gap >= 1.5 ? 'Looks promising' : gap >= -1.5 ? 'Could go either way' : 'Looks a long shot';
+}
+
+function offerTrial(
+  sim: Sim,
+  f: FootballLife,
+  request?: { id: FootballTrialRouteId; label: string; target: 1 | 2 | 3 | 4; person?: string },
+): Card | undefined {
   const age = playerAge(sim);
   const me = f.me!;
   const next = nextRung(sim, f.tier, age);
@@ -534,37 +559,108 @@ function offerTrial(sim: Sim, f: FootballLife): Card | undefined {
   if (streetBar(sim)) return undefined;
   const rng = sim.rng.events;
   // A big buzz can skip a rung: straight from the park to an academy, while the player is young.
-  const to = (f.tier === 0 && age >= 8 && age < 14 && f.buzz >= 70 && rng.chance(0.35) ? 3 : next) as 1 | 2 | 3 | 4;
-  const club = findClub(sim, to, { key: 'trial', not: f.clubId, at: promise(sim, me) + (to === 4 ? 0.4 : 0) });
+  const to = request?.target ?? (f.tier === 0 && age >= 8 && age < 14 && f.buzz >= 70 && rng.chance(0.35) ? 3 : next) as 1 | 2 | 3 | 4;
+  const club = findClub(sim, to, { key: `trial:${request?.id ?? 'match'}`, not: f.clubId, at: promise(sim, me) + (to === 4 ? 0.4 : 0) });
   if (!club) return undefined;
   // Nobody from a professional club drives out for a player they cannot use.
   if (to === 4 && promise(sim, me) < trialStandard(sim, to, club) - 0.8) return undefined;
   f.offer = { tier: to, club: clubLabel(sim, { tier: to }, club), clubId: club.id };
   f.trials++;
-  f.nextTrialDay = sim.state.day + 365;
+  f.nextTrialDay = sim.state.day + 120;
   const pay = tierPay(sim, to, age);
   // The trial is next week, and next week is a long time in football.
   const lateKnock = f.outDays === 0 && sim.rng.health.chance(0.12);
   if (lateKnock) f.outDays = sim.rng.health.int(7, 14);
   const spent = f.fatigue >= EXHAUSTED;
   const hurt = f.outDays > 0 || spent;
-  const odds = Math.round(trialChance(sim, f, to, club, hurt) * 100);
+  const estimate = trialEstimate(sim, f, to, club, hurt);
   const comp = competitionOf(sim, club);
   return systemCard(sim, 'football_trial', {
     title: `Scout trial: ${f.offer.club}`,
-    body: `${f.offer.club}${to === 1 ? '' : comp ? ` (${to === 3 ? `their first team is in the ${comp.name}` : comp.name})` : ''} want a look at you. ${pay.line}.${lateKnock ? ' Then you turn an ankle in training on Thursday.' : f.outDays > 0 ? ' You are still carrying a knock.' : spent ? ' You are running on empty: too many games, not enough sleep.' : ''}`,
+    body: `${request?.person ? `${request.person} put your name forward. ` : ''}${request ? `${request.label}: ` : ''}${f.offer.club}${to === 1 ? '' : comp ? ` (${to === 3 ? `their first team is in the ${comp.name}` : comp.name})` : ''} want a look at you. ${pay.line}.${lateKnock ? ' Then you turn an ankle in training on Thursday.' : f.outDays > 0 ? ' You are still carrying a knock.' : spent ? ' You are running on empty: too many games, not enough sleep.' : ''}`,
     category: 'leisure',
     interrupt: 'people',
     choices: hurt
       ? [
-          { id: 'go_hurt', label: f.outDays > 0 ? 'Go anyway, strapped up' : 'Go anyway, tired', hint: `${odds}% chance, roughly. Could end in an injury.`, tags: ['-Trial odds', '+Knock risk'] },
+          { id: 'go_hurt', label: f.outDays > 0 ? 'Go anyway, strapped up' : 'Go anyway, tired', hint: `${estimate}. Going hurt or exhausted can make it worse.`, tags: ['-Trial chance', '+Knock risk'] },
           { id: 'miss', label: 'Miss it', hint: 'They might not call back.', tags: ['-Scout buzz', '+Rest'] },
         ]
       : [
-          { id: 'go', label: 'Go to the trial', hint: `${odds}% chance, roughly.`, tags: [`${odds}% odds`, 'Step up a level'] },
+          { id: 'go', label: 'Go to the trial', hint: `${estimate}. Scouts can get it wrong.`, tags: ['Step up a level'] },
           { id: 'stay', label: `Stay at ${f.club}`, hint: 'No pressure. The buzz fades.', tags: ['-Scout buzz', '+Social'] },
         ],
   });
+}
+
+function trialBlock(sim: Sim, f: FootballLife): string | undefined {
+  if (f.stopped) return 'Your playing career has stopped.';
+  if (f.offer) return 'You already have a trial to answer.';
+  if (f.nextTrialDay !== undefined && sim.state.day < f.nextTrialDay) return `Give it a little time. The next trial door opens in about ${Math.ceil((f.nextTrialDay - sim.state.day) / 30)} months.`;
+  if (streetBar(sim)) return `The club will not put your name forward yet: ${streetBar(sim)!.split(': ')[1] ?? 'something needs to cool down first'}.`;
+  if (f.fatigue >= EXHAUSTED) return 'You are running on empty. Rest a week before asking for a trial.';
+  return undefined;
+}
+
+function knownFootballReferrer(sim: Sim): { id: string; name: string; relationship: number } | undefined {
+  const person = Object.values(sim.state.npcs).find((npc) =>
+    isAlive(npc) && npc.metDay <= sim.state.day && npc.relationship >= 20 &&
+    /(football|soccer).*(coach|scout|agent|manager)|(coach|scout|agent|manager).*(football|soccer)/i.test(npc.occupation ?? ''),
+  );
+  return person ? { id: person.id, name: `${person.firstName} ${person.surname}`, relationship: person.relationship } : undefined;
+}
+
+/** Routes to the next honest look at a player; passive match and tournament routes do not need a button. */
+export function footballScoutingRoutes(sim: Sim): FootballTrialRoute[] {
+  const f = football(sim);
+  if (!f) return [];
+  const age = playerAge(sim);
+  const next = nextRung(sim, f.tier, age);
+  const common = trialBlock(sim, f);
+  const schoolRecord = sim.state.player.schooling?.sports.football;
+  const schoolReason = age > 18 ? 'School and academy coaches are for players aged 18 or younger.'
+    : !schoolRecord && f.tier < 3 ? 'Build a school-team or academy record first.'
+      : common;
+  const referrer = knownFootballReferrer(sim);
+  const referralReason = !referrer ? 'Get to know a football coach, scout, agent or manager first.' : common;
+  return [
+    { id: 'matches', label: 'Stand out in matches', detail: 'Strong league performances can bring a scout to the touchline.', available: true },
+    { id: 'tournaments', label: 'Play in tournaments', detail: 'Cup and school matches put you in front of people from other clubs.', available: true },
+    { id: 'school_coach', label: 'Ask a school or academy coach', detail: 'A coach can put your name forward for a step-up trial.', available: !schoolReason, ...(schoolReason ? { reason: schoolReason } : {}) },
+    { id: 'open_trial', label: 'Ask for an open trial', detail: 'You can put yourself forward; the club may say no.', available: Boolean(next && !common), ...(!next ? { reason: age > 29 ? 'The usual playing route has closed. Coaching and management are still open.' : 'There is no next step at this age and level.' } : common ? { reason: common } : {}) },
+    { id: 'referral', label: 'Ask someone you know', detail: referrer ? `${referrer.name} may be willing to vouch for you.` : 'A trusted football contact can vouch for you.', available: Boolean(referrer && next && !common), ...(!referrer || !next ? { reason: referralReason } : common ? { reason: common } : {}) },
+  ];
+}
+
+/** Request a trial through one of the routes on the Football page. The route roll has its own keyed stream. */
+export function requestFootballTrial(sim: Sim, route: FootballTrialRouteId): { text: string; card?: Card } {
+  const f = football(sim);
+  if (!f) return { text: 'Join a club before asking for a trial.' };
+  const routes = footballScoutingRoutes(sim);
+  const row = routes.find((item) => item.id === route);
+  if (!row?.available) return { text: row?.reason ?? 'That route is not open right now.' };
+  const next = nextRung(sim, f.tier, playerAge(sim));
+  const referrer = route === 'referral' ? knownFootballReferrer(sim) : undefined;
+  const schoolRecord = sim.state.player.schooling?.sports.football;
+  const target = route === 'school_coach' && playerAge(sim) <= 18 && f.tier < 3 ? 3 : next;
+  if (!target) return { text: 'There is no next step at this age and level.' };
+  const rng = keyed(sim, `trial-request:${route}:${sim.state.day}:${f.trials}`);
+  const current = f.me ? ability(sim, f.me) : 8;
+  const chance = route === 'school_coach'
+    ? clamp(0.3 + (schoolRecord?.level ?? 0) * 0.08 + (f.form - 50) / 180 + current / 120, 0.28, 0.78)
+    : route === 'referral'
+      ? clamp(0.28 + (referrer?.relationship ?? 0) / 250 + (f.form - 50) / 220 + current / 150, 0.25, 0.78)
+      : clamp(0.24 + (f.form - 50) / 160 + f.buzz / 300 + current / 150, 0.2, 0.72);
+  if (!rng.chance(chance)) {
+    f.nextTrialDay = sim.state.day + 90;
+    f.buzz = clamp(f.buzz + (route === 'referral' ? 2 : 1), 0, 100);
+    return { text: route === 'referral'
+      ? `${referrer?.name ?? 'Your contact'} is not ready to put their name behind it yet. Build form and trust, then ask again in about three months.`
+      : route === 'school_coach'
+        ? 'The coach wants more strong games first. Keep turning up, and ask again in about three months.'
+        : 'The open-trial list is full for now. Keep playing and try again in about three months.' };
+  }
+  const card = offerTrial(sim, f, { id: route, label: row.label, target, ...(referrer ? { person: referrer.name } : {}) });
+  return card ? { text: 'A club has agreed to take a look.', card } : { text: 'No club has a suitable place to look at you today. Keep playing and try another route later.' };
 }
 
 /** Football becomes the living: the fame lane opens, and an ordinary job is handed back. */
@@ -815,14 +911,14 @@ export function resolveFootballChoice(sim: Sim, card: Card, choiceId: string): {
       if (choiceId === 'stay') {
         f.buzz = Math.round(f.buzz * 0.6);
         push(f, `Turned down ${offer.club}`);
-        return { text: `You stay at ${f.club}. Your mates are pleased. The scout's number stays in a drawer.`, cards: [] };
+        return { text: `You stay at ${f.club}. Your mates are pleased. Keep playing; another trial route opens in about four months.`, cards: [] };
       }
       if (choiceId === 'miss') {
         f.trialsMissed++;
         f.buzz = Math.round(f.buzz * 0.5);
         push(f, 'Missed a trial');
         log(sim, { kind: 'system', title: 'Missed a trial', text: `Injured on the day ${offer.club} wanted to see you.`, significance: 2, eventId: 'football_trial_missed' });
-        return { text: `You miss it. ${offer.club} say they will call. Maybe they will.`, cards: [] };
+        return { text: `You miss it. ${offer.club} say they will call. Keep playing, or ask another route again in about four months.`, cards: [] };
       }
       const hurt = choiceId === 'go_hurt';
       if (hurt && sim.rng.health.chance(0.3)) f.outDays += sim.rng.health.int(14, 42);
@@ -830,7 +926,8 @@ export function resolveFootballChoice(sim: Sim, card: Card, choiceId: string): {
       f.buzz = Math.round(f.buzz * 0.5);
       f.form = clamp(f.form - 3, 0, 100);
       push(f, `${offer.club}: not this time`);
-      return { text: `Not this time. "Keep working," they say at ${offer.club}. Back to ${f.club} on Saturday.`, cards: [] };
+      const note = f.fatigue >= EXHAUSTED ? 'They noticed the tired legs; rest before the next look.' : f.focus === 'passing' ? 'They want cleaner first touch and decisions under pressure.' : f.focus === 'pace' || f.focus === 'engine' ? 'They want sharper control as well as the running.' : 'They want a stronger run of form and a little more consistency.';
+      return { text: `Not this time. ${offer.club} give you something to work on: ${note} Back to ${f.club}; matches, tournaments, a coach or an open trial can all lead to another look in about four months.`, cards: [] };
     }
     case 'football_pro': {
       const offer = f.offer;

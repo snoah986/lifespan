@@ -17,9 +17,10 @@ import { athleteForm, nudgeAthlete } from '../systems/footballPay';
 import { addYears, yearOfDay, yearsBetween } from '../engine/calendar';
 import { log } from '../engine/events';
 import { mediaDistributionAt } from '../world/historicalRuntime';
-import { multiply, type Money } from '../engine/money';
+import { compare, multiply, type Money } from '../engine/money';
 import { registerActionHandler, resolveAction } from '../engine/actions';
-import { birthDayForAge, clamp, createNpc, isAlive, write, type Sim } from '../engine/sim';
+import { birthDayForAge, clamp, createNpc, isAlive, newId, weeklyWage, write, type Sim } from '../engine/sim';
+import { createRng } from '../engine/rng';
 import { recordCrimeCase, openCases } from '../engine/justiceLedger';
 import { pace, tooSoon } from '../engine/pace';
 import type { AttributeId } from '../engine/attributes';
@@ -27,8 +28,9 @@ import type { Card } from '../engine/state';
 import { nudge } from './effects';
 import { ensureScale, factionsOf } from './crimeScale';
 import { awe, card, cash, letter, paths, pay, progress, roll, skill, yieldOf, type ActionDef, type PathPerformance } from './paths';
-import type { FameLane, PathState } from './types';
+import type { FameCareerDeal, FameCareerKind, FameCareerPlan, FameCareerProject, FameLane, PathState } from './types';
 import { cityName } from '../world/countries';
+import { closeEmployment } from '../systems/workLife';
 
 const AGENT_CUT = 0.15;
 
@@ -43,6 +45,16 @@ export const LANES: Record<FameLane, { label: string; attrs: AttributeId[]; from
 };
 
 const fame = (sim: Sim) => paths(sim).fame;
+
+/** Old saves have one `lane`; new lives may pursue more than one and keep `lane` as their headline lane. */
+export function fameLanes(path: PathState): FameLane[] {
+  const lanes = path.lanes ?? (path.lane ? [path.lane] : []);
+  return [...new Set(lanes)];
+}
+
+export function hasFameLane(path: PathState, lane: FameLane): boolean {
+  return fameLanes(path).includes(lane);
+}
 
 export type CreativeDealId = 'independent' | 'local_label' | 'major_label';
 export interface CreativeProjectInput {
@@ -90,7 +102,7 @@ export interface CreativeCollaborator {
 
 /** Only people already known to the character can be named on a release. */
 export function creativeCollaborators(sim: Sim): CreativeCollaborator[] {
-  return Object.values(sim.state.npcs).filter((npc) => isAlive(npc) && npc.metDay <= sim.state.day && npc.relationship >= 0 && /music|rapper|singer|producer|director|actor|artist|engineer/i.test(npc.occupation ?? ''))
+  return Object.values(sim.state.npcs).filter((npc) => isAlive(npc) && npc.metDay <= sim.state.day && npc.relationship >= 0 && /music|rapper|singer|producer|director|actor|artist|engineer|writer|publisher|literary agent/i.test(npc.occupation ?? ''))
     .sort((a, b) => b.relationship - a.relationship || a.id.localeCompare(b.id))
     .slice(0, 12)
     .map((npc) => ({ id: npc.id, name: `${npc.firstName} ${npc.surname}`, role: npc.occupation ?? 'artist', relationship: npc.relationship }));
@@ -111,12 +123,15 @@ const FORMAT_LANES: Record<FameLane, readonly string[]> = {
 };
 
 /** What this kind of public life puts out. */
-export const creativeFormats = (sim: Sim): readonly string[] => { const lane = fame(sim).lane; return fame(sim).active && lane ? FORMAT_LANES[lane] : []; };
+export const creativeFormats = (sim: Sim): readonly string[] => {
+  const f = fame(sim);
+  return f.active ? [...new Set(fameLanes(f).flatMap((lane) => FORMAT_LANES[lane]))] : [];
+};
 
 function applyCreativeProjectPlan(sim: Sim, input: CreativeProjectInput): { ok: boolean; text: string } {
   const f = fame(sim);
-  if (!f.active || !f.lane) return { ok: false, text: 'Choose a public career first.' };
-  if (!FORMAT_LANES[f.lane].includes(input.format)) return { ok: false, text: 'That project does not fit this career.' };
+  if (!f.active || !fameLanes(f).length) return { ok: false, text: 'Choose a public career first.' };
+  if (!creativeFormats(sim).includes(input.format)) return { ok: false, text: 'That project does not fit a career you have chosen.' };
   if (!['underground', 'mainstream', 'beef', 'message'].includes(input.rollout) || !['protect', 'provocative'].includes(input.pr)) return { ok: false, text: 'Choose a rollout and press plan from the list.' };
   if (sim.state.creativeProject) return { ok: false, text: 'Finish or clear the plan already on the desk first.' };
   const collaborator = input.collaboratorId ? sim.state.npcs[input.collaboratorId] : undefined;
@@ -163,6 +178,102 @@ export function resolveCreativeProjectPlan(sim: Sim, input: CreativeProjectInput
   const inputs = Object.fromEntries(Object.entries(input).filter(([, value]) => value !== undefined)) as Record<string, string | number | boolean>;
   const result = resolveAction(sim, { system: 'fame', kind: 'plan_creative_project', actor: { type: 'player' }, origin: 'player_choice', inputs, stream: 'events' });
   return result.outcome?.text ?? '';
+}
+
+const CAREER_DEALS: Record<FameCareerDeal, { shareBp: number; owner: 'artist' | 'label'; months: number; advanceWeeks: number }> = {
+  independent: { shareBp: 10_000, owner: 'artist', months: 0, advanceWeeks: 0 },
+  small: { shareBp: 7_000, owner: 'artist', months: 12, advanceWeeks: 4 },
+  major: { shareBp: 3_500, owner: 'label', months: 60, advanceWeeks: 12 },
+};
+
+export interface FameCareerPlanInput {
+  lane: 'acting' | 'author';
+  kind: FameCareerKind;
+  subject: string;
+  deal: FameCareerDeal;
+  collaboratorId?: string;
+}
+
+export interface FameCareerDealOffer {
+  id: FameCareerDeal;
+  label: string;
+  cashNow: Money;
+  sharePercent: number;
+  rights: 'You keep them' | 'Studio or publisher owns them';
+  months: number;
+  plain: string;
+}
+
+/** Plain terms for book and screen work. No advance is free money: it comes with a smaller share or lost rights. */
+export function fameCareerDealOffers(sim: Sim, lane: 'acting' | 'author'): FameCareerDealOffer[] {
+  const subject = lane === 'author' ? 'publisher' : 'studio';
+  return (Object.keys(CAREER_DEALS) as FameCareerDeal[]).map((id) => {
+    const deal = CAREER_DEALS[id];
+    const label = id === 'independent' ? 'Do it yourself' : id === 'small' ? `Take a small ${subject} deal` : `Take the big ${subject} deal`;
+    return {
+      id,
+      label,
+      cashNow: multiply(awe(sim), deal.advanceWeeks),
+      sharePercent: deal.shareBp / 100,
+      rights: deal.owner === 'artist' ? 'You keep them' : 'Studio or publisher owns them',
+      months: deal.months,
+      plain: id === 'independent'
+        ? 'No advance. You cover the costs and keep the rights and earnings.'
+        : id === 'small'
+          ? `Four weeks of pay now, your rights stay yours, and you keep 70% for one year.`
+          : `Twelve weeks of pay now, but the ${subject} owns the rights for five years and you keep 35% of earnings.`,
+    };
+  });
+}
+
+function applyFameCareerPlan(sim: Sim, input: FameCareerPlanInput): { ok: boolean; text: string } {
+  const f = fame(sim);
+  if (!f.active || !hasFameLane(f, input.lane)) return { ok: false, text: `Choose ${input.lane === 'acting' ? 'acting' : 'writing'} first.` };
+  if ((input.lane === 'author' && input.kind !== 'book') || (input.lane === 'acting' && input.kind === 'book')) return { ok: false, text: 'That project does not fit this career.' };
+  if (!CAREER_DEALS[input.deal]) return { ok: false, text: 'Choose one of the listed deals.' };
+  if ((f.careerProjects ?? []).some((project) => project.lane === input.lane) || f.careerPlan?.lane === input.lane) return { ok: false, text: 'There is already a plan or project in this lane.' };
+  const collaborator = input.collaboratorId ? sim.state.npcs[input.collaboratorId] : undefined;
+  if (input.collaboratorId && (!collaborator || !isAlive(collaborator) || collaborator.relationship < 0 || !creativeCollaborators(sim).some((person) => person.id === collaborator.id))) return { ok: false, text: 'Choose a living collaborator you know and trust.' };
+  f.careerPlan = { lane: input.lane, kind: input.kind, subject: input.subject.trim().slice(0, 80) || (input.lane === 'author' ? 'a story from your life' : 'a screen role'), deal: input.deal, ...(collaborator ? { collaboratorId: collaborator.id } : {}), plannedDay: sim.state.day };
+  const offer = fameCareerDealOffers(sim, input.lane).find((deal) => deal.id === input.deal)!;
+  const text = `${offer.label}: ${offer.plain}${collaborator ? ` ${collaborator.firstName} ${collaborator.surname} is attached.` : ''}`;
+  log(sim, { kind: 'milestone', title: 'Project plan saved', text, significance: 2, eventId: 'fame_career_plan', ...(collaborator ? { npcIds: [collaborator.id] } : {}) });
+  return { ok: true, text };
+}
+
+registerActionHandler('fame', 'plan_career_project', (sim, request) => {
+  const result = applyFameCareerPlan(sim, request.inputs as unknown as FameCareerPlanInput);
+  return { ok: result.ok, outcome: result.ok ? 'career_plan_saved' : 'career_plan_blocked', text: result.text, inbox: { title: 'Career project plan', text: result.text, tone: result.ok ? 'neutral' : 'warning' } };
+});
+
+/** UI-facing planner entry point. Plans use the same action record and Inbox as other Fame choices. */
+export function resolveFameCareerPlan(sim: Sim, input: FameCareerPlanInput): string {
+  const inputs = Object.fromEntries(Object.entries(input).filter(([, value]) => value !== undefined)) as Record<string, string | number | boolean>;
+  const result = resolveAction(sim, { system: 'fame', kind: 'plan_career_project', actor: { type: 'player' }, origin: 'player_choice', inputs, stream: 'events' });
+  return result.outcome?.text ?? '';
+}
+
+export interface FameCareerProjectView {
+  id: string;
+  lane: 'acting' | 'author';
+  kind: FameCareerKind;
+  title: string;
+  subject: string;
+  stage: FameCareerProject['stage'];
+  nextStepDay: number;
+  deal: FameCareerDeal;
+  royaltySharePercent: number;
+  rights: 'You keep them' | 'Studio or publisher owns them';
+  contractUntil?: number;
+}
+
+/** Safe page data; the internal project-quality value and hidden player traits never leave the engine. */
+export function fameCareerProjects(sim: Sim): FameCareerProjectView[] {
+  return (fame(sim).careerProjects ?? []).map(({ id, lane, kind, title, subject, stage, nextMilestoneDay, deal, royaltyShareBp, mastersOwner, contractUntil }) => ({
+    id, lane, kind, title, subject, stage, nextStepDay: nextMilestoneDay, deal, royaltySharePercent: royaltyShareBp / 100,
+    rights: mastersOwner === 'artist' ? 'You keep them' : 'Studio or publisher owns them',
+    ...(contractUntil !== undefined ? { contractUntil } : {}),
+  }));
 }
 const year = (sim: Sim) => yearOfDay(sim.state.day);
 
@@ -233,6 +344,7 @@ export function joinFameLane(sim: Sim, lane: FameLane, reason?: string): void {
     f.rankSince = sim.state.day;
   }
   f.lane = lane;
+  f.lanes = fameLanes(f).includes(lane) ? fameLanes(f) : [...fameLanes(f), lane];
   f.standing = Math.max(f.standing, 12);
   f.fanbase = Math.max(f.fanbase ?? 0, 4);
   f.love ??= 50;
@@ -312,7 +424,223 @@ function quality(sim: Sim, lane: FameLane, perf?: PathPerformance): number {
   return Math.round(clamp(base + (fame(sim).mastery ?? 0), 0, 100));
 }
 
+function planFor(sim: Sim, lane: 'acting' | 'author', kind: FameCareerKind, source: FameCareerProject['source']): FameCareerPlan {
+  const f = fame(sim);
+  if (f.careerPlan?.lane === lane && f.careerPlan.kind === kind) return f.careerPlan;
+  const old = sim.state.creativeProject;
+  if (old && old.format.toLowerCase().includes(kind)) {
+    const deal: FameCareerDeal = old.dealOffer === 'major_label' ? 'major' : old.dealOffer === 'local_label' ? 'small' : 'independent';
+    return { lane, kind, subject: old.genre, deal, ...(old.collaboratorId ? { collaboratorId: old.collaboratorId } : {}), plannedDay: sim.state.day };
+  }
+  return { lane, kind, subject: lane === 'author' ? 'a story from your life' : 'a screen role', deal: source === 'audition' ? 'small' : 'independent', plannedDay: sim.state.day };
+}
+
+function createCareerProject(sim: Sim, lane: 'acting' | 'author', kind: FameCareerKind, stage: FameCareerProject['stage'], source: FameCareerProject['source'], perf?: PathPerformance): FameCareerProject {
+  const plan = planFor(sim, lane, kind, source);
+  const deal = CAREER_DEALS[plan.deal];
+  const titles = TITLES[kind] ?? TITLES.book!;
+  const collaborator = plan.collaboratorId ? sim.state.npcs[plan.collaboratorId] : undefined;
+  const project: FameCareerProject = {
+    id: newId(sim, `fame-${kind}`), lane, kind, stage,
+    title: sim.rng.text.pick(titles), subject: plan.subject,
+    source, deal: plan.deal, startedDay: sim.state.day,
+    nextMilestoneDay: sim.state.day + (kind === 'book' ? 30 : stage === 'offer' ? 0 : 60),
+    quality: quality(sim, lane, perf), royaltyShareBp: deal.shareBp, mastersOwner: deal.owner,
+    ...(deal.months > 0 ? { contractUntil: sim.state.day + deal.months * 30 } : {}),
+    ...(collaborator && isAlive(collaborator) ? { collaboratorId: collaborator.id } : {}),
+  };
+  return project;
+}
+
+function projectOfferCard(sim: Sim, project: FameCareerProject): Card {
+  const agent = fame(sim).agent;
+  if (project.lane === 'author') {
+    return {
+      ...card(sim, 'path_fame_career_offer', 'A publisher is interested', `A publisher has read the early pages of “${project.title}”. They offer a modest advance and 70% of earnings for one year; you keep the rights. You can take it, ask for the full share without an advance, or pass.`, { significance: 3, interrupt: 'money' }),
+      choices: [
+        { id: 'accept', label: 'Take the offer', hint: 'Four weeks of pay now, 70% of earnings, rights stay yours.' },
+        { id: 'negotiate', label: 'Ask for the full share', hint: 'No advance, but you keep all the earnings.' },
+        { id: 'pass', label: 'Pass', hint: 'Keep writing and try another route.' },
+      ],
+    };
+  }
+  const who = project.source === 'audition' ? 'The casting team offers you a speaking part.' : project.source === 'agent_offer' ? 'Your agent has found a role and brought the terms.' : 'A small production wants to hear your answer.';
+  const other = project.kind === 'series' ? 'It runs for a year, with regular pay and a face on screens every week.' : 'The shoot will take a few months; the role may travel further than the fee.';
+  return {
+    ...card(sim, 'path_fame_career_offer', 'A part is on the table', `${who} ${other} “${project.title}” is a working title. The deal is ${project.deal === 'major' ? 'large but gives away more rights' : project.deal === 'small' ? 'modest and keeps some rights with you' : 'independent, with no advance and costs on you'}.`, { significance: 3, interrupt: 'money' }),
+    choices: [
+      { id: 'accept', label: 'Take the part', hint: 'Start production on the terms shown.' },
+      ...(agent ? [{ id: 'negotiate', label: 'Ask your agent to improve it', hint: 'Could bring a better share. The offer may disappear.' }] : []),
+      { id: 'pass', label: 'Pass for now', hint: 'Keep your time for something else.' },
+    ],
+  };
+}
+
+function startBookProject(sim: Sim, perf?: PathPerformance): Card[] {
+  const f = fame(sim);
+  if (f.careerProjects?.some((item) => item.lane === 'author')) return [card(sim, 'path_fame', 'A manuscript is already underway', 'Finish the pages on the desk before starting another book.', { significance: 1 })];
+  const project = createCareerProject(sim, 'author', 'book', 'draft', 'own_pitch', perf);
+  const acting = f.careerProjects?.find((item) => item.lane === 'acting' && item.stage === 'production');
+  if (acting) project.nextMilestoneDay += 30;
+  (f.careerProjects ??= []).push(project);
+  f.careerPlan = undefined;
+  if (sim.state.creativeProject?.format.toLowerCase().includes('book')) sim.state.creativeProject = undefined;
+  f.operations++;
+  f.lastActionDay = sim.state.day;
+  log(sim, { kind: 'milestone', title: 'Started writing', text: `A draft of “${project.title}” begins: ${project.subject}. First review is due in about a month.`, significance: 2, eventId: 'fame_book_started' });
+  return [card(sim, 'path_fame', 'The first pages', `You start “${project.title}”, about ${project.subject}. It will take a few months, and the next decision comes after the first draft.`, { significance: 2 })];
+}
+
+function actingAudition(sim: Sim, perf?: PathPerformance): Card[] {
+  const f = fame(sim);
+  const kind: 'film' | 'series' = f.careerPlan?.lane === 'acting' && f.careerPlan.kind !== 'book' ? f.careerPlan.kind : 'film';
+  const plan = planFor(sim, 'acting', kind, 'audition');
+  const hasPlan = f.careerPlan?.lane === 'acting' || Boolean(sim.state.creativeProject?.format.toLowerCase().includes(kind));
+  const chance = clamp(0.3 + skill(sim, LANES.acting.attrs) * 0.34 + (f.agent ? 0.08 : 0) + (hasPlan ? 0.04 : 0), 0.25, 0.78);
+  f.operations++;
+  f.lastActionDay = sim.state.day;
+  if (!roll(sim, chance, perf)) {
+    f.setbacks++;
+    nudge(f, { standing: 1 });
+    return [card(sim, 'path_fame', 'Not this part', 'The room is polite. You leave with a note to keep building your reel, try a smaller production, or ask a contact to put your name forward.', { significance: 2 })];
+  }
+  const project = createCareerProject(sim, 'acting', kind, 'offer', 'audition', perf);
+  project.subject = plan.subject;
+  (f.careerProjects ??= []).push(project);
+  return [projectOfferCard(sim, project)];
+}
+
+function pitchActingProject(sim: Sim, kind: 'film' | 'series', perf?: PathPerformance): Card[] {
+  const f = fame(sim);
+  const hasPlan = f.careerPlan?.lane === 'acting' || Boolean(sim.state.creativeProject?.format.toLowerCase().includes(kind));
+  const chance = clamp(0.28 + skill(sim, LANES.acting.attrs) * 0.3 + (f.rank * 0.025) + (f.agent ? 0.08 : 0) + (hasPlan ? 0.05 : 0), 0.22, 0.75);
+  f.operations++;
+  f.lastActionDay = sim.state.day;
+  if (!roll(sim, chance, perf)) {
+    f.setbacks++;
+    nudge(f, { standing: 2, reputation: -1 });
+    return [card(sim, 'path_fame', 'Not this time', 'The pitch gets read and passed on. A smaller role, another audition or a stronger contact can still open the door.', { significance: 2 })];
+  }
+  const project = createCareerProject(sim, 'acting', kind, 'offer', hasPlan ? 'own_pitch' : f.agent ? 'agent_offer' : 'contact', perf);
+  (f.careerProjects ??= []).push(project);
+  return [projectOfferCard(sim, project)];
+}
+
+function bookStageCard(sim: Sim, project: FameCareerProject): Card | undefined {
+  if (project.stage === 'draft') return {
+    ...card(sim, 'path_book_draft', 'The first draft is done', `“${project.title}” is on the table. You can send it out now, or spend another month making it better.`, { significance: 2, interrupt: 'people' }),
+    choices: [
+      { id: 'polish', label: 'Give it another month', hint: 'More time and a little more cost; a stronger manuscript.' },
+      { id: 'submit', label: 'Send it out', hint: 'Get a publisher’s answer and see the terms.' },
+      { id: 'shelve', label: 'Put it away', hint: 'Stop the project and lose the time already spent.' },
+    ],
+  };
+  if (project.stage === 'revision') return {
+    ...card(sim, 'path_book_revision', 'One more pass', `The pages are cleaner now. “${project.title}” can go out, or you can take one more month over it.`, { significance: 2, interrupt: 'people' }),
+    choices: [
+      { id: 'submit', label: 'Send it out', hint: 'A publisher or readers can finally judge it.' },
+      { id: 'polish', label: 'Take one more month', hint: 'Improve the work, but keep paying the cost.' },
+      { id: 'shelve', label: 'Put it away', hint: 'Stop the project.' },
+    ],
+  };
+  if (project.stage === 'submission') return {
+    ...card(sim, 'path_book_submission', 'A reply from the publisher', `Someone has read “${project.title}”. The offer brings reach and some money now, but takes a share. You can also publish it yourself.`, { significance: 3, interrupt: 'money' }),
+    choices: [
+      { id: 'publisher', label: 'Take the publisher deal', hint: 'An advance now, a smaller share later.' },
+      { id: 'self_publish', label: 'Publish it yourself', hint: 'Pay the costs; keep the rights and earnings.' },
+      { id: 'revise', label: 'Rewrite and try again', hint: 'Another month, with no guarantee they change their mind.' },
+    ],
+  };
+  return undefined;
+}
+
+function projectMilestone(sim: Sim): Card | undefined {
+  const f = fame(sim);
+  const due = (f.careerProjects ?? []).filter((project) => project.nextMilestoneDay <= sim.state.day && project.stage !== 'offer')
+    .sort((a, b) => a.nextMilestoneDay - b.nextMilestoneDay || (a.lane === 'acting' ? -1 : 1))[0];
+  if (!due) return undefined;
+  if (due.stage === 'release') return publishCareerProject(sim, due);
+  if (due.lane === 'author') return bookStageCard(sim, due);
+  if (due.stage === 'production') return {
+    ...card(sim, 'path_acting_scene', 'A difficult scene', `The director wants a different take on “${due.title}”. You can stay close to the page, make it your own, or take a quiet minute and reset.`, { significance: 3, interrupt: 'people' }),
+    choices: [
+      { id: 'director', label: 'Follow the director', hint: 'Steady work. They trust you with the next scene.' },
+      { id: 'improvise', label: 'Try your own version', hint: 'Could lift the scene; could cost you the room.' },
+      { id: 'reset', label: 'Take a moment and reset', hint: 'Protect your head and keep the day moving.' },
+    ],
+  };
+  if (due.stage === 'premiere') {
+    due.stage = 'release';
+    return publishCareerProject(sim, due);
+  }
+  return undefined;
+}
+
+/** A rare monthly call from a casting contact or publisher; keyed separately so opening Fame never shifts other rolls. */
+function careerMarketOffer(sim: Sim): Card | undefined {
+  const f = fame(sim);
+  const month = Math.floor(sim.state.day / 30);
+  if (f.careerOfferCheckedMonth === month || f.rank < 1) return undefined;
+  f.careerOfferCheckedMonth = month;
+  if ((f.careerProjects ?? []).some((project) => project.stage === 'offer')) return undefined;
+  const lanes = fameLanes(f).filter((lane): lane is 'acting' | 'author' => lane === 'acting' || lane === 'author');
+  if (!lanes.length) return undefined;
+  const lane = [...lanes].sort((a, b) => (a === f.lane ? -1 : b === f.lane ? 1 : a.localeCompare(b)))[0]!;
+  if ((f.careerProjects ?? []).some((project) => project.lane === lane)) return undefined;
+  const rng = createRng(`${sim.state.seed}:fame-market:${month}:${lane}`, 'events');
+  const chance = lane === 'author' ? (f.agent ? 0.035 : 0.02) : (f.agent ? 0.05 : 0.025);
+  if (!rng.chance(chance)) return undefined;
+  const kind: FameCareerKind = lane === 'author' ? 'book' : rng.chance(0.45) ? 'series' : 'film';
+  const source: FameCareerProject['source'] = lane === 'author' ? 'publisher_offer' : f.agent ? 'agent_offer' : 'contact';
+  const project = createCareerProject(sim, lane, kind, 'offer', source);
+  if (lane === 'author') {
+    project.deal = 'small';
+    project.royaltyShareBp = CAREER_DEALS.small.shareBp;
+    project.mastersOwner = CAREER_DEALS.small.owner;
+    project.contractUntil = sim.state.day + CAREER_DEALS.small.months * 30;
+  }
+  (f.careerProjects ??= []).push(project);
+  return projectOfferCard(sim, project);
+}
+
+function publishCareerProject(sim: Sim, project: FameCareerProject): Card {
+  const f = fame(sim);
+  const q = Math.round(clamp(project.quality, 0, 100));
+  const hit = q >= 75;
+  const flop = q < 35;
+  const workKind = project.kind === 'series' ? 'TV series' : project.kind;
+  const royalty = multiply(awe(sim), (project.kind === 'book' ? 0.5 : 0.6) * (q / 60) * (project.royaltyShareBp / 10_000));
+  (f.works ??= []).push({ kind: workKind, title: project.title, day: sim.state.day, quality: q, royalty, ...(project.collaboratorId ? { collaboratorId: project.collaboratorId } : {}), mastersOwner: project.mastersOwner, ...(project.contractUntil ? { contractUntil: project.contractUntil } : {}) });
+  if (f.works.length > 60) f.works.splice(0, f.works.length - 60);
+  f.operations++;
+  if (hit) f.successes++; else if (flop) f.setbacks++;
+  if (hit) f.milestones = (f.milestones ?? 0) + 1;
+  nudge(f, { standing: progress(f, hit ? 28 : flop ? 5 : 16), reputation: hit ? 5 : flop ? -4 : 1, heat: hit ? 5 : 1 });
+  f.fanbase = clamp((f.fanbase ?? 0) + (hit ? 8 : flop ? -3 : 2), 0, 100);
+  f.clout = clamp((f.clout ?? 0) + (hit ? 5 : 1), 0, 100);
+  f.love = clamp((f.love ?? 50) + (hit ? 4 : flop ? -2 : 1), 0, 100);
+  if (project.kind === 'series') {
+    const weekly = net(f, multiply(awe(sim), 0.8 * (f.rank + 1) * (f.agent ? 1.3 : 1)));
+    (f.contracts ??= []).push({ kind: 'series', label: project.title, weekly, until: addYears(sim.state.day, 1) });
+  }
+  const collaborator = project.collaboratorId ? sim.state.npcs[project.collaboratorId] : undefined;
+  if (collaborator && isAlive(collaborator)) {
+    collaborator.relationship = clamp(collaborator.relationship + (hit ? 8 : flop ? -6 : 2), -100, 100);
+    if (flop) collaborator.grudge = clamp(collaborator.grudge + 1, 0, 100);
+  }
+  f.careerProjects = (f.careerProjects ?? []).filter((item) => item.id !== project.id);
+  f.careerPlan = undefined;
+  log(sim, { kind: 'milestone', title: hit ? 'A career hit' : flop ? 'A rough opening' : 'Work released', text: `${workKind} “${project.title}” reached an audience.`, significance: hit ? 4 : 2, eventId: `fame_${project.kind}_released`, ...(project.collaboratorId ? { npcIds: [project.collaboratorId] } : {}) });
+  if (hit) letter(sim, project.lane === 'author' ? 'Your publisher' : 'Your production office', 'A larger audience', `“${project.title}” has found an audience. The next statement should reflect it.`);
+  const result = hit ? 'Reviews are strong and new people ask for your next project.' : flop ? 'It gets a rough response. Money and standing take a hit, but the next audition or manuscript is still open.' : 'It does respectably. It does not change everything, but people remember the work.';
+  return card(sim, 'path_fame', `${workKind}: “${project.title}”`, result, { significance: hit ? 4 : flop ? 3 : 2, interrupt: hit ? 'money' : 'none' });
+}
+
 function runMove(sim: Sim, m: MoveDef, perf?: PathPerformance): Card[] {
+  if (m.id === 'fame_audition') return actingAudition(sim, perf);
+  if (m.id === 'fame_film') return pitchActingProject(sim, 'film', perf);
+  if (m.id === 'fame_series') return pitchActingProject(sim, 'series', perf);
+  if (m.id === 'fame_book') return startBookProject(sim, perf);
   const s = sim.state;
   const f = fame(sim);
   f.operations++;
@@ -412,7 +740,7 @@ export function fameDeepActions(): ActionDef[] {
     free: true,
     label: () => LANES[lane].label,
     hint: lane === 'sports' ? 'Sport: needs a sporting record from school or real fitness.' : { music: 'Make your name in music.', acting: 'Make your name on stage and on screen.', creator: 'Make your name online, a video at a time.', author: 'Make your name with books, and on television talking about them.' }[lane],
-    show: (sim) => active(sim) && !fame(sim).lane && (LANES[lane].from === undefined || year(sim) >= LANES[lane].from!),
+    show: (sim) => active(sim) && !hasFameLane(fame(sim), lane) && (LANES[lane].from === undefined || year(sim) >= LANES[lane].from!),
     blocker: (sim) => {
       if (lane !== 'sports') return undefined;
       const sc = sim.state.player.schooling;
@@ -420,9 +748,11 @@ export function fameDeepActions(): ActionDef[] {
       return sporty ? undefined : 'Needs a sporting record or real fitness.';
     },
     run: (sim) => {
-      fame(sim).lane = lane;
+      const f = fame(sim);
+      f.lanes = [...fameLanes(f), lane];
+      f.lane ??= lane;
       log(sim, { kind: 'milestone', title: LANES[lane].label, text: `Set out to make a name ${LANE_IN[lane]}.`, significance: 2, eventId: 'fame_lane' });
-      return [card(sim, 'path_fame', LANES[lane].label, `From now on, this is what you are known for, or trying to be.`, { significance: 2 })];
+      return [card(sim, 'path_fame', LANES[lane].label, `You add ${LANE_IN[lane]} to the work you are building.`, { significance: 2 })];
     },
   }));
   const moves: ActionDef[] = MOVES.map((m) => ({
@@ -432,9 +762,10 @@ export function fameDeepActions(): ActionDef[] {
     label: m.label,
     hint: m.hint,
     // A footballer's matches, contract and transfers are the Football page's business.
-    show: (sim: Sim) => active(sim) && !(FOOTBALL_OWNS.has(m.id) && sim.state.player.football?.me) && fame(sim).lane === m.lane && fame(sim).rank >= Math.max(0, m.rank - 1),
+    show: (sim: Sim) => active(sim) && !(FOOTBALL_OWNS.has(m.id) && sim.state.player.football?.me) && hasFameLane(fame(sim), m.lane) && fame(sim).rank >= Math.max(0, m.rank - 1),
     blocker: (sim: Sim) => {
       if (fame(sim).rank < m.rank) return 'Needs a bigger name first.';
+      if ((m.lane === 'acting' || m.lane === 'author') && (fame(sim).careerProjects ?? []).some((project) => project.lane === m.lane)) return 'Finish the project already in motion first.';
       if (m.contract && (fame(sim).contracts ?? []).some((c) => c.kind === m.contract!.kind && c.until > sim.state.day)) return 'Already under contract.';
       const promoWeeks = m.work ? sim.state.creativeProject?.marketingWeeks ?? 0 : 0;
       if (promoWeeks > 0 && sim.state.player.money.units < multiply(awe(sim), promoWeeks).units) return 'There is not enough for the promotion plan.';
@@ -447,14 +778,17 @@ export function fameDeepActions(): ActionDef[] {
       id: 'fame_change_lane',
       path: 'fame',
       group: 'Deals',
-      label: () => 'Change direction',
-      hint: 'Start again in another lane. You keep your name, not your momentum.',
-      show: (sim) => active(sim) && fame(sim).lane !== undefined,
+      label: () => 'Change your main lane',
+      hint: 'Put another side of your work in the spotlight. Your other work carries on.',
+      show: (sim) => active(sim) && fameLanes(fame(sim)).length > 1,
       run: (sim) => {
         const f = fame(sim);
-        f.lane = undefined;
-        nudge(f, { standing: -20 });
-        return [card(sim, 'path_fame', 'A new direction', 'You announce a change of direction. Interviewers ask about it for years.', { significance: 2 })];
+        const activeLanes = fameLanes(f);
+        const current = activeLanes.indexOf(f.lane ?? activeLanes[0]!);
+        const nextLane = activeLanes[(current + 1) % activeLanes.length]!;
+        f.lane = nextLane;
+        nudge(f, { standing: -3 });
+        return [card(sim, 'path_fame', 'A different side of the work', `${LANES[nextLane].label} takes the lead in interviews. Your other projects still have their own audiences.`, { significance: 2 })];
       },
     },
     {
@@ -882,12 +1216,63 @@ export function fameIncome(sim: Sim): Money | undefined {
 export function payFameIncome(sim: Sim): void {
   const income = fameIncome(sim);
   if (income && income.units > 0n) pay(sim, multiply(income, 4.3));
+  settleFameCareerIncome(sim, income);
+}
+
+function recentCreativeLane(f: PathState): 'acting' | 'author' | undefined {
+  const latest = [...(f.works ?? [])].reverse().find((work) => /book/i.test(work.kind) || /film|tv|series|actor/i.test(work.kind));
+  if (latest) return /book/i.test(latest.kind) ? 'author' : 'acting';
+  if (f.careerProjects?.length) return f.careerProjects[f.careerProjects.length - 1]!.lane;
+  return f.lane === 'acting' || f.lane === 'author' ? f.lane : undefined;
+}
+
+function settleFameCareerIncome(sim: Sim, income: Money | undefined): void {
+  const f = fame(sim);
+  const lane = recentCreativeLane(f);
+  if (!lane) return;
+  const floor = weeklyWage(sim);
+  const living = awe(sim);
+  const threshold = floor.units > living.units ? floor : living;
+  const reliable = Boolean(income && income.units > 0n && compare(income, threshold) >= 0);
+  if (f.mainCareer) {
+    f.careerIncomeLeadMonths = reliable ? 3 : Math.max(-3, (f.careerIncomeLeadMonths ?? 3) - 1);
+    if ((f.careerIncomeLeadMonths ?? 0) <= -3) {
+      const old = f.mainCareer;
+      f.mainCareer = undefined;
+      f.careerIncomeLeadMonths = 0;
+      log(sim, { kind: 'milestone', title: 'The work slows down', text: `The money from ${LANES[old].label.toLowerCase()} no longer covers the ordinary bills on its own. The job market is open again.`, significance: 3, eventId: 'fame_main_career_slowdown' });
+    }
+    return;
+  }
+  f.careerIncomeLeadMonths = reliable ? Math.min(3, (f.careerIncomeLeadMonths ?? 0) + 1) : 0;
+  if ((f.careerIncomeLeadMonths ?? 0) >= 3 && (!f.careerMainOfferDay || f.careerMainOfferDay <= sim.state.day)) f.careerOfferLane = lane;
+}
+
+function fameMainCareerCard(sim: Sim): Card | undefined {
+  const f = fame(sim);
+  const lane = f.careerOfferLane;
+  if (!lane || (f.careerIncomeLeadMonths ?? 0) < 3 || (f.careerMainOfferDay ?? 0) > sim.state.day) return undefined;
+  f.careerMainOfferDay = sim.state.day;
+  return {
+    ...card(sim, 'path_fame_main_career', 'This could be the day job', `Money from ${LANES[lane].label.toLowerCase()} has covered a normal job for three months. You can hand in your notice, keep both going for now, or wait for a safer moment.`, { significance: 3, interrupt: 'money' }),
+    choices: [
+      { id: 'focus', label: 'Make it the main job', hint: 'Leave your ordinary job and make room for the work.' },
+      { id: 'keep_both', label: 'Keep the day job too', hint: 'More security, less time for projects.' },
+      { id: 'wait', label: 'Wait another year', hint: 'Keep your current setup for now.' },
+    ],
+  };
 }
 
 /** Monthly fame events: awards season, paparazzi, sponsorship offers. */
 export function tickFameDepth(sim: Sim): Card | undefined {
   const f = fame(sim);
   if (!f.active || f.busy) return undefined;
+  const projectCard = projectMilestone(sim);
+  if (projectCard) return projectCard;
+  const mainCareer = fameMainCareerCard(sim);
+  if (mainCareer) return mainCareer;
+  const marketOffer = careerMarketOffer(sim);
+  if (marketOffer) return marketOffer;
   const y = year(sim);
   // Awards season: once a year, for last year's best work.
   if (f.lastAwardsYear !== y && f.works?.length) {
@@ -957,6 +1342,139 @@ export function resolveFameChoice(sim: Sim, kind: string, choiceId: string): str
   const s = sim.state;
   const f = fame(sim);
   switch (kind) {
+    case 'path_fame_career_offer': {
+      const project = (f.careerProjects ?? []).find((item) => item.stage === 'offer');
+      if (!project) return 'The offer has gone. There is another audition or pitch to try.';
+      if (choiceId === 'pass') {
+        f.careerProjects = f.careerProjects?.filter((item) => item.id !== project.id);
+        return project.lane === 'author' ? 'You pass on the publisher. Keep writing, or send the next book somewhere else.' : 'You pass on the part. The project plan stays available for another pitch.';
+      }
+      if (project.lane === 'author') {
+        if (choiceId === 'negotiate') {
+          project.deal = 'independent';
+          project.royaltyShareBp = 10_000;
+          project.mastersOwner = 'artist';
+          project.contractUntil = undefined;
+        } else {
+          const advance = multiply(awe(sim), CAREER_DEALS[project.deal].advanceWeeks);
+          if (advance.units > 0n) pay(sim, net(f, advance));
+        }
+        project.stage = 'draft';
+        project.startedDay = s.day;
+        project.nextMilestoneDay = s.day + 30;
+        f.careerPlan = undefined;
+        return choiceId === 'negotiate'
+          ? 'The publisher agrees to the full share, but there is no advance. The draft is due in about a month.'
+          : 'You take the publisher’s offer. The advance lands, your rights stay yours, and the draft is due in about a month.';
+      }
+      if (choiceId === 'negotiate') {
+        if (!f.agent) return 'There is no agent to negotiate it.';
+        if (!sim.rng.events.chance(0.55)) {
+          f.careerProjects = f.careerProjects?.filter((item) => item.id !== project.id);
+          f.setbacks++;
+          return 'The studio will not move on the terms and gives the part to somebody else. Another role can still come.';
+        }
+        project.royaltyShareBp = Math.min(9_000, project.royaltyShareBp + 800);
+        f.agent && (f.agent.cut = Math.min(0.2, f.agent.cut + 0.01));
+      }
+      const deal = CAREER_DEALS[project.deal];
+      const advance = multiply(awe(sim), deal.advanceWeeks);
+      if (advance.units > 0n) pay(sim, net(f, advance));
+      project.contractUntil = deal.months > 0 ? s.day + deal.months * 30 : undefined;
+      project.stage = 'production';
+      project.nextMilestoneDay = s.day + (project.kind === 'series' ? 45 : 60);
+      const book = f.careerProjects?.find((item) => item.lane === 'author');
+      if (book) book.nextMilestoneDay += 30;
+      f.careerPlan = undefined;
+      return `${project.kind === 'series' ? 'The series' : 'The film'} starts in rehearsals. The next scene decision comes after the first block of shooting.`;
+    }
+    case 'path_book_draft':
+    case 'path_book_revision': {
+      const project = (f.careerProjects ?? []).find((item) => item.lane === 'author' && (item.stage === 'draft' || item.stage === 'revision'));
+      if (!project) return 'There is no draft waiting on the desk.';
+      if (choiceId === 'shelve') {
+        f.careerProjects = f.careerProjects?.filter((item) => item.id !== project.id);
+        f.careerPlan = undefined;
+        f.setbacks++;
+        nudge(f, { reputation: -1 });
+        return `You put “${project.title}” away. The time and the pages are still part of the story, but there is no release yet.`;
+      }
+      if (choiceId === 'polish') {
+        project.quality = clamp(project.quality + (project.stage === 'revision' ? 5 : 8), 0, 100);
+        project.stage = 'revision';
+        project.nextMilestoneDay = s.day + 30;
+        s.player.stress = clamp(s.player.stress + 2, 0, 100);
+        return `You stay with “${project.title}” for another month. The pages improve; so does the pile of tea cups.`;
+      }
+      project.stage = 'submission';
+      project.nextMilestoneDay = s.day + 30;
+      return `You send “${project.title}” out. A reply should come in about a month.`;
+    }
+    case 'path_book_submission': {
+      const project = (f.careerProjects ?? []).find((item) => item.lane === 'author' && item.stage === 'submission');
+      if (!project) return 'There is no manuscript waiting for an answer.';
+      if (choiceId === 'revise') {
+        project.quality = clamp(project.quality + 7, 0, 100);
+        project.stage = 'revision';
+        project.nextMilestoneDay = s.day + 30;
+        return 'You take the notes seriously and rewrite it. The publisher can have another look next month.';
+      }
+      if (choiceId === 'self_publish') {
+        const cost = multiply(awe(sim), 2);
+        if (s.player.money.units < cost.units) {
+          project.nextMilestoneDay = s.day + 30;
+          return `You need about ${cash(sim, cost)} for editing, printing and getting the book in front of people. The manuscript stays ready for now.`;
+        }
+        pay(sim, multiply(cost, -1));
+        project.deal = 'independent';
+        project.royaltyShareBp = 10_000;
+        project.mastersOwner = 'artist';
+        project.contractUntil = undefined;
+      } else {
+        if (project.deal === 'independent') project.deal = 'small';
+        const deal = CAREER_DEALS[project.deal];
+        const advance = multiply(awe(sim), deal.advanceWeeks);
+        if (advance.units > 0n) pay(sim, net(f, advance));
+        project.royaltyShareBp = deal.shareBp;
+        project.mastersOwner = deal.owner;
+        project.contractUntil = deal.months > 0 ? s.day + deal.months * 30 : undefined;
+      }
+      project.stage = 'release';
+      project.nextMilestoneDay = s.day + 30;
+      return choiceId === 'self_publish' ? 'You pay for the first run and keep the rights. The book is due out next month.' : 'You sign the publisher’s terms. The advance lands now; the book is due out next month.';
+    }
+    case 'path_acting_scene': {
+      const project = (f.careerProjects ?? []).find((item) => item.lane === 'acting' && item.stage === 'production');
+      if (!project) return 'The shoot has wrapped.';
+      if (choiceId === 'director') project.quality = clamp(project.quality + 6, 0, 100);
+      else if (choiceId === 'improvise') {
+        if (sim.rng.events.chance(0.55)) project.quality = clamp(project.quality + 12, 0, 100);
+        else { project.quality = clamp(project.quality - 8, 0, 100); nudge(f, { heat: 4, reputation: -1 }); }
+      } else {
+        project.quality = clamp(project.quality + 2, 0, 100);
+        s.player.stress = clamp(s.player.stress - 4, 0, 100);
+      }
+      project.stage = 'premiere';
+      project.nextMilestoneDay = s.day + 30;
+      return 'The shoot wraps. There is a month of editing, then the first reviews and audience numbers arrive.';
+    }
+    case 'path_fame_main_career': {
+      const lane = f.careerOfferLane ?? f.mainCareer ?? (f.lane === 'acting' || f.lane === 'author' ? f.lane : undefined);
+      if (choiceId === 'wait') { f.careerMainOfferDay = s.day + 365; return 'You keep both doors open for another year.'; }
+      if (lane !== 'acting' && lane !== 'author') return 'The offer has gone.';
+      f.mainCareer = lane;
+      f.careerIncomeLeadMonths = 3;
+      f.careerMainOfferDay = undefined;
+      f.careerOfferLane = undefined;
+      if (choiceId === 'focus' && s.player.job) {
+        closeEmployment(sim, 'resigned');
+        const job = s.player.job;
+        s.player.job = undefined;
+        log(sim, { kind: 'milestone', title: 'A new main career', text: `You leave ${job.careerId.replaceAll('_', ' ')} to work in ${LANES[lane].label.toLowerCase()}.`, significance: 3, eventId: 'fame_main_career' });
+        return `You hand in your notice. ${LANES[lane].label} is the main work now.`;
+      }
+      return `You keep the day job for security, but ${LANES[lane].label.toLowerCase()} is now the main career.`;
+    }
     case 'path_awards': {
       const best = (f.works ?? []).filter((w) => yearOfDay(w.day) === year(sim) - 1).sort((a, b) => b.quality - a.quality)[0];
       const won = sim.rng.events.chance(clamp(((best?.quality ?? 70) - 60) / 60, 0.1, 0.6));

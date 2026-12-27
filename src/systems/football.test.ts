@@ -3,7 +3,8 @@ import { loadContentDir } from '../content/loader';
 import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
 import type { Card } from '../engine/state';
-import { ageBracket, footballBirthday, ladderNote, leaveFootball, moveUp, release, tickFootball, tierLabel, tierPay } from './football';
+import { createNpc } from '../engine/sim';
+import { ageBracket, footballBirthday, footballScoutingRoutes, ladderNote, leaveFootball, moveUp, nextRung, release, resolveFootballChoice, tickFootball, tierLabel, tierPay } from './football';
 import { canLookForWork, startJob } from './career';
 import { findClub } from './footballCore';
 import { footballContract, footballIsMain, footballWage } from './footballPay';
@@ -62,6 +63,50 @@ describe('football: joining and brackets', () => {
     g.footballAction('join');
     expect(g.football()).toMatchObject({ tierLabel: 'Rec league' });
     expect(g.football().pay).toMatch(/\$0/);
+  });
+});
+
+describe('football: more than one route to a scout', () => {
+  it('shows match, tournament, school-coach, open-trial and trusted-referral routes', () => {
+    const g = child('fb-scout-routes', 15);
+    g.footballAction('join');
+    const referrer = createNpc(g.sim, g.sim.rng.npc, { birthDay: g.state.player.birthDay, context: 'work', occupation: 'football coach', relationship: 55 });
+    const routes = footballScoutingRoutes(g.sim);
+    expect(routes.map((route) => route.id)).toEqual(['matches', 'tournaments', 'school_coach', 'open_trial', 'referral']);
+    expect(routes.filter((route) => route.available).map((route) => route.id)).toEqual(expect.arrayContaining(['matches', 'tournaments', 'school_coach', 'open_trial', 'referral']));
+    expect(routes.find((route) => route.id === 'referral')?.detail).toContain(`${referrer.firstName} ${referrer.surname}`);
+  });
+
+  it('can earn an open trial, shows only a plain scout estimate, and gives retry advice after a miss', () => {
+    let result: { text: string; card?: Card } = { text: '' };
+    let game = child('fb-open-trial-0', 15);
+    for (let i = 0; i < 60; i++) {
+      game = child(`fb-open-trial-${i}`, 15);
+      game.footballAction('join');
+      result = { text: game.footballAction('ask_trial', 'open_trial') ?? '', ...(game.currentCard?.eventId === 'football_trial' ? { card: game.currentCard } : {}) };
+      if (result.card) break;
+    }
+    expect(result.card?.eventId).toBe('football_trial');
+    expect(game.state.actions?.history.some((record) => record.kind === 'request_football_trial')).toBe(true);
+    expect(game.state.actions?.inbox.some((entry) => entry.title === 'A trial is possible')).toBe(true);
+    expect(result.card?.choices.map((choice) => choice.hint).join(' ')).not.toMatch(/\d+%|potential|promise/i);
+    expect(result.card?.choices.some((choice) => /long shot|could go either way|promising/i.test(choice.hint ?? ''))).toBe(true);
+
+    const events = game.sim.rng.events;
+    events.chance = () => false;
+    const miss = resolveFootballChoice(game.sim, result.card!, 'go');
+    expect(miss.text).toMatch(/work on|Keep playing/);
+    expect(miss.text).toMatch(/another look in about four months/);
+    expect(game.state.player.football?.nextTrialDay).toBeGreaterThan(game.state.day);
+  });
+
+  it('keeps a late professional route open for a strong non-league player', () => {
+    const g = child('fb-late-pro-door', 24);
+    g.footballAction('join');
+    const f = g.state.player.football!;
+    f.tier = 2;
+    for (const key of Object.keys(f.me!.skills)) f.me!.skills[key] = 20;
+    expect(nextRung(g.sim, 2, 26)).toBe(4);
   });
 });
 
