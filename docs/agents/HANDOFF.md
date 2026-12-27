@@ -52,6 +52,10 @@
 - C-PT-04a (`src/engine/schooling.ts:449`): GCSE label is `Choose subjects` and a single focus option; playtest showed "Choose subjects: Maths". Change label to `Choose your GCSE options` and return a real set of subjects in the outcome text (e.g. for maths: "maths, further maths, physics and a language"). Keep `sc.focus` contract unchanged.
 - C-PT-04b (`src/engine/pipelines.ts:156`): Armed Forces letter says `(Career tab: Other lives)`; no such tab. Change to `(Work → Career → Armed Forces & Intelligence)`.
 ## For B
+### 2026-12-27 — Modern starts: 2000 and 2010 added to START_ORIGINS (by A-modern-start)
+- `START_YEARS` is now [1950, 1970, 1990, 2000, 2005, 2010, 2020, 2026]; new origins are `millennium` (2000) and `tens` (2010). No engine contract, event rate or starting age changed: every new life still starts at birth.
+- For B: `START_ORIGINS` grew; the year step reads it directly, so no B code change is needed. `rollBabies` and `startYearLabel` accept 2000 and 2010.
+- For the owner: `docs/DESIGN.md` §3.2 and `AGENTS.md` say birth years 1945–2010, while `START_YEARS` ran to 2026 before this change and now includes 2010. Left unchanged (owner-edited docs).
 
 ### 2026-12-20 — B-WS-02 follow-up: judges rule from the bench and rulings can be appealed (by B-WS-02 follow-up)
 - A-WS-05 reached main, so `src/ui/LawPanel.tsx` now shows "On the bench" for a judge: open cases from `benchOffers`, the court's sentence limit in words from `benchLimitWeeks`, and the four rulings (`ruleCase`: guilty with a sentence in weeks, not guilty, dismissed, settled). `src/ui/lawModel.ts` adds `benchView`, `appealView`, `BENCH_VERDICTS` and `sentenceWords`.

@@ -238,3 +238,11 @@ Checks: `npm run typecheck` exit 0; `npm test` 203 files / 1534 passed; `npm run
 Assumed: only stored values are migrated; NPCs without a stored value already read the base risk, and loyalty/grudge/relationship/heat inputs are unchanged.
 Next: A-S-01.
 Fix: migration now runs once on saves without `snitchRiskMigrated` and marks the state; new lives start marked, so save → load → continue stays deterministic.
+
+## Modern starts — feat/a-modern-start (2026-12-27)
+
+### 2026-12-27 — Modern start access — start years and origins
+Did: added 2000 (`millennium`) and 2010 (`tens`) to `START_YEARS` and `START_ORIGINS` in `src/engine/creation.ts`, keeping all six earlier years (1950, 1970, 1990, 2005, 2020, 2026) and the Present label ("2026 · born today"). Every new life still starts at birth; no change to EVENTS_PER_YEAR, saves, starting age or contracts.
+Files: `src/engine/creation.ts`, `src/engine/startYears.test.ts`, `src/systems/modernEvents.test.ts`, `docs/agents/LOG_A.md`, `docs/agents/HANDOFF.md`.
+Checks: see PR body.
+Next: none.
