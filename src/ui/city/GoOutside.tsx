@@ -12,6 +12,7 @@ import { weatherFor } from '../streetView';
 import { placeIn } from '../../world/places';
 import { CarShop } from '../CarShop';
 import { CityStage } from './CityStage';
+import { facesOf } from './faces';
 import './city.css';
 
 /** The page a door leads to, and what the door says. */
@@ -49,7 +50,7 @@ export function GoOutside({ game, onChange, onPage, onSaid }: { game: Game; onCh
   return (
     <>
       <button data-nav type="button" className="out-go" disabled={game.blocked || s.ended} onClick={() => { onSaid?.(''); setBrief(strollBrief(sim, weatherFor(s.seed, s.day))); }}>Go outside</button>
-      {brief && <CityStage brief={brief} title="Outside your front door" onDone={done} onPlace={useDoor} doorHint={hint} />}
+      {brief && <CityStage brief={brief} faces={facesOf(game)} title="Outside your front door" onDone={done} onPlace={useDoor} doorHint={hint} />}
       {showroom && createPortal(<div className="showroom" role="dialog" aria-modal="true" aria-label={showroom}><button data-nav data-autofocus autoFocus type="button" className="showroom-out" onClick={leave}>Back outside</button><CarShop game={game} onChange={onChange} where="store" name={showroom} /></div>, document.body)}
     </>
   );

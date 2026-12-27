@@ -8,10 +8,13 @@ import type { Gearbox } from '../../render/city3d/drive';
 import { carModel, isTwoWheeled } from '../../data/cars';
 import { GEARBOXES, readGearbox, writeGearbox } from './gearbox';
 import { motionReduced } from '../frame/uiSettings';
+import type { Faces } from './faces';
 import './city.css';
 
 export interface CityStageProps {
   brief: SceneBrief;
+  /** What the people in it look like. Without it everybody is a plain figure. */
+  faces?: Faces;
   title: string;
   /** Going home, or finishing a journey. */
   onDone: (r: SceneResult) => void;
@@ -29,7 +32,7 @@ const minutes = (n: number): string => `${Math.floor(Math.max(0, n) / 60)}:${Str
 /** Part of the rev counter, from one share of the dial to another. */
 const arc = (from: number, to: number): string => { const at = (k: number): string => { const a = Math.PI * (0.86 + k * 1.28); return `${(Math.cos(a) * 50).toFixed(2)} ${(Math.sin(a) * 50).toFixed(2)}`; }; return `M${at(from)} A50 50 0 ${(to - from) * 1.28 > 1 ? 1 : 0} 1 ${at(to)}`; };
 
-export function CityStage({ brief, title, onDone, onPlace, doorHint, onPerson, leave }: CityStageProps) {
+export function CityStage({ brief, faces, title, onDone, onPlace, doorHint, onPerson, leave }: CityStageProps) {
   const [box, setBox] = useState<Gearbox>(readGearbox);
   const host = useRef<HTMLDivElement>(null);
   const city = useRef<CityScene>(undefined);
@@ -61,7 +64,7 @@ export function CityStage({ brief, title, onDone, onPlace, doorHint, onPerson, l
           onPerson: (n) => { setSaid({ who: n.name, text: n.line, key: performance.now() }); calls.current.onPerson?.(n); },
           onLocked: (why) => setSaid({ text: why, key: performance.now() }),
           onArrive: () => finish(true),
-        }, { calm: motionReduced(), gearbox: readGearbox() });
+        }, { calm: motionReduced(), gearbox: readGearbox(), ...(faces ? { faces } : {}) });
       } catch (e) { console.error('The street could not be drawn', e); setFailed(true); }
     }).catch(() => setFailed(true));
     return () => { gone = true; city.current?.destroy(); city.current = undefined; };

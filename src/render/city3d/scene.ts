@@ -15,7 +15,10 @@ import { drive, knock, newCar, shift, type Gearbox } from './drive';
 import { Traffic, type Driver, type Thing } from './traffic';
 import { styleOf } from './look';
 import { VEHICLES, VEHICLE_KINDS } from './vehicles';
-import { Crowd, Figure, HAIR, SKINS } from './person';
+import type { PortraitInput } from '../portrait';
+import { embody } from '../people/street';
+import type { Person } from '../people/person';
+import { Crowd, Figure, HAIR, HIP, SKINS } from './person';
 import { blend, box, melt, steady, tube } from './shapes';
 import { buildStreet, sideOf, type Solid } from './street';
 
@@ -63,7 +66,7 @@ export interface CityScene {
 const clamp = (n: number, a: number, b: number): number => Math.max(a, Math.min(b, n));
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 
-export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEvents, opts: { calm?: boolean; gearbox?: Gearbox } = {}): CityScene {
+export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEvents, opts: { calm?: boolean; gearbox?: Gearbox; /** What somebody looks like; without an id, the one being played. */ faces?: (npcId?: string) => PortraitInput | undefined } = {}): CityScene {
   const renderer = new WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = NoToneMapping;
@@ -234,7 +237,7 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
     f.group.position.set(n.at.x, 0.14, n.at.z);
     f.group.scale.setScalar(n.age < 14 ? 0.72 : 1);
     scene.add(f.group);
-    return { n, f, idle: r() * 6 };
+    return { n, f, idle: r() * 6, real: undefined as Person | undefined };
   });
 
   // ---- The player
@@ -293,6 +296,26 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
     if (two) { rider = new Figure(matFor, { coat: '#d9a52b', skin: '#dca67f', hair: '#3a2a20', legs: '#2f3b52', long: brief.me.longHair }); rider.group.position.set(-0.22, size3.seat, 0); rider.ride(0); rider.group.visible = false; own.body.add(rider.group); }
     scene.add(own.body);
   }
+  // ---- The people who matter, properly: made one by one once the street is up, each taking over from a plain figure.
+  let shut = false;
+  let mine3: Person | undefined;
+  let rider3: Person | undefined;
+  const stepIn = (f: Figure, who: Person, astride: boolean): void => {
+    for (const c of f.group.children) c.visible = false;
+    f.group.scale.setScalar(1); if (astride) { who.group.position.y = HIP - who.hips; who.ride(0); }
+    f.group.add(who.group);
+  };
+  const cast: { who: PortraitInput; ready: (p: Person) => void }[] = [];
+  const self = opts.faces?.();
+  if (self && (!drives || two)) cast.push({ who: self, ready: (q) => { mine3 = q; stepIn(figure, q, wheels); } });
+  for (const k of known) { const who = opts.faces?.(k.n.npcId); if (who) cast.push({ who, ready: (q) => { k.real = q; stepIn(k.f, q, false); } }); }
+  if (self && rider) cast.push({ who: self, ready: (q) => { rider3 = q; stepIn(rider!, q, true); } });
+  if (cast.length) void embody(cast.map((c) => c.who), 0.4, (i, q) => { owned.push(q); cast[i]!.ready(q); }, () => shut).catch((e: unknown) => console.error('Somebody could not be drawn', e));
+  /** Whoever is being spoken to, and how far the camera has moved in on them. */
+  let talk: { k: (typeof known)[number]; until: number } | undefined;
+  let facing3: (typeof known)[number] | undefined;
+  const close3 = new Vector3();
+  let lean3 = 0;
   const headlamps = (on: boolean): void => own?.body.children.forEach((c) => { if (c instanceof PointLight) c.intensity = on ? 40 : 0; });
   const byCar = (): boolean => Boolean(own) && !drives && Math.hypot(own!.x - p.x, own!.z - p.z) < 3.4;
   const getIn = (): void => { Object.assign(p, newCar({ x: own!.x, z: own!.z, angle: own!.angle }), { gear: box3 === 'clutch' ? 0 : 1 }); startUp(); if (rider) rider.group.visible = true; drives = wheels = true; me.visible = false; cam.angle = p.angle; orbit = 0; camera.fov = 58; camera.updateProjectionMatrix(); headlamps(true); };
@@ -512,7 +535,7 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
   const draw = (dt: number): void => {
     me.position.set(p.x, wheels ? 0.02 : onRoad() ? 0.01 : 0.14, p.z);
     me.rotation.y = -p.angle;
-    if (rides) { me.rotation.x = p.steer * 0.16 * clamp(p.v / 6, 0, 1); figure.ride(p.swing); } else if (!drives) figure.swing(p.swing, 0.72 * clamp(p.v / 3, 0, 1));
+    if (rides) { me.rotation.x = p.steer * 0.16 * clamp(p.v / 6, 0, 1); figure.ride(p.swing); mine3?.ride(p.swing); } else if (!drives) { const reach = 0.72 * clamp(p.v / 3, 0, 1); if (mine3) { if (reach < 0.03) mine3.idle(clock); else mine3.walk(p.swing * 1.7, reach); } else figure.swing(p.swing, reach); }
     // A car leans out of a corner and a bike leans into it; both dip their nose under the brakes.
     const lean = !drives ? 0 : two ? clamp(Math.atan((p.v * p.spin) / 9.8), -0.85, 0.85) : -p.pull * 0.055;
     const dip = drives ? p.push * (two ? 0.05 : 0.035) : 0;
@@ -536,7 +559,7 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
     if (vanMesh) vanMesh.instanceMatrix.needsUpdate = true;
     people.forEach((w, i) => { const a = round(w.r, w.t); const angle = a.angle + (w.v < 0 ? Math.PI : 0); crowd.place(i, { x: a.x + Math.sin(a.angle) * -w.out, z: a.z + Math.cos(a.angle) * w.out, angle, swing: w.swing, height: w.height }); });
     crowd.done();
-    for (const k of known) { const [dx, dz] = [p.x - k.n.at.x, p.z - k.n.at.z]; const close = Math.hypot(dx, dz) < 9; k.f.group.rotation.y += wrap((close ? -Math.atan2(dz, dx) : 0) - k.f.group.rotation.y) * Math.min(1, dt * 4); k.f.swing(clock * 1.4 + k.idle, close ? 0.12 : 0.04); }
+    for (const k of known) { const [dx, dz] = [p.x - k.n.at.x, p.z - k.n.at.z]; const close = Math.hypot(dx, dz) < 9; k.f.group.rotation.y += wrap((close ? -Math.atan2(dz, dx) : 0) - k.f.group.rotation.y) * Math.min(1, dt * 4); if (k.real) k.real.idle(clock + k.idle); else k.f.swing(clock * 1.4 + k.idle, close ? 0.12 : 0.04); }
     if (beacon) { (beacon.material as MeshBasicMaterial).opacity = opts.calm ? 0.3 : 0.27 + Math.sin(clock * 3) * 0.08; }
 
     // Camera: behind, a little above, and never inside a house.
@@ -550,6 +573,16 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
     camera.position.set(p.x - Math.cos(a) * cam.back, high, p.z - Math.sin(a) * cam.back);
     const ahead = Math.min(4, cam.back * 0.8);
     camera.lookAt(p.x + Math.cos(a) * ahead, drives ? 1.3 : 1.45, p.z + Math.sin(a) * ahead);
+    // Speaking to somebody: in close, over your own shoulder, until you walk off.
+    if (talk && (clock > talk.until || Math.abs(p.v) > 0.4 || !talk.k.real)) talk = undefined;
+    lean3 = opts.calm ? (talk ? 1 : 0) : clamp(lean3 + (talk ? dt * 1.6 : -dt * 2.4), 0, 1);
+    if (talk) { facing3 = talk.k; }
+    if (lean3 > 0 && facing3?.real) {
+      const { at } = facing3.n; const [dx, dz] = [p.x - at.x, p.z - at.z]; const d = Math.hypot(dx, dz) || 1; const [ux, uz] = [dx / d, dz / d]; const e = lean3 * lean3 * (3 - 2 * lean3); const eye = 0.14 + facing3.real.eyes;
+      const was = camera.quaternion.clone(); close3.set(at.x + ux * 1.05 - uz * 0.24, eye + 0.03, at.z + uz * 1.05 + ux * 0.24);
+      camera.position.lerp(close3, e); const there = camera.position.clone(); camera.position.copy(close3); camera.lookAt(at.x, eye - 0.07, at.z); camera.position.copy(there); camera.quaternion.slerpQuaternions(was, camera.quaternion.clone(), e);
+    }
+    if (!wheels) me.visible = lean3 < 0.55;
     if (drives && !opts.calm) { const f = 58 + Math.min(14, Math.max(0, Math.abs(p.v) - 8) * 0.45); if (Math.abs(f - camera.fov) > 0.05) { camera.fov += (f - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix(); } }
     sky.position.set(p.x, 0, p.z);
     const [sx, sz] = [Math.round(p.x / 4) * 4, Math.round(p.z / 4) * 4];
@@ -570,7 +603,7 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
     if (!paused && !ended) step(dt);
     draw(dt);
     const near = nearest();
-    if (useNow && !paused) { if (own && drives) { if (Math.abs(p.v) < 2.5) getOut(); } else if (byCar() && !near.person) { if (brief.car!.locked) events.onLocked?.(brief.car!.locked); else getIn(); } else if (near.person) events.onPerson?.(near.person); else if (near.placeId) events.onPlace?.(near.placeId); }
+    if (useNow && !paused) { if (own && drives) { if (Math.abs(p.v) < 2.5) getOut(); } else if (byCar() && !near.person) { if (brief.car!.locked) events.onLocked?.(brief.car!.locked); else getIn(); } else if (near.person) { const k = known.find((x) => x.n === near.person); if (k?.real) talk = { k, until: clock + 6.5 }; events.onPerson?.(near.person); } else if (near.placeId) events.onPlace?.(near.placeId); }
     useNow = false;
     // Drop detail before dropping frames: 20 ms is the budget.
     frame += (real - frame) * 0.05;
@@ -593,6 +626,7 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
     seconds: () => clock,
     run: (s) => { for (let t = 0; t < s && !ended; t += 1 / 60) step(1 / 60); return { x: p.x, z: p.z, angle: p.angle, v: p.v, ended }; },
     destroy: () => {
+      shut = true;
       cancelAnimationFrame(raf);
       engine?.stop();
       watcher.disconnect();

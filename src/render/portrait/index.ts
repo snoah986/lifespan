@@ -402,7 +402,11 @@ function clothesDetail(
 // ---------------------------------------------------------------------------------------------------------------------
 // Main draw
 
-export function portraitSvg(p: PortraitInput): string {
+/** What somebody has on and about their face, as the portrait draws it, so that nothing else has to guess again. */
+export interface Worn { clothes: string; beard?: 'moustache' | 'stubble' | 'full'; glasses?: { colour: string; shape: string }; earrings?: boolean }
+export function wornIn(p: PortraitInput): Worn { const worn: Worn = { clothes: '#3a4450' }; portraitSvg(p, worn); return worn; }
+
+export function portraitSvg(p: PortraitInput, worn?: Worn): string {
   const t = faceTraits(p);
   const me = picker(fnv(`person:${p.id}:draw`));
   const fam = picker(t.familySeed ^ 0x9e3779b9);
@@ -433,6 +437,7 @@ export function portraitSvg(p: PortraitInput): string {
   // Clothes and background.
   const kidColours = ['#e07a5f', '#3d85c6', '#f2cc8f', '#81b29a', '#b5838d', '#6d9dc5'];
   const clothes = baby ? me.pick(['#f1e3d3', '#d8e6f0', '#f0d8e0', '#e6efd8']) : child ? me.pick(kidColours) : me.pick(CLOTHES[era]);
+  if (worn) worn.clothes = clothes;
   const bgHue = (t.familySeed % 360 + look.hueShift + 360) % 360;
   const bgSat = Math.round(22 * look.sat);
   const bgLight = Math.round(26 * look.light);
@@ -563,6 +568,7 @@ export function portraitSvg(p: PortraitInput): string {
   if (p.looks?.pierced) parts.push(`<circle cx="${f(cx - rx + 0.2)}" cy="${f(eyeY + 6)}" r="1.5" fill="none" stroke="#e0c060" stroke-width="0.7"/><circle cx="${f(cx + rx - 0.2)}" cy="${f(eyeY + 6)}" r="1.5" fill="none" stroke="#e0c060" stroke-width="0.7"/>`);
   // Ears pierced: a small stud in some eras and people.
   if (p.sex === 'female' && age >= 13 && (era === 'eighties' || era === 'nineties' || era === 'noughties' || era === 'now') && picker(fnv(`${p.id}:earrings`)).chance(0.7)) {
+    if (worn) worn.earrings = true;
     const metal = era === 'now' || era === 'noughties' ? '#d8d8d8' : '#e0c060';
     parts.push(`<circle cx="${f(cx - rx + 0.2)}" cy="${f(eyeY + 5.8)}" r="1" fill="${metal}"/><circle cx="${f(cx + rx - 0.2)}" cy="${f(eyeY + 5.8)}" r="1" fill="${metal}"/>`);
   }
@@ -573,6 +579,7 @@ export function portraitSvg(p: PortraitInput): string {
     const beard = picker(fnv(`${p.id}:beard:${era}`));
     if (beard.chance(beardOdds)) {
       const style = beard.pick(['moustache', 'stubble', 'full'] as const);
+      if (worn) worn.beard = style;
       const bc = shade(hairColour, 0.05);
       if (style === 'moustache') parts.push(`<path d="M${f(cx - mouthW - 0.6)},${f(mouthY - 1.2)} Q${f(cx)},${f(mouthY - 4)} ${f(cx + mouthW + 0.6)},${f(mouthY - 1.2)} Q${f(cx)},${f(mouthY - 2)} ${f(cx - mouthW - 0.6)},${f(mouthY - 1.2)} Z" fill="${bc}"/>`);
       else if (style === 'stubble') parts.push(`<path d="M${f(cx - rx + 1.5)},${f(eyeY + 6)} C${f(cx - rx + 2)},${f(cy + ry * 0.9)} ${f(cx + rx - 2)},${f(cy + ry * 0.9)} ${f(cx + rx - 1.5)},${f(eyeY + 6)} C${f(cx + rx * 0.5)},${f(cy + ry + 1)} ${f(cx - rx * 0.5)},${f(cy + ry + 1)} ${f(cx - rx + 1.5)},${f(eyeY + 6)} Z" fill="${bc}" opacity="0.22"/>`);
@@ -601,6 +608,7 @@ export function portraitSvg(p: PortraitInput): string {
     const gr = eyeR * 1.9;
     const frameSpec = GLASSES[era];
     const frame = frameSpec.colours[Math.floor(picker(fnv(`${p.id}:frame:${era}`)).next() * frameSpec.colours.length) % frameSpec.colours.length]!;
+    if (worn) worn.glasses = { colour: frame, shape: frameSpec.shape };
     const fg = `<g fill="none" stroke="${frame}" stroke-width="${frameSpec.width}">`;
     if (frameSpec.shape === 'round') {
       parts.push(`${fg}<circle cx="${f(cx - eyeGap)}" cy="${f(eyeY)}" r="${f(gr)}"/><circle cx="${f(cx + eyeGap)}" cy="${f(eyeY)}" r="${f(gr)}"/><path d="M${f(cx - eyeGap + gr)},${f(eyeY - 0.4)} Q${f(cx)},${f(eyeY - 1.6)} ${f(cx + eyeGap - gr)},${f(eyeY - 0.4)}"/></g>`);

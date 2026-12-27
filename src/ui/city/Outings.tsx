@@ -7,6 +7,7 @@ import { canDriveIn, chooseWay, finishJourney } from '../../systems/city/journey
 import { SHIFT, finishOuting, outingsOpen, type Outing } from '../../systems/city/outings';
 import { weatherFor } from '../streetView';
 import { CityStage } from './CityStage';
+import { facesOf } from './faces';
 import './city.css';
 
 type Step = 'there' | 'moment' | 'shift' | 'back';
@@ -88,8 +89,8 @@ export function Outings({ game, onChange, onShift, shiftReady }: OutingsProps) {
     );
   }
   const { outing } = trip;
-  if (trip.step === 'there') return <CityStage key="there" brief={outing.there} title={outing.title} onDone={arrived} />;
-  if (trip.step === 'back' && outing.back) return <CityStage key="back" brief={outing.back} title="The way home" onDone={(r) => end(trip, r.bumps)} />;
+  if (trip.step === 'there') return <CityStage key="there" brief={outing.there} faces={facesOf(game)} title={outing.title} onDone={arrived} />;
+  if (trip.step === 'back' && outing.back) return <CityStage key="back" brief={outing.back} faces={facesOf(game)} title="The way home" onDone={(r) => end(trip, r.bumps)} />;
   const shift = outing.id === 'work' && trip.shift;
   return createPortal(
     <div className="outing-moment" role="dialog" aria-modal="true" aria-label={shift ? 'Your shift' : outing.moment.title}>

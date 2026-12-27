@@ -18,6 +18,7 @@ import type { PageId } from '../frame/sections';
 import { Action, Group, cashOf } from '../kit';
 import { weatherFor } from '../streetView';
 import { CityStage } from './CityStage';
+import { facesOf } from './faces';
 import './city.css';
 
 const CAUSE_NAME = { save_place: 'Keeping it open', watch: 'The neighbourhood watch', youth_team: 'The under-twelves', paper: 'The local paper' } as const;
@@ -100,7 +101,7 @@ export function OutPage({ game, onChange, onPage }: { game: Game; onChange: () =
         </div>
       </Group>
 
-      {scene && <CityStage brief={scene.brief} title={scene.title} onDone={done} />}
+      {scene && <CityStage brief={scene.brief} faces={facesOf(game)} title={scene.title} onDone={done} />}
     </div>
   );
 }
