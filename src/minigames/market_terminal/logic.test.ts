@@ -19,6 +19,7 @@ import {
   summarizeMarket,
 } from './logic';
 import { resolveMarketSkin } from './skins';
+import { createMarketWaveState, marketWaveScore } from './wave';
 import { sampleInput, seeded } from './testFixtures';
 
 function stateFor(overrides: Parameters<typeof sampleInput>[0] = {}) {
@@ -338,5 +339,19 @@ describe('market terminal logic', () => {
     const result = executeTrade(state, 'gamble');
     expect(result.ok).toBe(false);
     expect(state.risk.gambles).toBe(0);
+  });
+});
+
+describe('wave market scoring', () => {
+  it('keeps watching below the reward line and rewards a real, well-timed position', () => {
+    const { input, skin } = stateFor();
+    const idle = createMarketWaveState(input, skin, seeded('wave-idle'));
+    expect(marketWaveScore(idle)).toBeLessThan(0.35);
+
+    const traded = createMarketWaveState(input, skin, seeded('wave-traded'));
+    traded.entries = 1;
+    traded.topExits = 1;
+    traded.cash = traded.startCash * 1.08;
+    expect(marketWaveScore(traded)).toBeGreaterThan(marketWaveScore(idle) + 0.3);
   });
 });
