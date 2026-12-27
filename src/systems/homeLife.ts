@@ -396,7 +396,8 @@ function arrangeLoose(sim: Sim): void {
   const s = sim.state;
   const id = placeOf(s).dwelling.id;
   const home = s.home!;
-  if (home.arrangedFor === id || !home.furniture.length) return;
+  // Older saves have pieces in rooms with no spot on the grid: they are found one on the first month.
+  if ((home.arrangedFor === id && home.furniture.every((f) => !f.room || f.at)) || !home.furniture.length) return;
   arrange(sim);
   home.arrangedFor = id;
 }

@@ -38,6 +38,10 @@ export interface Dwelling {
   furnished?: boolean;
   /** A room the housing authority found in a hurry. */
   hostel?: boolean;
+  /** Paint, paper and floors chosen for each room (systems/decor.ts), by room id. */
+  decor?: Record<string, { wall?: string; floor?: string; year: number; /** Done by a tenant without a yes. */ unapproved?: boolean }>;
+  /** The landlord's or housing office's answer about decorating, and when it was given. */
+  consent?: { yes: boolean; day: Day };
 }
 
 export interface FurnitureItem {
@@ -46,6 +50,11 @@ export interface FurnitureItem {
   model: string;
   /** Room id in the current home; absent while it waits in a box. */
   room?: string;
+  /** Where it stands on the floor plan's grid and which way it faces (systems/placement.ts). Absent on older saves until
+   * the next arrangement finds it a spot. */
+  at?: { x: number; y: number; rot: 0 | 1 | 2 | 3 };
+  /** The colour or material it was bought in (systems/decor.ts). */
+  finish?: string;
   bought: Day;
   paid: Money;
   /** 0–100; it wears with the years. */

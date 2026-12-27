@@ -7,7 +7,10 @@ import { formatMoney, multiply, sub, zero, type Money } from '../engine/money';
 import { ageOf, type Sim } from '../engine/sim';
 import type { GameState } from '../engine/state';
 import type { FurnitureItem } from './homeTypes';
-import { arrange, homeOf, placeOf, roomsOf, type Room, type RoomType } from './homeState';
+import { homeOf, placeOf, roomsOf, type Room, type RoomType } from './homeState';
+import { findSpot, placedIn, planOf, spotBlocker, turned } from './placement';
+import type { Spot } from './floorPlan';
+import { finishesFor } from './decor';
 import { askingPrice, inPurse } from './homeMarket';
 
 export type Slot = 'bed' | 'seat' | 'table' | 'light' | 'rug' | 'screen' | 'music' | 'wall' | 'plant' | 'storage' | 'desk' | 'cooker' | 'fridge' | 'washer' | 'heat' | 'outside' | 'play' | 'fittings';
@@ -166,42 +169,47 @@ export function furnitureFor(sim: Sim, room: Room): FurnitureModel[] {
   return MODELS.filter((m) => m.rooms.includes(room.type) && m.from <= year && year <= m.to && (place.furnish !== 'own_room' || m.kids)).sort((a, b) => a.weeks - b.weeks || a.id.localeCompare(b.id));
 }
 
+/** Where a new piece would go in a room, if it fits at all. */
+function spotFor(sim: Sim, roomId: string, model: FurnitureModel, ignore?: string): Spot | undefined {
+  const plan = planOf(sim.state);
+  return findSpot(plan, placedIn(plan, sim.state.home?.furniture ?? []), model, roomId, ignore);
+}
+
 export function furnitureBlocker(sim: Sim, room: Room, model: FurnitureModel): string | undefined {
   const s = sim.state;
   if (!inOwnRoom(s, room)) return placeOf(s).furnish === 'none' ? 'Nothing here is yours to change.' : 'Only your own room is yours to change.';
   const age = ageOf(s.player, s.day);
   if (age < 5) return 'You have opinions, but no money.';
   if (minor(s) && !model.kids) return 'Your parents choose the big things.';
-  const inSlot = (s.home?.furniture ?? []).find((f) => f.room === room.id && FURNITURE[f.model]?.slot === model.slot);
-  if (inSlot?.model === model.id && inSlot.condition >= 60) return 'You have one already.';
   const price = furniturePrice(sim, model);
   if (s.player.money.units < price.units) return `You are ${formatMoney(sub(price, s.player.money), { date: s.day })} short.`;
+  if (!spotFor(sim, room.id, model)) return `There is no space for it in the ${room.label.toLowerCase()}.`;
   return undefined;
 }
 
-export function buyFurniture(sim: Sim, roomId: string, modelId: string): { ok: boolean; message: string } {
+type Result = { ok: boolean; message: string };
+
+/** Buy a piece for a room. With a spot it goes exactly there; without one it finds the first good place. */
+export function buyFurniture(sim: Sim, roomId: string, modelId: string, spot?: Spot, finish?: string): Result {
   const s = sim.state;
   const model = FURNITURE[modelId];
   const room = roomsOf(placeOf(s), s).find((r) => r.id === roomId);
   if (!model || !room || !furnitureFor(sim, room).includes(model)) return { ok: false, message: 'Not in the shops.' };
   const why = furnitureBlocker(sim, room, model);
   if (why) return { ok: false, message: why };
+  const plan = planOf(s);
+  const at = spot ?? spotFor(sim, roomId, model)!;
+  const blocked = spotBlocker(plan, placedIn(plan, s.home?.furniture ?? []), model, roomId, at);
+  if (blocked) return { ok: false, message: blocked };
   const home = homeOf(sim);
   const price = furniturePrice(sim, model);
   s.player.money = sub(s.player.money, price);
-  const old = home.furniture.find((f) => f.room === room.id && FURNITURE[f.model]?.slot === model.slot);
-  if (old) delete old.room;
-  home.furniture.push({ id: `f${home.seq++}`, model: model.id, room: room.id, bought: s.day, paid: price, condition: 100 });
-  let after = '';
-  if (old) {
-    arrange(sim);
-    const where = old.room ? roomsOf(placeOf(s), s).find((r) => r.id === old.room) : undefined;
-    after = ` The ${FURNITURE[old.model]!.name.toLowerCase()} goes ${where ? `to the ${where.label.toLowerCase()}` : 'into storage'}.`;
-  }
-  return { ok: true, message: `${model.name}, ${formatMoney(price, { date: s.day })}. ${model.line}${after}` };
+  const colour = finish && finishesFor(model, yearOfDay(s.day)).some((f) => f.id === finish) ? finish : undefined;
+  home.furniture.push({ id: `f${home.seq++}`, model: model.id, room: room.id, at, bought: s.day, paid: price, condition: 100, ...(colour ? { finish: colour } : {}) });
+  return { ok: true, message: `${model.name}, ${formatMoney(price, { date: s.day })}. ${model.line}` };
 }
 
-export function sellFurniture(sim: Sim, itemId: string): { ok: boolean; message: string } {
+export function sellFurniture(sim: Sim, itemId: string): Result {
   const home = homeOf(sim);
   const i = home.furniture.findIndex((f) => f.id === itemId);
   if (i < 0) return { ok: false, message: 'It has gone already.' };
@@ -213,19 +221,45 @@ export function sellFurniture(sim: Sim, itemId: string): { ok: boolean; message:
   return { ok: true, message: value.units > 0n ? `${name} goes for ${formatMoney(value, { date: sim.state.day })}. The buyer brings a van and a low opinion.` : `${name} goes to the tip. Nobody would pay for it.` };
 }
 
-/** Carry a piece to another room, or out of storage. */
-export function moveFurniture(sim: Sim, itemId: string, roomId: string): { ok: boolean; message: string } {
+/** Carry a piece to another room, or out of storage, to a spot or the first good one. */
+export function moveFurniture(sim: Sim, itemId: string, roomId: string, spot?: Spot): Result {
   const s = sim.state;
   const home = homeOf(sim);
   const item = home.furniture.find((f) => f.id === itemId);
   const model = item && FURNITURE[item.model];
   const room = roomsOf(placeOf(s), s).find((r) => r.id === roomId);
   if (!item || !model || !room || !model.rooms.includes(room.type) || !inOwnRoom(s, room)) return { ok: false, message: 'It does not go there.' };
-  const other = home.furniture.find((f) => f !== item && f.room === roomId && FURNITURE[f.model]?.slot === model.slot);
-  if (other) delete other.room;
+  const plan = planOf(s);
+  const others = placedIn(plan, home.furniture);
+  const at = spot ?? findSpot(plan, others, model, roomId, item.id);
+  if (!at) return { ok: false, message: `There is no space for it in the ${room.label.toLowerCase()}.` };
+  const blocked = spotBlocker(plan, others, model, roomId, at, item.id);
+  if (blocked) return { ok: false, message: blocked };
+  const moved = item.room !== roomId;
   item.room = roomId;
-  if (other) arrange(sim);
-  return { ok: true, message: `The ${model.name.toLowerCase()} goes in the ${room.label.toLowerCase()}.` };
+  item.at = at;
+  return { ok: true, message: moved ? `The ${model.name.toLowerCase()} goes in the ${room.label.toLowerCase()}.` : `The ${model.name.toLowerCase()} is moved.` };
+}
+
+/** Turn a piece a quarter round where it stands. */
+export function turnFurniture(sim: Sim, itemId: string): Result {
+  const item = sim.state.home?.furniture.find((f) => f.id === itemId);
+  if (!item?.room || !item.at) return { ok: false, message: 'It is in a box.' };
+  let spot = item.at;
+  for (let k = 1; k < 4; k++) {
+    spot = turned(spot);
+    if (moveFurniture(sim, itemId, item.room, spot).ok) return { ok: true, message: `The ${FURNITURE[item.model]!.name.toLowerCase()} is turned round.` };
+  }
+  return { ok: false, message: 'There is no room to turn it.' };
+}
+
+/** Take a piece out of the room and into a box. */
+export function boxFurniture(sim: Sim, itemId: string): Result {
+  const item = sim.state.home?.furniture.find((f) => f.id === itemId);
+  if (!item) return { ok: false, message: 'It has gone already.' };
+  delete item.room;
+  delete item.at;
+  return { ok: true, message: `The ${FURNITURE[item.model]?.name.toLowerCase() ?? 'thing'} goes in a box.` };
 }
 
 /** The family's cast-offs: a bed, a table and a lamp, worth nothing to anybody else. */

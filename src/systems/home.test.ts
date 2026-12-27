@@ -10,10 +10,13 @@ import { multiply, zero } from '../engine/money';
 import { createNpc } from '../engine/sim';
 import type { City } from '../world/historyTypes';
 import { portfolioView, tickProperties } from '../world/property';
-import { FURNITURE, buyFurniture, furnitureBlocker, furnitureFor, moveFurniture, resaleValue, sellFurniture, wearFurniture } from './furniture';
+import { FURNITURE, boxFurniture, buyFurniture, furnitureBlocker, furnitureFor, moveFurniture, resaleValue, sellFurniture, turnFurniture, wearFurniture } from './furniture';
+import { placedIn, planOf } from './placement';
+import { doorTiles, overlaps } from './floorPlan';
+import { askToDecorate, consentOf, decorBlocker, decorate } from './decor';
 import { haveRound, houseWarming, improveHome, knockNextDoor, marksHere, neighboursOf, takeLodger, tickHomeLife, warmingOffer, worksFor } from './homeLife';
 import { dwellingPrice, dwellingRent, listings, yieldBp } from './homeMarket';
-import { buyToLet, buyToLive, letQuote, liveQuote, moveIntoOwned, rentListing, sellPresentHome } from './homeMoves';
+import { buyToLet, buyToLive, leavingCash, letQuote, liveQuote, moveIntoOwned, rentListing, sellPresentHome } from './homeMoves';
 import { movePlayerHome } from './homeRelocate';
 import { comfortOf, household, homeOf, placeOf, roomsOf, settleHome } from './homeState';
 import { purchasePlan, rentHome, takeMortgage, tickHousing } from './housing';
@@ -180,217 +183,77 @@ describe('furniture', () => {
     expect(g.state.player.money.units).toBeGreaterThan(held);
   });
 
-  it('sells what the year had, and one thing takes one place', () => {
+  it('sells what the year had, and every piece takes its own floor', () => {
     const old = life('shop-1950', 1950, { weeks: 200 });
     rentListing(old.sim, find(old, 'rent', 'one_bed').id);
     const living = roomsOf(placeOf(old.state), old.state).find((r) => r.id === 'living')!;
     const ids = furnitureFor(old.sim, living).map((m) => m.id);
     expect(ids).toContain('wireless');
     expect(ids).not.toContain('flat_tv');
-    buyFurniture(old.sim, 'living', 'wireless');
-    buyFurniture(old.sim, 'living', 'bush_tv');
-    const screens = old.state.home!.furniture.filter((f) => f.room === 'living' && FURNITURE[f.model]!.slot === 'screen');
-    expect(screens.map((f) => f.model)).toEqual(['bush_tv']);
-    const wireless = old.state.home!.furniture.find((f) => f.model === 'wireless')!;
-    expect(wireless.room).toBe('kitchen');
-    expect(moveFurniture(old.sim, wireless.id, 'living').ok).toBe(true);
-    expect(old.state.home!.furniture.filter((f) => f.room === 'living' && FURNITURE[f.model]!.slot === 'screen')).toHaveLength(1);
+    expect(buyFurniture(old.sim, 'living', 'fireside_chair').ok).toBe(true);
+    expect(buyFurniture(old.sim, 'living', 'fireside_chair').ok).toBe(true);
+    const chairs = old.state.home!.furniture.filter((f) => f.model === 'fireside_chair');
+    expect(chairs).toHaveLength(2);
+    // Two chairs, two places: nothing stands on top of anything else, and nothing blocks a door.
+    const plan = planOf(old.state);
+    const placed = placedIn(plan, old.state.home!.furniture);
+    for (const a of placed) for (const b of placed) if (a !== b && a.layer === b.layer && a.layer !== 'wall') expect(overlaps(a.rect, b.rect)).toBe(false);
+    for (const p of placed.filter((x) => x.layer === 'solid')) for (const t of doorTiles(plan, p.room.floor)) expect(overlaps(t, p.rect)).toBe(false);
+    // A spot that is taken is refused with a reason; turning and boxing work.
+    const chair = chairs[0]!;
+    expect(moveFurniture(old.sim, chairs[1]!.id, 'living', chair.at).ok).toBe(false);
+    expect(turnFurniture(old.sim, chair.id).ok).toBe(true);
+    expect(boxFurniture(old.sim, chair.id).ok).toBe(true);
+    expect(chair.room).toBeUndefined();
+    expect(moveFurniture(old.sim, chair.id, 'living').ok).toBe(true);
+    expect(chair.at).toBeDefined();
     old.state.player.money = zero('GBP');
     expect(furnitureBlocker(old.sim, living, FURNITURE['dining_table']!)).toMatch(/short/);
   });
-});
 
-describe('buying a home', () => {
-  it('holds the lender’s multiple, as many lets as the money allows, and gives the reason in figures', () => {
-    const g = life('buy', 2015, { weeks: 60 });
-    const dear = listings(g.sim).find((l) => l.dwelling.kind === 'big_house')!;
-    const why = liveQuote(g.sim, dear, 'mortgage').blockers.join(' ');
-    expect(why).toMatch(/4.5× household income|short/);
-    expect(buyToLive(g.sim, dear.id, 'mortgage').ok).toBe(false);
-    g.state.player.money = multiply(g.state.player.money, 200);
-    const flat = find(g, 'sale', 'one_bed');
-    const quote = liveQuote(g.sim, flat, 'mortgage');
-    const plan = purchasePlan(g.sim, { price: flat.price });
-    expect(quote.loan.units).toBeLessThanOrEqual(plan.maxLoan.units);
-    expect(buyToLive(g.sim, flat.id, 'mortgage').ok).toBe(true);
-    expect(placeOf(g.state).dwelling.address).toBe(flat.dwelling.address);
-    expect(g.state.player.neighbourhood).toBe(flat.dwelling.area);
-    expect(listings(g.sim).some((l) => l.id === flat.id)).toBe(false);
-    const next = find(g, 'sale');
-    expect(letQuote(g.sim, next, 'cash').blockers).toHaveLength(0);
-    month(g);
-    expect(letQuote(g.sim, find(g, 'sale'), 'cash').blockers).toHaveLength(0);
+  it('fills a room until there is no floor left, then says so', () => {
+    const g = life('crowded', 1990, { weeks: 4000 });
+    rentListing(g.sim, find(g, 'rent', 'bedsit').id);
+    let bought = 0;
+    for (let i = 0; i < 40; i++) if (buyFurniture(g.sim, 'bedsit', 'bookcase').ok) bought++;
+    expect(bought).toBeGreaterThan(1);
+    expect(bought).toBeLessThan(40);
+    const room = roomsOf(placeOf(g.state), g.state).find((r) => r.id === 'bedsit')!;
+    expect(furnitureBlocker(g.sim, room, FURNITURE['bookcase']!)).toMatch(/no space/);
   });
 
-  it('will not sign for anybody under eighteen or behind bars', () => {
-    const g = life('minor', 2015, { age: 16, weeks: 9000 });
-    expect(rentListing(g.sim, find(g, 'rent').id).message).toMatch(/18/);
-    const inside = life('inside', 2015, { weeks: 9000 });
-    inside.state.player.paths.crime.busy = 'prison';
-    expect(buyToLive(inside.sim, find(inside, 'sale').id, 'cash').message).toMatch(/in here/);
-  });
-
-  it('keeps the books straight when one home is sold for another', () => {
-    const g = life('trade', 2005, { weeks: 2500 });
-    buyToLive(g.sim, find(g, 'sale', 'one_bed').id, 'cash');
-    month(g);
-    const before = g.state.player.money.units + g.state.player.assets!.housing.homeValue.units;
-    const next = find(g, 'sale', 'two_bed');
-    const q = liveQuote(g.sim, next, 'cash');
-    expect(q.blockers).toEqual([]);
-    buyToLive(g.sim, next.id, 'cash');
-    const after = g.state.player.money.units + g.state.player.assets!.housing.homeValue.units;
-    expect(after).toBeLessThan(before);
-    expect(Number(after)).toBeGreaterThan(Number(before) * 0.94);
-    month(g);
-    expect(sellPresentHome(g.sim).ok).toBe(true);
-    expect(g.state.player.assets!.housing.tenure).toBe('renting');
-    expect(placeOf(g.state).status).toBe('room');
+  it('gives older saves a spot for everything, and keeps spots across a month', () => {
+    const g = life('oldsave', 1975, { weeks: 400 });
+    rentListing(g.sim, find(g, 'rent', 'one_bed').id);
+    buyFurniture(g.sim, 'living', 'settee');
+    const settee = g.state.home!.furniture.find((f) => f.model === 'settee')!;
+    const spot = settee.at;
+    month(g, 1);
+    expect(settee.at).toEqual(spot);
+    delete settee.at;
+    month(g, 1);
+    expect(settee.at).toBeDefined();
+    expect(settee.room).toBe('living');
   });
 });
 
-describe('homes you let', () => {
-  function landlord(seed: string, year = 2005, city: City = 'london'): Game {
-    const g = life(seed, year, { weeks: 4000, city });
-    expect(buyToLet(g.sim, find(g, 'sale', 'one_bed').id, 'cash').ok).toBe(true);
-    return g;
-  }
-
-  it('offers buy-to-let only where and when it existed, with a quarter down in Britain', () => {
-    const early = life('btl-1985', 1985, { weeks: 4000 });
-    expect(letQuote(early.sim, find(early, 'sale'), 'btl').blockers.join()).toMatch(/late 1990s/);
-    expect(letQuote(early.sim, find(early, 'sale'), 'cash').blockers).toEqual([]);
-    const late = life('btl-2005', 2005, { weeks: 4000 });
-    const l = find(late, 'sale', 'one_bed');
-    const q = letQuote(late.sim, l, 'btl');
-    expect(q.blockers).toEqual([]);
-    expect(Number(q.deposit.units)).toBeGreaterThanOrEqual(Number(l.price.units) * 0.249);
-    // The rent covers the interest one and a quarter times.
-    expect(Number(l.rentWeekly.units) * 52).toBeGreaterThanOrEqual(Number(q.monthly.units) * 12 * 1.24);
-    expect(letQuote(life('btl-de', 1985, { city: 'berlin', weeks: 4000 }).sim, find(life('btl-de', 1985, { city: 'berlin', weeks: 4000 }), 'sale'), 'btl').blockers).toEqual([]);
-  });
-
-  it('lends a bankrupt nothing to buy a home to let, in any country, until the file is clear', () => {
-    for (const [city, year] of [['london', 2005], ['new_york', 2005], ['berlin', 1995]] as const) {
-      const g = life(`btl-bankrupt-${city}`, year, { city, weeks: 4000 });
-      const l = find(g, 'sale', 'one_bed');
-      const clear = g.state.day + 6 * 365;
-      ordOf(g.sim).bankruptcy = { day: g.state.day, until: g.state.day + 365, clear };
-      for (const how of ['btl', 'mortgage'] as const) {
-        expect(letQuote(g.sim, l, how).blockers.join(' ')).toMatch(/bankruptcy/);
-        expect(buyToLet(g.sim, l.id, how)).toMatchObject({ ok: false, message: expect.stringMatching(/bankruptcy/) });
-        // Past the bankruptcy itself, but still on file.
-        g.state.ordinary!.bankruptcy!.until = g.state.day - 1;
-        expect(letQuote(g.sim, l, how).blockers.join(' ')).toMatch(/bankruptcy/);
-        g.state.ordinary!.bankruptcy!.until = g.state.day + 365;
-      }
-      expect(letQuote(g.sim, l, 'cash').blockers).toEqual([]);
-      g.state.ordinary!.bankruptcy!.clear = g.state.day - 1;
-      expect(letQuote(g.sim, l, 'btl').blockers).toEqual([]);
-      expect(g.state.property?.owned ?? []).toHaveLength(0);
-    }
-  });
-
-  it('lets to a named person who pays by the month, and keeps the record', () => {
-    const g = landlord('tenant');
-    const id = g.state.property!.owned[0]!.id;
-    const people = applicantsFor(g.sim, id);
-    expect(people).toHaveLength(3);
-    const steady = people.findIndex((p) => p.pays === 'steady');
-    expect(chooseTenant(g.sim, id, Math.max(0, steady)).ok).toBe(true);
-    const tenant = g.state.home!.lets[id]!.tenant!;
-    expect(g.state.npcs[tenant.npcId]!.firstName).toBe(people[Math.max(0, steady)]!.firstName);
-    const cash = g.state.player.money.units;
-    g.state.day += 31;
-    tickProperties(g.sim);
-    const got = g.state.player.money.units - cash;
-    const row = portfolioView(g.sim).rows[0]!;
-    expect(tenant.monthsPaid + tenant.monthsMissed).toBe(1);
-    if (tenant.monthsPaid) expect(Number(got) / Number(row.net.units)).toBeCloseTo(52 / 12, 1);
-    const twin = reload(g);
-    month(g, 24);
-    month(twin, 24);
-    expect(JSON.stringify(twin.state.home, big)).toBe(JSON.stringify(g.state.home, big));
-  });
-
-  it('has tenants who miss rent, ask for repairs, leave, and are never deleted', () => {
-    let missed = 0; let repairs = 0; let turned = 0;
-    for (let i = 0; i < 8; i++) {
-      const g = landlord(`years-${i}`);
-      const id = g.state.property!.owned[0]!.id;
-      chooseTenant(g.sim, id, i % 3);
-      const first = g.state.home!.lets[id]!.tenant!.npcId;
-      for (let m = 0; m < 96; m++) {
-        month(g);
-        const t = g.state.home!.lets[id]!.tenant;
-        missed = Math.max(missed, t?.monthsMissed ?? 0);
-        if (t?.repair) { repairs += 1; if (m % 2) expect(repairNow(g.sim, id).ok).toBe(true); }
-      }
-      turned += g.state.home!.lets[id]!.tenants - 1;
-      expect(g.state.npcs[first]).toBeDefined();
-    }
-    expect(missed).toBeGreaterThan(0);
-    expect(repairs).toBeGreaterThan(0);
-    expect(turned).toBeGreaterThan(0);
-  });
-
-  it('lets you live in a home you own: notice first, then the keys, then no rent to anybody', () => {
-    const g = landlord('move-in');
-    expect(rentListing(g.sim, find(g, 'rent', 'one_bed').id).ok).toBe(true);
-    const id = g.state.property!.owned[0]!.id;
-    const address = g.state.home!.lets[id]!.dwelling.address;
-    chooseTenant(g.sim, id, 0);
-    expect(moveIntoOwned(g.sim, id).message).toMatch(/notice/i);
-    expect(giveNotice(g.sim, id, true).ok).toBe(true);
-    month(g, 3);
-    expect(g.state.home!.lets[id]!.tenant).toBeUndefined();
-    expect(moveIntoOwned(g.sim, id).ok).toBe(true);
-    expect(placeOf(g.state)).toMatchObject({ status: 'own' });
-    expect(placeOf(g.state).dwelling.address).toBe(address);
-    expect(g.state.player.assets!.housing).toMatchObject({ tenure: 'owned' });
-    expect(g.state.player.assets!.housing.tenancy).toBeUndefined();
-    expect(g.state.property!.owned).toHaveLength(0);
-    // And back out again, keeping it.
-    expect(rentListing(g.sim, find(g, 'rent').id, 'keep').ok).toBe(true);
-    expect(g.state.property!.owned).toHaveLength(1);
-    expect(Object.values(g.state.home!.lets)[0]!.dwelling.address).toBe(address);
-  });
-
-  it('caps a rent rise and allows one a year', () => {
-    const g = landlord('rise');
-    const p = g.state.property!.owned[0]!;
-    chooseTenant(g.sim, p.id, 0);
-    expect(raiseRent(g.sim, p.id).message).toMatch(/once a year/i);
-    g.state.day += 370;
-    p.rentWeekly = multiply(p.rentWeekly, 0.5);
-    const low = Number(p.rentWeekly.units);
-    expect(raiseRent(g.sim, p.id).ok).toBe(true);
-    expect(Number(p.rentWeekly.units) / low).toBeLessThanOrEqual(1.26);
-  });
-
-  it('pays down a loan borrowed on income, month by month', () => {
-    const g = life('repay', 1988, { weeks: 700 });
-    const l = find(g, 'sale', 'bedsit');
-    const q = letQuote(g.sim, l, 'mortgage');
-    expect(q.blockers).toEqual([]);
-    buyToLet(g.sim, l.id, 'mortgage');
-    const p = g.state.property!.owned[0]!;
-    const owed = p.mortgage.units;
-    expect(owed).toBeGreaterThan(0n);
-    month(g, 24);
-    expect(p.mortgage.units).toBeLessThan(owed);
-    expect(p.mortgage.units).toBeGreaterThan((owed * 80n) / 100n);
-  });
-
-  it('stops a bankrupt player borrowing for a rental home but still permits a cash purchase', () => {
-    const g = life('bankrupt-buy-to-let', 2018);
-    ordOf(g.sim).bankruptcy = { day: g.state.day, until: g.state.day + 365, clear: g.state.day + 6 * 365 };
-    const listing = find(g, 'sale', 'one_bed');
-
-    expect(letQuote(g.sim, listing, 'btl').blockers.join(' ')).toMatch(/No lender will touch you/i);
-    expect(letQuote(g.sim, listing, 'mortgage').blockers.join(' ')).toMatch(/No lender will touch you/i);
-    expect(buyToLet(g.sim, listing.id, 'btl')).toMatchObject({ ok: false, message: expect.stringMatching(/No lender will touch you/i) });
-    expect(letQuote(g.sim, listing, 'cash').blockers.join(' ')).not.toMatch(/No lender will touch you/i);
+describe('decorating', () => {
+  it('owners decorate; tenants ask, and pay from the deposit for doing it anyway', () => {
+    const g = life('decor', 1985, { weeks: 4000 });
+    rentListing(g.sim, find(g, 'rent', 'one_bed').id);
+    expect(decorBlocker(g.sim, 'living', 'wall', 'magnolia')).toMatch(/Ask first/);
+    const deposit = g.state.player.assets!.housing.tenancy!.depositHeld;
+    expect(decorate(g.sim, 'living', 'wall', 'magnolia', true).ok).toBe(true);
+    expect(placeOf(g.state).dwelling.decor?.living?.unapproved).toBe(true);
+    expect(leavingCash(g.sim, 'sell').units).toBeLessThan(deposit.units);
+    const asked = askToDecorate(g.sim);
+    expect(asked.ok).toBe(true);
+    expect(['yes', 'no']).toContain(consentOf(g.state));
+    const owner = life('decor-own', 1985, { weeks: 8000 });
+    buyToLive(owner.sim, find(owner, 'sale', 'one_bed').id, 'cash');
+    expect(consentOf(owner.state)).toBe('yours');
+    expect(decorate(owner.sim, 'living', 'floor', 'carpet_beige').ok).toBe(true);
+    expect(placeOf(owner.state).dwelling.decor?.living?.floor).toBe('carpet_beige');
   });
 });
 

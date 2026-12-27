@@ -14,6 +14,8 @@ import type { City } from '../world/historyTypes';
 import type { DwellingKind, Dwelling, FurnitureItem, HomeState, LetRecord } from './homeTypes';
 import { KINDS, dealDwelling, dwellingPrice, dwellingRent, fitPrice, kindName, monthOf, openCatch, roomRent, socialRent } from './homeMarket';
 import { FURNITURE, inOwnRoom, itemWorks, starterItems } from './furniture';
+import { findSpot, placedIn, planOfPlace, spotBlocker, type Placed } from './placement';
+import type { Spot } from './floorPlan';
 
 type Housing = NonNullable<GameState['player']['assets']>['housing'];
 
@@ -319,23 +321,36 @@ export function giveStarter(sim: Sim): void {
   for (const item of starterItems(sim)) home.furniture.push(item);
 }
 
-/** Put every piece where it fits in the current home; what does not fit goes in a box. */
+/**
+ * Put every piece where it fits in the current home; what does not fit goes in a box. A piece keeps its spot if it still
+ * stands there; otherwise it finds one in its own room, then in any room it suits.
+ */
 export function arrange(sim: Sim): void {
   const home = homeOf(sim);
-  const rooms = roomsOf(placeOf(sim.state), sim.state);
-  const taken = new Set<string>();
-  const place = (f: FurnitureItem, want?: string): boolean => {
-    const model = FURNITURE[f.model];
-    if (!model) return false;
-    const room = rooms.find((r) => (want ? r.id === want : true) && model.rooms.includes(r.type) && inOwnRoom(sim.state, r) && !taken.has(`${r.id}:${model.slot}`));
-    if (!room) return false;
-    taken.add(`${room.id}:${model.slot}`);
-    f.room = room.id;
-    return true;
+  const s = sim.state;
+  const place = placeOf(s);
+  const plan = planOfPlace(place, s);
+  const rooms = roomsOf(place, s).filter((r) => inOwnRoom(s, r));
+  const placed: Placed[] = [];
+  const keep = (f: FurnitureItem, roomId: string, spot: Spot) => {
+    f.room = roomId;
+    f.at = spot;
+    placed.push(...placedIn(plan, [f]));
   };
   const loose: FurnitureItem[] = [];
-  for (const f of home.furniture) if (!f.room || !place(f, f.room)) loose.push(f);
-  for (const f of loose) if (!place(f)) delete f.room;
+  for (const f of home.furniture) {
+    const model = FURNITURE[f.model];
+    const room = model && f.room ? rooms.find((r) => r.id === f.room && model.rooms.includes(r.type)) : undefined;
+    if (model && room && f.at && !spotBlocker(plan, placed, model, room.id, f.at)) keep(f, room.id, f.at);
+    else loose.push(f);
+  }
+  for (const f of loose) {
+    const model = FURNITURE[f.model];
+    const order = model ? [...rooms.filter((r) => r.id === f.room), ...rooms.filter((r) => r.id !== f.room)].filter((r) => model.rooms.includes(r.type)) : [];
+    const found = order.map((r) => ({ r, spot: findSpot(plan, placed, model!, r.id) })).find((o) => o.spot);
+    if (found) keep(f, found.r.id, found.spot!);
+    else { delete f.room; delete f.at; }
+  }
 }
 
 export function recordPast(sim: Sim): void {
