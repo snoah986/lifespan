@@ -70,6 +70,19 @@
 .era-detail h2 { font-size: clamp(1.4rem, 2vw, 2.4rem); margin: 0 0 0.5rem; }
 .era-detail p { color: var(--ink-dim); margin: 0.3rem 0; line-height: 1.5; }
 .era-tags { font-size: 0.85rem; letter-spacing: 0.08em; }
+.era-choices { position: absolute; left: 0; right: 0; top: 31vh; display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 0 1rem; }
+.era-modern { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; width: min(76rem, 92vw); }
+.era-past { gap: 0.75rem; }
+.era-pick { display: grid; gap: 0.25rem; justify-items: center; min-width: 10.5rem; padding: 0.9rem 1.4rem; background: #0b0d12; border: 1px solid var(--line-strong); color: #fff; cursor: pointer; }
+.era-past-pick { min-width: 8.5rem; padding: 0.6rem 1rem; }
+.era-pick:hover, .era-pick:focus-visible, .era-pick.chosen { border-color: #fff; background: #151922; }
+.era-pick:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.era-pick-year { font-family: var(--serif); font-size: clamp(1.3rem, 1.9vw, 2.3rem); letter-spacing: 0.04em; }
+.era-past-pick .era-pick-year { font-size: clamp(1.1rem, 1.4vw, 1.7rem); }
+.era-pick-born { font-size: 0.85rem; letter-spacing: 0.08em; color: var(--ink-dim); }
+.era-pick small { font-size: max(11px, 0.8rem); color: var(--ink-dim); }
+.era-past-toggle { background: none; border: 1px solid var(--line-strong); color: var(--ink-dim); padding: 0.45rem 1.1rem; font: inherit; font-size: 0.9rem; letter-spacing: 0.06em; cursor: pointer; }
+.era-past-toggle:hover, .era-past-toggle:focus-visible { color: #fff; border-color: #fff; }
 
 .city-pin { position: absolute; transform: translate(-50%, -150%); font-size: 0.85rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255, 240, 200, 0.75); pointer-events: none; transition: color var(--t-med); }
 .city-pin::after { content: ''; position: absolute; left: 50%; top: 135%; width: 0.5rem; height: 0.5rem; margin-left: -0.25rem; border-radius: 50%; background: #ffd98a; box-shadow: 0 0 0.8rem 0.3rem rgba(255, 210, 120, 0.6); }

@@ -10,7 +10,7 @@ import type { SocialClass } from '../../data/london';
 import type { City } from '../../world/historyTypes';
 import { focusFirst, useNav } from '../nav';
 import { Universe } from './Universe';
-import { babyPortrait, householdLine } from './descentModel';
+import { babyPortrait, bornLine, householdLine, originGroups, pastEraLabel } from './descentModel';
 import { StreetBackdrop } from './StreetBackdrop';
 import { Portrait } from './Portrait';
 import type { UniverseCity } from './universePaint';
@@ -38,15 +38,8 @@ const SEXES: { id: Sex | undefined; label: string }[] = [
   { id: 'male', label: 'A boy' },
 ];
 
-/** Where each era's star sits on screen (percent), a loose constellation from left to right. */
-const STAR_SPOTS = [
-  { x: 14, y: 62 },
-  { x: 29, y: 36 },
-  { x: 45, y: 58 },
-  { x: 60, y: 30 },
-  { x: 74, y: 54 },
-  { x: 87, y: 34 },
-];
+/** Modern years first; past eras sit behind an optional switch. */
+const ORIGINS = originGroups(START_ORIGINS);
 
 export function Descent({
   onBack,
@@ -65,6 +58,7 @@ export function Descent({
   const [sex, setSex] = useState<Sex>();
   const [rollNo, setRollNo] = useState(0);
   const [hover, setHover] = useState<StartOrigin>();
+  const [pastOpen, setPastOpen] = useState(false);
   const [cityPos, setCityPos] = useState<Partial<Record<UniverseCity, { x: number; y: number }>>>({});
   // A fresh seed per visit; the clock only varies the seed, never a gameplay roll.
   const [base] = useState(() => `life-${Date.now().toString(36)}`);
@@ -79,6 +73,7 @@ export function Descent({
   useEffect(() => focusFirst(), [step]);
 
   const shownOrigin = hover ?? origin;
+  const { modern, past } = ORIGINS;
   return (
     <main className={`descent descent-${step}`}>
       {step === 'meet' && babies[0] ? (
@@ -113,26 +108,66 @@ export function Descent({
         {step === 'when' && (
           <>
             <h1 className="descent-title">When are you born?</h1>
-            <div className="era-stars">
-              {START_ORIGINS.map((o, i) => (
-                <button
-                  key={o.id}
-                  data-nav
-                  data-autofocus={o.id === origin.id ? true : undefined}
-                  className={`era-star ${o.id === origin.id ? 'chosen' : ''}`}
-                  style={{ left: `${STAR_SPOTS[i % STAR_SPOTS.length]!.x}%`, top: `${STAR_SPOTS[i % STAR_SPOTS.length]!.y}%` }}
-                  onMouseEnter={() => setHover(o)}
-                  onMouseLeave={() => setHover(undefined)}
-                  onFocus={() => setHover(o)}
-                  onClick={() => {
-                    setOrigin(o);
-                    setStep('where');
-                  }}
-                >
-                  <span className="era-star-dot" />
-                  <span className="era-star-year">{o.label}</span>
-                </button>
-              ))}
+            <p className="descent-sub">Every life starts at birth. Pick the year you are born.</p>
+            <div className="era-choices">
+              <div className="era-modern" role="group" aria-label="Born 2000 or later">
+                {modern.map((o) => (
+                  <button
+                    key={o.id}
+                    data-nav
+                    data-autofocus={o.id === origin.id ? true : undefined}
+                    aria-pressed={o.id === origin.id}
+                    className={`era-pick ${o.id === origin.id ? 'chosen' : ''}`}
+                    onMouseEnter={() => setHover(o)}
+                    onMouseLeave={() => setHover(undefined)}
+                    onFocus={() => setHover(o)}
+                    onClick={() => {
+                      setOrigin(o);
+                      setStep('where');
+                    }}
+                  >
+                    <span className="era-pick-year">{o.label}</span>
+                    <span className="era-pick-born">{bornLine(o)}</span>
+                    <small>{o.tagline}</small>
+                  </button>
+                ))}
+              </div>
+              {past.length > 0 && (
+                <>
+                  <button
+                    type="button"
+                    data-nav
+                    className="era-past-toggle"
+                    aria-expanded={pastOpen}
+                    onClick={() => setPastOpen((open) => !open)}
+                  >
+                    {pastOpen ? 'Hide past eras' : pastEraLabel(past)}
+                  </button>
+                  {pastOpen && (
+                    <div className="era-modern era-past" role="group" aria-label="Past eras">
+                      {past.map((o) => (
+                        <button
+                          key={o.id}
+                          data-nav
+                          aria-pressed={o.id === origin.id}
+                          className={`era-pick era-past-pick ${o.id === origin.id ? 'chosen' : ''}`}
+                          onMouseEnter={() => setHover(o)}
+                          onMouseLeave={() => setHover(undefined)}
+                          onFocus={() => setHover(o)}
+                          onClick={() => {
+                            setOrigin(o);
+                            setStep('where');
+                          }}
+                        >
+                          <span className="era-pick-year">{o.label}</span>
+                          <span className="era-pick-born">{bornLine(o)}</span>
+                          <small>{o.tagline}</small>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
+              )}
             </div>
             <aside className="era-detail" aria-live="polite">
               <p className="eyebrow">{shownOrigin.label}</p>
@@ -180,7 +215,7 @@ export function Descent({
         {step === 'who' && (
           <>
             <h1 className="descent-title">Who are you born to?</h1>
-            <p className="descent-sub">{cityName(city)}, {origin.label}. The lights are on in a million windows.</p>
+            <p className="descent-sub">{cityName(city)}, {origin.year}. The lights are on in a million windows.</p>
             <div className="who-grid">
               {PRESETS.map((p) => (
                 <button

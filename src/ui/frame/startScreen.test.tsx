@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadContentDir } from '../../content/loader';
-import { rollBabies } from '../../engine/creation';
+import { START_ORIGINS, rollBabies } from '../../engine/creation';
 import { portraitSvg } from '../../render/portrait';
-import { babyPortrait, householdLine } from './descentModel';
+import { babyPortrait, bornLine, householdLine, originGroups, pastEraLabel } from './descentModel';
 
 const content = loadContentDir('content');
 
@@ -56,5 +56,51 @@ describe('start screen and family picker (B-PT-07)', () => {
     const lines = babies.map(householdLine);
     expect(lines.every((l) => l.startsWith('Upper-class family'))).toBe(true);
     expect(new Set(lines).size).toBeGreaterThan(1);
+  });
+});
+
+// Modern starts first on the "When" step, with past eras behind an optional switch. Every life still starts at birth.
+describe('modern start options on the year step', () => {
+  const descent = readFileSync(join(__dirname, 'Descent.tsx'), 'utf8');
+  const groups = originGroups(START_ORIGINS);
+
+  it('puts the modern years first, newest first, with Present at the front', () => {
+    expect(groups.modern[0]!.year).toBe(2026);
+    expect(groups.modern.map((o) => o.year)).toEqual([...groups.modern.map((o) => o.year)].sort((a, b) => b - a));
+    expect(groups.modern.every((o) => o.year >= 2000)).toBe(true);
+    expect(groups.past.every((o) => o.year < 2000)).toBe(true);
+    expect(groups.past.map((o) => o.year)).toEqual(expect.arrayContaining([1990, 1970, 1950]));
+    expect(new Set([...groups.modern, ...groups.past].map((o) => o.id)).size).toBe(START_ORIGINS.length);
+  });
+
+  it('keeps past eras optional, collapsed by default, and lists them after the modern choices', () => {
+    expect(descent).toContain('originGroups(START_ORIGINS)');
+    expect(descent).toContain('const [pastOpen, setPastOpen] = useState(false)');
+    expect(descent).toContain('aria-expanded={pastOpen}');
+    expect(descent).toContain('{pastOpen && (');
+    expect(descent).toContain('pastEraLabel(past)');
+    expect(descent.indexOf('className="era-modern"')).toBeLessThan(descent.indexOf('className="era-past-toggle"'));
+    expect(pastEraLabel(groups.past)).toBe('Past eras · 1950–1990');
+  });
+
+  it('shows the birth year plainly and never suggests an adult start or fast-forward', () => {
+    expect(bornLine({ year: 2026 })).toBe('Born 2026');
+    expect(bornLine({ year: 1990 })).toBe('Born 1990');
+    expect(descent).toContain('Every life starts at birth. Pick the year you are born.');
+    expect(descent).toContain('{bornLine(o)}');
+    expect(descent).not.toMatch(/adult|fast.?forward|continue from today/i);
+    const css = readFileSync(join(__dirname, 'frame.css'), 'utf8');
+    const pick = css.match(/\.era-pick \{([^}]*)\}/)?.[1] ?? '';
+    expect(pick).toMatch(/background:/);
+    expect(pick).not.toMatch(/rgba\(/);
+  });
+
+  it('gives every year button and the past-era switch a data-nav reach for keyboard and gamepad', () => {
+    const buttons = descent.match(/<button/g)?.length ?? 0;
+    const navs = descent.match(/data-nav/g)?.length ?? 0;
+    expect(buttons).toBeGreaterThanOrEqual(5);
+    expect(navs).toBeGreaterThanOrEqual(buttons);
+    // The chosen option keeps the initial focus on the "When" step.
+    expect(descent).toContain('data-autofocus={o.id === origin.id ? true : undefined}');
   });
 });
