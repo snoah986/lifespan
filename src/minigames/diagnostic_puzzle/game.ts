@@ -6,20 +6,20 @@
  */
 import type { MinigameAction, MinigameHandle, MinigameInput, MinigamePointer, MinigameSessionCallbacks } from '../types';
 import {
-  MAX_STEP_MS,
   advanceDiagnostic,
   ask,
   buildResult,
   computeScore,
   createDiagnosticConfig,
   createDiagnosticState,
-  desiredMovement,
   diagnosticMode,
   examineSign,
   currentSymptoms,
   metricsFrom,
   summarize,
   toolNames,
+  warnings,
+  desiredMovement,
   type DiagnosticState,
 } from './logic';
 import { resolveDiagnosticSkin, type DiagnosticSkin } from './skins';
@@ -67,6 +67,8 @@ export class DiagnosticPuzzleGame implements MinigameHandle {
   private shake = 0;
   private heldConfirm = false;
   private pointerHeld = false;
+  private sceneMs = 0;
+  private actionPulseMs = 0;
   private leftHeld = false;
   private rightHeld = false;
   private upHeld = false;
@@ -137,6 +139,8 @@ export class DiagnosticPuzzleGame implements MinigameHandle {
       return;
     }
 
+    this.actionPulseMs = 520;
+
     switch (action) {
       case 'left':
         this.leftHeld = pressed;
@@ -167,6 +171,7 @@ export class DiagnosticPuzzleGame implements MinigameHandle {
         break;
     }
     this.updateVelocity();
+    this.draw();
   }
 
   handlePointer(pointer: MinigamePointer): void {
@@ -180,6 +185,7 @@ export class DiagnosticPuzzleGame implements MinigameHandle {
     this.state.toolVY = 0;
     if (pointer.kind === 'down') {
       this.pointerHeld = true;
+      this.actionPulseMs = 520;
       this.tryExamine();
     } else if (pointer.kind === 'up') {
       this.pointerHeld = false;
@@ -188,7 +194,12 @@ export class DiagnosticPuzzleGame implements MinigameHandle {
 
   debugSnapshot(): { score: number; metrics: Record<string, number> } {
     const summary = summarize(this.state);
-    return { score: computeScore(summary), metrics: metricsFrom(summary) };
+    return {
+      score: computeScore(summary),
+      metrics: metricsFrom(summary),
+      warnings: warnings(this.state),
+      desired: desiredMovement(this.state),
+    } as ReturnType<NonNullable<MinigameHandle['debugSnapshot']>>;
   }
 
   destroy(): void {
@@ -228,8 +239,12 @@ export class DiagnosticPuzzleGame implements MinigameHandle {
 
   private readonly tick = (now: number): void => {
     if (this.destroyed) return;
-    const dt = clamp(now - this.lastFrame, 0, MAX_STEP_MS);
+    const dt = clamp(now - this.lastFrame, 0, 250);
     this.lastFrame = now;
+    if (!this.paused) {
+      this.sceneMs += dt;
+      this.actionPulseMs = Math.max(0, this.actionPulseMs - dt);
+    }
     if (!this.paused && !this.state.finished) {
       advanceDiagnostic(this.state, dt, this.heldConfirm || this.pointerHeld);
       this.callbacks.onProgress?.(clamp(this.state.elapsedMs / (this.state.config.sessionSeconds * 1000), 0, 1));
@@ -394,14 +409,11 @@ export class DiagnosticPuzzleGame implements MinigameHandle {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     ctx.fillText(this.skin.venue, header.x + 12, header.y + 8);
-    ctx.fillStyle = p.text;
-    ctx.font = `800 ${fonts.heading}px Arial, sans-serif`;
-    ctx.fillText(this.mode === 'doctor' ? 'The patient' : 'The engine', header.x + 12, header.y + fonts.small + 12);
     ctx.fillStyle = p.dim;
     ctx.font = `${fonts.small}px Arial, sans-serif`;
     ctx.textAlign = 'right';
     ctx.fillText(`T-${Math.ceil(Math.max(0, this.state.config.sessionSeconds - this.state.elapsedMs / 1000))}s`, header.x + header.w - 12, header.y + 8);
-    ctx.fillText(`case ${this.state.caseIndex}  solved ${this.state.solved}  missed ${this.state.missed}`, header.x + header.w - 12, header.y + fonts.small + 12);
+    ctx.fillText(`Case ${this.state.caseIndex}`, header.x + header.w - 12, header.y + fonts.small + 12);
   }
 
   private drawStage(ctx: CanvasRenderingContext2D): void {
@@ -426,11 +438,12 @@ export class DiagnosticPuzzleGame implements MinigameHandle {
       const personX = stage.x + stage.w * 0.48;
       const personY = bedY + 4;
       drawPerson(ctx, { x: personX, y: personY, scale: Math.max(70, stage.h * 0.42), pose: 'sit', lookSeed: this.input.year + this.state.currentCase.causeIndex, year: this.input.year, age: 0.45 });
+      this.drawPulse(ctx, personX, personY + stage.h * 0.23, stage.w * 0.1);
       ctx.fillStyle = p.dim;
       ctx.font = `${this.layout.fonts.small}px Arial, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText(this.state.currentCase.waiting ? 'Corridor: another patient is waiting' : this.state.currentCase.act === 1 ? 'A misleading sign is in the room' : 'Read the signs, then fix the fault', stage.x + stage.w * 0.5, stage.y + 10);
+      ctx.fillText(this.state.currentCase.waiting ? 'Another patient is waiting' : this.state.currentCase.act === 1 ? 'One sign is misleading' : 'Look • Test • Fix', stage.x + stage.w * 0.5, stage.y + 10);
     } else {
       const bx = stage.x + stage.w * 0.18;
       const by = stage.y + stage.h * 0.24;
@@ -445,11 +458,12 @@ export class DiagnosticPuzzleGame implements MinigameHandle {
       for (let i = 0; i < 5; i++) {
         ctx.fillRect(bx + bw * (0.14 + i * 0.16), by + bh * 0.86, bw * 0.08, bh * 0.08);
       }
+      this.drawPulse(ctx, bx + bw * 0.5, by + bh * 0.74, stage.w * 0.16);
       ctx.fillStyle = p.dim;
       ctx.font = `${this.layout.fonts.small}px Arial, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText(this.state.currentCase.waiting ? 'Two jobs are waiting in the yard' : this.state.currentCase.act === 1 ? 'One sign is lying to you' : 'Listen, look, then fix', stage.x + stage.w * 0.5, stage.y + 10);
+      ctx.fillText(this.state.currentCase.waiting ? 'Two jobs are waiting' : this.state.currentCase.act === 1 ? 'One sign is misleading' : 'Listen • Look • Fix', stage.x + stage.w * 0.5, stage.y + 10);
     }
 
     const cs = this.state.currentCase;
@@ -459,6 +473,15 @@ export class DiagnosticPuzzleGame implements MinigameHandle {
       const sr = Math.max(8, sign.r * Math.min(stage.w, stage.h));
       const visible = sign.kind !== 'hidden' || sign.discovered || sign.examined || Math.hypot(this.state.toolX - sign.x, this.state.toolY - sign.y) <= 0.12;
       if (!visible) continue;
+      const next = warnings(this.state)[0];
+      if (typeof next?.id === 'string' && next.id.startsWith(`case-${this.state.caseIndex}-${this.state.currentCase.candidates.length <= 1 ? 'fix' : 'test'}-sign-${sign.id}-try-`)) {
+        const pulse = 4 + (Math.sin(this.sceneMs / 150) + 1) * 3;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr + pulse, 0, Math.PI * 2);
+        ctx.strokeStyle = p.accent;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
       ctx.beginPath();
       ctx.arc(sx, sy, sr, 0, Math.PI * 2);
       ctx.fillStyle = sign.examined ? (sign.result ? p.warn : p.good) : (sign.kind === 'misleading' ? p.bad : p.accentSoft);
@@ -492,6 +515,16 @@ export class DiagnosticPuzzleGame implements MinigameHandle {
 
     const toolX = stage.x + this.state.toolX * stage.w;
     const toolY = stage.y + this.state.toolY * stage.h;
+    if (this.actionPulseMs > 0) {
+      const spread = 16 + (520 - this.actionPulseMs) * 0.055;
+      for (let i = 0; i < 8; i++) {
+        const angle = (i / 8) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.arc(toolX + Math.cos(angle) * spread, toolY + Math.sin(angle) * spread, 3 + (i % 2), 0, Math.PI * 2);
+        ctx.fillStyle = p.accentSoft;
+        ctx.fill();
+      }
+    }
     ctx.beginPath();
     ctx.arc(toolX, toolY, 13, 0, Math.PI * 2);
     ctx.fillStyle = p.accent;
@@ -531,51 +564,22 @@ export class DiagnosticPuzzleGame implements MinigameHandle {
     ctx.font = `800 ${fonts.small}px Arial, sans-serif`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText('BENCH', side.x + 12, side.y + 8);
-    ctx.fillStyle = p.text;
-    ctx.font = `700 ${fonts.body}px Arial, sans-serif`;
-    ctx.fillText(this.mode === 'doctor' ? 'Patient' : 'Engine', side.x + 12, side.y + fonts.small + 12);
-
-    const lines = [
-      `Tool: ${toolNames(this.skin)[this.state.tool] ?? 'tool'}`,
-      `Tabs switch tools`,
-      `Candidates: ${this.state.currentCase.candidates.length}`,
-      `Solved: ${this.state.solved}`,
-      `Missed: ${this.state.missed}`,
-      `Hands: ${Math.round((this.state.stats.handsOn / Math.max(1, this.state.config.expectedCases * 5)) * 100)}%`,
-    ];
+    ctx.fillText(`${toolNames(this.skin)[this.state.tool] ?? 'Tool'} • ${this.state.currentCase.candidates.length} left`, side.x + 12, side.y + 8);
     ctx.fillStyle = p.dim;
     ctx.font = `${fonts.small}px Arial, sans-serif`;
-    let y = side.y + fonts.small + fonts.body + 20;
-    for (const line of lines) {
-      ctx.fillText(line, side.x + 12, y, side.w - 24);
-      y += fonts.small + 7;
-    }
-
+    let y = side.y + fonts.small + 16;
     const cs = this.state.currentCase;
-    ctx.fillStyle = p.text;
-    ctx.font = `700 ${fonts.small}px Arial, sans-serif`;
-    ctx.fillText('Symptoms', side.x + 12, y + 4);
-    y += fonts.small + 12;
-    ctx.fillStyle = p.dim;
-    ctx.font = `${fonts.small}px Arial, sans-serif`;
     for (const symptom of currentSymptomsText(this.state)) {
-      ctx.fillText(symptom, side.x + 12, y, side.w - 24);
+      ctx.fillText(compactWords(symptom, 4), side.x + 12, y, side.w - 24);
       y += fonts.small + 6;
     }
     if (cs.asked) {
       ctx.fillStyle = p.accentSoft;
-      ctx.font = `700 ${fonts.small}px Arial, sans-serif`;
-      ctx.fillText('Clue:', side.x + 12, y + 6);
-      y += fonts.small + 12;
-      ctx.fillStyle = p.dim;
-      ctx.font = `${fonts.small}px Arial, sans-serif`;
-      ctx.fillText(cs.clue, side.x + 12, y, side.w - 24);
+      ctx.fillText(compactWords(cs.clue, 4), side.x + 12, y, side.w - 24);
       y += fonts.small + 6;
     }
     ctx.fillStyle = p.dim;
-    ctx.font = `${fonts.small}px Arial, sans-serif`;
-    ctx.fillText(this.state.lastMessage, side.x + 12, Math.min(side.y + side.h - fonts.small - 8, y + 10), side.w - 24);
+    ctx.fillText(compactWords(this.state.lastMessage, 3), side.x + 12, Math.min(side.y + side.h - fonts.small - 8, y + 6), side.w - 24);
   }
 
   private drawFooter(ctx: CanvasRenderingContext2D): void {
@@ -587,7 +591,24 @@ export class DiagnosticPuzzleGame implements MinigameHandle {
     ctx.font = `700 ${fonts.small}px Arial, sans-serif`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText('Arrows move the tool  Tab changes tool  Enter examines  Hold Enter on the culprit to fix  Alt asks  Mouse plays best  P pauses', footer.x + 12, footer.y + footer.h / 2, footer.w - 24);
+    ctx.fillText('Move • A test • Hold A fix', footer.x + 12, footer.y + footer.h / 2, footer.w - 24);
+  }
+
+  private drawPulse(ctx: CanvasRenderingContext2D, x: number, y: number, width: number): void {
+    const p = this.skin.palette;
+    const phase = this.sceneMs / 115;
+    ctx.save();
+    ctx.strokeStyle = p.accentSoft;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x - width / 2, y);
+    for (let i = 1; i <= 18; i++) {
+      const progress = i / 18;
+      const spike = i === 7 ? -12 : i === 8 ? 14 : i === 9 ? -5 : 0;
+      ctx.lineTo(x - width / 2 + width * progress, y + Math.sin(phase + progress * Math.PI * 8) * 2 + spike);
+    }
+    ctx.stroke();
+    ctx.restore();
   }
 
   private roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
@@ -616,4 +637,9 @@ export class DiagnosticPuzzleGame implements MinigameHandle {
 
 function currentSymptomsText(state: DiagnosticState): readonly string[] {
   return currentSymptoms(state);
+}
+
+function compactWords(value: string, limit: number): string {
+  const words = value.trim().split(/\s+/);
+  return words.length <= limit ? value : `${words.slice(0, limit).join(' ')}…`;
 }

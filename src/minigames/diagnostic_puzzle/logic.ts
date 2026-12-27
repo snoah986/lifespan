@@ -85,6 +85,8 @@ export interface DiagnosticStats {
   bedside: number;
   solved: number;
   missed: number;
+  responseQualitySum: number;
+  responses: number;
 }
 
 export interface DiagnosticSign {
@@ -212,7 +214,7 @@ export function createDiagnosticConfig(input: MinigameInput): DiagnosticConfig {
     testCostMs: examCostMs,
     commitCostMs: askCostMs,
     expectedCases,
-    toolSpeed: lerp(0.38, 0.52, difficulty),
+    toolSpeed: lerp(0.75, 1, difficulty),
   };
 }
 
@@ -316,6 +318,8 @@ export function createDiagnosticState(config: DiagnosticConfig, skin: Diagnostic
       bedside: 0,
       solved: 0,
       missed: 0,
+      responseQualitySum: 0,
+      responses: 0,
     },
     lastMessage: 'Read the signs, then test and fix.',
     faultIndex: 0,
@@ -368,8 +372,10 @@ export function advanceDiagnostic(state: DiagnosticState, dtMs: number, holding 
     state.finished = true;
     return { finished: true };
   }
-  const dt = Math.min(dtMs, MAX_STEP_MS, remaining);
-  state.elapsedMs = Math.min(sessionMs, state.elapsedMs + dt);
+  // Keep the session clock tied to wall time. The physics step may be capped for stability,
+  // but a normal 30 FPS frame must not make the session run slower than real time.
+  const dt = Math.min(dtMs, 50, remaining);
+  state.elapsedMs = Math.min(sessionMs, state.elapsedMs + dtMs);
 
   const speed = state.config.toolSpeed * (dt / 1000);
   state.toolX = clamp(state.toolX + state.toolVX * speed, 0.05, 0.95);
@@ -398,6 +404,7 @@ export function advanceDiagnostic(state: DiagnosticState, dtMs: number, holding 
 function completeFix(state: DiagnosticState): void {
   const cs = state.currentCase;
   if (cs.fixed) return;
+  recordPromptResponse(state);
   cs.fixed = true;
   cs.fixProgress = 1;
   cs.kindness = Math.min(1, cs.kindness + 0.25);
@@ -496,6 +503,8 @@ export function examineSign(state: DiagnosticState, signId: number, force = fals
   if (!force && sign.kind === 'hidden' && state.tool !== sign.tool) {
     return { kind: 'idle', message: `${sign.label} needs ${toolNames(state.skin)[sign.tool]}.`, finished: state.finished };
   }
+
+  recordPromptResponse(state);
 
   sign.examined = true;
   sign.discovered = true;
@@ -603,7 +612,21 @@ export function computeScore(summary: DiagnosticSummary): number {
   const right = summary.stats.solved / closed;
   const hands = clamp01(summary.stats.handsOn / Math.max(1, summary.config.expectedCases * 4 + summary.config.expectedCases));
   const bedside = careOf(summary);
-  return clamp01(0.5 * right + 0.3 * hands + 0.2 * bedside);
+  const pace = summary.stats.responses > 0
+    ? clamp01(summary.stats.responseQualitySum / summary.stats.responses)
+    : 0.5;
+  const steadyHands = 0.5 * right + 0.3 * hands + 0.2 * bedside;
+  return clamp01(steadyHands + 0.34 * (pace - 0.5));
+}
+
+function recordPromptResponse(state: DiagnosticState): void {
+  const started = (state as any).__promptAtMs;
+  if (!Number.isFinite(started)) return;
+  const responseMs = Math.max(0, state.elapsedMs - started);
+  state.stats.responseQualitySum += clamp01(1 - responseMs / 450);
+  state.stats.responses += 1;
+  delete (state as any).__promptAtMs;
+  delete (state as any).__promptKey;
 }
 
 export function masteryGainFor(score: number): number {
@@ -637,6 +660,7 @@ export function metricsFrom(summary: DiagnosticSummary): Record<string, number> 
     timing: round3(timingRate(summary)),
     accuracy: round3(stats.solved / closed),
     care: round3(careOf(summary)),
+    pace: round3(stats.responses > 0 ? clamp01(stats.responseQualitySum / stats.responses) : 0.5),
     expectedCases: config.expectedCases,
     examCostMs: config.examCostMs,
     sessionSeconds: round3(summary.elapsedMs / 1000),
@@ -688,7 +712,9 @@ export function buildResult(
 export function warnings(state: DiagnosticState): { id: string | number; atMs: number; action?: any; withAction?: any; holdMs?: number; alternatives?: any[] }[] {
   if (state.finished) return [];
   const cs = state.currentCase;
-  const target = cs.signs.find((sign) => !sign.examined) ?? cs.signs[cs.fixSignId];
+  const target = cs.candidates.length <= 1
+    ? cs.signs[cs.fixSignId]
+    : cs.signs.find((sign) => !sign.examined);
   if (!target) return [];
   const dx = target.x - state.toolX;
   const dy = target.y - state.toolY;
@@ -699,8 +725,20 @@ export function warnings(state: DiagnosticState): { id: string | number; atMs: n
     down: dy > 0.03,
   };
   (state as any).__desired = desired;
+  if (Math.hypot(dx, dy) > 0.105) return [];
   const holdMs = cs.candidates.length <= 1 && target.id === cs.fixSignId ? 1250 : 90;
-  return [{ id: `case-${state.caseIndex}-sign-${target.id}`, atMs: 0, action: 'confirm', holdMs, alternatives: ['alt'] }];
+  const phase = cs.candidates.length <= 1 ? 'fix' : 'test';
+  const key = `case-${state.caseIndex}-${phase}-sign-${target.id}`;
+  if ((state as any).__promptKey !== key) {
+    (state as any).__promptKey = key;
+    (state as any).__promptAttempt = 0;
+    (state as any).__promptAtMs = state.elapsedMs;
+  } else if (state.elapsedMs - Number((state as any).__promptAtMs ?? state.elapsedMs) >= 1200) {
+    (state as any).__promptAttempt = Number((state as any).__promptAttempt ?? 0) + 1;
+    (state as any).__promptAtMs = state.elapsedMs;
+  }
+  const attempt = Number((state as any).__promptAttempt ?? 0);
+  return [{ id: `${key}-try-${attempt}`, atMs: Number((state as any).__promptAtMs ?? state.elapsedMs), action: 'confirm', holdMs, alternatives: ['alt'] }];
 }
 
 export function desiredMovement(state: DiagnosticState): Partial<Record<'up' | 'down' | 'left' | 'right', boolean>> {
@@ -731,6 +769,8 @@ export function simulateShift(ability: number, input: MinigameInput): Diagnostic
     bedside: bedside * closed,
     solved,
     missed,
+    responseQualitySum: closed * 3 * (0.4 + 0.6 * skill),
+    responses: closed * 3,
   };
   return { stats, config, skinId: skin.id, elapsedMs: config.sessionSeconds * 1000 };
 }

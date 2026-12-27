@@ -6,6 +6,7 @@ import {
   MAX_STEP_MS,
   TEST_COUNT,
   TEST_SIGNATURES,
+  warnings,
   accuracyOf,
   advanceDiagnostic,
   buildResult,
@@ -131,6 +132,25 @@ describe('diagnostic puzzle config', () => {
 });
 
 describe('case flow', () => {
+  it('keeps session time accurate at normal 30 FPS frames', () => {
+    const { state } = makeState(sampleInput({ targetDurationSec: 30 }));
+    for (let elapsed = 0; elapsed < 30000; elapsed += 1000 / 30) advanceDiagnostic(state, 1000 / 30);
+    expect(state.finished).toBe(true);
+    expect(state.elapsedMs).toBe(30000);
+  });
+
+  it('guides the tool to a sign and renews a missed prompt', () => {
+    const { state } = makeState();
+    const first = state.currentCase.signs[0]!;
+    state.toolX = first.x;
+    state.toolY = first.y;
+    const prompt = warnings(state)[0]!;
+    expect(prompt.action).toBe('confirm');
+    expect(prompt.id).toContain('test-sign-0');
+    state.elapsedMs += 1200;
+    expect(warnings(state)[0]!.id).not.toBe(prompt.id);
+  });
+
   it('opens a case with symptoms, all causes possible and no tests run', () => {
     const { state, skin } = makeState();
     expect(state.caseIndex).toBe(1);
@@ -261,6 +281,19 @@ describe('case flow', () => {
 });
 
 describe('plays, scoring and result', () => {
+  it('rewards faster, steadier responses', () => {
+    const { state } = makeState();
+    state.stats.solved = 2;
+    state.stats.missed = 1;
+    state.stats.handsOn = 8;
+    state.stats.bedside = 3;
+    state.stats.responses = 4;
+    state.stats.responseQualitySum = 1.2;
+    const careful = computeScore(summarize(state));
+    state.stats.responseQualitySum = 3.2;
+    expect(computeScore(summarize(state))).toBeGreaterThan(careful);
+  });
+
   it('a careful player beats a shotgun tester, who beats a guesser and an idler', () => {
     const input = sampleInput();
     const idleSkin = resolveDiagnosticSkin(input);
