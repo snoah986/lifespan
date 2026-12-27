@@ -92,4 +92,11 @@ describe('playable London street patches', () => {
       expect(off / samples, `${district} off the road`).toBeLessThan(0.03); expect(touching / samples, `${district} into each other`).toBeLessThan(0.02); expect(moved / samples, `${district} gets about`).toBeGreaterThan(3); expect(walls, `${district} people in walls`).toBe(0);
     }
   }, 60_000);
+  it('has people on Olympic Way, walking its length and clear of the walls, and knows its name', async () => {
+    const map = (await london('Wembley'))!; const p = toMetres('london', 51.56, -0.2796); const here = { x: p.x - map.center.x, z: p.z - map.center.z }; await map.follow(here.x, here.z);
+    expect(map.roadName(here.x, here.z)).toBe('Olympic Way');
+    const folk = new Walkers(map, steady(11), 30, here); const on = () => folk.people.filter((w) => map.ground.walk(w.x + map.center.x, w.z + map.center.z)).length; expect(on()).toBeGreaterThan(12);
+    const was = folk.people.map((w) => ({ x: w.x, z: w.z })); for (let t = 0; t < 60 * 40; t++) folk.step(1 / 60, { ...here, vx: 0, vz: 0, car: false });
+    expect(on()).toBeGreaterThan(12); expect(folk.people.filter((w, i) => Math.hypot(w.x - was[i]!.x, w.z - was[i]!.z) > 5).length).toBeGreaterThan(20); expect(folk.people.some((w) => map.inWall(w.x, w.z, 0.2))).toBe(false);
+  });
 });

@@ -28,6 +28,6 @@ const frame = (now: number): void => {
   const t = performance.now(); map.at(me.x, me.z); slowest = Math.max(slowest, performance.now() - t);
   cam.position.set(me.x, me.y, me.z); cam.rotation.set(me.tilt, -me.turn, 0); mood.follow(me.x, me.y, me.z, map.lamps()); r.render(scene, cam);
   const c = map.cost(); document.getElementById('top')!.textContent = `${year} · ${c.squares} squares · ${c.megabytes.toFixed(1)} MB · ${Math.round(r.info.render.triangles / 1000)}k triangles · ${r.info.render.calls} draws · slowest square ${Math.round(slowest)} ms`;
-  if (map.settled(me.x, me.z)) document.body.dataset.ready = '1'; requestAnimationFrame(frame);
+  if (map.settled(me.x, me.z) && map.seen()) document.body.dataset.ready = '1'; requestAnimationFrame(frame);
 };
 requestAnimationFrame(frame);

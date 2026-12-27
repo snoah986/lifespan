@@ -4,6 +4,7 @@ import type { City } from '../../../world/historyTypes';
 import { landmarksIn, type Landmark } from '../../../world/map/landmarks';
 import { toMetres } from '../../../world/map/chunk';
 import { box, melt, tube } from '../shapes';
+import { bowl, stadiumName } from './stadium';
 
 /** A bar between two points. */
 function bar(a: Vector3, b: Vector3, r: number, colour: string, sides = 5): BufferGeometry { const d = b.clone().sub(a); const m = a.clone().add(b).multiplyScalar(0.5); return tube(r, r, d.length(), 0, 0, 0, colour, sides).applyQuaternion(new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), d.normalize())).translate(m.x, m.y, m.z); }
@@ -18,6 +19,7 @@ const SHAPES: Record<Landmark['id'], (l: Landmark) => BufferGeometry> = {
     for (let i = 8; i <= n - 8; i += 3) out.push(bar(spine[i]!, new Vector3(spine[i]!.x * 0.8, 48, -30), 0.16, '#dfe2e2', 3));
     return melt(out);
   },
+  wembley_stadium: (l) => bowl(l.outline!, l.height),
   // The old Empire Stadium: a low white oval with two domed towers at its north front.
   wembley_towers: (l) => melt([tube(1, 1, 17, 0, 8.5, 0, '#e9e4d6', 28).scale(140, 1, 104), tube(1, 1, 0.4, 0, 17.2, 0, '#6da24f', 28).scale(72, 1, 46), ...[-1, 1].flatMap((s) => [
     box(12, 26, 12, s * 24, 13, -110, '#efeadd'), box(10, 5, 10, s * 24, 28.5, -110, '#e6e0d0'), tube(4.4, 5, 2, s * 24, 32, -110, '#efeadd', 14), tube(0.6, 4.4, 4, s * 24, 34.6, -110, '#dcd6c6', 14), tube(0.15, 0.15, l.height - 34, s * 24, 34 + (l.height - 34) / 2 + 2, -110, '#ffffff', 5),
@@ -30,6 +32,7 @@ export function addLandmarks(group: Group, city: City, year: number): Mesh[] {
     const at = toMetres(city, l.at[0], l.at[1]);
     const m = new Mesh(SHAPES[l.id](l), new MeshLambertMaterial({ vertexColors: true, fog: false, emissive: '#2c3032' }));
     m.position.set(at.x, 0, at.z); m.name = l.id; m.frustumCulled = false; group.add(m);
+    if (l.id === 'wembley_stadium' && typeof document !== 'undefined') m.add(stadiumName('WEMBLEY STADIUM', l.outline!));
     return m;
   });
 }

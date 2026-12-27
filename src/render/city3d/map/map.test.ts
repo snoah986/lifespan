@@ -4,8 +4,9 @@ import { CHUNK, squareKey, squaresNear, toLatLon, toMetres, type MapSquare } fro
 import { landmarksIn } from '../../../world/map/landmarks';
 import type { Look } from '../look';
 import { MeshLambertMaterial } from 'three';
-import { squareMeshes } from './square';
+import { distantMesh, squareMeshes } from './square';
 import { Streamer } from './stream';
+import { bowl } from './stadium';
 
 const look = { road: '#555555', pavement: '#aaaaaa', grass: '#66aa55', line: '#ffffff', glass: '#334455', lit: '#ffdd88', lamps: false, doors: ['#224455'], leaves: ['#558844'], trunk: '#664433', walls: ['#aa5544'], trims: ['#eeeeee'], roofs: ['#555566'], signs: ['#223344'], kerb: '#999999', cars: ['#112233'] } as unknown as Look;
 const at = (x: number, z: number) => { const [lat, lon] = toLatLon('london', x, z); return { lat, lon }; };
@@ -39,5 +40,18 @@ describe('the real map', () => {
     expect(asked.length).toBeGreaterThan(80); expect(new Set(asked).size).toBe(asked.length); expect(most).toBeLessThan(26); s.dispose(); expect(s.cost().squares).toBe(0); expect(megabytes).toBeGreaterThan(0);
     expect(squaresNear(125, 125, 340)[0]).toMatchObject({ i: 0, j: 0, away: 0 }); expect(squareKey(-42, 3)).toBe('-42_3');
   });
-  it('has the towers in 1966 and the arch in 2012', () => { expect(landmarksIn('london', 1966).map((l) => l.id)).toEqual(['wembley_towers']); expect(landmarksIn('london', 2012).map((l) => l.id)).toEqual(['wembley_arch']); });
+  it('has the towers in 1966 and the arch in 2012', () => { expect(landmarksIn('london', 1966).map((l) => l.id)).toEqual(['wembley_towers']); expect(landmarksIn('london', 2012).map((l) => l.id)).toEqual(['wembley_arch', 'wembley_stadium']); });
+  it('puts named shops on a high road and none on a back street', () => {
+    const on = (name: string) => squareMeshes(bake('london', [{ ...ways[0]!, tags: { highway: 'primary', name } }, { type: 'way', id: 9, tags: { building: 'yes', 'building:levels': '2' }, geometry: ring(60, 86, 18, 10) }], { x0: 0, x1: CHUNK, z0: 0, z1: CHUNK }).get('0_0')!, look, 2020).boards;
+    expect(on('High Road')?.getAttribute('position').count).toBeGreaterThan(6); expect(on('Test Road')).toBeUndefined();
+  });
+  it('draws a square far off for a fraction of what it costs up close, facing the right way', () => {
+    const s = baked.get('0_0')!; const g = distantMesh(s, look, 2020); expect(g.getAttribute('position').count).toBeLessThan(squareMeshes(s, look, 2020).near.getAttribute('position').count / 10);
+    const only = distantMesh({ ...s, roads: [], ground: [], buildings: [s.buildings[0]!] }, look, 2020); const p = only.getAttribute('position'); const n = only.getAttribute('normal');
+    for (let i = 0; i < p.count; i++) if (Math.abs(n.getY(i)) < 0.01) expect((p.getX(i) - 44) * n.getX(i) + (p.getZ(i) - 65.5) * n.getZ(i)).toBeGreaterThan(0); else expect(n.getY(i)).toBeGreaterThan(0);
+  });
+  it('gives the stadium walls that face out, all the way round', () => {
+    const l = landmarksIn('london', 2012).find((x) => x.outline)!; const g = bowl(l.outline!, l.height); const p = g.getAttribute('position'); const n = g.getAttribute('normal'); let wrong = 0;
+    for (let i = 0; i < p.count; i++) { expect(Number.isFinite(p.getX(i))).toBe(true); if (p.getY(i) > 9 && p.getY(i) < 27 && Math.hypot(p.getX(i), p.getZ(i)) > 125 && p.getX(i) * n.getX(i) + p.getZ(i) * n.getZ(i) < 0) wrong++; } expect(wrong).toBe(0);
+  });
 });

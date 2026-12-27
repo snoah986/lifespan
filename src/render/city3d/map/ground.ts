@@ -4,7 +4,7 @@
  */
 import { CHUNK, squareAt, squareKey, type MapGround, type MapSquare } from '../../../world/map/chunk';
 import { netOf, type Edge, type Near, type Net } from '../../../world/map/net';
-import { standing } from './standing';
+import { PROMENADE, standing } from './standing';
 
 export interface Pt { x: number; z: number }
 export interface Shape { points: Pt[]; kind: string; /** To the eaves, in metres. */ high: number; x0: number; x1: number; z0: number; z1: number }
@@ -44,6 +44,8 @@ export class Ground {
   readonly buildings: Shape[] = [];
   readonly greens: Shape[] = [];
   readonly roads: RoadLine[] = [];
+  /** Wide walks with no traffic on them. The road net leaves footpaths out. */
+  readonly walks: RoadLine[] = [];
   /** Who each corner is joined to, both ways: people on foot do not care about one-way streets. */
   readonly links: { to: number; edge: Edge }[][];
   private readonly walls = new Map<string, Shape[]>();
@@ -53,7 +55,7 @@ export class Ground {
     this.links = this.net.nodes.map(() => []);
     this.net.nodes.forEach((n, i) => n.out.forEach((e) => { for (const [a, b] of [[i, e.to], [e.to, i]] as const) if (!this.links[a]!.some((l) => l.to === b)) this.links[a]!.push({ to: b, edge: e }); }));
     for (const sq of squares) {
-      for (const r of sq.roads) if (r.c !== 'path') this.roads.push({ points: pointsOf(sq, r.p), width: r.w / 10, name: r.n ?? r.ref ?? '' });
+      for (const r of sq.roads) { const line = { points: pointsOf(sq, r.p), width: r.w / 10, name: r.n ?? r.ref ?? '' }; if (r.c !== 'path') this.roads.push(line); else if (line.width >= PROMENADE) this.walks.push(line); }
       for (const b of sq.buildings) if (standing(b, year) && b.p.length >= 6) {
         const s = shapeOf(pointsOf(sq, b.p), b.k, b.h / 10); this.buildings.push(s);
         for (let i = Math.floor((s.x0 - 1) / CELL); i <= Math.floor((s.x1 + 1) / CELL); i++) for (let j = Math.floor((s.z0 - 1) / CELL); j <= Math.floor((s.z1 + 1) / CELL); j++) { const k = `${i}_${j}`; const l = this.walls.get(k); if (l) l.push(s); else this.walls.set(k, [s]); }
@@ -77,6 +79,8 @@ export class Ground {
     return undefined;
   }
   clear(a: Pt, b: Pt, r: number): boolean { const l = Math.hypot(b.x - a.x, b.z - a.z); const n = Math.ceil(l / 0.5); for (let i = 0; i <= n; i++) if (this.inWall(a.x + ((b.x - a.x) * i) / (n || 1), a.z + ((b.z - a.z) * i) / (n || 1), r)) return false; return true; }
+  /** The wide walk this spot is on, if it is on one. */
+  walk(x: number, z: number): RoadLine | undefined { return this.walks.find((w) => w.points.some((a, i) => { const b = w.points[i + 1]; if (!b) return false; const [dx, dz] = [b.x - a.x, b.z - a.z]; const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(a.x + dx * t - x, a.z + dz * t - z) <= w.width / 2; })); }
   road(x: number, z: number, ok: (e: Edge) => boolean = drivable): Near | undefined { return this.net.nearest(x, z, ok); }
   /** Unit vector along a road, from `a` to `b`. */
   along(n: Near): Pt { const [a, b] = [this.net.nodes[n.a]!, this.net.nodes[n.b]!]; const l = Math.hypot(b.x - a.x, b.z - a.z) || 1; return { x: (b.x - a.x) / l, z: (b.z - a.z) / l }; }

@@ -47,7 +47,7 @@ export class LiveMap {
   nearRoad(x: number, z: number): Near | undefined { const p = this.up(x, z); const n = this.ground.road(p.x, p.z); return n && this.down(n); }
   isOnRoad(x: number, z: number): boolean { const n = this.nearRoad(x, z); return Boolean(n && n.off <= n.edge.w / 2); }
   height(x: number, z: number): number { const n = this.nearRoad(x, z); return !n ? 0.04 : n.off <= n.edge.w / 2 ? 0.13 : n.off <= n.edge.w / 2 + PAVED ? 0.1 : 0.05; }
-  roadName(x: number, z: number): string { const p = this.up(x, z); const n = this.ground.road(p.x, p.z, (e) => drivable(e) && e.name !== ''); return n && n.off < 60 ? n.edge.name : 'Off the road'; }
+  roadName(x: number, z: number): string { const p = this.up(x, z); const walk = this.isOnRoad(x, z) ? undefined : this.ground.walk(p.x, p.z); if (walk?.name) return walk.name; const n = this.ground.road(p.x, p.z, (e) => drivable(e) && e.name !== ''); return n && n.off < 60 ? n.edge.name : 'Off the road'; }
   inWall(x: number, z: number, r: number): boolean { const p = this.up(x, z); return this.ground.inWall(p.x, p.z, r); }
   out(x: number, z: number, r: number): { x: number; z: number; nx: number; nz: number } | undefined { const p = this.up(x, z); const o = this.ground.out(p.x, p.z, r); return o && this.down(o); }
   /** Streets that exist to be walked on. Past them, nothing has been drawn. */

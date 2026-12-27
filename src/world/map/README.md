@@ -21,3 +21,10 @@ Location references checked for this pass:
 - Empire Way forecourt, HA9 0EW: [Esso station listing](https://www.esso.co.uk/en-gb/find-station/100370791), plus [postcode coordinates](https://www.getthedata.com/postcode/HA9-0EW).
 - North Circular Road forecourt, 369 North Circular Road, Neasden: [station address](https://www.ukmotoring.co.uk/fuel-prices/stations/shell-neasdon-nw10-0ph/) and [postcode coordinates](https://www.getthedata.com/postcode/NW10-0PH).
 - 407 High Road, North Finchley: [station address](https://www.allinlondon.co.uk/directory/petrol-stations/73330-bp-connect) and [postcode coordinates](https://www.getthedata.com/postcode/N12-0AP).
+
+## What is drawn on top of it (Wembley first)
+
+`src/render/city3d/map` adds what the map does not say, by rules that work for any district: shops with made-up names along anything
+called a High Road, High Street, Broadway or Parade (`shopSigns.ts`); trees, lamps, banners and people on footpaths 12 m wide or more;
+marked bays in car parks; planters on open paving. Close up a square has full detail, to 340 m plain walls, and to 900 m only shapes, so
+there is always a skyline. The stadium is a landmark (`stadium.ts`) and is drawn at any distance.
