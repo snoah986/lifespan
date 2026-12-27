@@ -12,6 +12,11 @@ import { useProfiles } from '../frame/Profiles';
 import type { PageId } from '../frame/sections';
 import { LAYERS, cityMap, classAreaLabel, districtGrid, type District, type LayerId } from './cityMap';
 import { cityName } from '../../world/countries';
+import { byCity } from '../../world/countries';
+import { hasStreets, isOpen, wayThrough } from '../../world/map/sectors';
+import { middleOf } from '../../world/map/sectors';
+import { cityOf } from '../../systems/city/state';
+import { taxiToRealDistrict } from '../../systems/city/journey';
 
 const RAMP: Record<LayerId, [string, string]> = {
   live: ['#1f3a2c', '#c9e08a'],
@@ -94,6 +99,10 @@ export function MapMode({ game, onChange, onPage }: { game: Game; onChange: () =
     flyTo(d);
   };
   const sel = map.districts.find((d) => d.name === selected) ?? map.districts[0]!;
+  const isLondon = byCity(s.city, { london: true, new_york: false, berlin: false });
+  const fromDistrict = cityOf(game.sim).realStreet?.district ?? s.player.neighbourhood;
+  const crossings = isLondon ? wayThrough(fromDistrict, sel.name) : undefined;
+  const routeOpen = crossings !== undefined && crossings.every(isOpen);
   const showPins = view.scale >= 1.6;
 
   return (
@@ -175,6 +184,7 @@ export function MapMode({ game, onChange, onPage }: { game: Game; onChange: () =
           ))}
         </div>
         <p className="map-hint">Scroll to zoom · drag to move · click a district</p>
+        {isLondon && <p className="map-attribution">Map data © OpenStreetMap contributors</p>}
       </div>
       <aside className="map-card" key={sel.name}>
         <p className="eyebrow">{classAreaLabel(sel.cls)}{sel.home ? ' · your home' : ''}</p>
@@ -190,6 +200,16 @@ export function MapMode({ game, onChange, onPage }: { game: Game; onChange: () =
         </dl>
         {layer === 'danger' && sel.streetLines.map((line) => <p className="map-flag bad" key={line}>{line}</p>)}
         {sel.seat && <p className="map-flag">The seat you are fighting for.</p>}
+        {isLondon && <section className="map-street-trip">
+          <h3>London streets</h3>
+          {hasStreets(s.city, sel.name) ? <>
+            <p>{sel.name} has real streets. {routeOpen && crossings?.length ? `Route: ${crossings.map((b) => `${b.road} · ${b.name}`).join(' → ')}.` : routeOpen ? 'It is in this sector.' : 'There is no open road from here yet.'}</p>
+            <div className="map-trip-actions">
+              <button data-nav type="button" disabled={!routeOpen} onClick={() => { if (!routeOpen) return; const text=taxiToRealDistrict(game.sim,sel.name);setNote(text);onChange(); }}>Taxi there</button>
+              <button data-nav type="button" disabled={!routeOpen} onClick={() => { const c=cityOf(game.sim);const first=crossings?.[0];c.realStreet={district:fromDistrict,x:c.realStreet?.x??middleOf(fromDistrict)?.x??0,z:c.realStreet?.z??middleOf(fromDistrict)?.z??0,angle:c.realStreet?.angle??0,inCar:c.realStreet?.inCar??false,speed:0,sideSpeed:0,yaw:0,fuel:c.realStreet?.fuel??100,marks:s.player.assets?.vehicle?.marks??0,vehicleX:c.realStreet?.vehicleX??middleOf(fromDistrict)?.x??0,vehicleZ:c.realStreet?.vehicleZ??middleOf(fromDistrict)?.z??0,vehicleAngle:c.realStreet?.vehicleAngle??0,...(first?{waypointDistrict:sel.name,waypointBarrier:first.id}:{})};setNote(first?`Waypoint set for ${first.road} at ${first.name}.`:`Waypoint set for ${sel.name}.`);onChange(); }}>Set waypoint</button>
+            </div>
+          </> : <p>Real streets are not ready here yet. Taxi and waypoint controls will appear when they are.</p>}
+        </section>}
         {sel.people.length > 0 && (
           <section>
             <h3>Your people here</h3>

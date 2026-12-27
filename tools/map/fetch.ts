@@ -4,6 +4,7 @@
  * Run by a developer, never by the game. Data © OpenStreetMap contributors, ODbL: see src/world/map/README.md.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { CHUNK, squareAt, toLatLon, toMetres } from '../../src/world/map/chunk';
 import type { City } from '../../src/world/historyTypes';
 import { bake, type OsmElement } from './osm';
@@ -18,9 +19,15 @@ let text: string;
 if (saved && existsSync(saved)) text = readFileSync(saved, 'utf8');
 else {
   let answer: Response | undefined;
-  // Whichever public copy of the map is not busy.
-  for (const host of ['overpass-api.de', 'overpass.private.coffee', 'overpass.kumi.systems']) { answer = await fetch(`https://${host}/api/interpreter`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'street-map-baker/1.0' }, body: new URLSearchParams({ data: q }) }).catch(() => undefined); if (answer?.ok) break; }
+  // Public map servers are volunteer infrastructure. Wait before retrying and make one request at a time.
+  const hosts = ['overpass-api.de', 'overpass.private.coffee', 'overpass.kumi.systems'];
+  for (let i = 0; i < hosts.length; i++) {
+    answer = await fetch(`https://${hosts[i]}/api/interpreter`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'street-map-baker/1.0' }, body: new URLSearchParams({ data: q }) }).catch(() => undefined);
+    if (answer?.ok) break;
+    if (i + 1 < hosts.length) await new Promise((resolve) => setTimeout(resolve, 20_000));
+  }
   if (!answer?.ok) throw new Error(`OpenStreetMap answered ${answer?.status ?? 'nothing'}`);
+  if (saved) mkdirSync(dirname(saved), { recursive: true });
   text = await answer.text();
   if (saved) writeFileSync(saved, text);
 }

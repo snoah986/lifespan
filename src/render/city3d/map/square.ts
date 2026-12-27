@@ -166,7 +166,7 @@ export const standing = (b: MapBuilding, year: number): boolean => !b.from || b.
 
 export interface Stood { x: number; z: number; turn: number }
 /** `lamps` and `cars` are only places to put one; the streamer draws them all with one shape each. */
-export interface SquareParts { near: BufferGeometry; far: BufferGeometry; lamps: Stood[]; cars: Stood[] }
+export interface SquareParts { near: BufferGeometry; far: BufferGeometry; lamps: Stood[]; cars: Stood[]; trees: Stood[] }
 export function squareMeshes(sq: MapSquare, look: Look, year: number, keep: 1 | -1 = -1): SquareParts {
   const near = new Heap(); const far = new Heap(); const S = 250;
   const both = (go: (h: Heap) => void): void => { go(near); go(far); };
@@ -190,12 +190,13 @@ export function squareMeshes(sq: MapSquare, look: Look, year: number, keep: 1 | 
   }
   const road = (x: number, z: number): number => { let d = Infinity; for (const r of roads) if (r.r.c !== 'path' && r.r.c !== 'lane') d = Math.min(d, offLine(r.p, x, z)); return d; };
   // Trees in the parks, and here and there in gardens; never in a road or a house.
-  const roll = steady(Math.imul(sq.x, 73856093) ^ Math.imul(sq.z, 19349663)); const homes = sq.buildings.map((b) => pairs(b.p));
+  const roll = steady(Math.imul(sq.x, 73856093) ^ Math.imul(sq.z, 19349663)); const homes = sq.buildings.map((b) => pairs(b.p)); const trees: Stood[] = [];
   for (const g of sq.ground) if (g.k === 'grass' || g.k === 'garden') {
     const p = pairs(g.p); const xs = p.map((q) => q[0]); const zs = p.map((q) => q[1]); const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
     for (let n = Math.min(70, Math.round(((x1 - x0) * (z1 - z0)) / (g.k === 'grass' ? 420 : 700))); n > 0; n--) {
       const [x, z, size, leaf] = [x0 + roll() * (x1 - x0), z0 + roll() * (z1 - z0), 0.8 + roll() * 0.7, look.leaves[Math.floor(roll() * look.leaves.length)]!];
       if (!inside(p, x, z) || homes.some((h) => inside(h, x, z) || offLine([...h, h[0]!], x, z) < 1.6) || roads.some((r) => offLine(r.p, x, z) < r.w / 2 + 2)) continue;
+      trees.push({ x, z, turn: 0 });
       tree(far, x, z, size, leaf, look.trunk); bigTree(near, x, z, size, leaf, look.trunk, roll);
     }
   }
@@ -212,5 +213,5 @@ export function squareMeshes(sq: MapSquare, look: Look, year: number, keep: 1 | 
       gone += l;
     }
   });
-  return { near: near.mesh(), far: far.mesh(), lamps, cars };
+  return { near: near.mesh(), far: far.mesh(), lamps, cars, trees };
 }

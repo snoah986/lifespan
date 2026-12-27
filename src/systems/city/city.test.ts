@@ -8,7 +8,7 @@ import { areaNow } from '../../world/areas';
 import { causesMonthly, causesOpen, goodIn, mine, startCause, threatHere, workFor } from './causes';
 import { cityMonthly } from './index';
 import { hauntHere, setHabit, visit } from './haunts';
-import { commuteMonthly, finishJourney, journeyBrief, journeyTo, latenessOf, playedThisMonth, workDistrict } from './journey';
+import { commuteMonthly, finishJourney, journeyBrief, journeyTo, latenessOf, playedThisMonth, taxiToRealDistrict, workDistrict } from './journey';
 import { cityOf } from './state';
 
 const content = loadContentDir('content');
@@ -25,6 +25,24 @@ const life = (seed = 'city', year = 2015) => {
 const look = 'clear' as const;
 
 describe('getting to work', () => {
+  it('keeps a real street position and parked vehicle through save/load, while old saves still load', () => {
+    const g = life();
+    cityOf(g.sim).realStreet = { district: 'Ealing', x: 42, z: -18, angle: 0.7, inCar: false, speed: 0, sideSpeed: 0, yaw: 0, fuel: 72, marks: 2, vehicleX: 38, vehicleZ: -20, vehicleAngle: 1.2, vehicleDistrict: 'Ealing' };
+    const loaded = Game.load(g.save(), content);
+    expect(cityOf(loaded.sim).realStreet).toEqual(cityOf(g.sim).realStreet);
+    const legacy = JSON.parse(g.save()) as { citylife?: Record<string, unknown> };
+    delete legacy.citylife?.realStreet;
+    expect(Game.load(JSON.stringify(legacy), content).state.citylife?.realStreet).toBeUndefined();
+  });
+
+  it('uses the shared action flow to taxi between mapped London districts', () => {
+    const g = life();
+    const before = g.state.player.money;
+    expect(taxiToRealDistrict(g.sim, 'Ealing')).toContain('drops you');
+    expect(cityOf(g.sim).realStreet?.district).toBe('Ealing');
+    expect(g.state.player.money.units).toBeLessThan(before.units);
+  });
+
   it('has a real workplace, and a further one takes longer', () => {
     const g = life();
     expect(workDistrict(g.state)).toBeTruthy();

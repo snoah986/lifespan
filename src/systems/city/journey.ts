@@ -9,7 +9,7 @@ import { log, systemCard } from '../../engine/events';
 import { formatMoney, multiply, neg, type Money } from '../../engine/money';
 import { addMoney, clamp, playerAge, weeklyWage, type Sim } from '../../engine/sim';
 import type { Card, GameState } from '../../engine/state';
-import { byRegion, neighbourhoodsOf } from '../../world/countries';
+import { byCity, byRegion, neighbourhoodsOf } from '../../world/countries';
 import { chanceOf, kilometresBetween, placeIn, seedOf } from '../../world/places';
 import { careerById } from '../../data/careers';
 import { inPrison } from '../../paths/paths';
@@ -18,6 +18,7 @@ import { licenceReason } from '../ordinary/driving';
 import { weeks } from '../ordinary/kit';
 import { briefBase, type Sky } from './brief';
 import { cityOf, cityView, dice } from './state';
+import { hasStreets, isOpen, middleOf, wayThrough } from '../../world/map/sectors';
 
 export interface JourneyOption { mode: TravelMode; label: string; minutes: number; fare: Money; /** How likely a bad morning is, in words. */ risk: string; tiring: boolean; reason?: string }
 
@@ -206,6 +207,23 @@ export function finishJourney(sim: Sim, brief: SceneBrief, r: SceneResult): stri
     system: 'life', kind: RESULT, actor: { type: 'player' }, origin: 'player_choice', stream: 'world',
     inputs: { arrived: r.arrived, seconds: Math.round(r.seconds), limit: brief.seconds ?? 9999, bumps: r.bumps, skipped: r.skipped },
   }).outcome?.text ?? '';
+}
+
+const TAXI_TO_REAL_DISTRICT = 'taxi_to_real_district';
+registerActionHandler('life', TAXI_TO_REAL_DISTRICT, (sim, request) => {
+  const { district } = request.inputs as { district: string };
+  const target = middleOf(district);
+  if (!byCity(sim.state.city, { london: true }) || !target || !hasStreets(sim.state.city, district)) return { ok: false, outcome: 'not_mapped', text: 'That part of London is not open yet.' };
+  const route = wayThrough(cityView(sim.state).realStreet?.district ?? sim.state.player.neighbourhood, district);
+  if (!route || !route.every(isOpen)) return { ok: false, outcome: 'no_route', text: 'There is no open street route there yet.' };
+  const fare = weeks(sim, 0.08); addMoney(sim, neg(fare));
+  const c = cityOf(sim); const old = c.realStreet;
+  c.realStreet = { district, x: target.x, z: target.z, angle: 0, inCar: false, speed: 0, sideSpeed: 0, yaw: 0, fuel: old?.fuel ?? 100, marks: sim.state.player.assets?.vehicle?.marks ?? 0, vehicleX: old?.vehicleX ?? target.x, vehicleZ: old?.vehicleZ ?? target.z, vehicleAngle: old?.vehicleAngle ?? 0, ...(old?.vehicleDistrict ? { vehicleDistrict: old.vehicleDistrict } : {}) };
+  return { ok: true, outcome: 'taxi_arrived', text: `The taxi drops you in ${district}. The meter was not feeling charitable.` };
+});
+
+export function taxiToRealDistrict(sim: Sim, district: string): string {
+  return resolveAction(sim, { system: 'life', kind: TAXI_TO_REAL_DISTRICT, actor: { type: 'player' }, origin: 'player_choice', stream: 'world', inputs: { district } }).outcome?.text ?? 'The taxi did not take you.';
 }
 
 /** The mornings nobody plays. */

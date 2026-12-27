@@ -15,7 +15,9 @@ const HOLD = 90;
 /** Absent when nobody has baked that square: open ground, not a mistake. */
 export type Fetch = (key: string) => Promise<MapSquare | undefined>;
 
-interface Held { i: number; j: number; data?: MapSquare | null; near?: Mesh; far?: Mesh; extra?: InstancedMesh[]; lamps?: { x: number; z: number }[] }
+interface Held { i: number; j: number; data?: MapSquare | null; near?: Mesh; far?: Mesh; extra?: InstancedMesh[]; lamps?: { x: number; z: number }[]; obstacles?: CircleObstacle[]; polygons?: BuildingObstacle[] }
+export interface CircleObstacle { x: number; z: number; r: number; kind: 'lamp' | 'tree' | 'parked-car' }
+export interface BuildingObstacle { p: { x: number; z: number }[] }
 export class Streamer {
   readonly group = new Group();
   private readonly held = new Map<string, Held>();
@@ -25,6 +27,8 @@ export class Streamer {
   constructor(private readonly look: Look, private readonly year: number, private readonly fetch: Fetch, private readonly material: Material) { this.lamp = PROPS.lamp({ year, style: 'british', lit: look.lamps }); this.car = carShape(year); }
   /** Has everything within sight arrived? */
   settled(x: number, z: number): boolean { return squaresNear(x, z, REACH).every(({ i, j }) => { const h = this.held.get(squareKey(i, j)); return h !== undefined && (h.data === null || h.near !== undefined); }); }
+  /** False until its data is known; missing data is a closed edge, never a made-up street. */
+  loadedAt(x: number, z: number): boolean { const key = squareKey(Math.floor(x / CHUNK), Math.floor(z / CHUNK)); const h = this.held.get(key); return h !== undefined && h.data !== undefined; }
 
   at(x: number, z: number): void {
     if (this.gone) return;
@@ -41,10 +45,33 @@ export class Streamer {
     const g = squareMeshes(data, this.look, this.year);
     h.near = new Mesh(g.near, this.material); h.far = new Mesh(g.far, this.material);
     h.extra = [this.many(this.lamp, g.lamps, h), this.many(this.car, g.cars, h, this.look.cars)].filter((x) => x !== undefined); h.near.visible = false; h.lamps = g.lamps.map((l) => ({ x: l.x + h.i * CHUNK, z: l.z + h.j * CHUNK }));
+    h.obstacles = [
+      ...g.lamps.map((a) => ({ x: h.i * CHUNK + a.x, z: h.j * CHUNK + a.z, r: 0.42, kind: 'lamp' as const })),
+      ...g.cars.map((a) => ({ x: h.i * CHUNK + a.x, z: h.j * CHUNK + a.z, r: 1.3, kind: 'parked-car' as const })),
+      ...g.trees.map((a) => ({ x: h.i * CHUNK + a.x, z: h.j * CHUNK + a.z, r: 0.38, kind: 'tree' as const })),
+    ];
+    h.polygons = data.buildings.map((b) => ({ p: Array.from({ length: b.p.length / 2 }, (_, i) => ({ x: h.i * CHUNK + b.p[i * 2]! / 10, z: h.j * CHUNK + b.p[i * 2 + 1]! / 10 })) }));
     for (const m of [h.near, h.far]) { m.position.set(h.i * CHUNK, 0, h.j * CHUNK); m.receiveShadow = true; m.castShadow = m === h.near; this.group.add(m); }
   }
   /** Street lamps in the squares close by. */
   lamps(): { x: number; z: number }[] { return [...this.held.values()].flatMap((h) => (h.near?.visible ? h.lamps ?? [] : [])); }
+  /** Close collisions in already-built squares. Building outlines stay polygonal; these are round street props. */
+  obstacles(): CircleObstacle[] {
+    const out: CircleObstacle[] = [];
+    for (const h of this.held.values()) if (h.near?.visible) out.push(...(h.obstacles ?? []));
+    return out;
+  }
+  buildings(): BuildingObstacle[] {
+    return [...this.held.values()].filter((h) => h.near?.visible).flatMap((h) => h.polygons ?? []);
+  }
+  roadNameAt(x: number, z: number): string {
+    let best = 45, name = 'Unmapped road';
+    for (const h of this.held.values()) if (h.data) for (const r of h.data.roads) {
+      if (r.c === 'path') continue;
+      for (let i = 0; i + 3 < r.p.length; i += 2) { const ax=h.i*CHUNK+r.p[i]!/10,az=h.j*CHUNK+r.p[i+1]!/10,bx=h.i*CHUNK+r.p[i+2]!/10,bz=h.j*CHUNK+r.p[i+3]!/10,dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1))),d=Math.hypot(x-ax-dx*t,z-az-dz*t);if(d<best){best=d;name=r.ref&&r.n?`${r.n} (${r.ref})`:r.n??r.ref??'London road';}}
+    }
+    return name;
+  }
   private many(shape: BufferGeometry, spots: readonly Stood[], h: Held, colours?: readonly string[]): InstancedMesh | undefined {
     if (!spots.length) return undefined;
     const mesh = new InstancedMesh(shape, this.paint, spots.length); const m = new Matrix4(); const c = new Color();
@@ -53,10 +80,10 @@ export class Streamer {
   }
   private drop(h: Held): void { for (const m of h.extra ?? []) { this.group.remove(m); m.dispose(); } for (const m of [h.near, h.far]) if (m) { this.group.remove(m); m.geometry.dispose(); } }
   /** Squares held, and megabytes of shapes in them. */
-  cost(): { squares: number; megabytes: number; triangles: number } {
-    let [bytes, tris] = [0, 0];
-    for (const h of this.held.values()) for (const m of [h.near, h.far]) if (m) { for (const a of Object.values(m.geometry.attributes)) bytes += a.array.byteLength; if (m.visible) tris += m.geometry.getAttribute('position').count / 3; }
-    return { squares: this.held.size, megabytes: bytes / 1e6, triangles: tris };
+  cost(): { squares: number; megabytes: number; triangles: number; drawCalls: number } {
+    let [bytes, tris, drawCalls] = [0, 0, 0];
+    for (const h of this.held.values()) for (const m of [h.near, h.far, ...(h.extra ?? [])]) if (m) { for (const a of Object.values(m.geometry.attributes)) bytes += a.array.byteLength; if (m.visible) { tris += m.geometry.getAttribute('position').count / 3; drawCalls++; } }
+    return { squares: this.held.size, megabytes: bytes / 1e6, triangles: tris, drawCalls };
   }
   dispose(): void { this.gone = true; for (const h of this.held.values()) this.drop(h); this.held.clear(); this.paint.dispose(); this.lamp.dispose(); this.car.dispose(); }
 }

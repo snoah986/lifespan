@@ -39,5 +39,11 @@ describe('the real map', () => {
     expect(asked.length).toBeGreaterThan(80); expect(new Set(asked).size).toBe(asked.length); expect(most).toBeLessThan(26); s.dispose(); expect(s.cost().squares).toBe(0); expect(megabytes).toBeGreaterThan(0);
     expect(squaresNear(125, 125, 340)[0]).toMatchObject({ i: 0, j: 0, away: 0 }); expect(squareKey(-42, 3)).toBe('-42_3');
   });
-  it('has the towers in 1966 and the arch in 2012', () => { expect(landmarksIn('london', 1966).map((l) => l.id)).toEqual(['wembley_towers']); expect(landmarksIn('london', 2012).map((l) => l.id)).toEqual(['wembley_arch']); });
+  it('shows London landmarks only after their historical start dates', () => {
+    const ids = (year: number) => landmarksIn('london', year).map((l) => l.id);
+    expect(ids(1950)).toContain('wembley_towers'); expect(ids(1950)).not.toContain('bt_tower'); expect(ids(1950)).not.toContain('canary_wharf');
+    expect(ids(1970)).toContain('bt_tower'); expect(ids(1970)).toContain('westway');
+    expect(ids(2000)).toContain('canary_wharf'); expect(ids(2000)).not.toContain('wembley_arch');
+    expect(ids(2012)).toContain('wembley_arch'); expect(ids(2012)).not.toContain('wembley_towers');
+  });
 });

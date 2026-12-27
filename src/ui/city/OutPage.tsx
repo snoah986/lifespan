@@ -14,6 +14,8 @@ import type { PageId } from '../frame/sections';
 import { Action, Group, cashOf } from '../kit';
 import { weatherFor } from '../streetView';
 import { CityStage } from './CityStage';
+import { RealStage } from './RealStage';
+import { hasStreets } from '../../world/map/sectors';
 import './city.css';
 
 /** The page a door leads to, and what the door says. */
@@ -116,7 +118,7 @@ export function OutPage({ game, onChange, onPage }: { game: Game; onChange: () =
         </div>
       </Group>
 
-      {scene && <CityStage brief={scene.brief} title={scene.title} onDone={done} onPlace={useDoor} doorHint={(id) => { const p = plan.places.find((x) => x.id === id); return !p ? '' : cityView(s).shut[id] ? `It is ${cityView(s).shut[id]!.now} now` : isHaunt(p.kind) ? visitReason(sim, p.kind) ?? visitWords(sim, p.kind).label : DOORS[p.kind]?.hint ?? ''; }} />}
+      {scene && (hasStreets(s.city, cityView(s).realStreet?.district ?? here)) ? <RealStage game={game} brief={scene.brief} title={scene.title} onDone={done} onPlace={useDoor} doorHint={(id) => { const p = plan.places.find((x) => x.id === id); return !p ? '' : cityView(s).shut[id] ? `It is ${cityView(s).shut[id]!.now} now` : isHaunt(p.kind) ? visitReason(sim, p.kind) ?? visitWords(sim, p.kind).label : DOORS[p.kind]?.hint ?? ''; }} /> : scene && <CityStage brief={scene.brief} title={scene.title} onDone={done} onPlace={useDoor} doorHint={(id) => { const p = plan.places.find((x) => x.id === id); return !p ? '' : cityView(s).shut[id] ? `It is ${cityView(s).shut[id]!.now} now` : isHaunt(p.kind) ? visitReason(sim, p.kind) ?? visitWords(sim, p.kind).label : DOORS[p.kind]?.hint ?? ''; }} />}
     </div>
   );
 }

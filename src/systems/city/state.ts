@@ -49,6 +49,8 @@ export interface CityLife {
   /** The month the journey was played, and how it went. */
   played?: { month: number; onTime: boolean };
   lastHelp?: Day;
+  /** Where the real London street left you and your car. Added after the old save fields so old lives still load. */
+  realStreet?: { district: string; x: number; z: number; angle: number; inCar: boolean; speed: number; sideSpeed: number; yaw: number; fuel: number; marks: number; vehicleX: number; vehicleZ: number; vehicleAngle: number; vehicleDistrict?: string; waypointDistrict?: string; waypointBarrier?: string };
   nextId: number;
   months: number;
 }
