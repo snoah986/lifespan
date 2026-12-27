@@ -220,3 +220,11 @@ any handler. Branch `content/c-ws-03` in `.worktrees/c-ws-03`.
 
 Assumed: `case_file_result_struck_off` holds a verb phrase ("is struck off...") so the handler prefixes the
 player's name. Checks: `npm run validate:content`, `npm run typecheck`, focused `worldGrammar.test.ts`.
+
+## Modern event coverage — content/c-modern-events (2026-12-27)
+
+### 2026-12-27 — Modern event coverage audit and school-years pack
+Did: audited eligible content events with `isEligible` by city, year and age stage (nominal ages 3/9/15/35/70). Childhood and adolescence were thinnest at 2000 and 2010 (London childhood 26 at 2000 vs 29 at 1990; 21 at 2010 vs 25 at 2005). Added 21 distinct events in `content/events/modern_school_years.yaml` (11 childhood, 10 adolescence; years.from 2000–2022; city gates on `primary_tests_letter`, `mock_exam_progress_wall`, `test_prep_course_leaflet`; no tags). Added `src/content/modernCoverage.test.ts` (6 tests). No historical pack edited; EVENTS_PER_YEAR unchanged.
+Counts after (London / New York, childhood, adolescence): 2000 29/28 and 34/32; 2005 30/29 and 34/32; 2010 30/30 and 36/34; 2020 30/30 and 39/37; 2026 30/30 and 40/38.
+Checks: see PR body.
+Next: none.

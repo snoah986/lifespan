@@ -1,0 +1,759 @@
+kind: events
+id: modern_school_years
+description: "School years from 2000 to the present: shared family computers, reading charts, cashless canteens, parents posting photos, lessons from the kitchen table, cracked screens, shared documents, Saturday test courses and homework that writes itself."
+events:
+  - id: net_half_hour_on_the_shared_pc
+    category: family
+    stages: [childhood]
+    age: {min: 7, max: 12}
+    weight: 2
+    cooldownYears: 4
+    years: {from: 2000}
+    roles:
+      - {id: parent, select: parent, when: {path: "role.parent.alive", op: "==", value: true}}
+    title: "Half an hour on the shared computer"
+    body: "The computer lives in the front room, and {{role.parent.firstName}} has stuck a rota to the monitor: thirty minutes each, then it is somebody else’s turn. You are midway through a game when your half hour ends."
+    choices:
+      - id: finish_the_level
+        label: "Finish the level first"
+        outcomes:
+          - text: "Two minutes becomes ten. {{role.parent.firstName}} unplugs the monitor without a word and the screen goes black mid-jump."
+            effects:
+              - {type: relationship, role: parent, delta: -8}
+              - {type: life_stat, stat: stress, delta: 4}
+              - {type: life_stat, stat: happiness, delta: -2}
+      - id: save_and_hand_it_over
+        label: "Save it and hand it over"
+        outcomes:
+          - text: "You save, close it and write your score on the back of an envelope. The next thirty minutes belong to somebody who has been watching the clock."
+            effects:
+              - {type: relationship, role: parent, delta: 6}
+              - {type: attribute, attribute: adaptability, delta: 1}
+              - {type: life_stat, stat: happiness, delta: 2}
+      - id: argue_the_rota
+        label: "Argue the rota"
+        outcomes:
+          - text: "You point out that the person before you had ten minutes extra yesterday. {{role.parent.firstName}} listens, sighs, and adds a column for deductions."
+            effects:
+              - {type: attribute, attribute: assertiveness, delta: 1}
+              - {type: relationship, role: parent, delta: -3}
+              - {type: life_stat, stat: stress, delta: 2}
+
+  - id: reading_points_on_the_wall
+    category: school
+    stages: [childhood]
+    age: {min: 6, max: 10}
+    weight: 1.5
+    cooldownYears: 3
+    years: {from: 2000}
+    roles:
+      - {id: friend, select: classmate, createIfMissing: true}
+    title: "The reading wall"
+    body: "Every book you finish earns a sticker on the class chart, and the chart is by the door where everyone can count. {{role.friend.firstName}} is two rows ahead and not being quiet about it."
+    choices:
+      - id: shortest_books
+        label: "Take the shortest books"
+        outcomes:
+          - text: "You read four thin books in four days. The stickers go up. You remember almost none of them."
+            effects:
+              - {type: life_stat, stat: happiness, delta: 4}
+              - {type: attribute, attribute: memory, delta: -1}
+      - id: one_long_book
+        label: "Read one long book"
+        outcomes:
+          - text: "You pick the thick one. It takes three weeks and the sticker is only worth one. But you can tell {{role.friend.firstName}} exactly how it ends."
+            effects:
+              - {type: attribute, attribute: memory, delta: 1}
+              - {type: relationship, role: friend, delta: 5}
+              - {type: life_stat, stat: happiness, delta: 2}
+      - id: stop_counting
+        label: "Stop counting stickers"
+        outcomes:
+          - text: "You read what you like and the chart becomes wallpaper. Nobody puts a sticker next to your name, and nobody asks you about the ending either."
+            effects:
+              - {type: attribute, attribute: creativity, delta: 1}
+              - {type: life_stat, stat: stress, delta: -2}
+
+  - id: car_boot_console
+    category: family
+    stages: [childhood]
+    age: {min: 8, max: 12}
+    weight: 1.5
+    cooldownYears: 5
+    years: {from: 2000}
+    roles:
+      - {id: parent, select: parent, when: {path: "role.parent.alive", op: "==", value: true}}
+    title: "A console with somebody else’s name on it"
+    body: "At the {{uk:car boot sale|us:yard sale}} there is a games console in a plastic crate with a scratched case and one controller. It costs what is left of your birthday money, and the seller says it works."
+    choices:
+      - id: hand_over_the_money
+        label: "Hand over the money"
+        outcomes:
+          - text: "You carry it home in both arms. It works for six weeks, then the disc tray sticks and you learn the trick of pressing it shut with your thumb."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.1}}
+              - {type: life_stat, stat: happiness, delta: 6}
+              - {type: attribute, attribute: coordination, delta: 1}
+      - id: test_it_first
+        label: "Ask to test it first"
+        outcomes:
+          - text: "The seller finds batteries and plugs it in, and the machine refuses to start. You keep your money and walk the rest of the stalls with a professional look."
+            effects:
+              - {type: attribute, attribute: analytical, delta: 1}
+              - {type: attribute, attribute: assertiveness, delta: 1}
+      - id: leave_it
+        label: "Leave it in the crate"
+        outcomes:
+          - text: "You put it back and think about it all afternoon. The money stays in your pocket, which is a sort of ending too."
+            effects:
+              - {type: attribute, attribute: adaptability, delta: 1}
+              - {type: life_stat, stat: happiness, delta: -2}
+
+  - id: eco_committee_litter_pick
+    category: school
+    stages: [childhood]
+    age: {min: 8, max: 12}
+    weight: 1.2
+    cooldownYears: 4
+    years: {from: 2005}
+    roles:
+      - {id: teacher, select: teacher, createIfMissing: true}
+      - {id: friend, select: classmate, createIfMissing: true}
+    title: "The eco committee has a clipboard"
+    body: "A teacher has started a committee with a clipboard and a rota. Your name is on the fresh-air rota for Friday lunchtime, and {{role.friend.firstName}} thinks this is a test of whether you have any sense."
+    choices:
+      - id: take_the_clipboard
+        label: "Take the clipboard and do the rounds"
+        outcomes:
+          - text: "It takes the whole of lunch. You fill nearly two bags and get a certificate printed on coloured paper. {{role.friend.firstName}} eats their chips watching you."
+            effects:
+              - {type: attribute, attribute: adaptability, delta: 1}
+              - {type: attribute, attribute: ambition, delta: 1}
+              - {type: relationship, role: friend, delta: -3}
+              - {type: life_stat, stat: happiness, delta: 2}
+      - id: do_it_with_a_friend
+        label: "Do the rounds with a friend"
+        outcomes:
+          - text: "You split the pair of gloves and make a competition of who collects the most wrappers. {{role.teacher.firstName}} writes both names on the board."
+            effects:
+              - {type: relationship, role: friend, delta: 6}
+              - {type: life_stat, stat: happiness, delta: 3}
+      - id: lose_the_rota
+        label: "Lose the rota"
+        outcomes:
+          - text: "The clipboard disappears into your bag and comes back out on Monday with a dented corner. Nobody checks."
+            effects:
+              - {type: relationship, role: teacher, delta: -4}
+              - {type: life_stat, stat: stress, delta: -1}
+
+  - id: assembly_about_passwords
+    category: school
+    stages: [childhood]
+    age: {min: 8, max: 12}
+    weight: 1.4
+    cooldownYears: 5
+    years: {from: 2005}
+    roles:
+      - {id: friend, select: classmate, createIfMissing: true}
+    title: "The assembly about passwords"
+    body: "In assembly the head shows a slide of an eight-letter password crossed out in red. Everyone is told to make one that nobody could guess, and nobody to share it, especially not at the {{uk:school gates|us:bus stop}}."
+    choices:
+      - id: invent_a_proper_one
+        label: "Invent a proper one"
+        outcomes:
+          - text: "You build a password from the number on a bus and the name of a dead pet. It takes a week to stop typing it wrong."
+            effects:
+              - {type: attribute, attribute: analytical, delta: 1}
+              - {type: attribute, attribute: memory, delta: 1}
+      - id: use_your_birthday
+        label: "Use your birthday"
+        outcomes:
+          - text: "You choose your own birthday. It is easy to remember and only a slight gamble."
+            effects:
+              - {type: life_stat, stat: happiness, delta: 1}
+              - {type: attribute, attribute: analytical, delta: -1}
+      - id: share_with_a_friend
+        label: "Share one with a friend"
+        outcomes:
+          - text: "You and {{role.friend.firstName}} make the same password from the same joke. It works, and it is the only secret you have ever kept from a teacher."
+            effects:
+              - {type: relationship, role: friend, delta: 6}
+              - {type: life_stat, stat: happiness, delta: 3}
+
+  - id: primary_tests_letter
+    category: school
+    stages: [childhood]
+    age: {min: 10, max: 11}
+    weight: 1.5
+    cooldownYears: 5
+    years: {from: 2005}
+    cities: [london]
+    roles:
+      - {id: parent, select: parent, when: {path: "role.parent.alive", op: "==", value: true}}
+      - {id: teacher, select: teacher, createIfMissing: true}
+    title: "A letter about the tests"
+    body: "A letter comes home about the tests at the end of primary school. It has a timetable, a list of things to practise and an underlined note about arriving early with two sharpened pencils."
+    choices:
+      - id: practise_the_papers
+        label: "Practise the papers at the kitchen table"
+        outcomes:
+          - text: "You work through two old papers a night with {{role.parent.firstName}} at the other end of the table. By Thursday the questions have stopped looking like puzzles."
+            effects:
+              - {type: attribute, attribute: intelligence, delta: 1}
+              - {type: attribute, attribute: analytical, delta: 1}
+              - {type: life_stat, stat: stress, delta: 3}
+      - id: go_to_bed_early
+        label: "Go to bed early instead"
+        outcomes:
+          - text: "You read a comic in bed and leave the letter open on the table. On the day, the arithmetic paper smells of fresh pencil."
+            effects:
+              - {type: attribute, attribute: stressTolerance, delta: 1}
+              - {type: life_stat, stat: happiness, delta: 3}
+      - id: ask_your_teacher
+        label: "Ask your teacher what they think"
+        outcomes:
+          - text: "{{role.teacher.firstName}} says the tests do not decide anything yet and then looks as though this might not be quite true. You practise the bits you are worst at."
+            effects:
+              - {type: attribute, attribute: analytical, delta: 1}
+              - {type: relationship, role: teacher, delta: 4}
+
+  - id: cashless_canteen_shortfall
+    category: money
+    stages: [childhood]
+    age: {min: 8, max: 12}
+    weight: 1.5
+    cooldownYears: 4
+    years: {from: 2010}
+    roles:
+      - {id: parent, select: parent, when: {path: "role.parent.alive", op: "==", value: true}}
+      - {id: friend, select: classmate, createIfMissing: true}
+    title: "The card says no"
+    body: "The tuck shop takes a card now, and the card says no. You have spent this week’s top-up on crisps and a drink that was mostly ice, and {{role.friend.firstName}} is holding a tray next to you."
+    choices:
+      - id: tell_your_parent
+        label: "Tell your parent what you spent it on"
+        outcomes:
+          - text: "The whole conversation happens outside the silver doors with people going past. The card is topped up again, and the next week the crisps go on the list of things you are not allowed."
+            effects:
+              - {type: relationship, role: parent, delta: -2}
+              - {type: attribute, attribute: assertiveness, delta: 1}
+              - {type: life_stat, stat: happiness, delta: -2}
+      - id: borrow_from_your_friend
+        label: "Borrow from your friend"
+        outcomes:
+          - text: "{{role.friend.firstName}} lends you enough for a sandwich and waits to be paid back on Monday, then again on Tuesday."
+            effects:
+              - {type: relationship, role: friend, delta: 4}
+              - {type: ledger, role: friend, favour: -2}
+      - id: just_a_drink_of_water
+        label: "Sit with just a drink of water"
+        outcomes:
+          - text: "You sit at the end of the table with a borrowed plate and a glass of water. The afternoon lesson about rivers is long and loud with hunger."
+            effects:
+              - {type: life_stat, stat: stress, delta: 4}
+              - {type: attribute, attribute: resilience, delta: 1}
+
+  - id: a_parent_posts_your_photo
+    category: family
+    stages: [childhood]
+    age: {min: 7, max: 12}
+    weight: 1.2
+    cooldownYears: 5
+    years: {from: 2010}
+    roles:
+      - {id: parent, select: parent, when: {path: "role.parent.alive", op: "==", value: true}}
+    title: "The photo with your name"
+    body: "{{role.parent.firstName}} has put the first-day photo online. By the evening there are forty comments, two aunts arguing and one under it that mentions your ears."
+    choices:
+      - id: ask_for_it_to_come_down
+        label: "Ask for it to come down"
+        outcomes:
+          - text: "{{role.parent.firstName}} looks hurt, then deletes it and says nobody was really looking anyway. A cousin screenshots it before it goes."
+            effects:
+              - {type: relationship, role: parent, delta: -6}
+              - {type: attribute, attribute: assertiveness, delta: 1}
+              - {type: attribute, attribute: courage, delta: 1}
+      - id: laugh_and_like_the_comment
+        label: "Laugh and like the comment"
+        outcomes:
+          - text: "You act as if the ears were the joke. The photo stays up and becomes a running reference at every birthday."
+            effects:
+              - {type: attribute, attribute: humour, delta: 1}
+              - {type: life_stat, stat: happiness, delta: 2}
+              - {type: relationship, role: parent, delta: 4}
+      - id: untag_yourself
+        label: "Take your name off it"
+        outcomes:
+          - text: "You find the option to have your name removed from the photo and press it. It takes three tries to work out the menus, and you feel calmer by tea time."
+            effects:
+              - {type: attribute, attribute: adaptability, delta: 1}
+              - {type: life_stat, stat: stress, delta: 2}
+
+  - id: screen_in_the_back_of_the_car
+    category: leisure
+    stages: [childhood]
+    age: {min: 6, max: 11}
+    weight: 1.2
+    cooldownYears: 3
+    years: {from: 2010}
+    roles:
+      - {id: parent, select: parent, when: {path: "role.parent.alive", op: "==", value: true}}
+    title: "The long ride on the highway"
+    body: "The ride to your grandparents’ takes two hours on the highway. {{role.parent.firstName}} has brought a screen in a thick case and suggests you read in the car instead, which is a different way of asking you to share."
+    choices:
+      - id: play_the_whole_way
+        label: "Play the whole way"
+        outcomes:
+          - text: "You play one game for a hundred miles. The scenery goes past unseen and when the car stops your eyes take a moment to adjust."
+            effects:
+              - {type: life_stat, stat: happiness, delta: 3}
+              - {type: attribute, attribute: coordination, delta: 1}
+      - id: take_turns
+        label: "Take turns with your parent"
+        outcomes:
+          - text: "You read for the first hour and play a game for the second. The pages go past slowly twice as fast as the road."
+            effects:
+              - {type: relationship, role: parent, delta: 5}
+              - {type: attribute, attribute: memory, delta: 1}
+              - {type: life_stat, stat: happiness, delta: 2}
+      - id: doze_against_the_window
+        label: "Doze against the window"
+        outcomes:
+          - text: "You sleep most of the way and wake up as the car slows into a side street. Nobody asks you what you remember."
+            effects:
+              - {type: life_stat, stat: stress, delta: -2}
+              - {type: attribute, attribute: resilience, delta: 1}
+
+  - id: school_messages_on_the_phone
+    category: school
+    stages: [childhood]
+    age: {min: 7, max: 12}
+    weight: 1.3
+    cooldownYears: 4
+    years: {from: 2010}
+    roles:
+      - {id: parent, select: parent, when: {path: "role.parent.alive", op: "==", value: true}}
+      - {id: teacher, select: teacher, createIfMissing: true}
+    title: "Three messages before nine o’clock"
+    body: "The school sends messages now, straight to a phone in the kitchen: a reminder about a form, a change of pick-up time and a note that you have forgotten your kit again. {{role.parent.firstName}} reads all three and looks at you over the top of the screen."
+    choices:
+      - id: pack_your_own_kit
+        label: "Pack your own kit from now on"
+        outcomes:
+          - text: "You put the kit by the door the night before. The next morning there are only two messages, and one of them is about a bake sale."
+            effects:
+              - {type: attribute, attribute: adaptability, delta: 1}
+              - {type: relationship, role: parent, delta: 4}
+      - id: blame_the_office
+        label: "Say the office always gets it wrong"
+        outcomes:
+          - text: "{{role.teacher.firstName}} reads out the whole message at the gate the next day, slowly, in front of everybody waiting. {{role.parent.firstName}} does not bring it up again."
+            effects:
+              - {type: relationship, role: teacher, delta: -4}
+              - {type: life_stat, stat: stress, delta: 2}
+      - id: ask_for_a_second_reminder
+        label: "Ask for a reminder the night before"
+        outcomes:
+          - text: "{{role.parent.firstName}} sets an alarm called KIT and checks it twice. It works, mostly, and the alarm noise becomes a family joke."
+            effects:
+              - {type: relationship, role: parent, delta: 3}
+              - {type: attribute, attribute: humour, delta: 1}
+
+  - id: the_class_from_the_kitchen_table
+    category: school
+    stages: [childhood]
+    age: {min: 7, max: 11}
+    weight: 1.5
+    cooldownYears: 4
+    years: {from: 2020}
+    roles:
+      - {id: teacher, select: teacher, createIfMissing: true}
+      - {id: classmate, select: classmate, createIfMissing: true}
+    title: "The class from the kitchen table"
+    body: "The school has closed for the week and a class is being held from a laptop propped up against a fruit bowl. {{role.teacher.firstName}} says a name and waits, and it is your turn to read."
+    choices:
+      - id: unmute_and_read
+        label: "Unmute and read"
+        outcomes:
+          - text: "You read the paragraph with the fruit bowl in the camera. Somebody laughs, a dog barks twice, and {{role.teacher.firstName}} says well done a shade too brightly."
+            effects:
+              - {type: attribute, attribute: courage, delta: 1}
+              - {type: attribute, attribute: publicSpeaking, delta: 1}
+              - {type: life_stat, stat: stress, delta: 2}
+      - id: say_the_microphone_is_broken
+        label: "Say the microphone is not working"
+        outcomes:
+          - text: "You type it in the chat box instead. It takes four times as long and the answer sits there after the lesson has moved on."
+            effects:
+              - {type: attribute, attribute: adaptability, delta: 1}
+              - {type: life_stat, stat: happiness, delta: 1}
+      - id: play_in_another_window
+        label: "Play a game in another window"
+        outcomes:
+          - text: "You open a game in the corner of the screen and keep one eye on the lesson. {{role.classmate.firstName}} messages that you will get caught, and you nearly do."
+            effects:
+              - {type: attribute, attribute: memory, delta: -1}
+              - {type: life_stat, stat: happiness, delta: 3}
+              - {type: life_stat, stat: stress, delta: 2}
+
+  - id: school_computer_blocks_a_game
+    category: school
+    stages: [adolescence]
+    age: {min: 13, max: 16}
+    weight: 1.3
+    cooldownYears: 3
+    years: {from: 2000}
+    roles:
+      - {id: friend, select: classmate, createIfMissing: true}
+    title: "Blocked by the school"
+    body: "The computers in the library block the game everyone plays at lunch. {{role.friend.firstName}} says there is a way round it: a different address that the filter has not heard of yet."
+    choices:
+      - id: try_the_other_address
+        label: "Try the other address"
+        outcomes:
+          - text: "It loads. For twenty minutes the library is the best room in the building, and then the screen is locked and a technician is walking over."
+            effects:
+              - {type: relationship, role: friend, delta: 5}
+              - {type: attribute, attribute: analytical, delta: 1}
+              - {type: life_stat, stat: stress, delta: 2}
+      - id: play_by_the_rules
+        label: "Play by the rules"
+        outcomes:
+          - text: "You type up the homework instead and finish before the bell. {{role.friend.firstName}} says you are no fun, then asks to copy your notes."
+            effects:
+              - {type: life_stat, stat: stress, delta: 1}
+              - {type: attribute, attribute: adaptability, delta: 1}
+      - id: tell_the_technician
+        label: "Tell the technician about the gap"
+        outcomes:
+          - text: "The technician thanks you, writes your name on a sticky note and closes the address the same afternoon. The game is blocked everywhere by Friday."
+            effects:
+              - {type: attribute, attribute: courage, delta: 1}
+              - {type: relationship, role: friend, delta: -6}
+              - {type: life_stat, stat: happiness, delta: -1}
+
+  - id: phone_repair_shop_quote
+    category: money
+    stages: [adolescence]
+    age: {min: 14, max: 17}
+    weight: 1.5
+    cooldownYears: 4
+    years: {from: 2010}
+    roles:
+      - {id: friend, select: friend, createIfMissing: true}
+    title: "The quote for the screen"
+    body: "The glass on your phone is cracked into a spider’s web that catches the light. The repair shop on the high street quotes a fixed price; {{role.friend.firstName}} says there is a boy who does it for half that."
+    choices:
+      - id: pay_the_shop
+        label: "Pay the shop"
+        outcomes:
+          - text: "You hand over most of what you saved and collect it the next day, whole again. The receipt lives in your wallet for a year."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.2}}
+              - {type: attribute, attribute: adaptability, delta: 1}
+              - {type: life_stat, stat: stress, delta: -1}
+      - id: give_it_to_the_boy
+        label: "Give it to the boy"
+        outcomes:
+          - text: "Two days later the crack is gone and there is dust under the glass. The phone works for a month and then the camera stops."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.08}}
+              - {type: life_stat, stat: stress, delta: 3}
+              - {type: life_stat, stat: happiness, delta: -2}
+      - id: live_with_the_crack
+        label: "Live with the crack"
+        outcomes:
+          - text: "You learn to read around the web. It tells you where your thumb has been."
+            effects:
+              - {type: attribute, attribute: adaptability, delta: 1}
+              - {type: life_stat, stat: happiness, delta: 1}
+
+  - id: the_group_project_in_one_document
+    category: school
+    stages: [adolescence]
+    age: {min: 13, max: 17}
+    weight: 1.5
+    cooldownYears: 3
+    years: {from: 2010}
+    roles:
+      - {id: classmate, select: classmate, createIfMissing: true}
+    title: "Who deleted the paragraph?"
+    body: "The group project lives in one shared document. At eleven at night the section you wrote is gone, {{role.classmate.firstName}} is the last name on the history, and the deadline is the first lesson."
+    choices:
+      - id: write_it_again
+        label: "Write it again"
+        outcomes:
+          - text: "You rewrite the section from memory and go to bed at two. It is shorter than the first version and better in places."
+            effects:
+              - {type: life_stat, stat: stress, delta: 4}
+              - {type: attribute, attribute: resilience, delta: 1}
+              - {type: attribute, attribute: memory, delta: 1}
+      - id: restore_the_old_version
+        label: "Restore the old version"
+        outcomes:
+          - text: "You find the version history and put your section back. You leave a comment in the margin that everyone can see."
+            effects:
+              - {type: attribute, attribute: analytical, delta: 1}
+              - {type: relationship, role: classmate, delta: -5}
+      - id: tell_the_teacher
+        label: "Send the whole thing to the teacher"
+        outcomes:
+          - text: "You email the teacher a note about who did what. In the lesson the group gets a talk about working together, and nobody has to guess where it came from."
+            effects:
+              - {type: relationship, role: classmate, delta: -10}
+              - {type: attribute, attribute: assertiveness, delta: 1}
+              - {type: life_stat, stat: stress, delta: 2}
+
+  - id: mock_exam_progress_wall
+    category: school
+    stages: [adolescence]
+    age: {min: 14, max: 16}
+    weight: 1.2
+    cooldownYears: 4
+    years: {from: 2010}
+    cities: [london]
+    roles:
+      - {id: friend, select: classmate, createIfMissing: true}
+      - {id: teacher, select: teacher, createIfMissing: true}
+    title: "The grid by the staff room"
+    body: "The school has printed everyone’s mock results as a grid on the corridor wall, with names down the side and a colour for every grade. {{role.friend.firstName}} is looking for their own row before anyone else does."
+    choices:
+      - id: look_for_your_row
+        label: "Look for your row"
+        outcomes:
+          - text: "You find your name and the colour beside it. It is neither the best nor the worst, and you stand there a second too long working out which way the people behind you are reading."
+            effects:
+              - {type: life_stat, stat: stress, delta: 3}
+              - {type: attribute, attribute: analytical, delta: 1}
+      - id: cover_your_row
+        label: "Cover your row with a hand"
+        outcomes:
+          - text: "You find your row and cover it with your palm while you read. The grade is the grade; the corridor does not have to know."
+            effects:
+              - {type: attribute, attribute: adaptability, delta: 1}
+              - {type: life_stat, stat: stress, delta: 1}
+      - id: ask_to_take_it_down
+        label: "Ask the teacher to take it down"
+        outcomes:
+          - text: "{{role.teacher.firstName}} says it has always been done this way, and then says they will think about it. By Friday the grid has moved into the office."
+            effects:
+              - {type: attribute, attribute: courage, delta: 1}
+              - {type: attribute, attribute: publicSpeaking, delta: 1}
+              - {type: relationship, role: teacher, delta: 3}
+
+  - id: test_prep_course_leaflet
+    category: school
+    stages: [adolescence]
+    age: {min: 15, max: 17}
+    weight: 1.2
+    cooldownYears: 5
+    years: {from: 2010}
+    cities: [new_york]
+    roles:
+      - {id: parent, select: parent, when: {path: "role.parent.alive", op: "==", value: true}}
+      - {id: friend, select: classmate, createIfMissing: true}
+    title: "Saturday classes, in a leaflet"
+    body: "A leaflet comes home for a Saturday course that prepares for the exams that decide which colleges will look twice at you. The price is printed in the bottom corner; {{role.parent.firstName}} reads it twice."
+    choices:
+      - id: enrol_in_the_course
+        label: "Enrol in the Saturday course"
+        outcomes:
+          - text: "You give up ten Saturdays to a classroom with a broken clock. The practice scores climb, slowly, and the leaflet is the first thing on the fridge."
+            effects:
+              - {type: attribute, attribute: intelligence, delta: 1}
+              - {type: life_stat, stat: stress, delta: 3}
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.6}}
+      - id: study_with_the_free_book
+        label: "Study from the library book"
+        outcomes:
+          - text: "You get the thick book from the library and work through a chapter each weekend. It is slower, and it is yours."
+            effects:
+              - {type: attribute, attribute: analytical, delta: 1}
+              - {type: attribute, attribute: resilience, delta: 1}
+              - {type: life_stat, stat: stress, delta: 2}
+      - id: take_the_practice_test_cold
+        label: "Take the practice test cold"
+        outcomes:
+          - text: "You sit the first practice test with no preparation and do about as well as you expected. {{role.friend.firstName}} gets a high score and wants to talk about it for a week."
+            effects:
+              - {type: life_stat, stat: stress, delta: 1}
+              - {type: relationship, role: friend, delta: 3}
+              - {type: attribute, attribute: humour, delta: 1}
+
+  - id: homework_bot_draft
+    category: school
+    stages: [adolescence]
+    age: {min: 14, max: 17}
+    weight: 1.5
+    cooldownYears: 3
+    years: {from: 2022}
+    roles:
+      - {id: friend, select: classmate, createIfMissing: true}
+      - {id: teacher, select: teacher, createIfMissing: true}
+    title: "The essay that was due yesterday"
+    body: "The essay is due tomorrow and you have one paragraph. A site will write the whole thing in a minute if you describe the book to it. {{role.friend.firstName}} used it last week and got a pass."
+    choices:
+      - id: hand_in_the_sites_version
+        label: "Hand in the site’s version"
+        outcomes:
+          - text: "You change three words and print it. The essay is tidy and says exactly what it needs to say. {{role.teacher.firstName}} writes ‘very well structured’ at the bottom and asks you about it."
+            effects:
+              - {type: relationship, role: teacher, delta: 2}
+              - {type: attribute, attribute: creativity, delta: -1}
+              - {type: life_stat, stat: stress, delta: 2}
+      - id: use_the_first_sentence_only
+        label: "Use it for the first sentence only"
+        outcomes:
+          - text: "You take the opening line and write the rest yourself. The essay comes slowly, in your own sort of order, and is yours."
+            effects:
+              - {type: attribute, attribute: creativity, delta: 1}
+              - {type: attribute, attribute: memory, delta: 1}
+              - {type: life_stat, stat: stress, delta: 2}
+      - id: admit_you_ran_out_of_time
+        label: "Tell the teacher you ran out of time"
+        outcomes:
+          - text: "You admit at the end of the lesson that you have not done it. {{role.teacher.firstName}} says the deadline is Friday, which is more than you were given an hour ago."
+            effects:
+              - {type: attribute, attribute: assertiveness, delta: 1}
+              - {type: relationship, role: teacher, delta: 3}
+              - {type: life_stat, stat: stress, delta: -1}
+
+  - id: crypto_tip_in_the_queue
+    category: money
+    stages: [adolescence]
+    age: {min: 15, max: 17}
+    weight: 1.2
+    cooldownYears: 4
+    years: {from: 2016}
+    roles:
+      - {id: friend, select: friend, createIfMissing: true}
+    title: "Five hundred percent since Tuesday"
+    body: "{{role.friend.firstName}} has a coin on a screen that has gone up five hundred percent since Tuesday. A video says it is going to be worth a fortune and the comments underneath are very excited about it."
+    choices:
+      - id: put_your_savings_in
+        label: "Put your savings in"
+        outcomes:
+          - text: "You buy at the top of the week. On Wednesday it drops by a third, and {{role.friend.firstName}} stops mentioning it."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.3}}
+              - {type: life_stat, stat: stress, delta: 4}
+              - {type: attribute, attribute: analytical, delta: 1}
+      - id: keep_your_money
+        label: "Keep your money"
+        outcomes:
+          - text: "You leave your savings where they are. The coin drops, then rises, then drops again; {{role.friend.firstName}} buys a hoodie with their profits and loses the rest."
+            effects:
+              - {type: attribute, attribute: analytical, delta: 1}
+              - {type: life_stat, stat: happiness, delta: 2}
+      - id: tell_them_to_cash_out
+        label: "Tell them to cash out"
+        outcomes:
+          - text: "You say it plainly and they laugh. A month later the coin is worth what it was on Tuesday and they say they wish they had listened."
+            effects:
+              - {type: relationship, role: friend, delta: 5}
+              - {type: attribute, attribute: assertiveness, delta: 1}
+
+  - id: vape_stick_behind_the_bikes
+    category: health_vices
+    stages: [adolescence]
+    age: {min: 13, max: 17}
+    weight: 1.8
+    cooldownYears: 2
+    years: {from: 2015}
+    roles:
+      - {id: friend, select: friend, createIfMissing: true}
+    title: "Fruit and a small cloud"
+    body: "Behind the bike {{uk:sheds|us:racks}} somebody has a vape that smells of green apples. It is passed around and {{role.friend.firstName}} holds it out to you, looking as though your answer matters more than it should."
+    choices:
+      - id: try_it
+        label: "Try it"
+        outcomes:
+          - text: "You take a small mouthful and cough more than you mean to. The cloud tastes of apples and something chemical underneath; the coughing is sore for an hour."
+            effects:
+              - {type: life_stat, stat: health, delta: -1}
+              - {type: relationship, role: friend, delta: 3}
+      - id: pass_it_on
+        label: "Pass it on"
+        outcomes:
+          - text: "You hand it to the next person and make a joke about washing your hands. {{role.friend.firstName}} shrugs and keeps talking."
+            effects:
+              - {type: attribute, attribute: assertiveness, delta: 1}
+              - {type: life_stat, stat: happiness, delta: 1}
+      - id: walk_back_round_the_front
+        label: "Walk back round to the front"
+        outcomes:
+          - text: "You leave them to the apple cloud and go and stand by the steps in the cold. Somebody calls you boring and your name is in their mouth for an afternoon."
+            effects:
+              - {type: attribute, attribute: resilience, delta: 1}
+              - {type: relationship, role: friend, delta: -4}
+              - {type: life_stat, stat: stress, delta: 1}
+
+  - id: delivery_rider_ad
+    category: work
+    stages: [adolescence]
+    age: {min: 15, max: 17}
+    weight: 1.2
+    cooldownYears: 4
+    years: {from: 2016}
+    roles:
+      - {id: friend, select: friend, createIfMissing: true}
+    title: "Pay on the app"
+    body: "An ad on your phone promises money every weekend for riding a bike around the neighbourhood with a square bag on your back. The small print at the bottom says 18."
+    choices:
+      - id: read_the_whole_ad
+        label: "Read the whole ad"
+        outcomes:
+          - text: "You read the terms on a screen the size of a stamp. Yes, you need to be 18. You put the idea away with your bank card."
+            effects:
+              - {type: attribute, attribute: analytical, delta: 1}
+              - {type: life_stat, stat: stress, delta: -1}
+      - id: say_you_are_18
+        label: "Say you are 18"
+        outcomes:
+          - text: "You fill in the form with a confident birthday. Your first shift pays for a new back tyre; the next one is a Saturday the weather cancels."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.2}}
+              - {type: life_stat, stat: stress, delta: 2}
+              - {type: attribute, attribute: resilience, delta: 1}
+      - id: show_the_ad_to_a_friend
+        label: "Show the ad to a friend"
+        outcomes:
+          - text: "{{role.friend.firstName}} has already signed up using somebody’s old ID and says the square bag smells of curry. You decide to keep your weekends."
+            effects:
+              - {type: relationship, role: friend, delta: 4}
+              - {type: life_stat, stat: happiness, delta: 1}
+
+  - id: esports_tryout_on_the_register
+    category: leisure
+    stages: [adolescence]
+    age: {min: 13, max: 17}
+    weight: 1.5
+    cooldownYears: 3
+    years: {from: 2016}
+    roles:
+      - {id: friend, select: friend, createIfMissing: true}
+    title: "The register is in the library"
+    body: "A room behind the library has been fitted with six computers and a teacher who knows what a headset is. The team is holding tryouts for a place in a league, and the sign-up sheet is already half full."
+    choices:
+      - id: put_your_name_down
+        label: "Put your name down"
+        outcomes:
+          - text: "You spend two tryouts learning that your screen name is easier to say than your real one. You make the bench and the team’s first match is streamed over a phone."
+            effects:
+              - {type: relationship, role: friend, delta: 5}
+              - {type: attribute, attribute: coordination, delta: 1}
+              - {type: life_stat, stat: happiness, delta: 4}
+      - id: go_and_watch
+        label: "Go and watch"
+        outcomes:
+          - text: "You sit at the back and watch four people shout coordinates at each other for an hour. It is more interesting than the lesson it replaces."
+            effects:
+              - {type: attribute, attribute: analytical, delta: 1}
+              - {type: life_stat, stat: happiness, delta: 2}
+      - id: keep_your_lunch_break
+        label: "Keep your lunch break"
+        outcomes:
+          - text: "You take your wrap to the courtyard instead. The team loses its first match and asks if you know anyone who plays well."
+            effects:
+              - {type: life_stat, stat: stress, delta: -1}
+              - {type: attribute, attribute: resilience, delta: 1}
