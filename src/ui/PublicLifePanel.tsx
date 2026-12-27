@@ -17,7 +17,7 @@ import { FAME_AREAS, type FameAudience } from '../contracts/fame';
 import { LegacyDesk } from './LegacyDesk';
 import { Parties } from './Parties';
 import { PathsPanel } from './PathsPanel';
-import { ProjectStudio } from './ProjectStudio';
+import { ProjectStudio, UnderWay } from './ProjectStudio';
 import { FrontPage } from './fame/FrontPage';
 import { count, Do, following, Note, useAct } from './fame/parts';
 import { Group } from './kit';
@@ -64,6 +64,7 @@ function QuietPage({ game, onChange, onPlay, onPage = () => {} }: PageProps) {
     <div className="public-life fl-quiet">
       <p className="fl-lede">{street >= 15 ? `In ${areaName(game.sim, 'street')}, ${reachWord(street)}. ` : ''}The people who really know you: {peopleWhoKnow(game)}</p>
       <Note text={note} />
+      <UnderWay game={game} />
       {active && (
         <section className="fl-block">
           <h3>Your work</h3>
@@ -118,6 +119,7 @@ function KnownPage({ game, onChange, onPlay, onPage = () => {} }: PageProps) {
             <PathsPanel game={game} onChange={onChange} onPlay={onPlay} paths={['fame']} actionGroups={groups} actionsOnly />
           </section>
         )}
+        {tab === 'fans' && path.active && <UnderWay game={game} />}
         {tab === 'fans' && path.active && <ProjectStudio game={game} onChange={onChange} />}
         {tab === 'fans' && game.age >= 18 && <Group title="Nights out" meta="Guest lists and parties" collapsible><Parties game={game} onChange={onChange} /></Group>}
         {tab === 'deals' && <LegacyDesk game={game} onChange={onChange} />}

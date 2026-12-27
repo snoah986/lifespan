@@ -313,7 +313,7 @@ export class DiagnosticPuzzleGame implements MinigameHandle {
     const sideW = clamp(w * 0.28, 180, 360);
     const header: Rect = { x: margin, y: margin * 0.6, w: w - margin * 2, h: headerH };
     const footer: Rect = { x: margin, y: h - footerH - margin * 0.4, w: w - margin * 2, h: footerH };
-    const stage: Rect = { x: margin, y: header.y + header.h + margin * 0.5, w: w - sideW - margin * 2.2, h: Math.max(120, footer.y - header.y - header.h - margin) };
+    const stage: Rect = { x: margin, y: header.y + header.h + margin * 0.5, w: w - sideW - margin * 3.2, h: Math.max(120, footer.y - header.y - header.h - margin) };
     const side: Rect = { x: stage.x + stage.w + margin * 1.2, y: stage.y, w: sideW, h: stage.h };
     const fonts = {
       tiny: clamp(h * 0.019, 10, 18),

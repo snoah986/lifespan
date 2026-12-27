@@ -5,11 +5,34 @@
 import { useState } from 'react';
 import type { Game } from '../engine/game';
 import { formatMoney, multiply } from '../engine/money';
-import { creativeCollaborators, creativeDealOffers, creativeFormats, musicReleasePlatforms, resolveCreativeProjectPlan, type CreativeDealId, type CreativeProjectInput } from '../paths/fame';
+import { creativeCollaborators, fameCareerProjects, creativeDealOffers, creativeFormats, musicReleasePlatforms, resolveCreativeProjectPlan, type CreativeDealId, type CreativeProjectInput } from '../paths/fame';
 import { Action, Field, Group } from './kit';
 
 const ROLLOUTS = [['underground', 'Quietly, to people who care'], ['mainstream', 'Everywhere at once'], ['beef', 'By picking a fight'], ['message', 'With something to say']] as const;
 const words = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+
+const STAGE = {
+  offer: 'An offer is waiting for your answer', draft: 'Writing the first draft', revision: 'Rewriting', submission: 'With the publishers',
+  production: 'Filming', premiere: 'Finished, waiting to open', release: 'About to come out',
+} as const;
+
+/** Books and screen work that take months: where each one is, whose it is, and when you hear next. */
+export function UnderWay({ game }: { game: Game }) {
+  const list = fameCareerProjects(game.sim);
+  if (!list.length) return null;
+  return (
+    <Group title="Under way">
+      {list.map((x) => {
+        const weeks = Math.max(0, Math.ceil((x.nextStepDay - game.state.day) / 7));
+        return (
+          <p key={x.id}>
+            <strong>{x.title}</strong>, a {x.kind} about {x.subject}. {STAGE[x.stage]}{x.stage === 'offer' ? '' : weeks > 1 ? `, news in about ${weeks} weeks` : ', news any day'}. {x.rights === 'You keep them' ? 'You own it' : `The ${x.lane === 'author' ? 'publisher' : 'studio'} owns it`}, and you get {x.royaltySharePercent}% of what it earns.
+          </p>
+        );
+      })}
+    </Group>
+  );
+}
 
 export function ProjectStudio({ game, onChange }: { game: Game; onChange: () => void }) {
   const { sim } = game;

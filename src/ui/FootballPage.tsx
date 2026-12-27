@@ -205,6 +205,29 @@ function Choices<T extends string>({ label, options, blocked, onPick }: { label:
   );
 }
 
+/** The ways a scout gets to see you. Matches and tournaments happen by themselves, so only the rest are buttons. */
+function Scouting({ short, busy, act }: { short: ReturnType<Game['football']>; busy?: string; act: Do }) {
+  const routes = short.scoutingRoutes ?? [];
+  if (!routes.length) return null;
+  const ask = routes.filter((r) => r.id !== 'matches' && r.id !== 'tournaments');
+  // The same reason under every button is said once.
+  const why = ask.every((r) => r.reason && r.reason === ask[0]!.reason) ? ask[0]!.reason : undefined;
+  return (
+    <Section title="Getting a trial">
+      <p className="prog-quiet">Good league and cup games can bring a scout by themselves. You can also ask.</p>
+      <div className="prog-choices" role="group" aria-label="Ask for a trial">
+        {ask.map((r) => (
+          <button key={r.id} data-nav type="button" disabled={Boolean(busy) || !r.available} onClick={() => act('ask_trial', r.id)}>
+            <strong>{r.label}</strong>
+            <small>{(!why && r.reason) || r.detail}</small>
+          </button>
+        ))}
+      </div>
+      {why && <p className="prog-quiet">{why}</p>}
+    </Section>
+  );
+}
+
 function Training({ v, short, busy, act, onPage }: { v: FootballPageView; short: ReturnType<Game['football']>; busy?: string; act: Do; onPage: (page: PageId) => void }) {
   const [leaving, setLeaving] = useState(false);
   return (
@@ -215,6 +238,7 @@ function Training({ v, short, busy, act, onPage }: { v: FootballPageView; short:
         <Section title="Where you play"><Choices label="Position" options={v.positions.options} blocked={busy ?? v.positions.locked} onPick={(id) => act('position', id)} /></Section>
       </div>
       <div>
+        <Scouting short={short} busy={busy} act={act} />
         <Section title="Your game">
           <dl className="prog-words">
             {v.skills.map((s) => <div key={s.id}><dt>{s.label}</dt><dd>{s.word}</dd></div>)}
