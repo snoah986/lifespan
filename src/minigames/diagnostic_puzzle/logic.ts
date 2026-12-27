@@ -8,8 +8,6 @@
 import type { RandomStream } from '../../engine/rng';
 import {
   INTENSITIES,
-  autoResolveScore,
-  capAutoResolve,
   MinigameResultSchema,
   gradeForScore,
   type Intensity,
@@ -743,50 +741,4 @@ export function warnings(state: DiagnosticState): { id: string | number; atMs: n
 
 export function desiredMovement(state: DiagnosticState): Partial<Record<'up' | 'down' | 'left' | 'right', boolean>> {
   return ((state as any).__desired ?? {}) as Partial<Record<'up' | 'down' | 'left' | 'right', boolean>>;
-}
-
-/* ------------------------------------------------------------------ auto resolve */
-
-export function simulateShift(ability: number, input: MinigameInput): DiagnosticSummary {
-  const skin = resolveSkinForSummary(input);
-  const config = createDiagnosticConfig(input);
-  const skill = clamp01(ability / 0.7);
-  const expected = config.expectedCases;
-  const closed = Math.max(1, Math.min(expected, Math.round(expected * (0.55 + 0.45 * skill))));
-  const accuracy = clamp01(0.45 + 0.5 * skill);
-  const solved = Math.min(closed, Math.round(closed * accuracy));
-  const missed = closed - solved;
-  const hands = clamp01(0.55 + 0.45 * skill);
-  const bedside = clamp01(0.5 + 0.4 * skill);
-  const testsRun = Math.max(closed, Math.round(closed * (2 + (1 - skill) * 1.5)));
-  const stats: DiagnosticStats = {
-    casesSolved: solved,
-    casesWrong: missed,
-    testsRun,
-    qualitySum: solved * (0.7 + 0.3 * skill),
-    certaintySum: closed * (0.6 + 0.4 * skill),
-    handsOn: hands * (closed * 4 + closed),
-    bedside: bedside * closed,
-    solved,
-    missed,
-    responseQualitySum: closed * 3 * (0.4 + 0.6 * skill),
-    responses: closed * 3,
-  };
-  return { stats, config, skinId: skin.id, elapsedMs: config.sessionSeconds * 1000 };
-}
-
-function resolveSkinForSummary(input: MinigameInput): DiagnosticSkin {
-  // Avoid importing skins in logic? Import type only; resolve via dynamic? Use require not. Instead accept skin? AutoResolve imports skins.
-  return (require('./skins') as any).resolveDiagnosticSkin(input);
-}
-
-export function autoResolve(input: MinigameInput, rng: RandomStream): MinigameResult {
-  const skin = (require('./skins') as any).resolveDiagnosticSkin(input);
-  const ability = autoResolveScore(input, skin.attributes, rng);
-  const summary = simulateShift(ability, input);
-  const score = Math.min(0.7, computeScore(summary));
-  return capAutoResolve(input, score, {
-    metrics: metricsFrom(summary),
-    masteryGain: masteryGainFor(score),
-  });
 }

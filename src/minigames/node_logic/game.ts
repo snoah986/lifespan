@@ -16,8 +16,8 @@ import type { BotWarning } from '../kit/bot';
 import { resolveNodeSkin, type NodeSkin } from './skins';
 import {
   BOARD_SOLVED_PAUSE_MS,
-  MAX_STEP_MS,
   NODE_INSTRUCTION,
+  MAX_STEP_MS,
   advanceNode,
   analyzeBoard,
   buildResult,
@@ -171,6 +171,9 @@ function pointSegmentDistance(px: number, py: number, x1: number, y1: number, x2
   return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
 }
 
+/** A stuck player gets a hint after this long without getting anywhere. */
+const HINT_AFTER_MS = 9000;
+
 export class NodeLogicGame implements MinigameHandle {
   private readonly host: HTMLElement;
   private readonly input: MinigameInput;
@@ -193,6 +196,9 @@ export class NodeLogicGame implements MinigameHandle {
   private warningKey = '';
   private warningAtMs = -1000;
   private warningSerial = 0;
+  /** When the board last moved on; the glowing hint waits HINT_AFTER_MS from here. */
+  private progressKey = '';
+  private progressAtMs = 0;
   private size = { width: 0, height: 0 };
 
   constructor(host: HTMLElement, input: MinigameInput, callbacks: MinigameSessionCallbacks) {
@@ -392,7 +398,12 @@ export class NodeLogicGame implements MinigameHandle {
     else if (result.kind === 'loop') this.setFlash('LOOP', p.warn);
   }
 
-  /** First unpowered wire from the known safe route; the glow is also the visual test hint. */
+  /** The hint: one good wire glows, but only for a player who has been stuck for a while. */
+  private hintedWire(): number | null {
+    return this.state.elapsedMs - this.progressAtMs >= HINT_AFTER_MS ? this.safeTarget() : null;
+  }
+
+  /** The next wire on a route that works. The test players read this; people only see it through hintedWire. */
   private safeTarget(): number | null {
     if (this.state.solvedAtMs !== null || this.state.finished) return null;
     return this.state.board.solution.find((id) => !this.state.on[id]) ?? null;
@@ -420,6 +431,11 @@ export class NodeLogicGame implements MinigameHandle {
 
   private updateWarnings(): void {
     const target = this.safeTarget();
+    const progress = `${this.state.board.index}:${target}`;
+    if (progress !== this.progressKey) {
+      this.progressKey = progress;
+      this.progressAtMs = this.state.elapsedMs;
+    }
     if (target === null) {
       this.warningKey = '';
       return;
@@ -634,15 +650,15 @@ export class NodeLogicGame implements MinigameHandle {
     const isOn = this.state.on[link.id] === true;
     const powered = this.analysis.powered[link.id] === true;
     const amps = this.analysis.current[link.id] ?? 0;
-    const isSafeTarget = this.safeTarget() === link.id;
+    const hinted = this.hintedWire() === link.id;
     const thick = clamp(3.5 + link.rating * 0.17, 4, 10) * ui;
 
     ctx.save();
     ctx.lineCap = 'round';
-    if (selected || hovered || isSafeTarget) {
-      ctx.globalAlpha = isSafeTarget ? 0.25 : selected ? 0.4 : 0.2;
-      ctx.strokeStyle = isSafeTarget ? p.good : p.accentSoft;
-      ctx.lineWidth = thick + (isSafeTarget ? 17 : 12) * ui;
+    if (selected || hovered || hinted) {
+      ctx.globalAlpha = hinted ? 0.25 : selected ? 0.4 : 0.2;
+      ctx.strokeStyle = hinted ? p.good : p.accentSoft;
+      ctx.lineWidth = thick + (hinted ? 17 : 12) * ui;
       ctx.beginPath();
       ctx.moveTo(x1, y1);
       ctx.lineTo(x2, y2);
@@ -669,7 +685,7 @@ export class NodeLogicGame implements MinigameHandle {
     ctx.setLineDash([]);
     ctx.globalAlpha = 1;
 
-    if (selected || hovered || isSafeTarget) {
+    {
       const label = isOn ? (powered ? `${amps}/${link.rating}` : 'OFF') : `${link.rating}`;
       const font = `700 ${fonts.small}px Arial, sans-serif`;
       ctx.font = font;
@@ -682,8 +698,8 @@ export class NodeLogicGame implements MinigameHandle {
       roundRectPath(ctx, midX - pillW / 2, midY - pillH / 2, pillW, pillH, pillH * 0.28);
       ctx.fillStyle = p.panel;
       ctx.fill();
-      if (selected || isSafeTarget) {
-        ctx.strokeStyle = isSafeTarget ? p.good : p.accent;
+      if (selected || hinted) {
+        ctx.strokeStyle = hinted ? p.good : p.accent;
         ctx.lineWidth = 2.5;
         ctx.stroke();
       }
@@ -859,7 +875,7 @@ export class NodeLogicGame implements MinigameHandle {
         : `${link.rating}A`;
       this.text(ctx, readout, right, panel.y + panel.h - pad, {
         font: `800 ${fonts.body}px "Courier New", monospace`,
-        color: this.safeTarget() === link.id ? p.good : p.text,
+        color: this.hintedWire() === link.id ? p.good : p.text,
         align: 'right',
       });
     }

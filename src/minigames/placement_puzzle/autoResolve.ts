@@ -46,6 +46,7 @@ export function simulateSession(ability: number, input: MinigameInput): Placemen
     piecesPlaced: Math.max(1, round(loads * (2 + 3 * skill))),
     rejects: round((1 - skill) * 3 * loads),
     misinputs: round((1 - skill) * 2 * loads),
+    spareClock: 0,
     removed: 0,
     packedArea: Math.min(BAY_AREA * loads, round(BAY_AREA * loads * fillFactor)),
     bestLoadValue: loads > 0 ? (targetSum * valueFactor) / loads : 0,

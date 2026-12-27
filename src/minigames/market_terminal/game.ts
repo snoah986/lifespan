@@ -195,8 +195,9 @@ export class MarketTerminalGame implements MinigameHandle {
     if (this.destroyed) return;
     this.inputState.setPointer(pointer);
     if (pointer.kind === 'down') this.flashLife = 220;
-    if (pointer.kind === 'down' && this.layout.chart && pointer.x >= this.layout.chart.x && pointer.x <= this.layout.chart.x + this.layout.chart.w) {
-      const line = Math.floor((pointer.y - this.layout.chart.y) / Math.max(1, this.layout.chart.h / this.state.lineCount));
+    const chart = this.screen();
+    if (pointer.kind === 'down' && !this.state.inMarket && pointer.x >= chart.x && pointer.x <= chart.x + chart.w) {
+      const line = Math.floor((pointer.y - chart.y) / Math.max(1, chart.h / this.state.lineCount));
       if (line >= 0 && line < this.state.lineCount) this.state.selectedLine = line;
     }
   }
@@ -302,6 +303,12 @@ export class MarketTerminalGame implements MinigameHandle {
     ctx.restore();
   }
 
+  /** The price chart fills the whole width between the header and the footer. */
+  private screen(): Rect {
+    const { rail, trade, chart } = this.layout;
+    return { x: rail.x, y: chart.y, w: trade.x + trade.w - rail.x, h: chart.h };
+  }
+
   private drawHeader(ctx: CanvasRenderingContext2D): void {
     const p = this.skin.palette;
     const { header, fonts } = this.layout;
@@ -314,7 +321,7 @@ export class MarketTerminalGame implements MinigameHandle {
     ctx.fillText(this.skin.venue, header.x + 10, header.y + fonts.small + 4);
     ctx.fillStyle = p.text;
     ctx.font = `800 ${fonts.heading}px Georgia, serif`;
-    ctx.fillText(`${this.skin.role.toUpperCase()} · ${this.state.mode.toUpperCase()}`, header.x + 10, header.y + fonts.heading + 10);
+    ctx.fillText(`${this.skin.role.toUpperCase()} · ${this.state.mode.toUpperCase()}`, header.x + 10, header.y + fonts.small + fonts.heading + 12);
     const net = netWorthWave(this.state);
     const pnl = ((net - this.state.startCash) / Math.max(1, this.state.startCash)) * 100;
     const right = header.x + header.w - 10;
@@ -327,19 +334,24 @@ export class MarketTerminalGame implements MinigameHandle {
     ctx.fillStyle = pnl >= 0 ? p.good : p.bad;
     ctx.textAlign = 'right';
     ctx.font = `800 ${fonts.heading}px "Courier New", monospace`;
-    ctx.fillText(`${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)}%`, right, header.y + fonts.heading + 10);
+    ctx.fillText(`${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)}%`, right, header.y + fonts.small + fonts.heading + 12);
     ctx.textAlign = 'left';
   }
 
   private drawLines(ctx: CanvasRenderingContext2D): void {
     const p = this.skin.palette;
-    const { chart, fonts } = this.layout;
+    const { fonts } = this.layout;
+    const chart = this.screen();
     ctx.fillStyle = p.panel;
     this.roundRect(ctx, chart.x, chart.y, chart.w, chart.h, 8);
     ctx.fill();
     const now = this.state.elapsedMs;
     const viewStart = Math.max(0, now - 6000);
     const viewEnd = now + 2500;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(chart.x, chart.y, chart.w, chart.h);
+    ctx.clip();
     for (let line = 0; line < this.state.lineCount; line++) {
       const selected = line === this.state.selectedLine;
       ctx.strokeStyle = selected ? p.accent : p.line;
@@ -365,6 +377,7 @@ export class MarketTerminalGame implements MinigameHandle {
         ctx.fill();
       }
     }
+    ctx.restore();
     ctx.lineWidth = 1;
     const wave = currentWave(this.state, this.state.selectedLine, now);
     if (wave) {
@@ -401,7 +414,7 @@ export class MarketTerminalGame implements MinigameHandle {
 
   private drawPressFeedback(ctx: CanvasRenderingContext2D): void {
     if (this.flashLife <= 0) return;
-    const { chart } = this.layout;
+    const chart = this.screen();
     const wave = currentWave(this.state, this.state.selectedLine);
     const price = selectedPrice(this.state);
     const viewStart = Math.max(0, this.state.elapsedMs - 6000);

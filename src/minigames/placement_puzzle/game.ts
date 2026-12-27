@@ -17,6 +17,7 @@ import {
   BAY_AREA,
   MAX_STEP_MS,
   advancePlacement,
+  anythingFits,
   buildResult,
   computeScore,
   createPlacementConfig,
@@ -178,6 +179,11 @@ interface PlannedStep {
   readonly target: PlacementTarget | null;
 }
 
+/** A stuck player is shown one place the piece fits after this long. */
+const HINT_AFTER_MS = 9000;
+/** Right across the bay, down it, a turn and a place: no piece needs more presses than this. */
+const PRESSES_PER_PIECE = 10;
+
 export class PlacementPuzzleGame implements MinigameHandle {
   private readonly host: HTMLElement;
   private readonly input: MinigameInput;
@@ -200,6 +206,9 @@ export class PlacementPuzzleGame implements MinigameHandle {
   private warningKey = '';
   private warningAtMs = -1000;
   private warningSerial = 0;
+  /** Presses since the last piece went in, and when that was. */
+  private pressesThisPiece = 0;
+  private lastPlacedAtMs = 0;
   private size = { width: 0, height: 0 };
 
   constructor(host: HTMLElement, input: MinigameInput, callbacks: MinigameSessionCallbacks) {
@@ -282,7 +291,7 @@ export class PlacementPuzzleGame implements MinigameHandle {
       return;
     }
     if (this.state.finished || !pressed) return;
-    this.noteInput(action);
+    this.noteInput();
     this.pressPulse = 220;
 
     switch (action) {
@@ -414,7 +423,11 @@ export class PlacementPuzzleGame implements MinigameHandle {
   private place(): void {
     const outcome = placeSelected(this.state);
     const p = this.skin.palette;
-    if (outcome.kind === 'placed') this.setFlash(outcome.message, p.good);
+    if (outcome.kind === 'placed') {
+      this.setFlash(outcome.message, p.good);
+      this.pressesThisPiece = 0;
+      this.lastPlacedAtMs = this.state.elapsedMs;
+    }
     else if (outcome.kind === 'invalid') {
       this.setFlash(outcome.message, p.bad);
       this.shake = 180;
@@ -434,7 +447,7 @@ export class PlacementPuzzleGame implements MinigameHandle {
     else this.setFlash(this.state.lastMessage ?? 'No piece to remove here', p.dim);
   }
 
-  /** First safe bay cell for the selected piece; the outline is also the readable skill cue. */
+  /** A bay cell where the selected piece fits. Shown as an outline only to a player who is stuck. */
   private targetFor(index: number): PlacementTarget | null {
     const piece = this.state.pieces[index];
     if (!piece || piece.placed) return null;
@@ -484,9 +497,12 @@ export class PlacementPuzzleGame implements MinigameHandle {
     return { key: `${piece.id}:place:${target.x}:${target.y}`, action: 'confirm', target };
   }
 
-  private noteInput(action: MinigameAction): void {
-    const expected = this.plannedStep()?.action;
-    if (expected && action !== expected) this.state.stats.misinputs += 1;
+  /** Any tidy way of loading is fine. Only flailing costs: far more presses than a piece could need. */
+  private noteInput(): void {
+    // Once nothing left will fit, looking through the pieces while the van goes is not flailing.
+    if (!anythingFits(this.state)) return;
+    this.pressesThisPiece += 1;
+    if (this.pressesThisPiece > PRESSES_PER_PIECE) this.state.stats.misinputs += 1;
   }
 
   private updateWarnings(): void {
@@ -640,7 +656,7 @@ export class PlacementPuzzleGame implements MinigameHandle {
     });
     this.text(
       ctx,
-      `LOAD ${Math.min(this.state.config.loadsTotal, this.state.loadIndex + 1)}/${this.state.config.loadsTotal}`,
+      `LOAD ${Math.min(this.state.config.loadsTotal, this.state.loadIndex + 1)}/${this.state.config.loadsTotal} · ${Math.ceil(this.state.loadRemainingMs / 1000)}s`,
       header.x + header.w,
       header.y + fonts.heading + fonts.small + 4,
       { font: `700 ${fonts.small}px Arial, sans-serif`, color: p.dim, align: 'right' },
@@ -651,11 +667,6 @@ export class PlacementPuzzleGame implements MinigameHandle {
     const elapsed = clamp(this.state.elapsedMs / totalMs, 0, 1);
     ctx.fillStyle = remainingSec < 10 ? p.bad : p.accent;
     ctx.fillRect(timerBar.x, timerBar.y, timerBar.w * elapsed, timerBar.h);
-    this.text(ctx, `${Math.ceil(remainingSec)}s · ${Math.ceil(this.state.loadRemainingMs / 1000)}s`, timerBar.x + timerBar.w, timerBar.y - 4, {
-      font: `700 ${fonts.tiny}px "Courier New", monospace`,
-      color: p.dim,
-      align: 'right',
-    });
   }
 
   private drawBay(ctx: CanvasRenderingContext2D): void {
@@ -678,7 +689,7 @@ export class PlacementPuzzleGame implements MinigameHandle {
       color: p.accent,
       align: 'right',
     });
-    this.text(ctx, 'F TOP · H FLOOR', bay.x + bay.w - bayPad, bay.y + fonts.body + fonts.small + 8, {
+    this.text(ctx, 'F: nothing on top · H: on the floor', bay.x + bay.w - bayPad, bay.y + fonts.body + fonts.small + 8, {
       font: `${fonts.tiny}px Arial, sans-serif`,
       color: p.dim,
       align: 'right',
@@ -745,7 +756,8 @@ export class PlacementPuzzleGame implements MinigameHandle {
       }
     }
 
-    const plan = selected && !selected.placed ? this.targetFor(this.state.selectedIndex) : null;
+    const stuck = this.state.elapsedMs - this.lastPlacedAtMs >= HINT_AFTER_MS;
+    const plan = stuck && selected && !selected.placed ? this.targetFor(this.state.selectedIndex) : null;
     if (plan && (plan.x !== this.state.cursor.x || plan.y !== this.state.cursor.y || plan.rotated !== selected?.rotated)) {
       const targetX = grid.x + plan.x * cellW;
       const targetY = grid.y + plan.y * cellH;
@@ -773,7 +785,7 @@ export class PlacementPuzzleGame implements MinigameHandle {
       ctx.restore();
     }
 
-    // In-hand line stays compact; the outlined bay slot is the main instruction.
+    // In-hand line stays compact.
     const statusY = grid.y + grid.h + fonts.small + 8;
     if (selected && !selected.placed) {
       const dims = dimsOf(selected);

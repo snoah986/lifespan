@@ -88,8 +88,10 @@ export interface PlacementStats {
   targetSum: number;
   piecesPlaced: number;
   rejects: number;
-  /** Inputs that moved away from the visible safe plan, including failed turns/removals. */
+  /** Presses beyond what one piece could reasonably need: button mashing, not a different plan. */
   misinputs: number;
+  /** For each van filled: the share of its clock still left, by how good the load was. */
+  spareClock: number;
   removed: number;
   packedArea: number;
   bestLoadValue: number;
@@ -101,6 +103,8 @@ export interface PlacementState {
   elapsedMs: number;
   loadIndex: number;
   loadRemainingMs: number;
+  /** The last load that filled its van. */
+  fullAt?: number;
   loadName: string;
   pieces: PlacementPiece[];
   targetValue: number;
@@ -247,6 +251,7 @@ export function createPlacementState(
       piecesPlaced: 0,
       rejects: 0,
       misinputs: 0,
+      spareClock: 0,
       removed: 0,
       packedArea: 0,
       bestLoadValue: 0,
@@ -395,12 +400,36 @@ export function placeSelected(state: PlacementState): PlacementOutcome {
 
   piece.placed = { x: state.cursor.x, y: state.cursor.y };
   state.stats.piecesPlaced += 1;
+  noteFullVan(state);
   const message = `${piece.label} placed — value ${piece.value}`;
   state.lastMessage = message;
 
   const next = cycleSelection(state, 1);
   if (!next) state.selectedIndex = -1;
   return { kind: 'placed', value: piece.value, message };
+}
+
+/** Whether any piece still in the tray would go in somewhere, either way round. */
+export function anythingFits(state: PlacementState): boolean {
+  return state.pieces.some((piece, index) => {
+    if (piece.placed) return false;
+    const was = piece.rotated;
+    try {
+      for (const rotated of [false, true]) {
+        piece.rotated = rotated;
+        for (let y = 0; y < state.config.bayRows; y++) for (let x = 0; x < state.config.bayCols; x++) if (evaluatePlacement(state, index, x, y).valid) return true;
+      }
+      return false;
+    } finally { piece.rotated = was; }
+  });
+}
+
+/** A full van with time left on its clock counts for a little more, by how good the load is. Once for each load. */
+function noteFullVan(state: PlacementState): void {
+  if (state.fullAt === state.loadIndex || anythingFits(state)) return;
+  state.fullAt = state.loadIndex;
+  const loaded = state.pieces.reduce((sum, p) => sum + (p.placed ? p.value : 0), 0);
+  state.stats.spareClock += clamp01(state.loadRemainingMs / Math.max(1, state.config.loadMs)) * clamp01(loaded / Math.max(1, state.targetValue));
 }
 
 /** Take a placed piece out of the bay and put it back in hand. */
@@ -526,7 +555,9 @@ export function computeScore(summary: PlacementSummary): number {
       0.15 * precision +
       0.1 * targetRate(summary);
   // A good load still matters most, but chaotic inputs should lose more than tidy, deliberate work.
-  return clamp01(workScore * (0.55 + 0.45 * precision));
+  // A full van with time to spare is worth a little more.
+  const quick = clamp01(summary.stats.spareClock / Math.max(1, summary.config.loadsTotal));
+  return clamp01(workScore * (0.55 + 0.45 * precision) + 0.12 * quick);
 }
 
 export function masteryGainFor(score: number): number {
@@ -548,6 +579,7 @@ export function metricsFrom(summary: PlacementSummary): Record<string, number> {
     piecesPlaced: stats.piecesPlaced,
     rejects: stats.rejects,
     misinputs: stats.misinputs,
+    spareClock: round3(stats.spareClock),
     removed: stats.removed,
     packedArea: stats.packedArea,
     bestLoadValue: round3(stats.bestLoadValue),

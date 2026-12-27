@@ -465,7 +465,7 @@ export function computeTeamLayout(width: number, height: number): TeamLayout {
     defender: { x: w * 0.62, y: groundY, scale: scale * 0.95 },
     teammateLeft: { x: w * 0.18, y: groundY - scale * 0.4, scale: scale * 0.82 },
     teammateRight: { x: w * 0.82, y: groundY - scale * 0.4, scale: scale * 0.82 },
-    zoneBar: { x: (w - barW) / 2, y: h * 0.46, w: barW, h: barH },
+    zoneBar: { x: (w - barW) / 2, y: h * 0.17, w: barW, h: barH },
     timer: { x: w - Math.max(58, 78 * ui), y: Math.max(54, 74 * ui), radius: Math.max(26, 36 * ui) },
     energy: { x: w * 0.34, y: groundY + Math.max(18, 20 * ui), radius: Math.max(20, 28 * ui) },
     promptY: h - Math.max(26, 38 * ui),

@@ -45,6 +45,9 @@ function inside(rect: Rect, x: number, y: number): boolean {
   return x >= rect.x && x <= rect.x + rect.w && y >= rect.y && y <= rect.y + rect.h;
 }
 
+/** The next useful spot only pulses for a player who has been on one case this long. */
+const HINT_AFTER_MS = 12_000;
+
 export class DiagnosticPuzzleGame implements MinigameHandle {
   private readonly host: HTMLElement;
   private readonly input: MinigameInput;
@@ -313,8 +316,8 @@ export class DiagnosticPuzzleGame implements MinigameHandle {
     const stage: Rect = { x: margin, y: header.y + header.h + margin * 0.5, w: w - sideW - margin * 2.2, h: Math.max(120, footer.y - header.y - header.h - margin) };
     const side: Rect = { x: stage.x + stage.w + margin * 1.2, y: stage.y, w: sideW, h: stage.h };
     const fonts = {
-      tiny: clamp(h * 0.015, 9, 12),
-      small: clamp(h * 0.018, 10, 14),
+      tiny: clamp(h * 0.019, 10, 18),
+      small: clamp(h * 0.024, 12, 24),
       body: clamp(h * 0.022, 12, 18),
       heading: clamp(h * 0.03, 16, 24),
       title: clamp(h * 0.038, 20, 30),
@@ -443,7 +446,7 @@ export class DiagnosticPuzzleGame implements MinigameHandle {
       ctx.font = `${this.layout.fonts.small}px Arial, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText(this.state.currentCase.waiting ? 'Another patient is waiting' : this.state.currentCase.act === 1 ? 'One sign is misleading' : 'Look • Test • Fix', stage.x + stage.w * 0.5, stage.y + 10);
+      ctx.fillText(this.state.currentCase.waiting ? 'Another patient waiting' : '', stage.x + stage.w * 0.5, stage.y + 10);
     } else {
       const bx = stage.x + stage.w * 0.18;
       const by = stage.y + stage.h * 0.24;
@@ -463,7 +466,7 @@ export class DiagnosticPuzzleGame implements MinigameHandle {
       ctx.font = `${this.layout.fonts.small}px Arial, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText(this.state.currentCase.waiting ? 'Two jobs are waiting' : this.state.currentCase.act === 1 ? 'One sign is misleading' : 'Listen • Look • Fix', stage.x + stage.w * 0.5, stage.y + 10);
+      ctx.fillText(this.state.currentCase.waiting ? 'Two jobs waiting' : '', stage.x + stage.w * 0.5, stage.y + 10);
     }
 
     const cs = this.state.currentCase;
@@ -474,7 +477,7 @@ export class DiagnosticPuzzleGame implements MinigameHandle {
       const visible = sign.kind !== 'hidden' || sign.discovered || sign.examined || Math.hypot(this.state.toolX - sign.x, this.state.toolY - sign.y) <= 0.12;
       if (!visible) continue;
       const next = warnings(this.state)[0];
-      if (typeof next?.id === 'string' && next.id.startsWith(`case-${this.state.caseIndex}-${this.state.currentCase.candidates.length <= 1 ? 'fix' : 'test'}-sign-${sign.id}-try-`)) {
+      if (this.state.elapsedMs - cs.startedMs > HINT_AFTER_MS && typeof next?.id === 'string' && next.id.startsWith(`case-${this.state.caseIndex}-${this.state.currentCase.candidates.length <= 1 ? 'fix' : 'test'}-sign-${sign.id}-try-`)) {
         const pulse = 4 + (Math.sin(this.sceneMs / 150) + 1) * 3;
         ctx.beginPath();
         ctx.arc(sx, sy, sr + pulse, 0, Math.PI * 2);
@@ -484,7 +487,7 @@ export class DiagnosticPuzzleGame implements MinigameHandle {
       }
       ctx.beginPath();
       ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-      ctx.fillStyle = sign.examined ? (sign.result ? p.warn : p.good) : (sign.kind === 'misleading' ? p.bad : p.accentSoft);
+      ctx.fillStyle = sign.examined ? (sign.result ? p.warn : p.good) : p.accentSoft;
       ctx.globalAlpha = sign.examined ? 0.95 : 0.72;
       ctx.fill();
       ctx.globalAlpha = 1;
@@ -557,29 +560,55 @@ export class DiagnosticPuzzleGame implements MinigameHandle {
   private drawSide(ctx: CanvasRenderingContext2D): void {
     const p = this.skin.palette;
     const { side, fonts } = this.layout;
+    const cs = this.state.currentCase;
+    const x = side.x + 16;
+    const w = side.w - 32;
     ctx.fillStyle = p.panel;
     this.roundRect(ctx, side.x, side.y, side.w, side.h, 8);
     ctx.fill();
-    ctx.fillStyle = p.accent;
-    ctx.font = `800 ${fonts.small}px Arial, sans-serif`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText(`${toolNames(this.skin)[this.state.tool] ?? 'Tool'} • ${this.state.currentCase.candidates.length} left`, side.x + 12, side.y + 8);
-    ctx.fillStyle = p.dim;
-    ctx.font = `${fonts.small}px Arial, sans-serif`;
-    let y = side.y + fonts.small + 16;
-    const cs = this.state.currentCase;
-    for (const symptom of currentSymptomsText(this.state)) {
-      ctx.fillText(compactWords(symptom, 4), side.x + 12, y, side.w - 24);
-      y += fonts.small + 6;
+
+    // What they told you. Asking gets the second half.
+    ctx.fillStyle = p.text;
+    ctx.font = `600 ${fonts.body}px Arial, sans-serif`;
+    let y = side.y + 16;
+    const [first, second] = currentSymptoms(this.state);
+    for (const line of [first, ...(cs.asked ? [second] : [])]) y = this.wrapped(ctx, line, x, y, w, fonts.body * 1.3) + fonts.body * 0.5;
+
+    // One lamp for each fault it could be; tests put them out, and the last few get their names.
+    y += fonts.body * 0.4;
+    const total = this.skin.causes.length;
+    const perRow = Math.min(7, total);
+    const step = w / perRow;
+    const r = Math.min(step * 0.3, 11);
+    for (let i = 0; i < total; i++) {
+      ctx.beginPath();
+      ctx.arc(x + step * ((i % perRow) + 0.5), y + r + Math.floor(i / perRow) * r * 3, r, 0, Math.PI * 2);
+      ctx.fillStyle = cs.candidates.includes(i) ? p.accent : p.cardAlt;
+      ctx.fill();
     }
-    if (cs.asked) {
-      ctx.fillStyle = p.accentSoft;
-      ctx.fillText(compactWords(cs.clue, 4), side.x + 12, y, side.w - 24);
-      y += fonts.small + 6;
+    y += Math.ceil(total / perRow) * r * 3 + fonts.body * 0.6;
+    if (cs.candidates.length <= 3) {
+      ctx.fillStyle = cs.candidates.length === 1 ? p.good : p.text;
+      ctx.font = `800 ${fonts.body}px Arial, sans-serif`;
+      for (const i of cs.candidates) y = this.wrapped(ctx, this.skin.causes[i]?.name ?? '', x, y, w, fonts.body * 1.3) + 4;
     }
-    ctx.fillStyle = p.dim;
-    ctx.fillText(compactWords(this.state.lastMessage, 3), side.x + 12, Math.min(side.y + side.h - fonts.small - 8, y + 6), side.w - 24);
+  }
+
+  /** Writes text over as many lines as it needs; returns the y below it. */
+  private wrapped(ctx: CanvasRenderingContext2D, value: string, x: number, y: number, width: number, lineHeight: number): number {
+    let line = '';
+    for (const word of value.split(' ')) {
+      const next = line ? `${line} ${word}` : word;
+      if (line && ctx.measureText(next).width > width) {
+        ctx.fillText(line, x, y);
+        y += lineHeight;
+        line = word;
+      } else line = next;
+    }
+    ctx.fillText(line, x, y);
+    return y + lineHeight;
   }
 
   private drawFooter(ctx: CanvasRenderingContext2D): void {
@@ -591,7 +620,7 @@ export class DiagnosticPuzzleGame implements MinigameHandle {
     ctx.font = `700 ${fonts.small}px Arial, sans-serif`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText('Move • A test • Hold A fix', footer.x + 12, footer.y + footer.h / 2, footer.w - 24);
+    ctx.fillText('ARROWS MOVE · ENTER TEST · X ASK · HOLD ENTER TO FIX', footer.x + 12, footer.y + footer.h / 2, footer.w - 24);
   }
 
   private drawPulse(ctx: CanvasRenderingContext2D, x: number, y: number, width: number): void {
@@ -632,14 +661,4 @@ export class DiagnosticPuzzleGame implements MinigameHandle {
     else ctx.fillText(value, x, y);
     ctx.restore();
   }
-}
-
-
-function currentSymptomsText(state: DiagnosticState): readonly string[] {
-  return currentSymptoms(state);
-}
-
-function compactWords(value: string, limit: number): string {
-  const words = value.trim().split(/\s+/);
-  return words.length <= limit ? value : `${words.slice(0, limit).join(' ')}…`;
 }
