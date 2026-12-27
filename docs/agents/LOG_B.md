@@ -56,3 +56,10 @@ Gaps for A: `goalMet` is private and there is no exported `peaceReady(sim, warId
 A-WS-10 is on main (b1211fc). Added `src/ui/partyModel.ts` (plain words for party size, press, platform axes, coup readiness, the five ruler pressures and the risk of overthrow; founding gate; growth options with the engine lock reasons; election and coup gates; `rulerView` from `authoritarianState`) and `src/ui/PartyPanel.tsx` (Your party / Find your own party, Party work, Two roads to power with readiness meter, election and coup, Ruler's pressures with the five pressure meters and four controls). Rendered inside the existing Politics page for adults at the bottom (`src/ui/PoliticsPanel.tsx`); no new page. Added `src/ui/partyModel.test.ts` (4 tests) and small party styles. No engine, contract or minigame files changed.
 Gap for A: `authoritarian_check` runs only from the yearly tick; there is no exported player action for it, so the pressures panel has no "face the risk" button. Recorded under For A and For B in HANDOFF.md.
 Checks: `npm run typecheck` 0, `npm test` 0, `npm run validate:content` 0. No browser installed; UI checked by rendered markup and source tests, not by eye.
+
+## Modern starts — feat/b-modern-start (2026-12-27)
+
+### 2026-12-27 — Modern start options on the year step
+Did: the "When are you born?" step now puts modern starts first (years 2000 and later, newest first, Present 2026 first and auto-focused) with the plain birth line "Born <year>", and an optional "Past eras · 1950–1990" switch that reveals the older years (1950, 1970, 1990 all still reachable). Pure helpers `originGroups`, `bornLine` and `pastEraLabel` in `src/ui/frame/descentModel.ts`; four new tests in `src/ui/frame/startScreen.test.tsx`; styles in `src/ui/frame/frame.css`. All cards and the switch carry `data-nav`. `StartPage.tsx` was not changed: it holds Start Life / Continue / Settings; the year picker lives in `Descent.tsx`. No creation engine or event packs touched.
+Checks: see PR body.
+Next: none.
