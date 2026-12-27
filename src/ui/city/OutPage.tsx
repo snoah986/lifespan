@@ -23,7 +23,7 @@ import './city.css';
 const CAUSE_NAME = { save_place: 'Keeping it open', watch: 'The neighbourhood watch', youth_team: 'The under-twelves', paper: 'The local paper' } as const;
 const word = (n: number): string => (n >= 85 ? 'You could not ask for more behind it.' : n >= 60 ? 'It has real weight behind it.' : n >= 35 ? 'People have started to take it seriously.' : n >= 15 ? 'It is a few of you in a cold room.' : 'It is hanging on by you alone.');
 
-export function OutPage({ game, onChange, onPage }: { game: Game; onChange: () => void; onPage: (p: PageId) => void }) {
+export function OutPage({ game, onChange, onPage, onOutside }: { game: Game; onChange: () => void; onPage: (p: PageId) => void; onOutside: () => void }) {
   const { sim } = game;
   const s = game.state;
   const [scene, setScene] = useState<{ brief: SceneBrief; title: string }>();
@@ -49,7 +49,7 @@ export function OutPage({ game, onChange, onPage }: { game: Game; onChange: () =
           <h1>{here}</h1>
           <p>{wear < 0.2 ? 'Swept steps, painted doors, and nothing blowing about.' : wear < 0.42 ? 'It has been worse, and it has been better. Most of the lights work.' : 'There is litter in the gutters, and a shop with its shutter down for good.'}{good > 12 ? ' People here have put work into it, and it shows.' : ''}{threat ? ` There is a notice on the door of ${threat.name}.` : ''}</p>
         </div>
-        <GoOutside game={game} onChange={onChange} onPage={onPage} onSaid={setNote} />
+        <GoOutside game={game} onOutside={onOutside} />
       </header>
       {note && <p className="out-note" role="status">{note}</p>}
 

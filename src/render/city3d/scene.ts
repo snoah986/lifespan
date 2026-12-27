@@ -633,7 +633,8 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
     last = t;
     const dt = Math.min(0.05, real / 1000);
     if (!paused && !ended) step(dt);
-    draw(dt);
+    // Nothing to paint while a page covers the street, and little while it stands still.
+    if (host.clientWidth && (!paused || frames % 8 === 0)) draw(dt);
     const near = nearest();
     if (useNow && !paused) { if (own && drives) { if (Math.abs(p.v) < 2.5) getOut(); } else if (byCar() && !near.person) { if (brief.car!.locked) events.onLocked?.(brief.car!.locked); else getIn(); } else if (near.person) events.onPerson?.(near.person); else if (near.placeId) events.onPlace?.(near.placeId); }
     useNow = false;
@@ -656,7 +657,7 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
   raf = requestAnimationFrame(loop);
 
   return {
-    pause: (on) => { paused = on; if (on) { keys.clear(); engine?.set({ revs: 0, gas: 0, skid: 0, speed: 0, on: false }); } },
+    pause: (on) => { paused = on; if (!on) padUse = true; if (on) { keys.clear(); engine?.set({ revs: 0, gas: 0, skid: 0, speed: 0, on: false }); } },
     gearbox: (b) => { box3 = b; if (b !== 'clutch' && p.gear === 0) p.gear = 1; p.stalled = false; },
     use: () => { useNow = true; },
     put: (x, z, angle) => { Object.assign(p, { x, z, angle, v: 0, slide: 0, spin: 0 }); cam.angle = angle; cam.back = 0; },

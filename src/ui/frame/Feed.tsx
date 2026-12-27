@@ -12,6 +12,7 @@ import { isAlive } from '../../engine/sim';
 import type { GameState } from '../../engine/state';
 import { markInboxRead, toggleKept } from '../../engine/desk';
 import { GoOutside } from '../city/GoOutside';
+import { pocketPhone } from '../../systems/city/pocket';
 import { Outings } from '../city/Outings';
 import { DoAnything } from '../DoAnything';
 import { spendTime, visitBlocker } from '../../systems/npcMemory';
@@ -51,8 +52,7 @@ function findable(game: Game, item: FeedItem): string {
   return [item.title, item.text, item.choice, item.outcome, item.label, glyphLabel(itemGlyph(game, item)), ...people, String(yearOfDay(item.day)), item.age === undefined ? '' : `age ${item.age}`].join(' ').toLowerCase();
 }
 
-export function Feed({ game, onPage, onChange, onTold, pages, focus, note, extra, shift }: { game: Game; /** The job's own game or difficult day, for a day at work played from door to door. */ shift?: { ready: boolean; start: () => Promise<boolean> }; onPage: (p: PageId) => void; onChange?: () => void; /** Something was done here and answered here. */ onTold?: () => void; pages?: ReadonlySet<PageId>; /** Open this item on arrival (from a pop-up). */ focus?: { id: string }; note?: string; extra?: ReactNode }) {
-  const [outNote, setOutNote] = useState('');
+export function Feed({ game, onPage, onChange, onTold, pages, focus, note, extra, shift, onOutside }: { game: Game; /** Step out of the front door. */ onOutside?: () => void; /** The job's own game or difficult day, for a day at work played from door to door. */ shift?: { ready: boolean; start: () => Promise<boolean> }; onPage: (p: PageId) => void; onChange?: () => void; /** Something was done here and answered here. */ onTold?: () => void; pages?: ReadonlySet<PageId>; /** Open this item on arrival (from a pop-up). */ focus?: { id: string }; note?: string; extra?: ReactNode }) {
   const s = game.state;
   const [filter, setFilter] = useState<(typeof FILTERS)[number]['id']>('all');
   const [query, setQuery] = useState('');
@@ -126,10 +126,10 @@ export function Feed({ game, onPage, onChange, onTold, pages, focus, note, extra
           <h1>{s.player.firstName}&rsquo;s life</h1>
           {note && <p className="feed-note">{note}</p>}
         </header>
-        {game.age >= 5 && (!pages || pages.has('out')) && (
+        {onOutside && game.age >= 5 && (!pages || pages.has('out')) && (
           <div className="feed-out">
-            <p><strong>Spawn at home</strong>{outNote || (game.state.player.assets?.vehicle ? 'Start at your front door. Your car is parked outside.' : 'Start at your front door and walk about.')}</p>
-            <GoOutside game={game} onChange={() => onChange?.()} onPage={onPage} onSaid={setOutNote} />
+            <p><strong>Spawn at home</strong>{game.state.player.assets?.vehicle ? 'Start at your front door. Your car is parked outside.' : 'Start at your front door and walk about.'}{pocketPhone(game.sim) ? ' Your phone opens these pages from the street.' : ''}</p>
+            <GoOutside game={game} onOutside={onOutside} />
           </div>
         )}
         {game.age >= 16 && <Outings game={game} onChange={() => onChange?.()} onShift={() => shift?.start() ?? Promise.resolve(false)} shiftReady={shift?.ready ?? false} />}

@@ -1,12 +1,12 @@
 # Walk-around first: the plan
 
-**Status: planned, not built.** From the owner's survey answers, 27 December 2026. Building waits for the owner's go-ahead.
+**Status: step 1 built, steps 2 to 6 not.** From the owner's survey answers, 27 December 2026.
 
 ## What the owner chose
 
 | Question | Answer |
 |---|---|
-| What you see first | You, in the world. The menus are reached by taking out your phone, or using a computer or a cash machine |
+| What you see first | The main screen, for every life: "u start on the bitlife screen cause babies can't have a phone". You step outside from it (from age five), and once you own a mobile it opens the same pages on the street |
 | How time passes | Live a day, then skip: a week, a month, or to the next big thing |
 | How events reach you | In the world: people walk up, call or text, police pull up. A small choice box over the street, no full page |
 | First places to walk into | Home; work; shops and the car showroom; police, court and hospital |
@@ -23,7 +23,8 @@ Each thing opens what it would in real life. Nothing is lost: every page the gam
 | Bed | Skip a day, a week or a month | The same |
 | A door | What happens there: shop, clinic, court, workplace | The same |
 
-A child sees the things a child has: a bedroom, school and parents.
+No mobile, no phone on the street: a child, a teenager without one, or anybody before mobiles goes home to the main screen instead. An old
+mobile opens contacts and nothing else; apps come with a smartphone (`src/systems/city/pocket.ts`).
 
 ## Rules it must keep
 
@@ -34,8 +35,8 @@ A child sees the things a child has: a bedroom, school and parents.
 
 ## Order
 
-1. **Start outside, phone in your hand.** Load into the street by your home. One button takes out the phone, which opens the pages that
-   exist now. Skip time from it. No new rooms.
+1. **Phone on the street (built).** P, or up on the D-pad, takes it out. It opens the pages that exist now and skips time. The street waits
+   behind a page or a question, and "Back outside" puts you where you were standing. No new rooms.
 2. **Events on the street.** The choice box over the scene; people walking up; calls and texts.
 3. **Home.** Your real rooms and furniture, your family, the bed, the computer.
 4. **Work.** The journey, the workplace, and the job game starting there.

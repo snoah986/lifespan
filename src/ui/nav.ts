@@ -20,20 +20,20 @@ export interface NavHandlers {
   timeRepeat?: () => void;
 }
 
+/** A menu open over everything else (the phone or the pause menu on the street): focus stays inside it. */
+function openScope(): HTMLElement | undefined {
+  return [...document.querySelectorAll<HTMLElement>('[data-nav-scope]')].filter((el) => !el.closest('[hidden]')).at(-1);
+}
+
 function navigables(): HTMLElement[] {
-  return [...document.querySelectorAll<HTMLElement>('[data-nav]')].filter(
+  return [...(openScope() ?? document).querySelectorAll<HTMLElement>('[data-nav]')].filter(
     (el) => !(el as HTMLButtonElement).disabled && el.offsetParent !== null,
   );
 }
 
-/**
- * A focused street view (any element inside [data-street]) translates its own arrows/D-pad. The street canvas in the
- * scene header is decorative ([aria-hidden], never focusable), so in Play today nothing inside [data-street] can hold
- * focus and this stays false; a future interactive street surface only has to add the attribute.
- */
+/** A playable street on the screen reads its own keys and pad, so the menus behind it must not hear them. */
 function streetOwnsInput(): boolean {
-  const active = document.activeElement;
-  return active instanceof HTMLElement && active.closest('[data-street]') !== null;
+  return !openScope() && document.querySelector('[data-street]:not([hidden])') !== null;
 }
 
 export function moveFocus(dir: -1 | 1): void {
@@ -67,7 +67,6 @@ export function useNav(handlers: NavHandlers, enabled = true): void {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
       if (target.tagName === 'INPUT' && (target as HTMLInputElement).type !== 'range' && !e.key.startsWith('Arrow')) return;
-      // The street panel owns the pad and arrows while it is focused; Esc/B there hands focus back.
       if (streetOwnsInput()) return;
       if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
         if (target.tagName === 'INPUT' && (target as HTMLInputElement).type === 'range' && e.key === 'ArrowRight') return;
@@ -77,7 +76,8 @@ export function useNav(handlers: NavHandlers, enabled = true): void {
         if (target.tagName === 'INPUT' && (target as HTMLInputElement).type === 'range' && e.key === 'ArrowLeft') return;
         e.preventDefault();
         moveFocus(-1);
-      } else if (e.key === 'Escape') ref.current.back?.();
+      } else if (openScope()) return; // it closes itself, and time and pages wait behind it
+      else if (e.key === 'Escape') ref.current.back?.();
       else if (e.key === 'Enter' && !['BUTTON', 'A'].includes(target.tagName)) (e.repeat ? ref.current.timeRepeat ?? ref.current.timeAdvance : ref.current.timeAdvance)?.();
       else if (e.key === '[') ref.current.bumper?.(-1);
       else if (e.key === ']') ref.current.bumper?.(1);
@@ -106,20 +106,22 @@ export function useNav(handlers: NavHandlers, enabled = true): void {
         }
         if (!wantNext && !wantPrev) lastMove = 0;
         if (!street && down(BUTTON.A)) (document.activeElement as HTMLElement | null)?.click();
-        if (!street && down(BUTTON.B)) ref.current.back?.();
-        if (!street && down(BUTTON.RT)) {
+        // An open scope closes itself, and time and pages wait behind it.
+        const behind = street || openScope() !== undefined;
+        if (!behind && down(BUTTON.B)) ref.current.back?.();
+        if (!behind && down(BUTTON.RT)) {
           ref.current.timeAdvance?.();
           rtSince = t;
           rtLast = t;
         }
         // Holding RT runs time on: after a short pause, one step every HOLD_STEP_MS until it is let go.
-        if (!street && pressed[BUTTON.RT] && prev[BUTTON.RT] && t - rtSince > HOLD_DELAY_MS && t - rtLast > HOLD_STEP_MS) {
+        if (!behind && pressed[BUTTON.RT] && prev[BUTTON.RT] && t - rtSince > HOLD_DELAY_MS && t - rtLast > HOLD_STEP_MS) {
           ref.current.timeRepeat?.();
           rtLast = t;
         }
-        if (down(BUTTON.START)) ref.current.menu?.();
-        if (down(BUTTON.LB)) ref.current.bumper?.(-1);
-        if (down(BUTTON.RB)) ref.current.bumper?.(1);
+        if (!behind && down(BUTTON.START)) ref.current.menu?.();
+        if (!behind && down(BUTTON.LB)) ref.current.bumper?.(-1);
+        if (!behind && down(BUTTON.RB)) ref.current.bumper?.(1);
         prev = pressed;
       }
       raf = requestAnimationFrame(poll);

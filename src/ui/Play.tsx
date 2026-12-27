@@ -80,6 +80,7 @@ import { statWord } from './frame/words';
 import { youPageAccess } from './lifeGates';
 import { MapMode } from './map/MapMode';
 import { OutPage } from './city/OutPage';
+import { Street } from './city/GoOutside';
 import { PathTakeover, TAKEOVER_PAGES } from './frame/PathTakeover';
 import { PersonLink, ProfilesProvider, useProfiles } from './frame/Profiles';
 
@@ -122,6 +123,8 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   });
+  /** Out on the street, or out but looking at a page. Every life starts, and can stay, on this screen. */
+  const [outside, setOutside] = useState<'no' | 'street' | 'page'>('no');
   const [jumpOpen, setJumpOpen] = useState(false);
   const [actionToast, setActionToast] = useState<string>();
   const [snapshot, setSnapshot] = useState<Snapshot>();
@@ -264,11 +267,15 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
     }
   };
   /** A card choice that can be played (trial, parole board, press): launch it, or answer it the ordinary way. */
+  const opening = useRef(false);
   const chooseOrPlay = (id: string) => {
-    if (isMoment(id)) { void findPlayable(['swipe_moment']).then((found) => (found ? nextMoment(found.module) : choose(id))); return; }
+    // A second press while the game is still being fetched would answer the card behind it.
+    if (opening.current || game.currentCard?.outcome) return;
+    if (isMoment(id)) { opening.current = true; void findPlayable(['swipe_moment']).finally(() => { opening.current = false; }).then((found) => (found ? nextMoment(found.module) : choose(id))); return; }
     const spec = game.cardSession(id);
     if (!spec) { choose(id); return; }
-    void findPlayable([game.bridgeArchetype(spec)]).then((found) => {
+    opening.current = true;
+    void findPlayable([game.bridgeArchetype(spec)]).finally(() => { opening.current = false; }).then((found) => {
       const begun = found && game.beginBridgeSession(spec);
       if (!found || !begun) { choose(id); return; }
       setShiftNote(undefined);
@@ -333,10 +340,12 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   );
   /** What the menu calls a page now: the job's own title, "University", "Work record". */
   const menuNames: Record<string, string> = Object.fromEntries([...sections.flatMap((sec) => sec.pages), ...menu.more].map((x) => [x.id, x.label]));
+  const canBeOut = !imprisoned && !s.ended;
+  useEffect(() => { if (!canBeOut) setOutside('no'); }, [canBeOut]);
   const railOrder = sections.flatMap((sec) => sec.pages.map((p) => p.id));
   useNav(
     {
-      back: () => (activePage !== 'feed' ? changePage('feed') : onQuit()),
+      back: () => (outside === 'page' ? setOutside('street') : activePage !== 'feed' ? changePage('feed') : onQuit()),
       timeAdvance: () => { if (!game.blocked && !card) advance('next'); },
       timeRepeat: () => { holdStep(); },
       bumper: (d) => {
@@ -421,6 +430,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
                 <Feed
                   game={game}
                   onPage={changePage}
+                  onOutside={() => setOutside('street')}
                   onChange={refresh}
                   onTold={() => { told.current = true; refresh(); }}
                   pages={pages}
@@ -470,7 +480,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'cases' && <YourCase game={game} onBridge={startBridge} onAutoBridge={autoBridge} />}
               {activePage === 'school' && <SchoolPanel game={game} onChange={refresh} />}
               {activePage === 'world' && <WorldPage key={yearOfDay(game.state.day)} game={game} />}
-              {activePage === 'out' && <OutPage game={game} onChange={refresh} onPage={changePage} />}
+              {activePage === 'out' && <OutPage game={game} onChange={refresh} onPage={changePage} onOutside={() => setOutside('street')} />}
               {activePage === 'map' && <MapMode game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'desk' && <MoneyPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'settings' && <Settings game={game} onChange={refresh} onQuit={onQuit} fullscreen={fullscreen} onFullscreen={chooseFullscreen} />}
@@ -530,6 +540,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
             <span className="frame-crumb-section">{SECTIONS.find((x) => x.id === section)?.label}</span>
             {activePage !== 'feed' && <span className="frame-crumb-page">{menuNames[activePage] ?? PAGE_LABEL[activePage]}</span>}
           </div>
+          {outside === 'page' && <button data-nav type="button" className="out-back" onClick={() => setOutside('street')}>Back outside</button>}
           <Clock
             date={formatDate(s.day, s.region)}
             age={game.age}
@@ -564,6 +575,14 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
           playable={(choiceId) => isMoment(choiceId) || Boolean(game.cardSession(choiceId))}
           onChoose={chooseOrPlay}
           onContinue={acknowledge}
+        />
+      )}
+      {outside !== 'no' && canBeOut && (
+        <Street
+          game={game} pages={pages} hidden={outside === 'page' || Boolean(card)} onChange={refresh}
+          onPage={(p) => { setOutside('page'); changePage(p); }}
+          onSkip={advance}
+          onHome={(said) => { setOutside('no'); if (said) setActionToast(said); }}
         />
       )}
       <Jump open={jumpOpen} pages={[...new Set<PageId>([...railOrder, ...menu.more.map((x) => x.id), ...(['help', 'settings', 'custody'] as const).filter((x) => pages.has(x))])]} labels={{ ...PAGE_LABEL, ...menuNames }} onClose={() => setJumpOpen(false)} onGo={changePage} />

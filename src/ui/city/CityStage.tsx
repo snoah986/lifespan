@@ -1,5 +1,5 @@
 /** The playable street, full screen, with only what you need written over it. */
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { SceneBrief, SceneNeighbour, SceneResult } from '../../contracts/city';
 import type { CityScene, SceneTick } from '../../render/city3d/scene';
@@ -28,6 +28,12 @@ export interface CityStageProps {
   leave?: string;
   game?: Game;
   onChange?: () => void;
+  /** Still there, but out of sight and stood still: a page is open over it. */
+  hidden?: boolean;
+  /** What taking out the phone shows. Nobody without one has this. */
+  phone?: (close: () => void) => ReactNode;
+  /** Said once the street is there: how much time has gone by. */
+  arrival?: string;
 }
 
 const minutes = (n: number): string => `${Math.floor(Math.max(0, n) / 60)}:${String(Math.floor(Math.max(0, n) % 60)).padStart(2, '0')}`;
@@ -40,7 +46,7 @@ const RealRoads = memo(function RealRoads({ map }: { map: LiveMap; version: numb
   return <>{map.roads().map((r, i) => <polyline key={i} points={r.points.map((p) => `${p.x.toFixed(1)},${p.z.toFixed(1)}`).join(' ')} style={{ strokeWidth: Math.max(4, r.width) }} />)}</>;
 });
 
-export function CityStage({ brief, title, onDone, onPlace, doorHint, onPerson, leave, game, onChange }: CityStageProps) {
+export function CityStage({ brief, title, onDone, onPlace, doorHint, onPerson, leave, game, onChange, hidden = false, phone, arrival }: CityStageProps) {
   const [box, setBox] = useState<Gearbox>(readGearbox);
   const host = useRef<HTMLDivElement>(null);
   const city = useRef<CityScene>(undefined);
@@ -48,6 +54,7 @@ export function CityStage({ brief, title, onDone, onPlace, doorHint, onPerson, l
   const [streetMap, setStreetMap] = useState<LiveMap>();
   const [said, setSaid] = useState<{ who?: string; text: string; key: number }>();
   const [stopped, setStopped] = useState(false);
+  const [phoneOut, setPhoneOut] = useState(false);
   const [failed, setFailed] = useState(false);
   const [slow, setSlow] = useState(false);
   const calls = useRef({ onDone, onPlace, onPerson });
@@ -84,21 +91,47 @@ export function CityStage({ brief, title, onDone, onPlace, doorHint, onPerson, l
           onLocked: (why) => setSaid({ text: why, key: performance.now() }),
           onArrive: () => finish(true),
         }, { calm: motionReduced(), gearbox: readGearbox(), ...(map ? { liveMap: map } : {}) });
+        if (stillRef.current) city.current.pause(true);
       } catch (e) { console.error('The street could not be drawn', e); setFailed(true); }
     }).catch(() => setFailed(true));
-    return () => { gone = true; settleRef.current(); settled.current = 0; city.current?.destroy(); city.current = undefined; };
+    return () => { gone = true; settleRef.current(); settled.current = 0; city.current?.destroy(); city.current = undefined; setTick(undefined); };
     // One scene for one brief.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [brief]);
 
-  useEffect(() => { city.current?.pause(stopped); }, [stopped]);
+  const still = stopped || phoneOut || hidden;
+  const stillRef = useRef(still); stillRef.current = still;
+  useEffect(() => { city.current?.pause(still); }, [still]);
+  // Nobody reads a phone at thirty miles an hour. Pull over first.
+  const takeOut = () => {
+    if (hidden || stopped || !phone || !tick) return;
+    if (!phoneOut && wheels && tick.speed > 1) setSaid({ text: 'Pull over first.', key: performance.now() });
+    else setPhoneOut(!phoneOut);
+  };
+  const keysRef = useRef({ hidden, phoneOut, takeOut }); keysRef.current = { hidden, phoneOut, takeOut };
   useEffect(() => {
-    let was = false;
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setStopped((x) => !x); } };
+    const key = (e: KeyboardEvent) => { 
+      const now = keysRef.current;
+      if (now.hidden) return;
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (now.phoneOut) setPhoneOut(false); else setStopped((x) => !x); }
+      else if (e.key.toLowerCase() === 'p' && !e.repeat && !e.ctrlKey && !e.metaKey) { e.preventDefault(); e.stopPropagation(); now.takeOut(); }
+    };
     window.addEventListener('keydown', key, true);
-    const poll = window.setInterval(() => { const now = navigator.getGamepads?.().find((g) => g?.connected)?.buttons[9]?.pressed === true; if (now && !was) setStopped((x) => !x); was = now; }, 60);
+    // Start pauses, up on the D-pad takes the phone out, B puts either away.
+    const held = [false, false, false];
+    const poll = window.setInterval(() => {
+      const b = navigator.getGamepads?.().find((g) => g?.connected)?.buttons;
+      const at = keysRef.current;
+      const hit = [9, 12, 1].map((n, i) => { const on = b?.[n]?.pressed === true; const fresh = on && !held[i]; held[i] = on; return fresh; });
+      if (at.hidden) return;
+      if (hit[0]) { if (at.phoneOut) setPhoneOut(false); else setStopped((x) => !x); }
+      if (hit[1] && !at.phoneOut) at.takeOut();
+      if (hit[2]) { setPhoneOut(false); setStopped(false); }
+    }, 60);
     return () => { window.removeEventListener('keydown', key, true); window.clearInterval(poll); };
   }, []);
+  const here = tick !== undefined;
+  useEffect(() => { if (here && arrival) setSaid({ text: arrival, key: performance.now() }); }, [here]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!said) return; const t = window.setTimeout(() => setSaid(undefined), 6500); return () => window.clearTimeout(t); }, [said]);
 
   const plan = brief.plan;
@@ -117,10 +150,10 @@ export function CityStage({ brief, title, onDone, onPlace, doorHint, onPerson, l
 
   // Over everything, the menu and the clock included.
   return createPortal(
-    <div className="city-stage" data-street role="application" aria-label={title}>
+    <div className="city-stage" data-street hidden={hidden} role="application" aria-label={title}>
       <div className="city-canvas" ref={host} />
       {!tick && !failed && <div className="city-wait"><p>{title}</p></div>}
-      {failed && <div className="city-wait"><p>This computer cannot draw the street.</p><button type="button" onClick={() => finish(false, true)}>Carry on without it</button></div>}
+      {failed && <div className="city-wait" data-nav-scope><p>This computer cannot draw the street.</p><button data-nav autoFocus type="button" onClick={() => finish(false, true)}>Carry on without it</button></div>}
       {tick && (
         <>
           <div className="city-top">
@@ -160,23 +193,24 @@ export function CityStage({ brief, title, onDone, onPlace, doorHint, onPerson, l
               {engine?.handbrake && <i className="city-hand">Handbrake</i>}
             </div>
           )}
-          {engine && !stopped && (engine.stalled || engine.crunch || (box === 'clutch' && engine.gear === 0)) && <p className="city-tip" role="status">{engine.stalled ? 'Stalled. Hold Shift and press W to start it again.' : engine.crunch ? 'Hold Shift first, then change gear.' : 'Hold Shift, press R for first gear, then W and let Shift go.'}</p>}
-          {tick.car?.near && !tick.nearPerson && !said && !stopped && <button type="button" className="city-door" onClick={() => city.current?.use()}><kbd>E</kbd><span><strong>{bike ? `Your ${carModel(brief.ride?.model).name}` : 'Your car'}</strong><small>{bike ? 'Get on and ride' : 'Get in and drive'}</small></span></button>}
-          {tick.driving && brief.car && tick.speed < 2.5 && !said && !stopped && <button type="button" className="city-door quiet" onClick={() => city.current?.use()}><kbd>E</kbd><span><small>{bike ? 'Get off' : 'Get out'}</small></span></button>}
-          {(place || tick.nearPerson) && !(tick.car?.near && !tick.nearPerson) && !said && !stopped && (
+          {engine && !still && (engine.stalled || engine.crunch || (box === 'clutch' && engine.gear === 0)) && <p className="city-tip" role="status">{engine.stalled ? 'Stalled. Hold Shift and press W to start it again.' : engine.crunch ? 'Hold Shift first, then change gear.' : 'Hold Shift, press R for first gear, then W and let Shift go.'}</p>}
+          {tick.car?.near && !tick.nearPerson && !said && !still && <button type="button" className="city-door" onClick={() => city.current?.use()}><kbd>E</kbd><span><strong>{bike ? `Your ${carModel(brief.ride?.model).name}` : 'Your car'}</strong><small>{bike ? 'Get on and ride' : 'Get in and drive'}</small></span></button>}
+          {tick.driving && brief.car && tick.speed < 2.5 && !said && !still && <button type="button" className="city-door quiet" onClick={() => city.current?.use()}><kbd>E</kbd><span><small>{bike ? 'Get off' : 'Get out'}</small></span></button>}
+          {(place || tick.nearPerson) && !(tick.car?.near && !tick.nearPerson) && !said && !still && (
             <button type="button" className="city-door" onClick={() => city.current?.use()}>
               <kbd>E</kbd>
               <span><strong>{tick.nearPerson?.name ?? place!.name}</strong><small>{tick.nearPerson ? 'Stop and talk' : doorHint?.(place!.id) ?? ''}</small></span>
             </button>
           )}
           {said && <div className="city-said" key={said.key} role="status">{said.who && <strong>{said.who}</strong>}<p>{said.text}</p></div>}
-          {station && game && !stopped && onChange && <div className="city-fuel"><strong>{station.name}</strong><FuelPump game={game} station={{ id: station.id, city: brief.plan.city, district: station.district, name: station.name, kind: 'fuel_station', position: { x: station.x, z: station.z }, ...(station.openFromYear === undefined ? {} : { openFromYear: station.openFromYear }), ...(station.closedAfterYear === undefined ? {} : { closedAfterYear: station.closedAfterYear }) }} playerPosition={{ x: tick.x, z: tick.z }} onChange={onChange} /></div>}
+          {station && game && !still && onChange && <div className="city-fuel"><strong>{station.name}</strong><FuelPump game={game} station={{ id: station.id, city: brief.plan.city, district: station.district, name: station.name, kind: 'fuel_station', position: { x: station.x, z: station.z }, ...(station.openFromYear === undefined ? {} : { openFromYear: station.openFromYear }), ...(station.closedAfterYear === undefined ? {} : { closedAfterYear: station.closedAfterYear }) }} playerPosition={{ x: tick.x, z: tick.z }} onChange={onChange} /></div>}
           {streetMap && <p className="city-credit">Map data © OpenStreetMap contributors</p>}
-          <div className="city-keys">{engine ? `WASD to drive. Space for the handbrake.${box === 'automatic' ? '' : box === 'manual' ? ' R up a gear, Q down.' : ' Shift is the clutch, R up, Q down.'}` : wheels ? 'Arrows or WASD to ride. Space to stop.' : 'Arrows or WASD to walk. Shift to hurry. Drag to look round.'} <button type="button" onClick={() => setStopped(true)}>Esc: pause</button></div>
+          <div className="city-keys">{engine ? `WASD to drive. Space for the handbrake.${box === 'automatic' ? '' : box === 'manual' ? ' R up a gear, Q down.' : ' Shift is the clutch, R up, Q down.'}` : wheels ? 'Arrows or WASD to ride. Space to stop.' : 'Arrows or WASD to walk. Shift to hurry. Drag to look round.'} <button type="button" onClick={() => setStopped(true)}>Esc: pause</button>{phone && <button type="button" onClick={takeOut}>P: phone</button>}</div>
         </>
       )}
+      {phoneOut && !stopped && phone?.(() => setPhoneOut(false))}
       {stopped && (
-        <div className="city-pause">
+        <div className="city-pause" data-nav-scope>
           <h2>{title}</h2>
           <button data-nav data-autofocus type="button" autoFocus onClick={() => setStopped(false)}>Carry on</button>
           {(brief.car || brief.mode === 'car' || brief.mode === 'moped') && (

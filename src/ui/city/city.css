@@ -99,3 +99,25 @@
 .city-pause .city-box button { min-width: 0; padding: 0.65rem 1.2rem; background: rgb(251 246 234 / 0.14); color: #fbf6ea; }
 .city-pause .city-box button[aria-pressed='true'] { background: #ffcf5c; color: #1d2126; }
 .city-box p { flex-basis: 100%; margin: 0; font-size: 0.98rem; }
+
+/* The phone, taken out on the street. */
+.city-stage[hidden] { display: none; }
+.street-phone-wrap { position: absolute; inset: 0; display: grid; place-items: center end; padding: 1.5rem clamp(1.5rem, 9vw, 11rem); background: rgb(20 26 32 / 0.38); }
+.street-phone { width: min(23rem, 100%); max-height: 100%; overflow-y: auto; display: grid; gap: 0.8rem; padding: 1.5rem 1.2rem 1.2rem; border-radius: 2rem; border: 0.55rem solid #15181c; background: #f3efe4; color: #1d2126; box-shadow: 0 24px 60px rgb(0 0 0 / 0.45); }
+.street-phone-mobile { width: min(19rem, 100%); border-width: 1.1rem 0.8rem 2.2rem; border-radius: 1.6rem; border-color: #3a4047; background: #c3cfaa; }
+.street-phone header { display: grid; }
+.street-phone header strong { font: 500 1.5rem var(--serif); }
+.street-phone small { font-size: 0.95rem; opacity: 0.75; }
+.street-phone button { padding: 0.8rem 0.9rem; border: 0; border-radius: 0.8rem; background: rgb(29 33 38 / 0.09); color: inherit; text-align: left; font-size: 1.02rem; }
+.street-phone button:hover, .street-phone button:focus-visible { background: #1d2126; color: #fff; outline: 2px solid #d2791f; outline-offset: 2px; }
+.street-phone button:disabled { opacity: 0.45; cursor: default; }
+.street-phone .street-phone-life { display: grid; background: #ffcf5c; }
+.street-phone-mobile .street-phone-life { background: rgb(29 33 38 / 0.2); }
+.street-phone .street-phone-life:hover, .street-phone .street-phone-life:focus-visible { background: #1d2126; }
+.street-phone-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.street-phone-tiles > :only-child { grid-column: 1 / -1; }
+.street-phone-skip { display: grid; gap: 0.5rem; padding-top: 0.7rem; border-top: 1px solid rgb(29 33 38 / 0.16); }
+.street-phone-skip p { margin: 0; font-weight: 600; }
+.street-phone .street-phone-away { background: none; text-align: center; text-decoration: underline; text-underline-offset: 3px; }
+.out-back { margin-left: auto; border: 0; border-radius: 999px; padding: 0.6rem 1.3rem; background: #f0c765; color: #1d1a12; font: 600 1rem var(--sans); cursor: pointer; }
+.out-back:hover, .out-back:focus-visible { background: #ffdb85; outline: 2px solid var(--focus); outline-offset: 3px; }
