@@ -350,7 +350,15 @@ function liveIn(sim: Sim): void {
   carry.stress -= Math.abs(ease) < 0.1 ? 0 : ease;
   carry.happiness += (Math.abs(ease) < 0.1 ? 0 : ease * 0.5) + Math.min(12, c.mood) * 0.02;
   carry.company += Math.min(20, c.company) * 0.02;
-  const whole = (key: 'stress' | 'happiness' | 'company'): number => { const n = Math.trunc(carry[key]); carry[key] -= n; return n; };
+  // The needs that do harm on their own: a cold or dirty home wears the body down, the old and the small most; bad nights
+  // wear the nerves.
+  const age = ageOf(p, s.day);
+  const frail = age >= 65 || age < 5;
+  carry.health = (carry.health ?? 0) - (c.needs.warmth.level < 25 ? (frail ? 0.25 : 0.1) : 0) - (c.needs.hygiene.level < 20 ? 0.1 : 0);
+  if (c.needs.sleep.level < 30) carry.stress += 0.4;
+  const whole = (key: 'stress' | 'happiness' | 'company' | 'health'): number => { const n = Math.trunc(carry[key] ?? 0); carry[key] = (carry[key] ?? 0) - n; return n; };
+  const hurt = whole('health');
+  if (hurt < 0 && p.health > 25) p.health = Math.max(25, p.health + hurt);
   const stress = whole('stress');
   // A good home takes the edge off and lifts a flat mood; it does not cure anything or make anybody ecstatic.
   if (stress > 0 ? p.stress < 60 : p.stress > 15) p.stress = clamp(p.stress + stress, 0, 100);

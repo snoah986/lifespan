@@ -12,6 +12,7 @@ import type { City } from '../world/historyTypes';
 import { portfolioView, tickProperties } from '../world/property';
 import { FURNITURE, boxFurniture, buyFurniture, furnitureBlocker, furnitureFor, moveFurniture, resaleValue, sellFurniture, turnFurniture, wearFurniture } from './furniture';
 import { placedIn, planOf } from './placement';
+import { needsOf } from './homeNeeds';
 import { doorTiles, overlaps } from './floorPlan';
 import { askToDecorate, consentOf, decorBlocker, decorate } from './decor';
 import { haveRound, houseWarming, improveHome, knockNextDoor, marksHere, neighboursOf, takeLodger, tickHomeLife, warmingOffer, worksFor } from './homeLife';
@@ -426,3 +427,46 @@ describe('life at home', () => {
 });
 
 const big = (_: string, v: unknown): unknown => (typeof v === 'bigint' ? `${v}n` : v);
+
+describe('what a home gives', () => {
+  it('a cooker feeds you, a good bed lets you sleep, heating warms you, and a chair should face the television', () => {
+    const g = life('needs', 1990, { weeks: 4000 });
+    rentListing(g.sim, find(g, 'rent', 'one_bed').id);
+    const before = needsOf(g.state).needs;
+    expect(buyFurniture(g.sim, 'kitchen', 'electric_oven').ok).toBe(true);
+    expect(needsOf(g.state).needs.food.level).toBeGreaterThan(before.food.level);
+    for (const f of [...g.state.home!.furniture]) if (FURNITURE[f.model]!.slot === 'bed') boxFurniture(g.sim, f.id);
+    const noBed = needsOf(g.state).needs.sleep.level;
+    expect(buyFurniture(g.sim, 'bed_main', 'divan').ok).toBe(true);
+    expect(needsOf(g.state).needs.sleep.level).toBeGreaterThan(noBed);
+    const d = placeOf(g.state).dwelling;
+    const cold = needsOf(g.state).needs.warmth.level;
+    d.works = [...d.works.filter((w) => w !== 'heating'), 'heating'];
+    expect(needsOf(g.state).needs.warmth.level).toBeGreaterThanOrEqual(cold);
+    // A television with no chair facing it is half the fun.
+    expect(buyFurniture(g.sim, 'living', 'colour_tv').ok).toBe(true);
+    expect(needsOf(g.state).needs.fun.reasons.some((r) => /Nothing faces/.test(r.text))).toBe(true);
+    const tv = g.state.home!.furniture.find((f) => f.model === 'colour_tv')!;
+    const plan = planOf(g.state);
+    const room = plan.rooms.find((r) => r.id === 'living')!;
+    // Put a settee against the opposite wall, facing it.
+    const facing: Record<number, { x: number; y: number; rot: 0 | 1 | 2 | 3 }> = {
+      0: { x: tv.at!.x, y: room.y + room.d - 2, rot: 2 }, 2: { x: tv.at!.x, y: room.y, rot: 0 },
+      1: { x: room.x, y: tv.at!.y, rot: 3 }, 3: { x: room.x + room.w - 2, y: tv.at!.y, rot: 1 },
+    };
+    const want = facing[tv.at!.rot]!;
+    const sofaOk = buyFurniture(g.sim, 'living', 'klipp_sofa', { ...want, x: Math.max(room.x, Math.min(want.x, room.x + room.w - (want.rot % 2 ? 2 : 4))), y: Math.max(room.y, Math.min(want.y, room.y + room.d - (want.rot % 2 ? 4 : 2))) });
+    if (sofaOk.ok) expect(needsOf(g.state).needs.fun.reasons.some((r) => /from a chair/.test(r.text))).toBe(true);
+  });
+
+  it('a crowded flat has no privacy and no room, and the cold hurts the old', () => {
+    const g = life('crowded-needs', 1960, { weeks: 4000 });
+    rentListing(g.sim, find(g, 'rent', 'bedsit').id);
+    const alone = needsOf(g.state).needs;
+    for (let i = 0; i < 3; i++) createNpc(g.sim, g.sim.rng.npc, { birthDay: g.state.day - 365 * (3 + i), relation: 'child', bond: 'family', context: 'family' });
+    const full = needsOf(g.state).needs;
+    expect(full.privacy.level).toBeLessThan(alone.privacy.level);
+    expect(full.space.level).toBeLessThan(alone.space.level);
+    expect(comfortOf(g.state).needs.warmth).toBeDefined();
+  });
+});

@@ -195,7 +195,7 @@ export interface HomeState {
   /** The home the furniture was last carried into. */
   arrangedFor?: string;
   /** Fractions of a point of mood carried from month to month. */
-  carry?: { stress: number; happiness: number; company: number };
+  carry?: { stress: number; happiness: number; company: number; health?: number };
   lastVisit?: number;
   seq: number;
 }
