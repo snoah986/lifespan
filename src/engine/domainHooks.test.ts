@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { loadContentDir } from '../content/loader';
 import { createLifeState } from './creation';
 import { Game } from './game';
-import { applyEffects } from './events';
+import { applyEffects, isEligible } from './events';
+import { dayFromIso } from './calendar';
 import { check, resolvePath } from './sim';
 import { DOMAIN_ROOTS, STAT_TARGETS } from './domainHooks';
 import type { Condition } from './conditionTypes';
@@ -25,6 +26,7 @@ function everything(s: GameState): void {
   s.royalty = { active: true, country: 'UK', house: 'Ashcombe', rank: 'heir', title: 'Prince', successionRank: 1, legitimacy: 60, publicApproval: 55, powers: 'ceremonial', scandals: 0, republicanPressure: 20, loyalistPressure: 40, marriedIn: false, disinherited: false, treasuryWeeks: 500 };
   s.business = { companies: [{ id: 'b1', name: 'Pixelmint', sector: 'tech', status: 'operating', public: false, reputation: 50, auditHeat: 10, staffMorale: 60, clout: 20, staff: 12 } as never], positions: [] };
   s.lifestyle = { items: [], stash: {} as never, blackmail: 1, clout: 10, parties: [], scrutiny: 10 };
+  s.social = { accounts: [{ platformId: 'loop', status: 'active', followers: 12 } as never], dms: [], trends: {} };
 }
 
 const stat = (target: (typeof STAT_TARGETS)[number], delta: number): Effect => ({ type: 'stat', target, delta });
@@ -56,6 +58,45 @@ describe('domain hooks', () => {
     expect(r('player.royalty.approval')).toBe(55);
     expect(r('player.business.tech')).toBe(true);
     expect(r('player.bribed.judges')).toBe(2);
+  });
+
+  it('knows whose life has a smartphone, an account and a landlord in it (playtest bugs 27 and 28)', () => {
+    const g = fresh('hooks-pocket');
+    const s = g.state;
+    const r = (p: string) => resolvePath(g.sim, {}, p);
+    const told = ['daily_d_pile_on', 'daily_d_cracked_phone', 'daily_screen_cracked', 'dp_rent_nudge', 'daily_landlord_message'];
+    s.day = dayFromIso('2028-02-03');
+    s.player.birthDay = s.day - 22 * 366;
+    const can = (id: string) => isEligible(g.sim, content.events.get(id)!);
+    expect(r('player.phone.owned')).toBe(false);
+    expect(told.filter(can)).toEqual([]);
+    const phone = (deviceId: string, condition = 90) => { s.phone = { deviceId, boughtDay: s.day, condition, notifications: [] }; };
+    phone('brick_mobile');
+    expect(r('player.phone.owned')).toBe(true);
+    expect(r('player.phone.smart')).toBe(false);
+    expect(told.filter(can)).toEqual([]);
+    phone('smartphone');
+    expect(told.filter(can)).toEqual(['daily_d_cracked_phone', 'daily_screen_cracked']);
+    phone('smartphone', 0);
+    expect(r('player.phone.smart')).toBe(false);
+    s.social = { accounts: [{ platformId: 'loop', status: 'active', followers: 12 } as never], dms: [], trends: {} };
+    expect(told.filter(can)).toEqual(['daily_d_pile_on']);
+    const none = { currency: 'GBP' as const, units: 0n };
+    s.player.assets!.housing.tenure = 'renting';
+    s.player.assets!.housing.tenancy = { kind: 'private', rentWeekly: none, depositHeld: none, arrearsWeeks: 0, arrearsOwed: none, startedDay: s.day, neighbourhood: s.player.neighbourhood };
+    expect(told.filter(can)).toEqual(['daily_d_pile_on', 'dp_rent_nudge', 'daily_landlord_message']);
+  });
+
+  it('keeps streaming, podcasts and coins out of the years before them', () => {
+    const g = fresh('hooks-era');
+    for (const [id, year] of [['el_netflix_three_part_doc', 2013], ['el_defamation_writ_from_mp', 2012], ['el_podcast_final_confession', 2012], ['audit_crypto_rug', 2014], ['cm_kieran_platinum_payback', 2010], ['audit_party_leak', 2010]] as const) {
+      const ev = content.lifeEvents.get(id)!;
+      const gate = (ev.triggers as { all?: Condition[] }).all!.find((c) => (c as { path?: string }).path === 'year')!;
+      g.state.day = dayFromIso(`${year - 1}-12-01`);
+      expect(check(g.sim, gate), id).toBe(false);
+      g.state.day = dayFromIso(`${year}-02-01`);
+      expect(check(g.sim, gate), id).toBe(true);
+    }
   });
 
   it('the stat effect nudges and clamps every target, and is a no-op without the system', () => {

@@ -220,7 +220,7 @@
       "body": "A coin with a dog on it has doubled in a week. The group chat says it cannot go wrong. The group chat is very confident.",
       "isWildcardShock": true,
       "stage": "adulthood",
-      "triggers": { "minAge": 22, "minCash": 1000 },
+      "triggers": { "all": [{"path": "year", "op": ">=", "value": 2014}], "minAge": 22, "minCash": 1000 },
       "choices": [
         {
           "id": "ride",

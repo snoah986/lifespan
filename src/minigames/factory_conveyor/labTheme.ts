@@ -8,8 +8,8 @@ const MONO = '"Courier New", "Consolas", monospace';
 export const LAB: EraTheme = {
   id: 'lab',
   decadeLabel: 'CAMPUS LAB · BUILD BAY',
-  lineName: 'ENGINEERING LAB · BUILD BAY',
-  hint: 'SAFETY GLASSES · PROTOTYPE RUN',
+  lineName: 'BUILD BAY',
+  hint: 'TEST EACH UNIT',
   productNames: ['GEAR', 'CIRCUIT', 'MOTOR', 'SENSOR', 'FRAME'],
   bg: 0xe8eef0,
   bgDeep: 0xd2dde1,

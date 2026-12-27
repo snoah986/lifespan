@@ -8,7 +8,7 @@ import { multiply, zero } from '../engine/money';
 import { runPathAction, tickPaths } from '../paths/paths';
 import { bribeOfficial, politicsOf } from '../paths/politics';
 import { tickFraud } from '../paths/fraud';
-import { MIN_EVIDENCE_STRENGTH, modelMugging, tickIncidentInvestigations } from './investigation';
+import { MIN_EVIDENCE_STRENGTH, modelMugging, tickIncidentInvestigations , chargeFor, incidentKindForCrime } from './investigation';
 
 const content = loadContentDir('content');
 
@@ -37,7 +37,11 @@ describe('incidents to court cases (A-WS-03)', () => {
     const courtCase = g.state.courtCases?.find((item) => item.incidentId === incident.id);
     expect(courtCase).toBeDefined();
     expect(courtCase!.charges).toEqual(['robbery']);
-    expect(incident.kind).toBe('violence');
+    expect(incident.kind).toBe('robbery');
+    // A save from before robbery had its own kind still gets the right charge.
+    expect(chargeFor({ ...incident, kind: 'violence' })).toBe('robbery');
+    expect(chargeFor({ ...incident, kind: 'violence', actionId: 'direct' })).toBe('assault');
+    expect([incidentKindForCrime('mugging'), incidentKindForCrime('armed_robbery'), incidentKindForCrime('burglary')]).toEqual(['robbery', 'robbery', 'theft']);
     expect(courtCase!.defendantIds).toEqual([g.state.player.id]);
     expect(courtCase!.status).toBe('filed');
     expect(courtCase!.court).toBe('magistrates');

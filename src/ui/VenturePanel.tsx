@@ -28,7 +28,7 @@ export function VenturePanel({ game, onChange }: { game: Game; onChange: () => v
       <div>
         <LockNote title="No company yet">A company starts with a name, a product and about two weeks of runway. Bootstrapping keeps every share; a first cheque buys speed.</LockNote>
         <Field label="Company name">
-          <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Untitled Labs" />
+          <input value={name} onChange={(event) => setName(event.target.value)} placeholder={`${game.state.player.surname} Systems`} />
         </Field>
         <Field label="Product">
           <input value={product} onChange={(event) => setProduct(event.target.value)} placeholder="a scheduling tool for shift workers" />

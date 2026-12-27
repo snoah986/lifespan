@@ -3,6 +3,7 @@
  * notoriety, and can reopen exactly the doors the player spent a life closing. The Legacy Title is the last line the
  * Chronicle prints above the estate.
  */
+import { bookReopens } from './echoes/coldCases';
 import { log } from '../engine/events';
 import { addMoney, ageOf, clamp, isAlive, playerAge, type Sim } from '../engine/sim';
 import { formatMoney, multiply, neg, zero, type Money } from '../engine/money';
@@ -60,8 +61,12 @@ export function releaseWork(sim: Sim, kind: MemoirKind): string {
   }
   if (((crime.convictions ?? 0) > 0 || crime.heat > 20) && sim.rng.events.chance(0.24)) {
     crime.heat = clamp(crime.heat + 20, 0, 100);
-    s.player.flags.push('cold_case_reopened');
-    text += ' A cold-case unit reads the same chapter everyone else did. A detective calls your publisher.';
+    const old = bookReopens(sim);
+    if (old) {
+      s.player.flags.push('cold_case_reopened');
+      s.queue.push(old);
+    }
+    if (old) text += ' A cold-case unit reads the same chapter everyone else did. A detective calls your publisher.';
   }
   s.memoir.legacyTitle ??= legacyTitleFor(sim);
   log(sim, { kind: 'milestone', title: `${MEMOIR_KINDS[kind].label} released`, text, significance: 4, eventId: `memoir_${kind}` });

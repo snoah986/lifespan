@@ -4,6 +4,7 @@
  */
 import type { VisibleAttributeId } from '../engine/attributes';
 import type { MinigameArchetype } from '../minigames/types';
+import { MORE_CAREERS } from './moreCareers';
 
 /** 0 none · 1 O-levels/GCSEs · 2 A-levels · 3 degree */
 export type QualificationLevel = 0 | 1 | 2 | 3;
@@ -14,6 +15,8 @@ export interface CareerDef {
   titles: readonly [string, string, string];
   minAge: number;
   qualification: QualificationLevel;
+  /** Typical local start time in minutes after midnight; modelled schedule, not an exact employer roster. */
+  shiftStartMinute?: number;
   years?: { from?: number; to?: number };
   /** Weekly wage as a multiple of average weekly earnings, per level. */
   wage: readonly [number, number, number];
@@ -23,6 +26,8 @@ export interface CareerDef {
   attributes: readonly VisibleAttributeId[];
   /** Default minigame skin id for the era (Freebuff/content provide the visuals). */
   skin: string;
+  /** Pay in America and Germany against Britain, for the jobs data/pay.ts has no figures for. */
+  abroad?: readonly [us: number, de: number];
   /** Short line for the job advert. */
   advert: string;
   /**
@@ -32,12 +37,13 @@ export interface CareerDef {
   opens?: { majors?: string[]; tracks?: string[]; focus?: string[]; clubs?: string[]; sportLevel?: number };
 }
 
-export const CAREERS: readonly CareerDef[] = [
+const FIRST_CAREERS: readonly CareerDef[] = [
   {
     id: 'factory_worker',
     titles: ['Machine operative', 'Charge hand', 'Foreman'],
     minAge: 15,
     qualification: 0,
+    shiftStartMinute: 360,
     wage: [0.8, 0.95, 1.15],
     archetype: 'conveyor_rhythm',
     attributes: ['coordination', 'stamina', 'stressTolerance'],
@@ -49,6 +55,7 @@ export const CAREERS: readonly CareerDef[] = [
     titles: ['Shop assistant', 'Senior sales assistant', 'Shop manager'],
     minAge: 15,
     qualification: 0,
+    shiftStartMinute: 540,
     wage: [0.6, 0.75, 1.0],
     archetype: 'order_juggling',
     attributes: ['charisma', 'memory', 'stamina'],
@@ -60,6 +67,7 @@ export const CAREERS: readonly CareerDef[] = [
     titles: ['Junior clerk', 'Senior clerk', 'Office manager'],
     minAge: 16,
     qualification: 1,
+    shiftStartMinute: 540,
     wage: [0.7, 1.0, 1.4],
     archetype: 'evidence_builder',
     attributes: ['analytical', 'memory', 'mathAptitude'],
@@ -71,17 +79,19 @@ export const CAREERS: readonly CareerDef[] = [
     titles: ['Bus conductor', 'Bus driver', 'Inspector'],
     minAge: 18,
     qualification: 0,
+    shiftStartMinute: 330,
     wage: [0.85, 1.0, 1.2],
     archetype: 'route_optimiser',
     attributes: ['coordination', 'stressTolerance', 'charisma'],
     skin: 'london_bus',
-    advert: 'Join London Transport. Training given. Uniform provided.',
+    advert: 'Join the local bus service. Training given. Uniform provided.',
   },
   {
     id: 'nurse',
     titles: ['Student nurse', 'Staff nurse', 'Ward sister'],
     minAge: 18,
     qualification: 1,
+    shiftStartMinute: 420,
     wage: [0.55, 0.95, 1.3],
     archetype: 'resource_management',
     attributes: ['empathy', 'stressTolerance', 'stamina'],
@@ -93,11 +103,12 @@ export const CAREERS: readonly CareerDef[] = [
     titles: ['Probationary teacher', 'Teacher', 'Head of department'],
     minAge: 21,
     qualification: 3,
+    shiftStartMinute: 510,
     wage: [0.95, 1.2, 1.6],
     archetype: 'negotiation',
     attributes: ['publicSpeaking', 'empathy', 'intelligence'],
     skin: 'classroom',
-    advert: 'Graduate teachers sought for an inner-London school. Long holidays, longer days.',
+    advert: 'Graduate teachers sought for a local school. Long holidays, longer days.',
   },
   // ---- Education pipelines (DECISIONS.md #69) ----
   {
@@ -105,11 +116,12 @@ export const CAREERS: readonly CareerDef[] = [
     titles: ['Trainee lawyer', 'Lawyer', 'Partner'],
     minAge: 21,
     qualification: 3,
+    shiftStartMinute: 540,
     wage: [1.1, 1.9, 3.2],
     archetype: 'negotiation',
     attributes: ['languageAptitude', 'assertiveness', 'publicSpeaking'],
     skin: 'law_chambers',
-    advert: 'Training contract with a City firm. Law graduates only.',
+    advert: 'Training contract with a local law firm. Law graduates only.',
     opens: { majors: ['law'] },
   },
   {
@@ -247,4 +259,12 @@ export const CAREERS: readonly CareerDef[] = [
   },
 ];
 
+export const CAREERS: readonly CareerDef[] = [...FIRST_CAREERS, ...MORE_CAREERS];
+
 export const careerById = (id: string): CareerDef | undefined => CAREERS.find((c) => c.id === id);
+
+/** Shared by job cards and the city journey, so both use the same ordinary shift start. */
+export function careerShiftStartMinute(careerId: string): number {
+  const minute = careerById(careerId)?.shiftStartMinute;
+  return minute !== undefined && Number.isInteger(minute) && minute >= 0 && minute < 24 * 60 ? minute : 8 * 60;
+}

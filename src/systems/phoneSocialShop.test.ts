@@ -4,6 +4,8 @@ import { Game } from '../engine/game';
 import { dayFromYmd } from '../engine/calendar';
 import { pounds } from '../engine/money';
 import { loadContentDir } from '../content/loader';
+import { goodsMonthly } from './goods';
+import { resolvePath } from '../engine/sim';
 import { availablePlatforms, availableShopItems, phoneState, pendingComments, runPhoneShopAction, socialAccount, shopState } from './phoneSocialShop';
 
 const content = loadContentDir('content');
@@ -14,6 +16,39 @@ function adult(year: number) {
   state.player.money = pounds(5000);
   return Game.start(state, content);
 }
+
+describe('the phone everybody has', () => {
+  const months = (game: Game, n: number) => { for (let i = 0; i < n; i++) { goodsMonthly(game.sim); game.state.day += 30; } };
+  it('is in every adult pocket once a cheap one with apps is on sale, for nothing', () => {
+    const game = adult(2016);
+    const before = game.state.player.money.units;
+    months(game, 1);
+    expect(phoneState(game.sim)).toMatchObject({ deviceId: 'budget_smartphone', everyday: true });
+    expect(game.state.player.money.units).toBe(before);
+    expect(resolvePath(game.sim, {}, 'player.phone.smart')).toBe(true);
+  });
+  it('is not there before its time, for a child, or in a cell', () => {
+    const old = adult(2005); months(old, 1);
+    expect(phoneState(old.sim)).toBeUndefined();
+    const child = adult(2016); child.state.player.birthDay = dayFromYmd(2002, 6, 1); months(child, 1);
+    expect(phoneState(child.sim)).toBeUndefined();
+    const inside = adult(2016); inside.state.player.paths.crime.busy = 'prison'; months(inside, 1);
+    expect(phoneState(inside.sim)).toBeUndefined();
+  });
+  it('leaves a bought phone alone, and comes back a while after one is lost', () => {
+    const game = adult(2016);
+    runPhoneShopAction(game.sim, 'buy_phone', { model: 'smartphone' });
+    months(game, 1);
+    expect(phoneState(game.sim)).toMatchObject({ deviceId: 'smartphone' });
+    game.state.phone!.condition = 0.1;
+    goodsMonthly(game.sim);
+    expect(phoneState(game.sim)).toBeUndefined();
+    game.state.day += 30; goodsMonthly(game.sim);
+    expect(phoneState(game.sim)).toBeUndefined();
+    game.state.day += 40; goodsMonthly(game.sim);
+    expect(phoneState(game.sim)?.everyday).toBe(true);
+  });
+});
 
 describe('phone, social and shop', () => {
   it('offers only devices and social platforms that exist in the life era', () => {

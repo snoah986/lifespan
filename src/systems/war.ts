@@ -5,6 +5,7 @@
  * `political` stream and writes an Inbox entry when something happens.
  */
 import { commandsForces } from './uniform';
+import { officeById } from '../paths/politicsOffices';
 import { pace, tooSoon } from '../engine/pace';
 import { registerActionHandler, resolveAction, type ActionHandler } from '../engine/actions';
 import { log } from '../engine/events';
@@ -12,6 +13,8 @@ import { clamp, newId, type Sim } from '../engine/sim';
 import type { GameState, WarCampaign, WarGoal, WarPlan, WarRecord, WarRegionState } from '../engine/state';
 import type { ActionOutcome } from '../contracts/actions';
 import { appendEconomyShock, applySanctionShock } from './economy';
+import { activeSanctionsAt } from '../world/worldPacks';
+import { yearOfDay } from '../engine/calendar';
 
 export interface WarCountry {
   id: string;
@@ -139,13 +142,18 @@ function politicsForces(sim: Sim): { troops: number; readiness: number; morale: 
 /** Politics entry sets the opening campaign from forces and budget; commanders then plan turns. */
 export function createWarCampaign(sim: Sim, target: WarCountry, goalOverride?: WarGoal): WarCampaign {
   const f = politicsForces(sim);
+  const targetCode: Record<string, string> = { argentina: 'ARG', iraq: 'IRQ', gulf_state: 'SAU', balkan_state: 'SRB', continental_power: 'RUS', pacific_power: 'PRK', korea: 'PRK', sinai: 'EGY', vietnam_war_1955: 'VNM', afghanistan_2001: 'AFG' };
+  const code = targetCode[target.id];
+  const sanctionsPressure = code
+    ? activeSanctionsAt(sim.content.sanctionsRegimes, yearOfDay(sim.state.day)).filter((regime) => regime.target === code).reduce((sum, regime) => sum + regime.outputHitBp, 0)
+    : 0;
   return {
     theatre: target.theatre,
     goal: goalOverride ?? target.goal,
     phase: 'opening',
     supply: clamp(Math.round(42 + f.budgetWeeks * 3 + f.readiness * 0.25), 30, 95),
     morale: clamp(Math.round(36 + f.morale * 0.3 + f.loyalty * 0.15), 30, 95),
-    enemyStrength: target.strength,
+    enemyStrength: clamp(target.strength - Math.min(15, Math.round(sanctionsPressure / 300)), 15, 100),
     playerStrength: clamp(Math.round(30 + f.readiness * 0.4 + f.morale * 0.15 + f.troops / 2500), 25, 95),
     regions: target.regions.map((name, index) => ({ id: `${target.id}_${index}`, name, control: 'contested' as const })),
     turn: 0,
@@ -502,11 +510,18 @@ export function peaceDeal(sim: Sim, warId: string, terms: 'ceasefire' | 'status_
 /** How long talks run before both sides sign a ceasefire by themselves. */
 const TALKS_DAYS = 120;
 
+const led = (s: GameState): boolean => Boolean(s.politics?.regime) || officeById(s.politics?.office?.officeId)?.tier === 'executive';
+
 /** Monthly campaign tick: every active war resolves one turn through the shared action flow. */
 export function warTick(sim: Sim): void {
   for (const war of sim.state.world?.wars ?? []) {
     if (war.endedDay !== undefined) continue;
     const campaign = ensureWarCampaign(sim, war);
+    if (led(sim.state) && !UNLAWFUL_PLANS.includes(campaign.plan ?? 'hold')) {
+      // Whoever runs the country runs it front by front (systems/fronts.ts), talks or no talks.
+      resolveAction(sim, { system: 'war', kind: 'front_month', actor: { type: 'system', name: 'campaign headquarters' }, origin: 'monthly_tick', inputs: { warId: war.id }, stream: 'political' });
+      continue;
+    }
     if (campaign.phase === 'peace_talks') {
       // Talks end with or without the player: a few months, then a ceasefire.
       campaign.talksSince ??= sim.state.day;
@@ -522,5 +537,35 @@ export function warTick(sim: Sim): void {
       inputs: { warId: war.id },
       stream: 'political',
     });
+    // A leader's unlawful order is carried out once. It is not a standing one.
+    if (led(sim.state)) delete campaign.plan;
   }
+}
+
+/** File a senior commander's readiness assessment into an active campaign before its next turn. */
+export function commandResult(sim: Sim, warId: string) {
+  registerActionHandler('war', 'command_result', (live, request): ActionOutcome => {
+    const id = String(request.inputs.warId ?? '');
+    const war = live.state.world?.wars?.find((item) => item.id === id && item.endedDay === undefined);
+    if (!war) return refuse('missing_war', 'There is no active campaign to command.');
+    if (!commandsForces(live.state)) return refuse('not_commander', 'This campaign board belongs to a senior serving officer.');
+    const unit = live.state.uniform?.as === 'military' ? live.state.uniform.unitState : undefined;
+    if (!unit) return refuse('no_readiness_report', 'The unit has not filed a readiness report.');
+    const campaign = ensureWarCampaign(live, war);
+    const marker = `war_command:${id}:${campaign.turn}`;
+    if (unit.decisions.some((decision) => decision.id === marker)) return refuse('already_commanded', 'The unit has already filed its assessment for this turn.');
+    const condition = Math.round((unit.readiness + unit.morale + unit.supplies + unit.discipline) / 4);
+    const modifier = clamp(Math.round((condition - 50) / 10), -5, 5);
+    campaign.playerStrength = clamp(campaign.playerStrength + modifier, 25, 95);
+    const effect = modifier > 0 ? `adds ${modifier} points` : modifier < 0 ? `costs ${Math.abs(modifier)} points` : 'does not change';
+    const text = `The unit's readiness report ${effect} to the forces' strength for this turn.`;
+    unit.decisions.push({ day: live.state.day, id: marker, title: 'Command assessment filed', note: text });
+    if (unit.decisions.length > 40) unit.decisions.splice(0, unit.decisions.length - 40);
+    log(live, { kind: 'system', title: 'Command assessment filed', text, significance: 2, eventId: 'army_command_assessment' });
+    return { ok: true, outcome: 'command_assessment_filed', text, inbox: { title: 'Command assessment filed', text, tone: 'neutral', importance: 2 }, refs: { warIds: [id] }, tags: ['war', 'command_assessment'], data: { warId: id, turn: campaign.turn, modifier } };
+  });
+  return resolveAction(sim, {
+    system: 'war', kind: 'command_result', actor: { type: 'player' }, origin: 'player_choice',
+    inputs: { warId }, stream: 'political', refs: { warIds: [warId] },
+  });
 }

@@ -1,0 +1,9 @@
+{
+  "kind": "election_rules",
+  "id": "us_election_rules_postwar",
+  "country": "US",
+  "rules": [
+    { "id": "us_vote_21", "from": 1945, "to": 1970, "votingAge": 21, "maxTermYears": 4, "system": "electoral_college", "note": "The national voting age was generally 21 until the Twenty-Sixth Amendment was ratified in 1971. House terms are two years and presidential terms four.", "sources": [{ "title": "The 26th Amendment", "publisher": "U.S. National Archives", "url": "https://www.archives.gov/milestone-documents/26th-amendment" }, { "title": "U.S. Constitution, Article I and Amendment XXII", "publisher": "U.S. National Archives", "url": "https://www.archives.gov/founding-docs/constitution-transcript" }], "confidence": "high" },
+    { "id": "us_vote_18", "from": 1971, "to": 2026, "votingAge": 18, "maxTermYears": 4, "system": "electoral_college", "note": "The Twenty-Sixth Amendment set the voting age at 18. Federal offices use different term lengths; the broad national setting is four years.", "sources": [{ "title": "The 26th Amendment", "publisher": "U.S. National Archives", "url": "https://www.archives.gov/milestone-documents/26th-amendment" }, { "title": "U.S. Constitution, Article I and Amendment XXII", "publisher": "U.S. National Archives", "url": "https://www.archives.gov/founding-docs/constitution-transcript" }], "confidence": "high" }
+  ]
+}

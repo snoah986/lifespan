@@ -3,7 +3,9 @@
  * hold at the top, and every decision taken full screen over the street. Only VISIBLE attributes are ever shown here
  * (AGENTS.md invariant 6).
  */
-import { NewspaperPage } from './NewspaperPage';
+import { looksOf } from '../systems/ordinary/look';
+import { Topics } from './Topics';
+import { WorldPage } from './WorldPage';
 import { SchoolPanel } from './SchoolPanel';
 import { CareerPage } from './CareerPage';
 import { CrimePanel } from './CrimePanel';
@@ -16,7 +18,7 @@ import { FamilyPanel } from './FamilyPanel';
 import { ProfilePage } from './ProfilePage';
 import { GlossaryPage } from './GlossaryPage';
 import { HealthPage } from './HealthPage';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { VISIBLE_ATTRIBUTE_IDS, attributeLabel } from '../engine/attributes';
 import { formatDate, yearOfDay } from '../engine/calendar';
 import { lifeEventTitle } from '../engine/lifeEvents';
@@ -27,13 +29,15 @@ import { ageOf, fullName, isAlive } from '../engine/sim';
 import type { Npc } from '../engine/state';
 import type { RandomStream } from '../engine/rng';
 import type { MinigameInput, MinigameModule } from '../minigames/types';
-import { findMinigame, findPlayable } from './minigames';
+import { findMinigame, findPlayable, hasMinigame } from './minigames';
 import { MinigameHost } from './MinigameHost';
 import { advanceSummary } from './frame/advanceNote';
 import { MinigameErrorBoundary } from './MinigameErrorBoundary';
 import { MoneyPage } from './MoneyPage';
-import { inboxCount } from './inboxModel';
-import { InboxPanel } from './InboxPanel';
+import { feedCount, needsAnswer } from './inboxModel';
+import { buildFeed } from './frame/feedModel';
+import { newNotices, type Notice } from './frame/noticeModel';
+import { Notices } from './frame/Notices';
 import { PathSummary } from './PathsPanel';
 import { UpdatesPanel } from './UpdatesPanel';
 import { inPrison } from '../paths/paths';
@@ -51,6 +55,7 @@ import { CrownPage } from './CrownPage';
 import { LawPage } from './LawPage';
 import { ServicePage } from './ServicePage';
 import { StudioPanel } from './StudioPanel';
+import { WithSeat } from './SeatDesk';
 import { FootballPage } from './FootballPage';
 import { SportCareerPage } from './SportCareerPage';
 import { Jump, useJumpHotkey } from './frame/Jump';
@@ -61,16 +66,20 @@ import { Rail } from './frame/Rail';
 import { Clock } from './frame/Clock';
 import { Feed } from './frame/Feed';
 import { Decision, snapshotFor, type Snapshot } from './frame/Decision';
+import { jobSceneOf } from '../systems/jobScene';
+import { JobScene } from './frame/JobScene';
 import { StreetBackdrop } from './frame/StreetBackdrop';
 import { PageHero } from './frame/PageHero';
 import { Portrait } from './frame/Portrait';
 import { StatWordView, YouPanel, subjectOf } from './frame/YouPanel';
 import { AudioSettings } from '../audio/AudioSettings';
+import { setFullScreen } from './platform';
 import { playSfx, startMusicBed, stopMusicBed } from '../audio/audio';
 import { SECTIONS, sectionOf, visiblePages, visibleSections, quietPages, type PageId } from './frame/sections';
 import { statWord } from './frame/words';
 import { youPageAccess } from './lifeGates';
 import { MapMode } from './map/MapMode';
+import { OutPage } from './city/OutPage';
 import { PathTakeover, TAKEOVER_PAGES } from './frame/PathTakeover';
 import { PersonLink, ProfilesProvider, useProfiles } from './frame/Profiles';
 
@@ -101,7 +110,18 @@ const PAGE_LABEL: Record<PageId, string> = {
 export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => void; onQuit: () => void }) {
   const [, setTick] = useState(0);
   const [page, setPage] = useState<PageId>('feed');
-  const [wideBusiness, setWideBusiness] = useState(false);
+  const [fullscreen, setFullscreen] = useState<boolean>(() => { try { return localStorage.getItem('lifespan-fullscreen') === '1'; } catch { return false; } });
+  const chooseFullscreen = (on: boolean) => {
+    setFullscreen(on);
+    try { localStorage.setItem('lifespan-fullscreen', on ? '1' : '0'); } catch { /* not remembered, but it still works */ }
+    setFullScreen(on);
+  };
+  useEffect(() => { if (fullscreen) setFullScreen(true); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'F11') { e.preventDefault(); chooseFullscreen(!fullscreen); } };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
   const [jumpOpen, setJumpOpen] = useState(false);
   const [actionToast, setActionToast] = useState<string>();
   const [snapshot, setSnapshot] = useState<Snapshot>();
@@ -135,14 +155,39 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   // "Later in life" and custody live under You; they are reachable from the rail's foot and the feed.
   const activePage: PageId = pages.has(page) ? page : imprisoned ? 'custody' : 'feed';
   const section = sectionOf(activePage);
+  const fameReach = s.fameLayer?.reach?.national ?? 0;
+  const fameFrame = s.fameLayer?.overlayOn && fameReach >= 25 ? (fameReach >= 75 ? 'fame-frame-3' : fameReach >= 50 ? 'fame-frame-2' : 'fame-frame-1') : '';
   const changePage = (next: PageId | string) => {
     const target = (pages.has(next as PageId) ? next : 'feed') as PageId;
-    setWideBusiness(target === 'business');
     setPage(target);
+    playSfx('pageTurn');
     requestAnimationFrame(() => document.querySelector('.frame-page')?.scrollTo({ top: 0 }));
   };
   const card = game.currentCard;
   useEffect(() => { if (card?.id) playSfx('card'); }, [card?.id]);
+
+  // Pop-ups: what has arrived since last time, held back while a card is being answered (frame/noticeModel.ts).
+  const [notices, setNotices] = useState<Notice[]>([]);
+  const told = useRef(false);
+  const [feedFocus, setFeedFocus] = useState<{ id: string }>();
+  const seen = useRef<Set<string>>(undefined);
+  const shownCards = useRef(new Set<string>());
+  if (card) shownCards.current.add(card.eventId);
+  useEffect(() => {
+    const first = !seen.current;
+    const known = (seen.current ??= new Set<string>());
+    const arrived = newNotices(buildFeed(s, first ? Infinity : 60), needsAnswer(game.sim), known, shownCards.current);
+    // What the player has just done was answered where they did it.
+    if (!first && arrived.length && !told.current) setNotices((old) => [...old, ...arrived].slice(-12));
+  }, [game, s, s.day, s.log.length, s.inbox.length, card?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { told.current = false; });
+  const dismissNotices = (ids: readonly string[]) => setNotices((old) => old.filter((n) => !ids.includes(n.id)));
+  const followNotice = (n: Notice) => {
+    dismissNotices([n.id]);
+    if (n.page) return changePage(n.page);
+    changePage('feed');
+    setFeedFocus({ id: n.id });
+  };
   useJumpHotkey(() => setJumpOpen(true), !jumpOpen);
   // A card is dated with the calendar it is read on, which only ever moves forward: a card queued earlier (a played
   // session's follow-up, a trial after an arrest) never pulls the date shown back behind the clock's.
@@ -163,17 +208,28 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
       live = false;
     };
   }, [archetype]);
-  const startShift = () => {
-    const begun = shiftModule && game.beginShift();
-    if (!begun || !shiftModule) return;
+  const startShift = (module = shiftModule): boolean => {
+    const begun = module && game.beginShift();
+    if (!begun || !module) return false;
+    playSfx('start');
     setShiftNote(undefined);
-    setShift({ module: shiftModule, ...begun, kind: 'shift' });
+    setShift({ module, ...begun, kind: 'shift' });
+    return true;
+  };
+  /** The middle of a day played from door to door: the job's own game, or its difficult day. */
+  const startDay = async (): Promise<boolean> => {
+    const module = shiftModule ?? (archetype && (await findMinigame(archetype)));
+    if (module) return startShift(module);
+    const opened = game.takeHardShift();
+    if (opened) refresh();
+    return opened;
   };
   const startPathSession = (actionId: string) => {
     void findPlayable(game.pathSessionArchetypes(actionId)).then((found) => {
       const begun = found && game.beginPathSession(actionId, found.archetype);
       if (!found || !begun) return;
       setShiftNote(undefined);
+      playSfx('start');
       setShift({ module: found.module, ...begun, kind: 'path' });
     });
   };
@@ -247,7 +303,6 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
     setActionToast(undefined);
     const result = game.advance(mode);
     setAdvanceNote(advanceSummary(result));
-    if (wideBusiness && game.currentCard) setWideBusiness(false);
     refresh();
   };
   /** One step of a held clock: a month on, unless something needs the player. */
@@ -281,7 +336,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   const railOrder = sections.flatMap((sec) => sec.pages.map((p) => p.id));
   useNav(
     {
-      back: () => (wideBusiness ? setWideBusiness(false) : activePage !== 'feed' ? changePage('feed') : onQuit()),
+      back: () => (activePage !== 'feed' ? changePage('feed') : onQuit()),
       timeAdvance: () => { if (!game.blocked && !card) advance('next'); },
       timeRepeat: () => { holdStep(); },
       bumper: (d) => {
@@ -297,6 +352,14 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
     !shift && !moment && !drawerOpen,
   );
 
+  const resultSound = (score: number) => playSfx(score >= 0.5 ? 'win' : 'lose');
+
+  const found = jobSceneOf(s);
+  const sceneKey = found && `${found.id}:${found.rank}:${found.bench ?? ''}`;
+  // The same object while the job stays the same, so the picture is painted once. Above the minigames' returns, as every hook must be.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const scene = useMemo(() => found, [sceneKey]);
+
   if (moment) {
     const { input, rng } = moment.session;
     return (
@@ -309,7 +372,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
             const before = snapshotFor(game);
             const { more } = game.recordMoment(result);
             if (more) nextMoment(moment.module);
-            else { setSnapshot(before); endMoment(true); }
+            else { setSnapshot(before); resultSound(result.score); endMoment(true); }
           }}
           onAbandon={() => endMoment()}
         />
@@ -328,6 +391,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
           let note: string;
           try {
             note = shift.kind === 'bridge' ? game.recordBridgeSession(result) : shift.kind === 'path' ? game.recordPathSession(result) : shift.kind === 'sport' ? game.resolveSportMatch(result) : game.recordShift(result);
+            resultSound(result.score);
           } catch (e) {
             console.error('invalid minigame result', e);
             if (shift.kind === 'bridge') game.cancelBridgeSession();
@@ -345,7 +409,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   }
 
   const badges: Partial<Record<PageId, number>> = {
-    inbox: inboxCount(game.sim),
+    feed: feedCount(game.sim),
     today: game.week().over ? 1 : 0,
     cases: (s.justiceLedger ?? []).filter((c) => c.status === 'charged').length,
   };
@@ -357,17 +421,26 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
                 <Feed
                   game={game}
                   onPage={changePage}
+                  onChange={refresh}
+                  onTold={() => { told.current = true; refresh(); }}
+                  pages={pages}
+                  focus={feedFocus}
                   note={note}
+                  shift={{ ready: Boolean(s.player.job) && ((archetype !== undefined && hasMinigame(archetype)) || game.hardShiftReady), start: startDay }}
                   extra={
                     shiftModule && s.player.job ? (
-                      <button data-nav className="feed-shift" onClick={startShift}>
+                      <button data-nav className="feed-shift" onClick={() => startShift()}>
                         Take charge <small>a high-stakes shift at work</small>
+                      </button>
+                    ) : s.player.job && game.hardShiftReady ? (
+                      <button data-nav className="feed-shift" onClick={() => { if (game.takeHardShift()) refresh(); }}>
+                        Take charge <small>a difficult day at work, and it is yours to handle</small>
                       </button>
                     ) : undefined
                   }
                 />
               )}
-              {activePage === 'you' && <ProfilePage game={game} />}
+              {activePage === 'you' && <ProfilePage game={game} onChange={refresh} />}
               {activePage === 'health' && <HealthPage game={game} onChange={refresh} />}
               {activePage === 'custody' && (
                 <PrisonPage game={game} onChange={refresh} onPlay={startPathSession} />
@@ -378,28 +451,29 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'today' && <TodayPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'clubs' && <ClubsPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'market' && <JobMarketPage game={game} onChange={refresh} onPage={changePage} />}
-              {activePage === 'career' && <CareerPage game={game} onChange={refresh} onPage={changePage} />}
-              {activePage === 'fame' && <PublicLifePanel game={game} onChange={refresh} onPlay={startPathSession} onPage={changePage} />}
+              {activePage === 'career' && <CareerPage game={game} onChange={refresh} onPage={changePage} onStartShift={shiftModule ? startShift : game.hardShiftReady ? () => { if (game.takeHardShift()) refresh(); } : undefined} />}
+              {activePage === 'fame' && <WithSeat game={game} id="performer" onChange={refresh}><PublicLifePanel game={game} onChange={refresh} onPlay={startPathSession} onPage={changePage} /></WithSeat>}
               {activePage === 'phone' && <PhonePage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'social' && <SocialPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'shop' && <ShopPage game={game} onChange={refresh} />}
-              {activePage === 'football' && <FootballPage game={game} onChange={refresh} onPage={changePage} />}
-              {activePage === 'sport' && <SportCareerPage game={game} onChange={refresh} onPlay={startSportMoment} />}
-              {activePage === 'crime' && <CrimePanel game={game} onChange={refresh} onPlay={startPathSession} />}
-              {activePage === 'business' && <BusinessPanel game={game} wide={wideBusiness} onToggleWide={() => setWideBusiness(true)} onExitWorkspace={() => changePage('feed')} onChange={refresh} />}
+              {activePage === 'football' && <WithSeat game={game} id="football" onChange={refresh}><FootballPage game={game} onChange={refresh} onPage={changePage} /></WithSeat>}
+              {activePage === 'sport' && <WithSeat game={game} id="sport" onChange={refresh}><SportCareerPage game={game} onChange={refresh} onPlay={startSportMoment} /></WithSeat>}
+              {activePage === 'crime' && <WithSeat game={game} id="crime" onChange={refresh}><CrimePanel game={game} onChange={refresh} onPlay={startPathSession} /></WithSeat>}
+              {activePage === 'business' && <WithSeat game={game} id="business" onChange={refresh}><BusinessPanel game={game} onChange={refresh} /></WithSeat>}
               {activePage === 'property' && <HomePage game={game} onChange={refresh} />}
               {(activePage === 'politics' || activePage === 'war') && <PoliticsPanel war={activePage === 'war'} onPage={changePage} game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
-              {activePage === 'crown' && <CrownPage game={game} onChange={refresh} />}
+              {activePage === 'crown' && <WithSeat game={game} id="royal" onChange={refresh}><CrownPage game={game} onChange={refresh} /></WithSeat>}
               {activePage === 'law' && <LawPage game={game} onChange={refresh} onBridge={startBridge} />}
-              {activePage === 'service' && <ServicePage game={game} onChange={refresh} onPlay={startPathSession} />}
+              {activePage === 'service' && <WithSeat game={game} id="spy" onChange={refresh}><ServicePage game={game} onChange={refresh} onPlay={startPathSession} /></WithSeat>}
               {activePage === 'studio' && <StudioPanel game={game} onChange={refresh} />}
+              {activePage === 'claims' && <Topics game={game} ids={['jury', 'victim', 'protection', 'claims', 'suits']} onChange={refresh} />}
               {activePage === 'cases' && <YourCase game={game} onBridge={startBridge} onAutoBridge={autoBridge} />}
               {activePage === 'school' && <SchoolPanel game={game} onChange={refresh} />}
-              {activePage === 'world' && <NewspaperPage key={yearOfDay(game.state.day)} game={game} />}
+              {activePage === 'world' && <WorldPage key={yearOfDay(game.state.day)} game={game} />}
+              {activePage === 'out' && <OutPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'map' && <MapMode game={game} onChange={refresh} onPage={changePage} />}
-              {activePage === 'inbox' && <InboxPanel game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'desk' && <MoneyPage game={game} onChange={refresh} onPage={changePage} />}
-              {activePage === 'settings' && <Settings game={game} onChange={refresh} onQuit={onQuit} />}
+              {activePage === 'settings' && <Settings game={game} onChange={refresh} onQuit={onQuit} fullscreen={fullscreen} onFullscreen={chooseFullscreen} />}
               {activePage === 'help' && <GlossaryPage />}
               {activePage === 'later' && <LaterInLife items={later} age={game.age} />}
     </>
@@ -407,7 +481,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
 
   return (
     <ProfilesProvider game={game} onOpenChange={setDrawerOpen}>
-    <div className={`frame sec-${section}${TAKEOVER_PAGES.has(activePage) ? ` takeover path-${activePage}` : ''}${wideBusiness && activePage === 'business' ? ' frame-wide' : ''}${card ? ' has-decision' : ''}`} data-section={section}>
+    <div className={`frame sec-${section}${TAKEOVER_PAGES.has(activePage) ? ` takeover path-${activePage}` : ''}${activePage === 'business' ? ' frame-wide' : ''}${card ? ' has-decision' : ''}${scene ? ` has-scene scene-${scene.id}` : ''} ${fameFrame}`} data-section={section}>
       <Rail
         sections={sections}
         page={activePage}
@@ -417,7 +491,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
           <div className="rail-head">
             <span className="rail-mark">LIFESPAN</span>
             <button data-nav className="rail-you" onClick={() => changePage('you')}>
-              <Portrait who={subjectOf(s.player, s.day)} size={40} />
+              <Portrait who={subjectOf(s.player, s.day, looksOf(s))} size={40} />
               <span>
                 <strong>{s.player.firstName}</strong>
                 {youPageAccess(game.age).showMoney && (
@@ -446,8 +520,9 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
         }
       />
       <div className="frame-main">
+        {scene && <JobScene scene={scene} />}
         {/* The street renderer keeps one live scene; while a decision shows its own street, the feed's waits. */}
-        {activePage === 'feed' && !card && (
+        {activePage === 'feed' && !card && !scene && (
           <StreetBackdrop seed={s.seed} day={s.day} socialClass={s.player.socialClass} neighbourhood={s.player.neighbourhood} happiness={s.player.happiness} health={s.player.health} city={s.city} className="frame-street" />
         )}
         <header className="frame-top">
@@ -478,6 +553,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
           </div>
         )}
       </div>
+      {!card && !drawerOpen && <Notices items={notices} onGo={followNotice} onDismiss={dismissNotices} onAll={() => { setNotices([]); changePage('feed'); }} />}
       {card && (
         <Decision
           game={game}
@@ -515,34 +591,9 @@ function LaterInLife({ items, age }: { items: TabAccess[]; age: number }) {
   );
 }
 
-function relationWord(n: Npc): string {
-  const f = n.sex === 'female';
-  switch (n.relation) {
-    case 'mother':
-      return 'Mother';
-    case 'father':
-      return 'Father';
-    case 'sibling':
-      return f ? 'Sister' : 'Brother';
-    case 'child':
-      return f ? 'Daughter' : 'Son';
-    case 'grandparent':
-      return f ? 'Grandmother' : 'Grandfather';
-  }
-  if (n.bond === 'spouse') return f ? 'Wife' : 'Husband';
-  if (n.bond === 'partner') return 'Partner';
-  if (n.bond === 'ex_partner') return 'Former partner';
-  if (n.bond === 'friend') return 'Friend';
-  if (n.isBoss) return 'Boss';
-  if (n.context === 'work') return 'Colleague';
-  if (n.context === 'school') return 'From school';
-  if (n.context === 'neighbourhood') return 'Neighbour';
-  return 'Acquaintance';
-}
-
 const INTERRUPT_LABELS = { danger: 'Danger and health', people: 'People (deaths, rivals)', money: 'Money and work', history: 'History and the news' } as const;
 
-function Settings({ game, onChange, onQuit }: { game: Game; onChange: () => void; onQuit: () => void }) {
+function Settings({ game, onChange, onQuit, fullscreen, onFullscreen }: { game: Game; onChange: () => void; onQuit: () => void; fullscreen: boolean; onFullscreen: (v: boolean) => void }) {
   const s = game.state;
   return (
     <div className="settings">
@@ -563,6 +614,16 @@ function Settings({ game, onChange, onQuit }: { game: Game; onChange: () => void
         </label>
       ))}
       <AudioSettings />
+      <label className="toggle">
+        <input data-nav type="checkbox" checked={fullscreen} onChange={(e) => onFullscreen(e.target.checked)} />
+        Full screen (F11 on the keyboard)
+      </label>
+      {s.fameLayer && (
+        <label className="toggle">
+          <input data-nav type="checkbox" checked={s.fameLayer.overlayOn} onChange={(e) => { s.fameLayer!.overlayOn = e.target.checked; onChange(); }} />
+          Show the fame frame and headlines
+        </label>
+      )}
       <h3>Game</h3>
       <p className="meta">{s.mode === 'ironman' ? 'Ironman — saved after every move.' : 'Free save.'}</p>
       <button data-nav onClick={onQuit}>

@@ -5,6 +5,7 @@
  *
  * Titles draw on a private stream, so telling the story never moves a gameplay roll. Pure.
  */
+import { jobTitle } from '../data/bigJobs';
 import type { ChapterRecord } from '../contracts/lifePages';
 import { careerById } from '../data/careers';
 import { dayFromYmd, yearOfDay, yearsBetween, type Day } from './calendar';
@@ -91,7 +92,7 @@ export function chapterSummary(s: GameState, from: Day, to: Day, closed = true):
     .filter((n) => within(n.deathDay) && (n.relation || n.bond === 'spouse' || n.bond === 'partner' || n.relationship >= 40))
     .map((n) => LOST[n.relation ?? 'sibling'] ?? n.firstName);
   if (lost.length) out.push(`You lost ${lost.length > 3 ? `${list(lost.slice(0, 2))}, and ${lost.length - 2} others` : list(lost)}.`);
-  if (!closed && p.job && !born.length) out.push(`You work as ${withArticle(careerById(p.job.careerId)?.titles[p.job.level].toLowerCase() ?? 'worker')}.`);
+  if (!closed && p.job && !born.length) out.push(`You work as ${withArticle(jobTitle(s)?.toLowerCase() ?? 'worker')}.`);
 
   const years = (s.annals ?? []).filter((a) => a.day >= from && a.day < to);
   const first = years[0];

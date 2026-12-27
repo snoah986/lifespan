@@ -48,6 +48,9 @@ export const PERFECT_HALF_WIDTH = 0.03;
 export const SPAWN_LEAD_IN_MS = 1100;
 /** Largest simulation step accepted from the host, to survive tab stalls. */
 export const MAX_STEP_MS = 100;
+/** The player's item cue appears early; the bot warning is deliberately closer to the gate. */
+export const VISUAL_CUE_LEAD_MS = 850;
+export const BOT_WARNING_LEAD_MS = 270;
 
 export type ItemKind = 'good' | 'faulty';
 
@@ -135,6 +138,11 @@ export interface ConveyorSummary {
   readonly bestCombo: number;
   readonly config: ConveyorConfig;
   readonly elapsedMs: number;
+}
+
+/** Time remaining until this item reaches inspection, in milliseconds. */
+export function timeToGateMs(state: ConveyorState, item: ConveyorItem): number {
+  return (state.config.gateProgress - item.progress) * state.config.traverseMs;
 }
 
 /* ------------------------------------------------------------------ setup */

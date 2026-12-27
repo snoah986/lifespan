@@ -11,6 +11,7 @@ import {
   fromContent,
   GBP,
   lsd,
+  majorUnitOn,
   moneyFromJson,
   moneyToJson,
   multiply,
@@ -19,6 +20,7 @@ import {
   pounds,
   roundToCoin,
   smallestCoin,
+  toMajor,
 } from './money';
 
 const d = dayFromIso;
@@ -36,6 +38,34 @@ describe('money units', () => {
     expect(fromContent({ amount: 30, unit: 'old_pence' })).toEqual(lsd(0, 2, 6));
     expect(fromContent({ amount: 250, unit: 'pence' })).toEqual(newPence(250));
     expect(fromContent({ amount: 199, unit: 'cents' })).toEqual(cents(199));
+  });
+
+  it('keeps added country currencies in whole integer units across their monetary changes', () => {
+    const oneYen = fromContent({ amount: 1, unit: 'yen' });
+    expect(oneYen.units).toBe(1n);
+    expect(toMajor(oneYen, d('2020-01-01'))).toBe(1);
+    expect(smallestCoin('JPY', d('2020-01-01'))).toBe(1n);
+
+    const oneOldAustralianPound = fromContent({ amount: 240, unit: 'australian_old_pence' });
+    expect(toMajor(oneOldAustralianPound, d('1965-12-31'))).toBe(1);
+    expect(toMajor(oneOldAustralianPound, d('1966-02-14'))).toBe(2);
+    expect(majorUnitOn('AUD', d('1965-12-31'))).toBe(24_000n);
+
+    const oneNigerianPound = fromContent({ amount: 240, unit: 'nigerian_old_pence' });
+    expect(toMajor(oneNigerianPound, d('1972-12-31'))).toBe(1);
+    expect(toMajor(oneNigerianPound, d('1973-01-01'))).toBe(2);
+
+    const oneNewFrenchFranc = fromContent({ amount: 100, unit: 'franc_centime' });
+    expect(toMajor(oneNewFrenchFranc, d('1960-01-01'))).toBe(1);
+    const oneEuroCentInFrancs = fromContent({ amount: 1, unit: 'fr_euro_cents' });
+    expect(toMajor(oneEuroCentInFrancs, d('2002-01-01'))).toBeCloseTo(0.01, 8);
+    expect(formatMoney(oneEuroCentInFrancs, { date: d('2002-01-01') })).toBe('€0.01');
+
+    const onePreReformCruzeiro = fromContent({ amount: 100, unit: 'cruzeiro_old_centavo' });
+    expect(toMajor(onePreReformCruzeiro, d('1966-12-31'))).toBe(1);
+    const oneCruzeiroReal = fromContent({ amount: 275_000, unit: 'cruzeiro_real_centavo' });
+    expect(toMajor(oneCruzeiroReal, d('1994-07-01'))).toBe(1);
+    expect(formatMoney(oneCruzeiroReal, { date: d('1994-07-01') })).toBe('R$1');
   });
 
   it('rejects mixing currencies', () => {
@@ -139,6 +169,15 @@ describe('formatMoney', () => {
     expect(formatMoney(dollars(40), modern)).toBe('$40');
     expect(formatMoney(dollars(1_250_000), { ...modern, style: 'compact' })).toBe('$1.3m');
     expect(formatMoney(pounds(12_500), { ...modern, style: 'compact' })).toBe('£12.5k');
+  });
+
+  it('formats the new whole-unit currencies with their own minor units', () => {
+    expect(formatMoney({ currency: 'JPY', units: 1n }, modern)).toBe('¥1');
+    expect(formatMoney({ currency: 'CNY', units: 1n }, modern)).toBe('CN¥0.01');
+    expect(formatMoney({ currency: 'CAD', units: 1n }, modern)).toBe('C$0.01');
+    expect(formatMoney({ currency: 'AUD', units: 120n }, modern)).toBe('A$0.01');
+    expect(formatMoney({ currency: 'INR', units: 1n }, { date: d('2015-01-01') })).toBe('₹0.01');
+    expect(formatMoney(fromContent({ amount: 1, unit: 'real_centavo' }), modern)).toBe('R$0.01');
   });
 
   it('marks negatives', () => {

@@ -3,13 +3,17 @@
  * things stand, a row of facts in words (the number on hover) and, where people matter, their faces. Pure, so each
  * page's summary is tested headlessly. Only visible facts appear: no hidden traits (AGENTS.md invariant 6).
  */
+import { jobTitle as titleOf } from '../../data/bigJobs';
+import { officeWage } from '../../systems/finance';
+import { mainOffice, occupationLine } from '../../systems/week';
 import { placeOf } from '../../systems/homeState';
 import { cityName } from '../../world/countries';
 import { frontPageHeadline } from '../../engine/anchors';
 import { yearOfDay } from '../../engine/calendar';
-import { estateValue } from '../../engine/annals';
+import { stageLabel } from '../../engine/schooling';
+import { estateValue } from '../../engine/worth';
 import { formatMoney } from '../../engine/money';
-import { ageOf, fullName, isAlive } from '../../engine/sim';
+import { ageOf, fullName, isAlive, type Sim } from '../../engine/sim';
 import type { GameState, Npc } from '../../engine/state';
 import { isKnown } from '../../systems/fameLayer';
 import { careerById } from '../../data/careers';
@@ -54,15 +58,15 @@ function yearsSince(s: GameState, day: number): number {
 }
 
 const TENURE: Record<string, string> = { renting: 'Renting', mortgaged: 'Buying, on a mortgage', owned: 'Owned outright' };
-const STAGE: Record<string, string> = { none: 'Not yet at school', primary: 'Primary school', secondary: 'Secondary school', sixth_form: 'Sixth form', university: 'University', finished: 'Finished with school' };
 
 /** The header for a page, or undefined for pages that have their own (the feed, the map, the paths). */
-export function pageHero(s: GameState, page: PageId): PageHero | undefined {
+export function pageHero(sim: Sim, page: PageId): PageHero | undefined {
+  const s = sim.state;
   const p = s.player;
   const age = ageOf(p, s.day);
   const job = p.job;
   const career = job ? careerById(job.careerId) : undefined;
-  const jobTitle = job && career ? career.titles[job.level] : undefined;
+  const jobTitle = job && career ? titleOf(s) : undefined;
   const people = living(s);
 
   switch (page) {
@@ -111,6 +115,14 @@ export function pageHero(s: GameState, page: PageId): PageHero | undefined {
       };
     }
     case 'career': {
+      const seat = mainOffice(s);
+      if (seat) return {
+        kicker: 'Work',
+        title: seat.title,
+        line: `${seat.ruler ? 'In charge' : 'In office'} for ${count(yearsSince(s, seat.since), 'year')}. This is your main job.${jobTitle ? ` You are also still a ${jobTitle.toLowerCase()} on paper.` : ''}`,
+        facts: seat.ruler ? [] : [money(s, 'A week, before tax', officeWage(sim))],
+        faces: [],
+      };
       const football = footballIsMain(s) ? footballJob(s) : undefined;
       if (football)
         return {
@@ -127,8 +139,8 @@ export function pageHero(s: GameState, page: PageId): PageHero | undefined {
       if (!job || !career)
         return {
           kicker: 'Work',
-          title: p.retired ? 'Retired' : 'Not working',
-          line: p.retired ? 'The work is done. The days are yours.' : age < 16 ? 'Work is a few years off yet.' : 'No job at the moment.',
+          title: p.retired ? 'Retired' : occupationLine(sim) ?? 'Not working',
+          line: p.retired ? 'The work is done. The days are yours.' : age < 16 ? 'Work is a few years off yet.' : occupationLine(sim) ? 'Nobody else’s payroll has you on it.' : 'No job at the moment.',
           facts: [money(s, 'In hand', p.money)],
           faces: colleagues.slice(0, 6).map((n) => n.id),
         };
@@ -145,7 +157,7 @@ export function pageHero(s: GameState, page: PageId): PageHero | undefined {
       const e = p.education;
       return {
         kicker: 'Work',
-        title: STAGE[e.stage] ?? 'School',
+        title: e.stage === 'none' ? 'Not yet at school' : e.stage === 'finished' ? 'Finished with school' : stageLabel(sim),
         line: e.stage === 'finished' ? 'School is behind you now. What it left you is below.' : 'The timetable runs the week.',
         facts: [],
         faces: [],
@@ -163,9 +175,7 @@ export function pageHero(s: GameState, page: PageId): PageHero | undefined {
       };
     }
     case 'desk':
-      return { kicker: 'Money & home', title: 'Money', line: p.money.units < 0n ? 'You are overdrawn.' : 'What comes in, what goes out, and what you have put by.', facts: [money(s, 'In hand', p.money), money(s, 'Worth, all told', estateValue(s))], faces: [] };
-    case 'inbox':
-      return { kicker: 'Feed', title: 'Inbox', line: 'The post, and what came of the things you did.', facts: [], faces: [] };
+      return { kicker: 'Money & home', title: 'Money', line: p.money.units < 0n ? 'You are overdrawn.' : 'What comes in, what goes out, and what you have put by.', facts: [money(s, 'In hand', p.money), money(s, 'Worth, all told', estateValue(sim))], faces: [] };
     case 'property': {
       const h = p.assets?.housing;
       const owned = s.property?.owned?.length ?? 0;

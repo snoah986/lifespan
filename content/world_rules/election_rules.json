@@ -1,0 +1,9 @@
+{
+  "kind": "election_rules",
+  "id": "uk_election_rules_postwar",
+  "country": "UK",
+  "rules": [
+    { "id": "uk_vote_21", "from": 1945, "to": 1968, "votingAge": 21, "maxTermYears": 5, "system": "first_past_the_post", "note": "The general election franchise age was 21 before the Representation of the People Act 1969.", "sources": [{ "title": "Parliament and elections: the right to vote", "publisher": "UK Parliament", "url": "https://www.parliament.uk/business/publications/research/olympic-britain/parliament-and-elections/influence-and-indifference/" }, { "title": "General elections", "publisher": "GOV.UK", "url": "https://www.gov.uk/elections-in-the-uk/general-election" }], "confidence": "high" },
+    { "id": "uk_vote_18", "from": 1969, "to": 2026, "votingAge": 18, "maxTermYears": 5, "system": "first_past_the_post", "note": "The voting age fell to 18 in 1969; Parliament may last at most five years under current rules.", "sources": [{ "title": "Parliament and elections: the right to vote", "publisher": "UK Parliament", "url": "https://www.parliament.uk/business/publications/research/olympic-britain/parliament-and-elections/influence-and-indifference/" }, { "title": "Guide to Parliamentary Work", "publisher": "GOV.UK", "url": "https://www.gov.uk/government/publications/guide-to-parliamentary-work/guide-to-parliamentary-work-html" }], "confidence": "high" }
+  ]
+}

@@ -1,254 +1,113 @@
 import { describe, expect, it } from 'vitest';
-import type { RandomStream } from '../../engine/rng';
-import { MinigameResultSchema } from '../types';
-import {
-  MAX_STEP_MS,
-  bfsDistance,
-  bfsDistances,
-  buildRouteResult,
-  canTravel,
-  createRouteConfig,
-  createRouteState,
-  edgeBetween,
-  endShift,
-  expectedRouteLength,
-  moveVehicle,
-  nodeXY,
-  routeScore,
-  stronglyConnected,
-  summarizeRoute,
-  tickRoute,
-  type RouteState,
-} from './logic';
-import { ROUTE_SKINS, resolveRouteSkin, type RouteSkin } from './skins';
-import { sampleInput, seeded } from './testFixtures';
+import { createBot } from '../kit/bot';
+import { MinigameResultSchema, type MinigameInput } from '../types';
+import { along } from './city';
+import { createRun, finished, incidentsOf, pointerControls, resultOf, scoreOf, stepRun } from './logic';
+import { eyeOf, toScreen, toWorld } from './look';
+import { resolveRouteSkin, ROUTE_SKINS } from './skins';
+import { onScreen, type RunState } from './state';
+import { JOBS, sampleInput, seeded } from './testFixtures';
+import type { Controls } from './vehicle';
 
-function setup(overrides: Parameters<typeof sampleInput>[0] = {}, seed: number | string = 7) {
-  const input = sampleInput(overrides);
-  const skin = resolveRouteSkin(input);
-  const rng = seeded(seed);
-  return { input, skin, rng, state: createRouteState(input, skin, rng) };
+const DT = 1 / 120;
+const OFF: Controls = { throttle: 0, brake: 0, steer: 0, hand: false };
+const setup = (over: Partial<MinigameInput>, seed: string | number = 1): RunState => { const input = sampleInput(over); return createRun(input, resolveRouteSkin(input), seeded(seed)); };
+type Hands = (s: RunState, n: number) => { c: Controls; horn: boolean };
+
+function run(s: RunState, hands: Hands, each?: (s: RunState) => void): RunState {
+  for (let n = 0; !finished(s) && n < 120 * 400; n++) { const h = hands(s, n); stepRun(s, h.c, h.horn, DT); each?.(s); s.cues.length = 0; }
+  return s;
 }
-
-/** Put the vehicle next to `target` (from any allowed neighbour) and drive into it. */
-function approach(state: RouteState, target: number): ReturnType<typeof moveVehicle> {
-  const targetXY = nodeXY(state.graph, target);
-  for (const edge of state.graph.edges) {
-    const other = edge.a === target ? edge.b : edge.b === target ? edge.a : -1;
-    if (other < 0 || !canTravel(state.graph, other, target)) continue;
-    state.current = other;
-    state.previous = null;
-    state.fuel = Math.max(state.fuel, 50);
-    const xy = nodeXY(state.graph, other);
-    const dx = Math.sign(targetXY.x - xy.x);
-    const dy = Math.sign(targetXY.y - xy.y);
-    return moveVehicle(state, dx, dy);
-  }
-  return 'off_road';
+/** The same careful player the standard uses. */
+function careful(seed: string): Hands {
+  const bot = createBot('sensible', { seed }); const held = new Set<string>();
+  return (s, n) => {
+    let horn = false;
+    if (n % 4 === 0) for (const m of bot.poll(s.ms, { warnings: s.warnings, desired: { up: s.wish.up, down: s.wish.down, left: s.wish.left, right: s.wish.right } } as never)) { if (m.pressed) { held.add(m.action); if (m.action === 'confirm') horn = true; } else held.delete(m.action); }
+    return { c: { throttle: held.has('up') ? 1 : 0, brake: held.has('down') ? 1 : 0, steer: (held.has('right') ? 1 : 0) - (held.has('left') ? 1 : 0), hand: held.has('alt') }, horn };
+  };
 }
+const mean = (xs: number[]): number => xs.reduce((a, b) => a + b, 0) / xs.length;
 
-function run(state: RouteState, ms: number): void {
-  let left = ms;
-  while (left > 0) {
-    tickRoute(state, Math.min(MAX_STEP_MS, left));
-    left -= MAX_STEP_MS;
-  }
-}
-
-describe('route optimiser scaling', () => {
-  it('adds streets, jobs and hazards with difficulty and intensity', () => {
-    const easy = createRouteConfig(sampleInput({ difficulty: 0.05, intensity: 'minimal' }));
-    const hard = createRouteConfig(sampleInput({ difficulty: 0.95, intensity: 'intense' }));
-
-    expect(hard.cols).toBeGreaterThanOrEqual(easy.cols);
-    expect(hard.rows).toBeGreaterThanOrEqual(easy.rows);
-    expect(hard.jobCount).toBeGreaterThanOrEqual(easy.jobCount);
-    expect(hard.blockedEdges).toBeGreaterThanOrEqual(easy.blockedEdges);
-    expect(hard.oneWayEdges).toBeGreaterThanOrEqual(easy.oneWayEdges);
-    expect(hard.trafficEdges).toBeGreaterThanOrEqual(easy.trafficEdges);
-    expect(hard.capacity).toBeGreaterThanOrEqual(easy.capacity);
-    expect(hard.fuelFactor).toBeLessThan(easy.fuelFactor);
-    expect(hard.urgentCount).toBeLessThanOrEqual(hard.jobCount);
-  });
-});
-
-describe('route optimiser graph', () => {
-  it('is deterministic per seed, connected, and respects hazard budgets', () => {
-    const { skin } = setup({ intensity: 'intense', difficulty: 0.7 }, 3);
-    const config = createRouteConfig(sampleInput({ intensity: 'intense', difficulty: 0.7 }));
-    const a = createRouteState(sampleInput({ intensity: 'intense', difficulty: 0.7 }), skin, seeded(3));
-    const b = createRouteState(sampleInput({ intensity: 'intense', difficulty: 0.7 }), skin, seeded(3));
-    expect(a.graph).toEqual(b.graph);
-    expect(a.jobs).toEqual(b.jobs);
-
-    expect(a.graph.edges.filter((edge) => edge.blocked).length).toBeLessThanOrEqual(config.blockedEdges);
-    expect(a.graph.edges.filter((edge) => edge.oneWay !== 0).length).toBeLessThanOrEqual(config.oneWayEdges);
-    expect(a.graph.edges.filter((edge) => edge.traffic).length).toBeLessThanOrEqual(config.trafficEdges);
-    expect(stronglyConnected(a.graph)).toBe(true);
-  });
-
-  it('finds finite routes between every junction', () => {
-    const { state } = setup({ intensity: 'intense', difficulty: 0.8 }, 5);
-    const nodes = state.graph.cols * state.graph.rows;
-    for (let node = 0; node < nodes; node++) {
-      expect(bfsDistance(state.graph, 0, node)).toBeGreaterThanOrEqual(0);
-      expect(Number.isFinite(bfsDistance(state.graph, node, 0))).toBe(true);
-    }
-    const distances = bfsDistances(state.graph, 0);
-    expect(distances[0]).toBe(0);
-  });
-
-  it('places pickups and drop-offs apart and sizes the tank for the plan', () => {
-    const { state } = setup({ intensity: 'standard', difficulty: 0.4 }, 9);
-    expect(state.jobs).toHaveLength(state.config.jobCount);
-    const urgent = state.jobs.filter((job) => job.priority === 'urgent');
-    expect(urgent.length).toBe(state.config.urgentCount);
-    for (const job of state.jobs) {
-      expect(job.pickup).not.toBe(job.dropoff);
-      expect(bfsDistance(state.graph, job.pickup, job.dropoff)).toBeGreaterThanOrEqual(2);
-    }
-    expect(state.expectedMoves).toBe(expectedRouteLength(state.graph, state.depot, state.jobs));
-    expect(state.fuelStart).toBeGreaterThan(state.expectedMoves);
-  });
-});
-
-describe('route optimiser driving rules', () => {
-  it('refuses blocked roads and counts the attempt', () => {
-    const { state } = setup({ intensity: 'intense', difficulty: 0.9 }, 4);
-    const edge = state.graph.edges.find((candidate) => candidate.blocked);
-    expect(edge).toBeDefined();
-    const from = edge!.a;
-    const to = edge!.b;
-    state.current = from;
-    state.previous = null;
-    const a = nodeXY(state.graph, from);
-    const b = nodeXY(state.graph, to);
-    expect(moveVehicle(state, b.x - a.x, b.y - a.y)).toBe('blocked');
-    expect(state.stats.blockedAttempts).toBe(1);
-    expect(state.current).toBe(from);
-  });
-
-  it('refuses driving against a one-way street', () => {
-    const { state } = setup({ intensity: 'intense', difficulty: 0.9 }, 11);
-    const edge = state.graph.edges.find((candidate) => candidate.oneWay !== 0 && !candidate.blocked);
-    expect(edge).toBeDefined();
-    const from = edge!.oneWay === 1 ? edge!.b : edge!.a;
-    const to = edge!.oneWay === 1 ? edge!.a : edge!.b;
-    state.current = from;
-    state.previous = null;
-    const a = nodeXY(state.graph, from);
-    const b = nodeXY(state.graph, to);
-    expect(moveVehicle(state, b.x - a.x, b.y - a.y)).toBe('one_way');
-    expect(state.stats.oneWayAttempts).toBe(1);
-  });
-
-  it('forbids U-turns', () => {
-    const { state } = setup({ intensity: 'standard', difficulty: 0.4 }, 6);
-    const edge = state.graph.edges.find((candidate) => !candidate.blocked && candidate.oneWay === 0);
-    expect(edge).toBeDefined();
-    const a = nodeXY(state.graph, edge!.a);
-    const b = nodeXY(state.graph, edge!.b);
-    state.current = edge!.a;
-    state.previous = null;
-    state.fuel = 40;
-    expect(['moved', 'picked', 'delivered']).toContain(moveVehicle(state, b.x - a.x, b.y - a.y));
-    expect(moveVehicle(state, a.x - b.x, a.y - b.y)).toBe('u_turn');
-    expect(state.stats.uTurnsPrevented).toBe(1);
-    expect(state.current).toBe(edge!.b);
-  });
-
-  it('strands the shift when the tank is empty', () => {
-    const { state } = setup({ seed: 1 } as Parameters<typeof sampleInput>[0], 8);
-    const edge = state.graph.edges.find((candidate) => !candidate.blocked);
-    expect(edge).toBeDefined();
-    state.current = edge!.a;
-    state.previous = null;
-    state.fuel = 0;
-    const a = nodeXY(state.graph, edge!.a);
-    const b = nodeXY(state.graph, edge!.b);
-    expect(moveVehicle(state, b.x - a.x, b.y - a.y)).toBe('no_fuel');
-    expect(state.finished).toBe(true);
-    expect(state.reason).toBe('fuel');
-  });
-
-  it('does not leave the grid', () => {
-    const { state } = setup();
-    state.current = 0;
-    expect(moveVehicle(state, -1, 0)).toBe('off_road');
-    expect(moveVehicle(state, 0, -1)).toBe('off_road');
-  });
-});
-
-describe('route optimiser jobs and shift end', () => {
-  it('collects and delivers every job, then ends the shift', () => {
-    const { state, input, rng } = setup({ intensity: 'standard', difficulty: 0.35 }, 12);
-    for (const job of state.jobs) {
-      expect(approach(state, job.pickup)).toBe('picked');
-      expect(approach(state, job.dropoff)).toBe('delivered');
-    }
-    expect(state.finished).toBe(true);
-    expect(state.reason).toBe('delivered');
-    const summary = summarizeRoute(state);
-    expect(summary.metrics.delivered).toBe(state.jobs.length);
-    expect(summary.score).toBeGreaterThan(0.7);
-    expect(summary.incidents).toContain('all_jobs_delivered');
-
-    const result = buildRouteResult(state, input, state.elapsedMs, false);
-    expect(() => MinigameResultSchema.parse(result)).not.toThrow();
-    expect(result.grade).toBe('excellent');
-    expect(result.attributeGains.coordination).toBeGreaterThan(0);
-    void rng;
-  });
-
-  it('ends the shift when the clock runs out', () => {
-    const { state } = setup({ targetDurationSec: 30, intensity: 'minimal' }, 2);
-    run(state, 31_000);
-    expect(state.finished).toBe(true);
-    expect(state.reason).toBe('time');
-    expect(summarizeRoute(state).metrics.elapsedSeconds).toBeGreaterThanOrEqual(30);
-  });
-
-  it('lets the player end early without losing delivered work', () => {
-    const { state } = setup();
-    const job = state.jobs[0]!;
-    approach(state, job.pickup);
-    approach(state, job.dropoff);
-    if (!state.finished) endShift(state, 'ended');
-    expect(state.finished).toBe(true);
-    expect(summarizeRoute(state).metrics.delivered).toBeGreaterThanOrEqual(1);
-  });
-
-  it('scores nothing for doing nothing and bounds every score', () => {
-    const { state } = setup();
-    expect(routeScore(state)).toBe(0);
-    const job = state.jobs[0]!;
-    approach(state, job.pickup);
-    approach(state, job.dropoff);
-    const score = routeScore(state);
-    expect(score).toBeGreaterThan(0);
-    expect(score).toBeLessThanOrEqual(1);
-  });
-});
-
-describe('route optimiser job skins', () => {
-  it('routes cab, courier, emergency and freight desks', () => {
-    const pick = (skinId: string, jobId: string) =>
-      resolveRouteSkin(sampleInput({ skin: { id: skinId, jobId, label: 'Job', palette: '1950s' } })).id;
-    expect(pick('taxi_rank_1950s', 'taxi_driver')).toBe('taxi');
-    expect(pick('courier_run_1950s', 'courier')).toBe('courier');
-    expect(pick('ambulance_control_1950s', 'paramedic')).toBe('emergency');
-    expect(pick('freight_yard_1950s', 'lorry_driver')).toBe('freight');
-    expect(pick('london_bus_1950s', 'bus_driver')).toBe('taxi');
-  });
-
-  it('gives every desk its own wording and palette', () => {
+describe('the run', () => {
+  it('has a job, a car and lines of its own for every skin that is sent', () => {
+    for (const [name, job] of Object.entries(JOBS)) expect(resolveRouteSkin(sampleInput(job)).id).toBe(name);
     const skins = Object.values(ROUTE_SKINS);
-    expect(new Set(skins.map((skin) => skin.venue)).size).toBe(skins.length);
-    for (const skin of skins as RouteSkin[]) {
-      expect(skin.jobNounPlural.length).toBeGreaterThan(0);
-      expect(skin.stopNames.length).toBeGreaterThanOrEqual(4);
-      expect(skin.palette.road).toMatch(/^#[0-9a-f]{6}$/i);
-      expect(skin.attributes.length).toBeGreaterThan(0);
+    expect(new Set(skins.map((k) => k.brief)).size).toBe(skins.length);
+    expect(new Set(skins.map((k) => k.say.won)).size).toBe(skins.length);
+    for (const k of skins) expect(k.brief.split(' ').length).toBeLessThanOrEqual(10);
+  });
+
+  it('is the same drive for the same seed and the same hands', () => {
+    const go = (): string => JSON.stringify(resultOf(run(setup(JOBS.taxi!, 'same'), careful('same'))));
+    expect(go()).toBe(go());
+    const other = resultOf(run(setup(JOBS.taxi!, 'other'), careful('same')));
+    expect(JSON.stringify(other)).not.toBe(go());
+  });
+
+  for (const name of Object.keys(JOBS)) it(`${name}: waiting, leaning on a key and flailing lose; careful driving does well`, () => {
+    expect(scoreOf(run(setup(JOBS[name]!), () => ({ c: OFF, horn: false })))).toBeLessThan(0.35);
+    for (const c of [{ ...OFF, throttle: 1 }, { ...OFF, steer: 1 }, { ...OFF, hand: true }]) expect(scoreOf(run(setup(JOBS[name]!), () => ({ c, horn: false })))).toBeLessThan(0.35);
+    const scores: number[] = [];
+    for (let i = 0; i < 8; i++) {
+      const s = run(setup({ ...JOBS[name]!, targetDurationSec: 30 }, i), careful(`c${i}`)); scores.push(scoreOf(s));
+      const r = resultOf(s); expect(() => MinigameResultSchema.parse(r)).not.toThrow();
+      expect(r.incidents.includes('crash_injury')).toBe(s.injured);
+      expect(r.incidents.includes('all_jobs_delivered')).toBe(s.stops.every((x) => x.phase === 'done') && s.stops.some((x) => x.final));
+      if (r.incidents.includes('clean_run')) expect(r.metrics.crashes! + r.metrics.scrapes! + r.metrics.knockedOver!).toBe(0);
+      if (s.skin.mode === 'bus' || s.skin.mode === 'delivery') expect(r.incidents).not.toContain('spotted_by_patrol');
+    }
+    expect(mean(scores)).toBeGreaterThan(0.45); expect(mean(scores)).toBeLessThan(0.93);
+  }, 60_000);
+
+  it('lasts as long as it said, whatever it said', () => {
+    for (const T of [30, 35, 60, 75, 90, 105, 120, 150]) for (const name of ['bus', 'getaway']) {
+      const s = run(setup({ ...JOBS[name]!, targetDurationSec: T }), careful(`t${T}`));
+      expect(s.ms / 1000, `${name} at ${T}`).toBeGreaterThanOrEqual(T * 0.9);
+      expect(s.ms / 1000, `${name} at ${T}`).toBeLessThanOrEqual(T * 1.1 + 1.6);
+    }
+  }, 60_000);
+
+  it('can be driven with nothing but a mouse', () => {
+    const scores: number[] = [];
+    for (let i = 0; i < 5; i++) {
+      scores.push(scoreOf(run(setup({ ...JOBS.taxi!, targetDurationSec: 30 }, `m${i}`), (s) => {
+        const l = s.line; if (!l || !s.stop || s.stop.phase !== 'ahead') return { c: OFF, horn: false };
+        // Point a little way along the painted line; let the pointer come home to the bay to stop.
+        const left = l.length - s.lineS; const bend = Math.max(0, Math.min(1, (s.corner.d - 40) / 260)); const at = along(l, Math.min(l.length, s.lineS + 95 + 175 * (Number.isFinite(bend) ? bend : 1)));
+        const p = left < 22 ? s.me : at;
+        return { c: pointerControls(s, p.x, p.y), horn: false };
+      })));
+    }
+    expect(mean(scores)).toBeGreaterThan(0.4);
+  }, 60_000);
+
+  it('only warns of things that are on the screen', () => {
+    for (const [name, job] of Object.entries(JOBS)) {
+      let known = 0;
+      run(setup({ ...job, targetDurationSec: 30 }, 'w'), careful('w'), (s) => {
+        if (s.warnings.length === known) return; known = s.warnings.length;
+        expect(s.arrivedMs, name).toBeLessThan(0); 
+        const id = String(s.warnings.at(-1)!.id); const car = id.startsWith('slow') ? s.cars.find((q) => id.startsWith(`slow${q.id}:`)) : undefined;
+        const at = id.startsWith('turn') ? s.corner : car; if (at) expect(onScreen(s, at.x, at.y), `${name} ${id}`).toBe(true);
+      });
+      expect(known, name).toBeGreaterThan(0);
+    }
+  }, 60_000);
+
+  it('hurts nobody at walking pace', () => {
+    const s = setup(JOBS.taxi!); run(s, () => ({ c: { ...OFF, throttle: s.me.v < 90 ? 1 : 0, steer: 0.4 }, horn: false }));
+    expect(incidentsOf(s)).not.toContain('crash_injury');
+  });
+});
+
+describe('the view', () => {
+  it('puts the driver in the same place on every screen, and the pointer lands where it points', () => {
+    const s = setup(JOBS.taxi!); for (let i = 0; i < 120; i++) stepRun(s, OFF, false, DT);
+    for (const [w, h] of [[1280, 720], [1920, 1080], [2560, 1600], [3840, 2160]] as const) {
+      const e = eyeOf(s, w, h); const p = toScreen(e, s.me.x, s.me.y);
+      expect(p.x / w).toBeGreaterThan(0.4); expect(p.x / w).toBeLessThan(0.6); expect(p.y / h).toBeGreaterThan(0.5); expect(p.y / h).toBeLessThan(0.8);
+      const q = toWorld(e, p.x, p.y); expect(Math.hypot(q.x - s.me.x, q.y - s.me.y)).toBeLessThan(0.5);
     }
   });
 });

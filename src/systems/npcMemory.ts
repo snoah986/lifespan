@@ -11,6 +11,8 @@ import { ageOf, clamp, isAlive, playerAge, personSeed, type Sim } from '../engin
 import { inPrison, paths } from '../paths/paths';
 import { commitments, weekHours } from './week';
 import type { Npc } from '../engine/state';
+import { whyAway } from './ordinary/lives';
+import { overheard } from './ordinary/talk';
 import { syncContacts } from './contacts';
 
 export function loyaltyOf(npc: Npc): number {
@@ -67,6 +69,7 @@ export function lastSeen(sim: Sim, npc: Npc): Day {
 
 /** A child under your roof, or the people whose roof it is. */
 export function livesWithYou(sim: Sim, npc: Npc): boolean {
+  if (inPrison(sim)) return false;
   const age = playerAge(sim);
   if (npc.relation === 'child') return ageOf(npc, sim.state.day) < 18;
   if (npc.relation === 'mother' || npc.relation === 'father' || npc.relation === 'sibling') return age < 18 && isAlive(npc);
@@ -82,6 +85,8 @@ export function visitsLeft(sim: Sim): number {
 
 export function visitBlocker(sim: Sim, npc: Npc): string | undefined {
   if (inPrison(sim)) return 'They would have to come to you.';
+  const away = whyAway(sim.state, npc.id);
+  if (away) return away;
   return tooSoon(sim, `visit:${npc.id}`) ? 'You saw them this month.' : visitsLeft(sim) === 0 ? 'Your month is full.' : undefined;
 }
 
@@ -106,7 +111,8 @@ export function spendTime(sim: Sim, npcId: string): string {
   npc.lastMemoryDay = sim.state.day;
   sim.state.player.stress = clamp(sim.state.player.stress - 2, 0, 100);
   const kind = before < 0 ? 'cold' : playerAge(sim) < 13 ? 'young' : npc.relation ? 'family' : 'friend';
-  return createRng(`${sim.state.seed}:visit:${personSeed(npc)}:${sim.state.day}`, 'text').pick([...TOGETHER[kind]]);
+  const said = overheard(sim, npcId);
+  return `${createRng(`${sim.state.seed}:visit:${personSeed(npc)}:${sim.state.day}`, 'text').pick([...TOGETHER[kind]])}${said ? ` ${said}` : ''}`;
 }
 
 /** Save migration: older saves stored snitch risk that only ever climbed. Reset each stored value to today's base. */

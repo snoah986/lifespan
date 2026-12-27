@@ -11,6 +11,7 @@ import type { Card } from '../engine/state';
 import { systemCard } from '../engine/events';
 import { currentOffice, politicsOf, politicsState, resignOffice } from './politics';
 import { resolveFraudCard, tickFraud } from './fraud';
+import { threaded } from '../systems/echoes/thread';
 import { resolveSyndicateCard, tickSyndicate } from './syndicate';
 import { cooledFor, markUsed, ventureRoll } from './ventures';
 import { inPrison } from './paths';
@@ -82,7 +83,7 @@ export function monthlyPower(sim: Sim): Card[] {
   const s = sim.state;
   if (s.ended || (!s.syndicate && !s.schemes?.length && !s.politics?.office)) return [];
   const raid = tickSyndicate(sim);
-  const fraud = tickFraud(sim);
+  const fraud = threaded(sim, () => tickFraud(sim));
   const politics = inPrison(sim) ? undefined : (confidenceCard(sim) ?? defenceIncidentCard(sim));
   const card = raid ?? fraud ?? politics;
   return card ? [card] : [];

@@ -17,6 +17,7 @@ import { addMoney, clamp, netWorth, playerAge, type Sim } from '../engine/sim';
 import type { Card, WealthPosition } from '../engine/state';
 import { cooled, depthState, inWeeks, mark, week } from '../engine/depthState';
 import { portfolioNetWorth } from '../world/property';
+import { creditStop } from './ordinary/money';
 import { byRegion } from '../world/countries';
 
 const cash = (sim: Sim, m: Money) => formatMoney(m, { date: sim.state.day });
@@ -77,7 +78,7 @@ export function wealthPlays(sim: Sim): PlayView[] {
   const liquid = sim.state.player.money;
   const monthUsed = !cooled(sim, 'wealth_play', 28);
   return PLAYS.filter((p) => p.tier <= tier + 1).map((p) => {
-    const reason = playerAge(sim) < 18 ? 'Adults only.' : p.tier > tier ? `Opens at ${TIER_LABEL[p.tier]}.` : monthUsed ? 'One big play a month.' : undefined;
+    const reason = playerAge(sim) < 18 ? 'Adults only.' : p.tier > tier ? `Opens at ${TIER_LABEL[p.tier]}.` : monthUsed ? 'One big play a month.' : p.leverage ? creditStop(sim) : undefined;
     return {
       kind: p.kind,
       label: p.label,

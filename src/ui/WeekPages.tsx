@@ -2,6 +2,8 @@
  * Work & school pages built around the week: Today (where the hours go, and what to put down), Clubs and the Job
  * market. The rules live in systems/week.ts; this only shows them and calls the Game.
  */
+import { byRegion } from '../world/countries';
+import { Topics } from './Topics';
 import { useState } from 'react';
 import type { Game } from '../engine/game';
 import { JOB_HOURS, type Commitment } from '../systems/week';
@@ -87,7 +89,7 @@ export function TodayPage({ game, onChange, onPage }: { game: Game; onChange: ()
                   ))}
                 </span>
               )}
-              <button data-nav type="button" className="week-open" onClick={() => onPage(COMMITMENT_PAGE[c.kind])}>Open</button>
+              {COMMITMENT_PAGE[c.kind] !== 'today' && <button data-nav type="button" className="week-open" onClick={() => onPage(COMMITMENT_PAGE[c.kind])}>Open</button>}
               {!fixed && (asking === c.id ? (
                 <span className="week-confirm">
                   <button data-nav type="button" className="week-drop sure" onClick={() => drop(c)}>Yes, drop it</button>
@@ -100,6 +102,7 @@ export function TodayPage({ game, onChange, onPage }: { game: Game; onChange: ()
           );
         })}
       </ul>
+      <Topics game={game} ids={['hustle']} onChange={onChange} />
       {more.length > 0 && (
         <Group title="Also open to you">
           <div className="acts">
@@ -119,6 +122,7 @@ export function ClubsPage({ game, onChange, onPage }: { game: Game; onChange: ()
   const mine = game.week().items.filter((c) => c.kind === 'club' || c.kind === 'band' || c.kind === 'team');
   const actions = game.schoolActions().filter((a) => CLUB_ACTIONS.has(a.id));
   const playing = Boolean(game.football().joined);
+  const sport = byRegion(game.state.region, { uk: 'Football', us: 'Soccer', de: 'Football' });
   const say = (text: string | undefined) => {
     setNote(text);
     onChange();
@@ -148,7 +152,7 @@ export function ClubsPage({ game, onChange, onPage }: { game: Game; onChange: ()
           </div>
         </Group>
       )}
-      {(playing || game.age <= 25) && <Group title="Football"><Action label={playing ? 'Go to Football' : 'Find a football club'} hint={playing ? 'Your club, matches and training.' : 'Local sides take anyone who turns up.'} onClick={() => onPage('football')} /></Group>}
+      {(playing || game.age <= 25) && <Group title={sport}><Action label={playing ? `Go to ${sport}` : `Find a ${sport.toLowerCase()} club`} hint={playing ? 'Your club, matches and training.' : 'Local sides take anyone who turns up.'} onClick={() => onPage('football')} /></Group>}
     </div>
   );
 }

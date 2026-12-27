@@ -14,6 +14,7 @@ import type { SportPack } from '../contracts/sport';
 import type { CourtLaddersPack, ElectionRulesPack, MilitaryRanksPack, SanctionsRegimesPack, SectorSeedsPack, SpySettingsPack, WarAnchorsPack } from '../contracts/worldPacks';
 import type { CrimeAreasPack, CrimeErasPack, JusticeExtensionsPack, MusicScenesPack, TurfCellsPack } from '../contracts/crime';
 import type { DevicesPack, FameRulesPack, ItemsPack, PlatformsPack, PressOutletsPack, ShopsPack } from '../contracts/fame';
+import type { HealthConditionsPack } from './health';
 import { yearOf, type EconomicsPack, type EducationPack, type HistoricalEvent, type JusticePack, type Law, type MediaRulesPack, type MigrationRulesPack, type OfficeHoldersPack, type QualificationPack, type SportsPathwayPack, type WorldRulesPack } from '../world/historyTypes';
 import { PACK_SCHEMAS, PackHeaderSchema, type ContentPack, type PackKind } from './schemas';
 
@@ -85,6 +86,7 @@ export interface LoadedContent {
   sanctionsRegimes: SanctionsRegimesPack[];
   spySettings: SpySettingsPack[];
   sectorSeeds: SectorSeedsPack[];
+  healthConditions: HealthConditionsPack[];
 }
 
 type PathKey = string | number;
@@ -116,6 +118,17 @@ const RUNTIME_GRAMMAR_ROOTS = new Set([
   'door_offer_engineer', 'door_offer_analyst', 'door_offer_programmer', 'door_offer_journalist',
   'door_offer_producer', 'door_offer_athlete', 'door_offer_coach', 'door_offer_electrician',
   'door_offer_mechanic', 'door_offer_estate_agent',
+  'door_offer_police_officer', 'door_offer_firefighter', 'door_offer_paramedic', 'door_offer_prison_officer',
+  'door_offer_security_guard', 'door_offer_postal_worker', 'door_offer_courier', 'door_offer_taxi_driver',
+  'door_offer_lorry_driver', 'door_offer_train_driver', 'door_offer_airline_pilot', 'door_offer_cabin_crew',
+  'door_offer_driving_instructor', 'door_offer_chef', 'door_offer_waiter', 'door_offer_bartender',
+  'door_offer_baker', 'door_offer_builder', 'door_offer_plumber', 'door_offer_carpenter',
+  'door_offer_gardener', 'door_offer_hairdresser', 'door_offer_photographer', 'door_offer_graphic_designer',
+  'door_offer_cleaner', 'door_offer_refuse_collector', 'door_offer_care_worker', 'door_offer_warehouse_worker',
+  'door_offer_docker', 'door_offer_accountant', 'door_offer_bank_teller', 'door_offer_call_centre',
+  'door_offer_it_support', 'door_offer_librarian', 'door_offer_translator', 'door_offer_architect',
+  'door_offer_social_worker', 'door_offer_midwife', 'door_offer_pharmacist', 'door_offer_dentist',
+  'door_offer_vet', 'door_offer_undertaker', 'door_offer_scientist', 'door_offer_robot_technician',
   // Chapter titles, written by engine/chapters.ts.
   'chapter_title_childhood', 'chapter_title_school', 'chapter_title_study', 'chapter_title_first_job',
   'chapter_title_work', 'chapter_title_between', 'chapter_title_football', 'chapter_title_service',
@@ -340,6 +353,7 @@ export function crossCheck(
     sanctionsRegimes: [],
     spySettings: [],
     sectorSeeds: [],
+    healthConditions: [],
     lifeEvents: new Map(),
   };
 
@@ -467,6 +481,9 @@ export function crossCheck(
         break;
       case 'sector_seeds':
         content.sectorSeeds.push(pack);
+        break;
+      case 'health_conditions':
+        content.healthConditions.push(pack);
         break;
       case 'life_events':
         pack.events.forEach((event, i) => {

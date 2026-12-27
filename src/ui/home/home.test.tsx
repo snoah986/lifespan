@@ -7,6 +7,8 @@ import { multiply } from '../../engine/money';
 import { listings } from '../../systems/homeMarket';
 import { buyToLive } from '../../systems/homeMoves';
 import { placeOf, roomsOf } from '../../systems/homeState';
+import type { Dwelling } from '../../systems/homeTypes';
+import { Facade, styleOf } from './Facade';
 import { HomePage, LetMarket } from './HomePage';
 import { cutawayOf } from './cutawayLayout';
 
@@ -52,5 +54,20 @@ describe('the Home page', () => {
     expect(html).toContain('disabled=""');
     expect(html).toContain('deal-note');
     expect(unexplained(html)).toBe(0);
+  });
+});
+
+describe('the front of a home', () => {
+  const d = { id: 'a', kind: 'house', address: '1 Test Road', area: 'x', city: 'london', builtYear: 1880, sqm: 80, garden: false, catch: 'plain', quirkBp: 0, condition: 70, works: [] } as unknown as Dwelling;
+  it('is drawn from its age, place and kind, and stays the same', () => {
+    expect(styleOf({ ...d, builtYear: 1870 })).toBe('terrace');
+    expect(styleOf({ ...d, kind: 'one_bed', builtYear: 1964 })).toBe('tower');
+    expect(styleOf({ ...d, kind: 'one_bed', builtYear: 2018 })).toBe('glass');
+    expect(styleOf({ ...d, kind: 'bedsit', city: 'new_york', builtYear: 1905 })).toBe('tenement');
+    const html = (x: Dwelling) => renderToStaticMarkup(<Facade d={x} />);
+    expect(html(d)).toBe(html({ ...d }));
+    const kinds = ['room', 'one_bed', 'two_bed', 'house', 'shop_flat', 'shared_house'] as const;
+    for (const city of ['london', 'new_york', 'berlin'] as const) for (const kind of kinds) for (const builtYear of [1870, 1930, 1960, 1990, 2020]) expect(html({ ...d, city, kind, builtYear })).not.toMatch(/NaN|undefined/);
+    expect(new Set(['a', 'b', 'c', 'd', 'e', 'f'].map((id) => html({ ...d, id }))).size).toBeGreaterThan(3);
   });
 });

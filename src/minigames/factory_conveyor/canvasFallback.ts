@@ -8,7 +8,7 @@
  */
 import type { ConveyorLayout, Rect } from './layout';
 import type { ConveyorAction, ConveyorState, ItemKind, Judgement } from './logic';
-import { computeScore, summarize, windowProgress } from './logic';
+import { computeScore, summarize, timeToGateMs, VISUAL_CUE_LEAD_MS, windowProgress } from './logic';
 import type { EraTheme } from './skins';
 import { codeKey, formatScore } from './format';
 
@@ -38,6 +38,14 @@ interface Popup {
   life: number;
 }
 
+interface Spark {
+  x: number;
+  y: number;
+  readonly dx: number;
+  readonly dy: number;
+  life: number;
+}
+
 export interface FallbackFrameOptions {
   readonly paused: boolean;
   readonly finished: boolean;
@@ -61,6 +69,7 @@ export class CanvasConveyorRenderer {
   private beltOffset = 0;
   private pressed: Record<ConveyorAction, number> = { accept: 0, reject: 0, pass: 0 };
   private popups: Popup[] = [];
+  private sparks: Spark[] = [];
 
   constructor(private readonly theme: EraTheme) {}
 
@@ -84,6 +93,19 @@ export class CanvasConveyorRenderer {
       life: 1,
     });
     if (this.popups.length > 6) this.popups.shift();
+    const burstX = layout.belt.x + layout.belt.w * Math.max(0.04, judgement.progress);
+    const burstY = layout.belt.y + layout.belt.h * 0.44;
+    for (let i = 0; i < 8; i += 1) {
+      const angle = (i / 8) * Math.PI * 2;
+      this.sparks.push({
+        x: burstX,
+        y: burstY,
+        dx: Math.cos(angle) * 0.13,
+        dy: Math.sin(angle) * 0.13,
+        life: 1,
+      });
+    }
+    if (this.sparks.length > 80) this.sparks.splice(0, this.sparks.length - 80);
     const action: ConveyorAction =
       judgement.kind === 'deferred' || judgement.kind === 'escaped' ? 'pass' : 'accept';
     this.pressed[action] = 1;
@@ -121,6 +143,13 @@ export class CanvasConveyorRenderer {
       popup.life -= dt / 700;
       popup.y -= dt * 0.035;
       if (popup.life <= 0) this.popups.splice(i, 1);
+    }
+    for (let i = this.sparks.length - 1; i >= 0; i -= 1) {
+      const spark = this.sparks[i]!;
+      spark.x += spark.dx * dt;
+      spark.y += spark.dy * dt;
+      spark.life -= dt / 420;
+      if (spark.life <= 0) this.sparks.splice(i, 1);
     }
   }
 
@@ -274,6 +303,17 @@ export class CanvasConveyorRenderer {
       ctx.rotate(tilt);
       this.drawCrate(ctx, item.kind, size, item.id);
       ctx.restore();
+      const untilGate = timeToGateMs(state, item);
+      if (!item.judged && untilGate >= 0 && untilGate <= VISUAL_CUE_LEAD_MS) {
+        const pulse = 0.72 + 0.28 * Math.sin(state.elapsedMs / 85);
+        ctx.beginPath();
+        ctx.arc(x, y, size * (0.68 + pulse * 0.08), 0, Math.PI * 2);
+        ctx.strokeStyle = css(th.warn);
+        ctx.globalAlpha = 0.68 + pulse * 0.28;
+        ctx.lineWidth = Math.max(2, 3 * scale);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
       if (item.judged) {
         ctx.globalAlpha = 0.4;
         ctx.fillStyle = css(th.ink);
@@ -343,8 +383,8 @@ export class CanvasConveyorRenderer {
       ctx.globalAlpha = 1;
     };
 
-    drawButton(rejectButton, 'REJECT', '← / A', 'reject', th.bad);
-    drawButton(acceptButton, 'ACCEPT', '→ / D', 'accept', th.good);
+    drawButton(rejectButton, 'REJECT', 'A', 'reject', th.bad);
+    drawButton(acceptButton, 'ACCEPT', 'D', 'accept', th.good);
 
     // Pass chute sits between the two buttons.
     const passPress = this.pressed.pass;
@@ -359,7 +399,7 @@ export class CanvasConveyorRenderer {
     ctx.fillText(truncate(ctx, 'PASS', passChute.w - 10), passChute.x + passChute.w / 2, passChute.y + passChute.h * 0.55);
     ctx.font = `700 ${layout.fonts.tiny}px ${th.monoFont}`;
     ctx.globalAlpha = 0.75;
-    ctx.fillText(truncate(ctx, 'X / SHIFT', passChute.w - 10), passChute.x + passChute.w / 2, passChute.y + passChute.h * 0.86);
+    ctx.fillText(truncate(ctx, 'X', passChute.w - 10), passChute.x + passChute.w / 2, passChute.y + passChute.h * 0.86);
     ctx.globalAlpha = 1;
   }
 
@@ -447,6 +487,15 @@ export class CanvasConveyorRenderer {
       ctx.textAlign = 'center';
       ctx.font = `800 ${layout.fonts.small}px ${this.theme.headingFont}`;
       ctx.fillText(truncate(ctx, popup.text, layout.belt.w * 0.4), popup.x, popup.y);
+    }
+    ctx.strokeStyle = css(this.theme.accentSoft);
+    ctx.lineWidth = Math.max(2, 3 * layout.scale);
+    for (const spark of this.sparks) {
+      ctx.globalAlpha = Math.max(0, spark.life);
+      ctx.beginPath();
+      ctx.moveTo(spark.x, spark.y);
+      ctx.lineTo(spark.x - spark.dx * 90, spark.y - spark.dy * 90);
+      ctx.stroke();
     }
     ctx.globalAlpha = 1;
   }

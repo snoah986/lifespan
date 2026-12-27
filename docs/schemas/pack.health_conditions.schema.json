@@ -1,0 +1,261 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "const": "health_conditions"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 2
+    },
+    "confidence": {
+      "type": "string",
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ]
+    },
+    "note": {
+      "type": "string",
+      "minLength": 10
+    },
+    "sources": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 2
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "url"
+        ]
+      }
+    },
+    "injuries": {
+      "minItems": 50,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2
+          },
+          "kind": {
+            "type": "string",
+            "const": "injury"
+          },
+          "severity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "course": {
+            "type": "string",
+            "enum": [
+              "acute",
+              "relapsing",
+              "chronic"
+            ]
+          },
+          "recoveryDays": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3650
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workDaysOff": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 730
+          },
+          "sportDaysOff": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 730
+          },
+          "lastingEffect": {
+            "type": "string",
+            "enum": [
+              "none",
+              "pain",
+              "mobility",
+              "breathing",
+              "energy",
+              "vision",
+              "hearing",
+              "sensation",
+              "mood"
+            ]
+          },
+          "treatment": {
+            "type": "string",
+            "minLength": 5
+          },
+          "firstYear": {
+            "type": "integer",
+            "minimum": 1945,
+            "maximum": 2200
+          },
+          "sourceIds": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 2
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "severity",
+          "course",
+          "recoveryDays",
+          "workDaysOff",
+          "sportDaysOff",
+          "lastingEffect",
+          "treatment",
+          "sourceIds"
+        ]
+      }
+    },
+    "illnesses": {
+      "minItems": 20,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2
+          },
+          "kind": {
+            "type": "string",
+            "const": "illness"
+          },
+          "severity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "course": {
+            "type": "string",
+            "enum": [
+              "acute",
+              "relapsing",
+              "chronic"
+            ]
+          },
+          "recoveryDays": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3650
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workDaysOff": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 730
+          },
+          "sportDaysOff": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 730
+          },
+          "lastingEffect": {
+            "type": "string",
+            "enum": [
+              "none",
+              "pain",
+              "mobility",
+              "breathing",
+              "energy",
+              "vision",
+              "hearing",
+              "sensation",
+              "mood"
+            ]
+          },
+          "treatment": {
+            "type": "string",
+            "minLength": 5
+          },
+          "firstYear": {
+            "type": "integer",
+            "minimum": 1945,
+            "maximum": 2200
+          },
+          "sourceIds": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 2
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "severity",
+          "course",
+          "recoveryDays",
+          "workDaysOff",
+          "sportDaysOff",
+          "lastingEffect",
+          "treatment",
+          "sourceIds"
+        ]
+      }
+    }
+  },
+  "required": [
+    "kind",
+    "id",
+    "confidence",
+    "note",
+    "sources",
+    "injuries",
+    "illnesses"
+  ]
+}

@@ -14,6 +14,9 @@ import { DECIMAL_DAY, formatMoney, fromMajor, multiply, ratio, toMajor, type Mon
 import { createRng, type RandomStream } from '../engine/rng';
 import type { Sim } from '../engine/sim';
 import { STREETS } from '../data/streets';
+import { LONDON_REGION_TOWNS } from '../data/london';
+import { byCity } from '../world/countries';
+import { regionTownIn } from '../world/regionTowns';
 import { neighbourhoodsOf } from '../world/countries';
 import type { City } from '../world/historyTypes';
 import { neighbourhoodProfile } from '../world/neighbourhoods';
@@ -144,7 +147,9 @@ export function rentText(weekly: Money, city: City, day: Day): string {
 /** The area's pull on rent and price, from its own profile and any housing law in force. */
 function areaPressureBp(sim: Sim, city: City, area: string): number {
   const profile = neighbourhoodProfile(city, area, yearOfDay(sim.state.day), sim.state.activeLaws, cityEconomyOf(sim, city), areaNow(sim, area, city));
-  return profile.rentBp + (city === sim.state.city ? sim.state.policyModifiers.housingCostBp : 0);
+  // Outer commuter towns have cheaper homes than central London. This is a modelled regional gap.
+  const regionalDiscount = regionTownIn(city, area)?.housingDiscountBp ?? 0;
+  return profile.rentBp - regionalDiscount + (city === sim.state.city ? sim.state.policyModifiers.housingCostBp : 0);
 }
 
 const areaFactor = (bp: number): number => Math.max(0.55, Math.min(2.6, 1 + (bp * 1.6) / 10_000));
@@ -302,6 +307,13 @@ const SLOTS: readonly { kind: DwellingKind; tenure: 'rent' | 'sale'; where: 'own
   { kind: 'shop_flat', tenure: 'sale', where: 'middle', letOnly: true },
 ];
 
+/** Additive London-region stock: old city listings keep the same slot numbers and RNG keys. */
+const REGION_SLOTS = LONDON_REGION_TOWNS.flatMap((town) => [
+  { town: town.name, kind: 'house' as const, tenure: 'rent' as const },
+  { town: town.name, kind: 'house' as const, tenure: 'sale' as const },
+]);
+const regionSlots = (city: City) => byCity(city, { london: REGION_SLOTS, new_york: [], berlin: [] });
+
 export const LISTING_MONTHS = 3;
 export const monthOf = (day: Day): number => {
   const { year, month } = ymdFromDay(day);
@@ -310,13 +322,14 @@ export const monthOf = (day: Day): number => {
 
 function dealListing(sim: Sim, slot: number, turn: number): HomeListing {
   const s = sim.state;
-  const def = SLOTS[slot]!;
+  const region = slot >= SLOTS.length ? regionSlots(s.city)[slot - SLOTS.length] : undefined;
+  const def = region ? { ...region, where: 'own' as const } : SLOTS[slot]!;
   const firstMonth = turn * LISTING_MONTHS + (slot % LISTING_MONTHS);
   const year = yearOfDay(dayFromYmd(Math.floor(firstMonth / 12), (firstMonth % 12) + 1, 1));
   const key = `${s.city}:${slot}:${turn}`;
   const pick = createRng(s.seed, `home-area:${key}`);
   const areas = neighbourhoodsOf(s.city, year);
-  const area = def.where === 'own' ? s.player.neighbourhood : pick.pick(areas[def.where].length ? areas[def.where] : areas.working);
+  const area = region?.town ?? (def.where === 'own' ? s.player.neighbourhood : pick.pick(areas[def.where].length ? areas[def.where] : areas.working));
   const dwelling = dealDwelling(s.seed, key, { city: s.city, area, kind: def.kind, year, tenure: def.tenure, turn: pick.int(0, 1) + slot * 2 + turn * 5 });
   return {
     id: `li_${dwelling.id}`,
@@ -338,9 +351,21 @@ export function listings(sim: Sim): HomeListing[] {
   const month = monthOf(sim.state.day);
   const kept = sim.state.home?.market;
   const live = kept && kept.city === sim.state.city ? kept : undefined;
-  if (live?.month === month) return live.items.filter((l) => !live.taken.includes(l.id));
+  if (live?.month === month) {
+    const current = live.items.filter((l) => !live.taken.includes(l.id));
+    if (!regionSlots(sim.state.city).length) return current;
+    // Old saves have a cached market made before the outer-town stock existed. Add only missing regional slots.
+    const missing = REGION_SLOTS.flatMap((_, index) => {
+      const slot = SLOTS.length + index;
+      if (live.items.some((item) => item.slot === slot)) return [];
+      const item = dealListing(sim, slot, Math.floor((month - (slot % LISTING_MONTHS)) / LISTING_MONTHS));
+      return live.taken.includes(item.id) ? [] : [item];
+    });
+    return [...current, ...missing];
+  }
   const out: HomeListing[] = [];
-  for (let slot = 0; slot < SLOTS.length; slot++) {
+  const slotCount = SLOTS.length + regionSlots(sim.state.city).length;
+  for (let slot = 0; slot < slotCount; slot++) {
     const old = live?.items.find((l) => l.slot === slot && l.untilMonth > month);
     const item = old ?? dealListing(sim, slot, Math.floor((month - (slot % LISTING_MONTHS)) / LISTING_MONTHS));
     if (!live?.taken.includes(item.id)) out.push(item);

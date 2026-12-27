@@ -12,8 +12,8 @@ import { portfolioView, propertyCashflow, sellProperty, setPropertyManager } fro
 import { Facts, Group } from '../kit';
 import { Portrait } from '../frame/Portrait';
 import { subjectOf } from '../frame/YouPanel';
-import { Facade } from './HomeCutaway';
-import { Deal, LetMarket, cap, roundly, type Say } from './HomePage';
+import { Facade } from './Facade';
+import { AuctionRoom, Deal, LetMarket, cap, roundly, type Say } from './HomePage';
 
 export function LetsTab({ game, say }: { game: Game; say: Say }) {
   const s = game.state;
@@ -37,6 +37,7 @@ export function LetsTab({ game, say }: { game: Game; say: Say }) {
       )}
       {view.rows.map((r) => <LetCard key={r.property.id} game={game} property={r.property} say={say} managed={view.manager} />)}
       {view.rows.length === 0 && <p className="meta">You let nothing yet. A home bought here is somebody else’s address and your boiler.</p>}
+      {!inside && <AuctionRoom game={game} say={say} />}
       {!inside && <LetMarket game={game} say={say} />}
     </>
   );
@@ -59,7 +60,7 @@ function LetCard({ game, property, say, managed }: { game: Game; property: Owned
   return (
     <article className="let-card">
       <header>
-        <Facade kind={d.kind} city={d.city} garden={d.garden} tired={d.condition < 40} lit={Boolean(tenant)} />
+        <Facade d={d} lit={Boolean(tenant)} />
         <div>
           <span className="listing-area">{d.area}</span>
           <h3>{d.address}</h3>
