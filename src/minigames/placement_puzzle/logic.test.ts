@@ -330,8 +330,12 @@ describe('packing, scoring and result', () => {
     const messy = computeScore(
       summaryWith({ loadsSealed: 4, targetsMet: 1, valueSum: 30, targetSum: 128, piecesPlaced: 5, rejects: 12, packedArea: 20 }),
     );
+    const distracted = computeScore(
+      summaryWith({ loadsSealed: 4, targetsMet: 4, valueSum: 128, targetSum: 128, piecesPlaced: 16, rejects: 0, misinputs: 8, packedArea: 90 }),
+    );
     expect(good).toBeGreaterThan(0.9);
     expect(good).toBeGreaterThan(messy + 0.4);
+    expect(distracted).toBeLessThan(good);
     expect(messy).toBeGreaterThan(0);
     expect(computeScore(summaryWith({}))).toBe(0);
   });

@@ -31,7 +31,7 @@ export const STILL_FAILING: Readonly<Record<string, readonly Rule[]>> = {
   'Team play': ['alive', 'answers', 'skill'],
   'Goal Rush': [],
   'Factory line': [],
-  'Packing': ['alive', 'answers', 'not_mashing', 'skill', 'few_words'],
+  'Packing': [],
   'Fuse board': [],
   'Driving': [],
   'Serving': [],
