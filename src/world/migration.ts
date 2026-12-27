@@ -3,6 +3,7 @@ import { yearsBetween, yearOfDay } from '../engine/calendar';
 import type { Country, MigrationRulesPack } from './historyTypes';
 import type { MigrationRulesPack as MigrationPack } from './historyTypes';
 import type { ImmigrationStatus } from '../engine/state';
+import { playerCredentials } from './credentials';
 
 export type MigrationRoute = 'student' | 'work' | 'family' | 'exceptional_ability';
 
@@ -90,7 +91,7 @@ export function credentialRecognition(packs: readonly MigrationRulesPack[], sour
 export function credentialCareerAccess(sim: Sim, career: string): { allowed: boolean; reason?: string } {
   const status = sim.state.immigration;
   if (!status || status.homeCountry === status.destination || !['nurse', 'teacher'].includes(career)) return { allowed: true };
-  const credentials = new Set((sim.state.player.schooling?.qualifications ?? []).map((entry) => entry.id));
+  const credentials = new Set(playerCredentials(sim).filter((entry) => entry.country === status.homeCountry).map((entry) => entry.credential));
   const sourceMap = sim.content.qualifications.find((pack) => pack.country === status.homeCountry);
   const candidates = sourceMap?.mappings.filter((mapping) => credentials.has(mapping.credential) && mapping.careers.some((mapped) => mapped === career)) ?? [];
   if (candidates.length === 0) return { allowed: false, reason: 'A recognised source-country credential is required for this regulated profession.' };

@@ -18,6 +18,7 @@ import { sportsStageAt } from '../world/historicalRuntime';
 import type { SchoolLife } from './state';
 import { FAILING_GRADES, HOT_HEAT, policeHeat, recentCaution, streetBar } from './earlyLife';
 import { byCountry, byRegion, currencyOfCountry, type Region } from '../world/countries';
+import { resolveCredential } from '../world/credentials';
 
 export type SchoolStage = 'primary' | 'secondary' | 'college' | 'university' | 'adult';
 
@@ -1061,7 +1062,7 @@ export function recordEducationChange(sim: Sim, before: { stage: string; level: 
       ...(sc.music?.level ? [`Music: ${MUSIC_LEVELS[sc.music.level]}.`] : []),
     ];
     const m = MAJORS[sc.major]!;
-    add('degree', byRegion(region, { us: `BA/BS, ${m.label}`, uk: `BA/BSc, ${m.label}`, de: yearOfDay(sim.state.day) < 2000 ? `Diplom / Magister, ${m.label}` : `Bachelor, ${m.label}` }), sc.honours);
+    add('degree', byRegion(region, { us: `BA/BS, ${m.label}`, uk: `BA/BSc, ${m.label}`, de: resolveCredential(sim.content.qualifications, 'DE', { id: 'degree', day: sim.state.day }) === 'diplom' ? `Diplom / Magister, ${m.label}` : `Bachelor, ${m.label}` }), sc.honours);
     log(sim, { kind: 'milestone', title: 'Degree awarded', text: `${m.label}, ${sc.honours}.`, significance: 4, eventId: 'school_honours' });
   }
 }
