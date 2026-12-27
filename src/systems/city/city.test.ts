@@ -8,7 +8,7 @@ import { areaNow } from '../../world/areas';
 import { causesMonthly, causesOpen, goodIn, mine, startCause, threatHere, workFor } from './causes';
 import { cityMonthly } from './index';
 import { hauntHere, setHabit, visit } from './haunts';
-import { commuteMonthly, finishJourney, journeyBrief, journeyTo, latenessOf, playedThisMonth, wayToWork, workDistrict } from './journey';
+import { commuteMonthly, finishDrive, finishJourney, journeyBrief, journeyTo, latenessOf, playedThisMonth, wayToWork, workDistrict } from './journey';
 import { cityOf } from './state';
 import { buyVehicle, fillUp } from '../vehicles';
 import { freshOrdinary } from '../ordinary/types';
@@ -87,6 +87,15 @@ describe('getting to work', () => {
     const brief = journeyBrief(g.sim, look)!;
     finishJourney(g.sim, brief, { sceneId: brief.id, arrived: true, seconds: 5, bumps: 0, skipped: false });
     expect(g.state.player.assets!.vehicle!.fuelPermille).toBeLessThan(before);
+  });
+
+  it('takes what was driven round the streets out of the tank, and says nothing about it', () => {
+    const g = life('fuel-stroll');
+    expect(finishDrive(g.sim, 0, 12)).toBe('');
+    g.state.ordinary = { ...freshOrdinary(g.state.day), driving: { lessons: 20, theory: true, fails: 0, passed: g.state.day, points: [] } };
+    buyVehicle(g.sim, 'family', 'cash'); const car = g.state.player.assets!.vehicle!; const before = car.fuelPermille ?? 1000;
+    expect(finishDrive(g.sim, 0, 62)).toBe(''); expect(car.fuelPermille).toBeLessThan(before);
+    const after = car.fuelPermille; expect(finishDrive(g.sim, 0, 0)).toBe(''); expect(car.fuelPermille).toBe(after);
   });
 
   it('never leaves a car empty for good, and never charges twice for the same petrol', () => {

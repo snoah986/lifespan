@@ -82,3 +82,29 @@ To use it from another system: ask for `dashBrief(sim, weather, {...})`, show `C
 Do not write another street renderer.
 
 Measured: about 100 draw calls, 430,000 triangles, under 0.04 ms a step for the rules. Not measured: a Legion Go.
+
+## 6. The real London streets
+
+A London district now opens on its real streets (`src/render/city3d/map/`), drawn by the same `mountCity`. Other cities, and any
+district with no squares baked, still get the street made up by `districtPlan`. Nothing about the map is saved, so old lives load.
+
+| File | What it does |
+|---|---|
+| `live.ts` | `LiveMap`: puts each place of the district on a real building, loads streets as you move, finds the pumps |
+| `ground.ts` | Roads, walls and what is clear to stand on |
+| `square.ts`, `character.ts` | Draws a 250 m square; what each part of London is built of |
+| `stream.ts` | Builds squares a few milliseconds a frame |
+| `roadTraffic.ts`, `walkers.ts` | Drivers who keep left and give way; people on the pavements |
+| `dressing.ts` | Doors with their names, park gates, petrol forecourts |
+
+Coordinates inside the scene are metres from `live.center`; the files are in metres from the middle of the city.
+
+**Fuel.** The tank on the vehicle is the only stored value. The fill button shows only with your own car stopped at the pump, and
+what you have driven comes out of the tank first.
+
+**To look at it:** `/city/live.html` on the dev server, then `show({ district: 'Hackney', year: 1985 })`. Pictures taken from it and
+from the game are in `docs/images/city-review/`.
+
+**Not done:** the map is today's, so older years show some newer buildings. The three petrol stations open from 2026. Real streets
+have no traffic lights. Water can be walked on. The barriers between the six sectors are not built, and streets stop where the
+baked squares stop. It is a stylised London, not a photograph. The frame rate on a Legion Go has not been measured.

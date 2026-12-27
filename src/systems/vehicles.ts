@@ -102,12 +102,16 @@ export function burnVehicleFuel(sim: Sim, kilometres: number): FuelBurn {
 export function fuelStationReason(sim: Sim, station: FuelStationVisit, playerPosition?: { x: number; z: number }): string | undefined {
   if (station.kind !== 'fuel_station' || !station.id || !station.name) return 'That is not a petrol station.';
   if (station.city !== sim.state.city) return 'You need to be at the station to fill up.';
+  const near = (at: { x: number; z: number }): boolean => Math.hypot(at.x - station.position!.x, at.z - station.position!.z) <= 24;
   const street = (sim.state.citylife as unknown as { realStreet?: { district: string; x: number; z: number } } | undefined)?.realStreet;
   const currentDistrict = street?.district ?? sim.state.player.neighbourhood;
-  if (station.district !== currentDistrict) return 'You need to be at the station to fill up.';
-  const at = playerPosition ?? street;
-  if (station.position && !at) return 'Go outside and reach the pumps before filling up.';
-  if (station.position && at && Math.hypot(at.x - station.position.x, at.z - station.position.z) > 24) return 'Drive up to the pumps before filling up.';
+  // Standing at the pump settles it, whichever district the drive ended in: both spots come from the same map.
+  if (playerPosition && station.position) { if (!near(playerPosition)) return 'Drive up to the pumps before filling up.'; }
+  else {
+    if (station.district !== currentDistrict) return 'You need to be at the station to fill up.';
+    if (station.position && !street) return 'Go outside and reach the pumps before filling up.';
+    if (station.position && street && !near(street)) return 'Drive up to the pumps before filling up.';
+  }
   const year = yearOfDay(sim.state.day);
   if (station.openFromYear !== undefined && year < station.openFromYear) return 'That station is not open yet.';
   if (station.closedAfterYear !== undefined && year > station.closedAfterYear) return 'That station has closed.';

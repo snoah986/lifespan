@@ -19,7 +19,10 @@
 .city-map .ground { fill: rgb(250 246 236 / 0.94); }
 .city-map .green { fill: #b9d59a; }
 .city-map line { stroke: #b7ad99; stroke-width: 9; stroke-linecap: round; }
-.city-map polyline { fill: none; stroke: #8d897f; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.city-map polyline { fill: none; stroke: #b7ad99; stroke-linecap: round; stroke-linejoin: round; }
+.city-map .way { stroke: #d2791f; stroke-width: 5; }
+.city-map .pump { fill: #b8332c; stroke: #fff6e6; stroke-width: 1.5; }
+.city-credit { position: absolute; right: 1.5rem; bottom: 0.6rem; margin: 0; font-size: 0.85rem; color: rgb(255 255 255 / 0.8); text-shadow: 0 1px 3px rgb(0 0 0 / 0.7); }
 .city-map .door { fill: #44697a; }
 .city-map .home { fill: #d2791f; }
 .city-map .gone { fill: #b9b0a0; }

@@ -136,4 +136,12 @@ describe('garage', () => {
     expect(refuelAtStation(game.sim, station)).toMatch(/tank filled/i);
     expect(car.fuelPermille).toBe(1_000);
   });
+
+  it('goes by where the pump is, not which district you set out from, when the street says where you are', () => {
+    const { game } = driver('fuel-far');
+    buyVehicle(game.sim, 'family', 'cash'); const car = game.state.player.assets!.vehicle!; burnVehicleFuel(game.sim, 62);
+    const station = { id: 'london:finchley:x', city: 'london' as const, district: 'Finchley', name: 'Far Fuel', kind: 'fuel_station' as const, position: { x: 7000, z: -4200 } };
+    expect(refuelAtStation(game.sim, station, { x: 7030, z: -4200 })).toMatch(/drive up to the pumps/i); expect(car.fuelPermille).toBe(900);
+    expect(refuelAtStation(game.sim, station, { x: 7006, z: -4204 })).toMatch(/tank filled/i); expect(car.fuelPermille).toBe(1_000);
+  });
 });

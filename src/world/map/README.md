@@ -13,8 +13,8 @@ The map is today's. A building only knows when it was built if somebody has writ
 
 `pois.ts` exposes a small stable station list for the first Wembley–Neasden–Finchley corridor. Display names are fictional;
 the location records point to present-day forecourts and are available in game only from 2026. Coordinates are approximate
-address/postcode positions, not surveyed pump entrances, so a future in-scene integration should snap them to a reachable
-OSM driveway or entrance before enabling the fill action. Older opening dates are not established here.
+address/postcode positions, not surveyed pump entrances, so the street (`src/render/city3d/map/live.ts`) puts each forecourt on
+the nearest clear roadside ground within 140 m. The fill button only shows with your car stopped at the pump. Older opening dates are not established here.
 
 Location references checked for this pass:
 

@@ -4,4 +4,7 @@ import type { MapSquare } from '../../../world/map/chunk';
 import type { Fetch } from './stream';
 
 const FILES = import.meta.glob<MapSquare>('../../../world/map/*/*.json', { import: 'default' });
-export const squaresOf = (city: City): Fetch => async (key) => FILES[`../../../world/map/${city}/${key}.json`]?.();
+const fileOf = (city: City, key: string): string => `../../../world/map/${city}/${key}.json`;
+export const squaresOf = (city: City): Fetch => async (key) => FILES[fileOf(city, key)]?.();
+/** Has anybody baked this square? Known without reading it. */
+export const bakedIn = (city: City, key: string): boolean => fileOf(city, key) in FILES;

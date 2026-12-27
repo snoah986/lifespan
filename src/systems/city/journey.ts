@@ -189,13 +189,15 @@ export function knocks(sim: Sim, bumps: number): string {
 
 const DRIVE = 'street_drive';
 registerActionHandler('life', DRIVE, (sim, request) => {
-  const text = knocks(sim, Number(request.inputs.bumps ?? 0)).trim();
+  const dry = burnVehicleFuel(sim, Number(request.inputs.km ?? 0)).ranDry;
+  const text = `${knocks(sim, Number(request.inputs.bumps ?? 0))}${dry ? ' The needle is on empty and has been for a while. You coast the last of it.' : ''}`.trim();
   return { ok: true, outcome: text ? 'knocked' : 'clean', text: text || 'You put it back where you found it, more or less.' };
 });
-/** Back from driving about for its own sake. Whatever was hit still has to be paid for. */
-export function finishDrive(sim: Sim, bumps: number): string {
-  if (bumps < 1 || !sim.state.player.assets?.vehicle) return '';
-  return resolveAction(sim, { system: 'life', kind: DRIVE, actor: { type: 'player' }, origin: 'player_choice', stream: 'world', inputs: { bumps } }).outcome?.text ?? '';
+/** Back from driving about for its own sake. Whatever was hit still has to be paid for, and the miles come out of the tank. */
+export function finishDrive(sim: Sim, bumps: number, km = 0): string {
+  if ((bumps < 1 && !(km > 0)) || !sim.state.player.assets?.vehicle) return '';
+  const done = resolveAction(sim, { system: 'life', kind: DRIVE, actor: { type: 'player' }, origin: 'player_choice', stream: 'world', inputs: { bumps, km } }).outcome;
+  return done && done.outcome !== 'clean' ? done.text : '';
 }
 
 const RESULT = 'journey_result';

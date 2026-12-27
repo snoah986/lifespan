@@ -2,7 +2,7 @@
  * Light and air for the real streets: a sky with cloud in it, light that comes from that sky, a low sun with long shadows,
  * haze that swallows the far end of the road, and lamps that come on. Muted on purpose: London, not a toy box.
  */
-import { ACESFilmicToneMapping, BackSide, Color, DirectionalLight, FogExp2, HemisphereLight, Mesh, PCFSoftShadowMap, PMREMGenerator, PointLight, Scene, ShaderMaterial, SphereGeometry, Vector3, type Texture, type WebGLRenderer } from 'three';
+import { ACESFilmicToneMapping, BackSide, Color, DirectionalLight, FogExp2, HemisphereLight, Mesh, PCFShadowMap, PMREMGenerator, PointLight, Scene, ShaderMaterial, SphereGeometry, Vector3, type Texture, type WebGLRenderer } from 'three';
 import type { SceneBrief } from '../../../contracts/city';
 import { lookFor, type Look } from '../look';
 
@@ -12,7 +12,7 @@ export interface Air { top: string; low: string; sun: string; power: number; fil
 export function airFor(hour: number, weather: Weather): Air {
   const night = hour < 6 || hour >= 20.5; const low = !night && (hour < 9 || hour > 16.5); const dull = weather !== 'clear';
   const side = hour < 12 ? 1 : -1; const high = Math.max(0.16, Math.sin(((hour - 5) / 16) * Math.PI) * 0.8);
-  if (night) return { top: '#070b18', low: dull ? '#2b2620' : '#262536', sun: '#8b9fce', power: 0.22, fill: 0.5, haze: dull ? 0.0046 : 0.003, cloud: dull ? 0.9 : 0.4, exposure: 1.15, from: [side * 60, 90, 40], night };
+  if (night) return { top: '#0c1326', low: dull ? '#4a443e' : '#3d3f58', sun: '#9db0dc', power: 0.5, fill: 1.15, haze: dull ? 0.0046 : 0.003, cloud: dull ? 0.9 : 0.4, exposure: 1.15, from: [side * 60, 90, 40], night };
   if (dull) return { top: '#7d8890', low: '#b4babb', sun: '#dfe4e6', power: 0.5, fill: 0.95, haze: weather === 'rain' ? 0.0042 : weather === 'snow' ? 0.0055 : 0.0026, cloud: 1, exposure: 0.95, from: [side * 50, 90, 34], night };
   return { top: low ? '#4c6f94' : '#4a7fb0', low: low ? '#e0b48a' : '#c5cfd2', sun: low ? '#ffb877' : '#ffe6c4', power: low ? 3.1 : 2.9, fill: 0.55, haze: 0.0018, cloud: 0.55, exposure: 0.92, from: [side * 100 * (1 - high * 0.55), 110 * high, 46], night };
 }
@@ -28,7 +28,7 @@ export function streetLook(brief: Parameters<typeof lookFor>[0]): Look {
 export interface Mood { air: Air; follow: (x: number, y: number, z: number, lampSpots: readonly { x: number; z: number }[]) => void; dispose: () => void }
 export function setMood(r: WebGLRenderer, scene: Scene, hour: number, weather: Weather): Mood {
   const air = airFor(hour, weather);
-  r.toneMapping = ACESFilmicToneMapping; r.toneMappingExposure = air.exposure; r.shadowMap.enabled = true; r.shadowMap.type = PCFSoftShadowMap;
+  r.toneMapping = ACESFilmicToneMapping; r.toneMappingExposure = air.exposure; r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap;
   const toSun = new Vector3(...air.from).normalize();
   const skyMat = new ShaderMaterial({
     side: BackSide, depthWrite: false, fog: false, toneMapped: true,

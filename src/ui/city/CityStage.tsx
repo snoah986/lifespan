@@ -1,5 +1,5 @@
 /** The playable street, full screen, with only what you need written over it. */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { SceneBrief, SceneNeighbour, SceneResult } from '../../contracts/city';
 import type { CityScene, SceneTick } from '../../render/city3d/scene';
@@ -10,6 +10,7 @@ import { carModel, isTwoWheeled } from '../../data/cars';
 import { GEARBOXES, readGearbox, writeGearbox } from './gearbox';
 import { motionReduced } from '../frame/uiSettings';
 import type { Game } from '../../engine/game';
+import { finishDrive } from '../../systems/city/journey';
 import { FuelPump } from './FuelPump';
 import './city.css';
 
@@ -34,6 +35,11 @@ const minutes = (n: number): string => `${Math.floor(Math.max(0, n) / 60)}:${Str
 /** Part of the rev counter, from one share of the dial to another. */
 const arc = (from: number, to: number): string => { const at = (k: number): string => { const a = Math.PI * (0.86 + k * 1.28); return `${(Math.cos(a) * 50).toFixed(2)} ${(Math.sin(a) * 50).toFixed(2)}`; }; return `M${at(from)} A50 50 0 ${(to - from) * 1.28 > 1 ? 1 : 0} 1 ${at(to)}`; };
 
+/** The streets on the small map. Drawn again only when a new stretch of them arrives. */
+const RealRoads = memo(function RealRoads({ map }: { map: LiveMap; version: number }) {
+  return <>{map.roads().map((r, i) => <polyline key={i} points={r.points.map((p) => `${p.x.toFixed(1)},${p.z.toFixed(1)}`).join(' ')} style={{ strokeWidth: Math.max(4, r.width) }} />)}</>;
+});
+
 export function CityStage({ brief, title, onDone, onPlace, doorHint, onPerson, leave, game, onChange }: CityStageProps) {
   const [box, setBox] = useState<Gearbox>(readGearbox);
   const host = useRef<HTMLDivElement>(null);
@@ -52,13 +58,22 @@ export function CityStage({ brief, title, onDone, onPlace, doorHint, onPerson, l
     over.current = true;
     calls.current.onDone({ sceneId: brief.id, arrived, seconds: Math.min(3600, city.current?.seconds() ?? 0), bumps: Math.min(99, city.current?.bumps() ?? 0), skipped });
   };
+  /** Their own car, out for its own sake: the miles so far come out of its tank. A journey to work settles its own. */
+  const settled = useRef(0);
+  const settle = () => {
+    if (!game || !brief.car || brief.kind !== 'stroll') return;
+    const km = (city.current?.metres() ?? 0) / 1000 - settled.current;
+    if (km < 0.05) return;
+    settled.current += km; finishDrive(game.sim, 0, km); onChange?.();
+  };
+  const settleRef = useRef(settle); settleRef.current = settle;
   const allowed = (brief.seconds ?? 0) * (slow ? 1.5 : 1);
   const allowedRef = useRef(allowed);
   allowedRef.current = allowed;
 
   useEffect(() => {
     let gone = false;
-    void Promise.all([import('../../render/city3d/scene'), liveMapFor(brief.plan, brief.year)]).then(([{ mountCity }, map]) => {
+    void Promise.all([import('../../render/city3d/scene'), liveMapFor(brief.plan, brief.year, { from: brief.from, driving: wheels, people: brief.neighbours.map((n) => n.at), ...(brief.to ? { to: brief.to.spot } : {}) }).catch(() => undefined)]).then(([{ mountCity }, map]) => {
       if (gone || !host.current) return;
       setStreetMap(map);
       try {
@@ -71,7 +86,7 @@ export function CityStage({ brief, title, onDone, onPlace, doorHint, onPerson, l
         }, { calm: motionReduced(), gearbox: readGearbox(), ...(map ? { liveMap: map } : {}) });
       } catch (e) { console.error('The street could not be drawn', e); setFailed(true); }
     }).catch(() => setFailed(true));
-    return () => { gone = true; city.current?.destroy(); city.current = undefined; };
+    return () => { gone = true; settleRef.current(); settled.current = 0; city.current?.destroy(); city.current = undefined; };
     // One scene for one brief.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [brief]);
@@ -94,8 +109,11 @@ export function CityStage({ brief, title, onDone, onPlace, doorHint, onPerson, l
   const engine = tick?.engine;
   const bike = isTwoWheeled(brief.ride?.model) && !brief.vehicle;
   const pickBox = (b: Gearbox) => { setBox(b); writeGearbox(b); city.current?.gearbox(b); };
-  const map = useMemo(() => ({ min: -165, span: 330 }), []);
-  const station = tick?.nearFuelStation ? streetMap?.fuelStations.find((s) => s.id === tick.nearFuelStation) : undefined;
+  // On the real streets the small map keeps the player in the middle of it.
+  const view = streetMap && tick ? { x: tick.x - 150, z: tick.z - 150, span: 300 } : { x: -165, z: -165, span: 330 };
+  const station = tick?.nearFuelStation ? streetMap?.fuelStations().find((s) => s.id === tick.nearFuelStation) : undefined;
+  // What has been driven so far comes out of the tank before the pump reads it.
+  useEffect(() => { if (station) settle(); }, [station?.id]);
 
   // Over everything, the menu and the clock included.
   return createPortal(
@@ -116,13 +134,15 @@ export function CityStage({ brief, title, onDone, onPlace, doorHint, onPerson, l
               {left !== undefined && <b>{left >= 0 ? minutes(left) : `${minutes(-left)} late`}</b>}
             </div>
           )}
-          <svg className="city-map" viewBox={`${map.min} ${map.min} ${map.span} ${map.span}`} aria-hidden>
-            <rect x={map.min} y={map.min} width={map.span} height={map.span} rx="26" className="ground" />
+          <svg className="city-map" viewBox={`${view.x} ${view.z} ${view.span} ${view.span}`} aria-hidden>
+            <rect x={view.x} y={view.z} width={view.span} height={view.span} rx="26" className="ground" />
             {!streetMap && plan.greens.map((g) => <rect key={g.kind} x={g.x - g.w / 2} y={g.z - g.d / 2} width={g.w} height={g.d} className="green" />)}
-            {streetMap ? streetMap.roads.map((r, i) => <polyline key={`${r.name}:${i}`} points={r.points.map((p) => `${p.x},${p.z}`).join(' ')} />) : plan.roads.map((r, i) => (r.along === 'x' ? <line key={i} x1={r.x - r.length / 2} x2={r.x + r.length / 2} y1={r.z} y2={r.z} /> : <line key={i} x1={r.x} x2={r.x} y1={r.z - r.length / 2} y2={r.z + r.length / 2} />))}
+            {streetMap ? <RealRoads map={streetMap} version={streetMap.version} /> : plan.roads.map((r, i) => (r.along === 'x' ? <line key={i} x1={r.x - r.length / 2} x2={r.x + r.length / 2} y1={r.z} y2={r.z} /> : <line key={i} x1={r.x} x2={r.x} y1={r.z - r.length / 2} y2={r.z + r.length / 2} />))}
             {!brief.to && (streetMap ? streetMap.doors.map((p) => <circle key={p.id} cx={p.x} cy={p.z} r="6" className={brief.shut[p.id] ? 'gone' : p.kind === 'home' ? 'home' : 'door'} />) : plan.places.map((p) => <circle key={p.id} cx={p.door.x} cy={p.door.z} r="6" className={brief.shut[p.id] ? 'gone' : p.kind === 'home' ? 'home' : 'door'} />))}
             {!brief.to && !streetMap && brief.neighbours.map((n) => <circle key={n.npcId} cx={n.at.x} cy={n.at.z} r="4.5" className="known" />)}
-            {brief.to && <circle cx={brief.to.spot.x} cy={brief.to.spot.z} r="10" className="goal" />}
+            {tick.way && <polyline className="way" points={tick.way.map((p) => `${p.x.toFixed(1)},${p.z.toFixed(1)}`).join(' ')} />}
+            {streetMap?.fuelStations().map((s) => <rect key={s.id} x={s.x - 6} y={s.z - 6} width="12" height="12" rx="2" className="pump" />)}
+            {brief.to && <circle cx={(streetMap?.target ?? brief.to.spot).x} cy={(streetMap?.target ?? brief.to.spot).z} r="10" className="goal" />}
             {tick.car && !tick.driving && <rect x={tick.car.x - 5} y={tick.car.z - 5} width="10" height="10" rx="2" className="mine" />}
             <g transform={`translate(${tick.x} ${tick.z}) rotate(${(tick.angle * 180) / Math.PI})`}><path d="M13 0 L-8 8 L-4 0 L-8 -8 Z" className="me" /></g>
           </svg>
@@ -150,7 +170,8 @@ export function CityStage({ brief, title, onDone, onPlace, doorHint, onPerson, l
             </button>
           )}
           {said && <div className="city-said" key={said.key} role="status">{said.who && <strong>{said.who}</strong>}<p>{said.text}</p></div>}
-          {station && game && onChange && <div className="city-fuel"><strong>{station.name}</strong><FuelPump game={game} station={{ id: station.id, city: brief.plan.city, district: station.district, name: station.name, kind: 'fuel_station', position: { x: station.x, z: station.z }, ...(station.openFromYear === undefined ? {} : { openFromYear: station.openFromYear }), ...(station.closedAfterYear === undefined ? {} : { closedAfterYear: station.closedAfterYear }) }} playerPosition={{ x: tick.x, z: tick.z }} onChange={onChange} /></div>}
+          {station && game && !stopped && onChange && <div className="city-fuel"><strong>{station.name}</strong><FuelPump game={game} station={{ id: station.id, city: brief.plan.city, district: station.district, name: station.name, kind: 'fuel_station', position: { x: station.x, z: station.z }, ...(station.openFromYear === undefined ? {} : { openFromYear: station.openFromYear }), ...(station.closedAfterYear === undefined ? {} : { closedAfterYear: station.closedAfterYear }) }} playerPosition={{ x: tick.x, z: tick.z }} onChange={onChange} /></div>}
+          {streetMap && <p className="city-credit">Map data © OpenStreetMap contributors</p>}
           <div className="city-keys">{engine ? `WASD to drive. Space for the handbrake.${box === 'automatic' ? '' : box === 'manual' ? ' R up a gear, Q down.' : ' Shift is the clutch, R up, Q down.'}` : wheels ? 'Arrows or WASD to ride. Space to stop.' : 'Arrows or WASD to walk. Shift to hurry. Drag to look round.'} <button type="button" onClick={() => setStopped(true)}>Esc: pause</button></div>
         </>
       )}

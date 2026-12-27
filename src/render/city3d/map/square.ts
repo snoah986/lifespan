@@ -3,25 +3,35 @@ import { BufferAttribute, BufferGeometry, Color, ShapeUtils, Vector2 } from 'thr
 import type { Line, MapBuilding, MapSquare } from '../../../world/map/chunk';
 import type { Look } from '../look';
 import { blend, steady } from '../shapes';
+import { characterOf, wallOf, type Character } from './character';
+import type { PropKind } from '../props';
+import { PLOT, standing } from './standing';
 import { COVERS, SURFACE, type Surface } from './surface';
 
 type P = readonly [number, number];
 const pairs = (p: Line): P[] => { const out: P[] = []; for (let i = 0; i + 1 < p.length; i += 2) out.push([p[i]! / 10, p[i + 1]! / 10]); return out; };
-const C = new Color();
+const C = new Color(); const KNOWN = new Map<string, readonly [number, number, number]>();
+const colourOf = (c: string): readonly [number, number, number] => { let v = KNOWN.get(c); if (!v) { if (KNOWN.size > 4000) KNOWN.clear(); C.set(c); KNOWN.set(c, (v = [C.r, C.g, C.b])); } return v; };
 
 /** Triangles and their colours, straight into two lists: a square has tens of thousands, so no shape objects in between. */
 class Heap {
-  readonly at: number[] = []; readonly paint: number[] = []; readonly skin: number[] = [];
+  private at = new Float32Array(90_000); private paint = new Float32Array(90_000); private skin = new Float32Array(90_000); private turn = new Float32Array(90_000);
+  private n = 0;
+  private room(): void { if (this.n + 9 <= this.at.length) return; const grow = (a: Float32Array): Float32Array<ArrayBuffer> => { const b = new Float32Array(a.length * 2); b.set(a); return b; }; this.at = grow(this.at); this.paint = grow(this.paint); this.skin = grow(this.skin); this.turn = grow(this.turn); }
   private kind: number = SURFACE.plain; private per = 1;
   /** What the next pieces are made of. */
   of(s: Surface): this { this.kind = SURFACE[s]; this.per = 1 / COVERS[s]; return this; }
   tri(a: readonly number[], b: readonly number[], c: readonly number[], colour: string, low = 1): void {
-    this.at.push(a[0]!, a[1]!, a[2]!, b[0]!, b[1]!, b[2]!, c[0]!, c[1]!, c[2]!); C.set(colour);
+    this.room(); const n = this.n; this.n += 9; const rgb = colourOf(colour);
     // Laid flat along the surface: across it, and up the slope.
-    const [ux, uy, uz, vx, vy, vz] = [b[0]! - a[0]!, b[1]! - a[1]!, b[2]! - a[2]!, c[0]! - a[0]!, c[1]! - a[1]!, c[2]! - a[2]!]; let [nx, ny, nz] = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
-    const side = Math.hypot(nx, nz); const flat = side < 0.05; const [tx, tz] = flat ? [1, 0] : [nz / side, -nx / side];
-    for (const p of [a, b, c]) this.skin.push((p[0]! * tx + p[2]! * tz) * this.per, (flat ? p[2]! : p[0]! * (-ny * tz) * -1 + p[1]! * (nz * tx - nx * tz) + p[2]! * (ny * tx) * -1) * this.per, this.kind);
-    for (const p of [a, b, c]) { const k = p[1]! < 0.3 ? low : 1; this.paint.push(C.r * k, C.g * k, C.b * k); }
+    const [ux, uy, uz, vx, vy, vz] = [b[0]! - a[0]!, b[1]! - a[1]!, b[2]! - a[2]!, c[0]! - a[0]!, c[1]! - a[1]!, c[2]! - a[2]!]; let nx = uy * vz - uz * vy; let ny = uz * vx - ux * vz; let nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+    const side = Math.hypot(nx, nz); const flat = side < 0.05; const tx = flat ? 1 : nz / side; const tz = flat ? 0 : -nx / side;
+    for (let k = 0; k < 3; k++) {
+      const p = k === 0 ? a : k === 1 ? b : c; const o = n + k * 3; const w = p[1]! < 0.3 ? low : 1;
+      this.at[o] = p[0]!; this.at[o + 1] = p[1]!; this.at[o + 2] = p[2]!; this.turn[o] = nx; this.turn[o + 1] = ny; this.turn[o + 2] = nz;
+      this.skin[o] = (p[0]! * tx + p[2]! * tz) * this.per; this.skin[o + 1] = (flat ? p[2]! : p[0]! * (-ny * tz) * -1 + p[1]! * (nz * tx - nx * tz) + p[2]! * (ny * tx) * -1) * this.per; this.skin[o + 2] = this.kind;
+      this.paint[o] = rgb[0] * w; this.paint[o + 1] = rgb[1] * w; this.paint[o + 2] = rgb[2] * w;
+    }
   }
   /** Bottom left, bottom right, top right, top left, as seen from the side it faces. */
   quad(a: readonly number[], b: readonly number[], c: readonly number[], d: readonly number[], colour: string, low = 1): void { this.tri(a, b, c, colour, low); this.tri(a, c, d, colour, low); }
@@ -30,7 +40,7 @@ class Heap {
     const v = p.map(([x, z]) => new Vector2(x, z));
     for (const [a, b, c] of ShapeUtils.triangulateShape(v, []) as [number, number, number][]) { const [i, j, k] = [p[a]!, p[b]!, p[c]!]; const up = (j[0] - i[0]) * (k[1] - i[1]) - (k[0] - i[0]) * (j[1] - i[1]) > 0; const [m, n] = up ? [k, j] : [j, k]; this.tri([i[0], y, i[1]], [m[0], y, m[1]], [n[0], y, n[1]], colour); }
   }
-  mesh(): BufferGeometry { const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(this.at), 3)); g.setAttribute('color', new BufferAttribute(new Float32Array(this.paint), 3)); g.setAttribute('skin', new BufferAttribute(new Float32Array(this.skin), 3)); g.computeVertexNormals(); g.computeBoundingSphere(); return g; }
+  mesh(): BufferGeometry { const g = new BufferGeometry(); for (const [k, a] of [['position', this.at], ['color', this.paint], ['skin', this.skin], ['normal', this.turn]] as const) g.setAttribute(k, new BufferAttribute(a.slice(0, this.n), 3)); g.computeBoundingSphere(); return g; }
 }
 
 /** A line with a width: corners are mitred, so a bend has no gap and no overlap. */
@@ -72,11 +82,11 @@ const offLine = (p: readonly P[], x: number, z: number): number => { let best = 
 const T = (1 + Math.sqrt(5)) / 2; const KNOBS = ([[-1, T, 0], [1, T, 0], [-1, -T, 0], [1, -T, 0], [0, -1, T], [0, 1, T], [0, -1, -T], [0, 1, -T], [T, 0, -1], [T, 0, 1], [-T, 0, -1], [-T, 0, 1]] as const).map((v) => v.map((x) => x / Math.hypot(1, T)));
 const SIDES = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]] as const;
 /** The tree up close: a bent trunk and five uneven clumps, darker underneath. */
-function bigTree(h: Heap, x: number, z: number, size: number, leaf: string, trunk: string, roll: () => number): void {
-  h.of('plain'); for (let i = 0; i < 6; i++) { const [a, b] = [(i / 6) * Math.PI * 2, ((i + 1) / 6) * Math.PI * 2]; h.quad([x + Math.cos(b) * 0.2 * size, 0, z + Math.sin(b) * 0.2 * size], [x + Math.cos(a) * 0.2 * size, 0, z + Math.sin(a) * 0.2 * size], [x + Math.cos(a) * 0.1 * size, 3.4 * size, z + Math.sin(a) * 0.1 * size], [x + Math.cos(b) * 0.1 * size, 3.4 * size, z + Math.sin(b) * 0.1 * size], trunk); }
+function bigTree(h: Heap, x: number, z: number, size: number, leaf: string, trunk: string, roll: () => number, lift = 0): void {
+  h.of('plain'); for (let i = 0; i < 6; i++) { const [a, b] = [(i / 6) * Math.PI * 2, ((i + 1) / 6) * Math.PI * 2]; h.quad([x + Math.cos(b) * 0.2 * size, 0, z + Math.sin(b) * 0.2 * size], [x + Math.cos(a) * 0.2 * size, 0, z + Math.sin(a) * 0.2 * size], [x + Math.cos(a) * 0.1 * size, 3.4 * size + lift, z + Math.sin(a) * 0.1 * size], [x + Math.cos(b) * 0.1 * size, 3.4 * size + lift, z + Math.sin(b) * 0.1 * size], trunk); }
   h.of('grass'); const spin = roll() * 6.3;
   for (let k = 0; k < 6; k++) {
-    const a = spin + (k / 5) * Math.PI * 2; const out = k === 5 ? 0 : 1.15 * size * (0.8 + roll() * 0.4); const r = (k === 5 ? 1.55 : 1.05 + roll() * 0.4) * size; const [cx, cy, cz] = [x + Math.cos(a) * out, (k === 5 ? 4.9 : 3.1 + roll() * 1.1) * size, z + Math.sin(a) * out];
+    const a = spin + (k / 5) * Math.PI * 2; const out = k === 5 ? 0 : 1.15 * size * (0.8 + roll() * 0.4); const r = (k === 5 ? 1.55 : 1.05 + roll() * 0.4) * size; const [cx, cy, cz] = [x + Math.cos(a) * out, (k === 5 ? 4.9 : 3.1 + roll() * 1.1) * size + lift, z + Math.sin(a) * out];
     const pts = KNOBS.map((v) => { const w = r * (0.8 + roll() * 0.4); return [cx + v[0]! * w, cy + v[1]! * w * 0.82, cz + v[2]! * w]; });
     for (const [i, j, m] of SIDES) { const mid = (pts[i]![1]! + pts[j]![1]! + pts[m]![1]!) / 3 - cy; h.tri(pts[i]!, pts[j]!, pts[m]!, blend(leaf, mid > 0 ? '#93a05a' : '#141a10', Math.min(0.45, Math.abs(mid / r) * (mid > 0 ? 0.3 : 0.55)))); }
   }
@@ -91,12 +101,10 @@ function tree(h: Heap, x: number, z: number, size: number, leaf: string, trunk: 
 
 /** What went up from the nineties on: pale panels, zinc, and brick that is only a skin. */
 const MODERN = ['#b7b2a6', '#8b8f92', '#9c6f55', '#cfcabd', '#6b7175', '#a58f76'];
-/** The width of one house in a row. */
-const PLOT = 5.6;
-function building(h: Heap, plain: Heap, b: MapBuilding, p: readonly P[], look: Look, seed: number, road: (x: number, z: number) => number): void {
+function building(h: Heap, plain: Heap, b: MapBuilding, p: readonly P[], look: Look, seed: number, road: (x: number, z: number) => number, town: Character): void {
   if (b.k === 'stadium') { stadium(h, plain, p, b.h / 10); return; }
   const top = b.h / 10; const pick = (l: readonly string[], n: number): string => l[(seed >>> n) % l.length]!;
-  const modern = b.k === 'big' && (top > 17 || (b.from ?? 0) >= 1995); const wall = modern ? pick(MODERN, 3) : pick(look.walls, 3); const fabric: Surface = b.k === 'big' ? (seed % 3 ? 'concrete' : 'stock') : (['brick', 'brick', 'stock', 'render'] as const)[(seed >>> 5) % 4]!; const cover: Surface = b.k === 'big' ? 'concrete' : 'tiles'; const trim = pick(look.trims, 7); const roof = pick(look.roofs, 9); const shop = pick(look.signs, 11);
+  const modern = b.k === 'big' && (top > 17 || (b.from ?? 0) >= 1995); const [skin, tint] = wallOf(town, seed); const wall = modern ? pick(MODERN, 3) : look.snow ? blend(tint, '#e9eef0', 0.08) : tint; const fabric: Surface = modern ? 'concrete' : skin; const cover: Surface = b.k === 'big' ? 'concrete' : 'tiles'; const trim = pick(look.trims, 7); const roof = pick(look.roofs, 9); const shop = pick(look.signs, 11);
   const floors = Math.max(1, Math.floor((top + 0.3) / 2.9)); const f = fit(p); const pitched = b.k !== 'big' && top > 3.5 && top < 13 && f.fills > 0.72 && f.b < 9;
   // The front door is in the wall nearest a road.
   let front = -1; let nearest = Infinity;
@@ -109,7 +117,7 @@ function building(h: Heap, plain: Heap, b: MapBuilding, p: readonly P[], look: L
     };
     put(h.of(fabric), 0, 1, 0, top, 0, wall, 0.72); put(plain.of(fabric), 0, 1, 0, top, 0, wall, 0.72); h.of('plain');
     if (l < 2.2 || top < 3.5) return;
-    if (i === front) { row(h, s, [dx / l, dz / l], l, nearest, top, look, seed, wall, trim); return; }
+    if (i === front) { row(h, s, [dx / l, dz / l], l, nearest, top, look, seed, wall, trim, fabric, (seed >>> 14) % 10 < town.terrace); return; }
     if (modern && l > 5) {
       const m = Math.max(1, Math.round(l / 3.3)); const lit = (y: number, k: number): boolean => look.lamps && (Math.imul(seed ^ (y * 31 + k * 7 + i), 2654435761) >>> 28) < 6;
       for (let y = 0; y < Math.floor(top / 3.05); y++) { const y0 = y * 3.05; put(h, 0, 1, y0 + 2.86, y0 + 3.05, 0.1, y ? '#5d6164' : '#3b3f42'); for (let k = 0; k < m; k++) { const wide = (k + seed) % 3 ? 0.62 : 0.86; const [a, z] = [(k + (1 - wide) / 2) / m, (k + (1 + wide) / 2) / m]; const on = lit(y, k); put(h.of(on ? 'lit' : 'glass'), a, z, y0 + 0.35, y0 + 2.7, 0.05, on ? look.lit : '#33424b'); h.of('plain'); put(h, a - 0.03 / l, a + 0.05 / l, y0 + 0.3, y0 + 2.75, 0.09, '#2c3033'); put(h, (a + z) / 2, (a + z) / 2 + 0.07 / l, y0 + 0.35, y0 + 2.7, 0.08, '#2c3033'); if (wide > 0.8 && y) for (const o of [0.95]) { put(h, a, z, y0 + 0.02, y0 + 0.14, o, '#54585b'); put(h.of('glass'), a, z, y0 + 0.14, y0 + 1.1, o, '#5f7078'); h.of('plain'); } } }
@@ -138,50 +146,58 @@ function building(h: Heap, plain: Heap, b: MapBuilding, p: readonly P[], look: L
  * The front of a house, or of a whole row of them: each has its own door, a bay window up both floors, a low wall and a
  * gate. Between the wars London built these by the hundred thousand, and they are most of what its suburbs look like.
  */
-function row(h: Heap, s: P, u: P, l: number, away: number, top: number, look: Look, seed: number, wall: string, trim: string): void {
-  const n = Math.max(1, Math.round(l / PLOT)); const w = l / n; const floors = Math.max(1, Math.min(4, Math.floor((top + 0.3) / 2.9))); const bays = seed % 4 !== 0 && w > 4.4; const upper = seed % 3 ? '#cfc8b8' : wall;
+function row(h: Heap, s: P, u: P, l: number, away: number, top: number, look: Look, seed: number, wall: string, trim: string, fabric: Surface, flat: boolean): void {
+  const n = Math.max(1, Math.round(l / PLOT)); const w = l / n; const floors = Math.max(1, Math.min(4, Math.floor((top + 0.3) / 2.9))); const bays = !flat && seed % 4 !== 0 && w > 4.4; const upper = seed % 3 ? '#cfc8b8' : wall;
   const yard = Math.min(9, away - 7); const at = (d: number, out: number, y: number): number[] => [s[0] + u[0] * d + u[1] * out, y, s[1] + u[1] * d - u[0] * out];
   const face = (a: number, ao: number, b: number, bo: number, y0: number, y1: number, c: string): void => h.quad(at(b, bo, y0), at(a, ao, y0), at(a, ao, y1), at(b, bo, y1), c);
   for (let k = 0; k < n; k++) {
     const mix = Math.imul(seed ^ (k + 1) * 7919, 2654435761) >>> 0; const flip = k % 2 === 1; const x = (d: number): number => k * w + (flip ? w - d : d); const span = (a: number, b: number): [number, number] => { const [p, q] = [x(a), x(b)]; return p < q ? [p, q] : [q, p]; };
     const lit = (y: number): boolean => look.lamps && ((mix >>> (4 + y * 3)) & 3) < 2;
     const pane = (a: number, ao: number, b: number, bo: number, y: number, on: boolean, tall = 1.45): void => { const m = 0.09; face(a, ao + 0.04, b, bo + 0.04, y, y + tall, trim); const [p, q] = [a + (b - a) * (m / Math.max(0.3, b - a)), b - (b - a) * (m / Math.max(0.3, b - a))]; const [po, qo] = [ao + (bo - ao) * 0.12, bo - (bo - ao) * 0.12]; face(p, po + 0.07, q, qo + 0.07, y + 0.09, y + tall - 0.09, trim); h.of(on ? 'lit' : 'glass'); face(p, po + 0.08, q, qo + 0.08, y + 0.09, y + tall * 0.66, on ? look.lit : '#2b3a42'); face(p, po + 0.08, q, qo + 0.08, y + tall * 0.7, y + tall - 0.09, on ? look.lit : '#2b3a42'); h.of('plain'); };
+    // A town terrace: stucco to the first floor, a balcony of thin iron over it, and a cornice instead of eaves.
+    if (flat) {
+      h.of('render'); face(k * w, 0.03, (k + 1) * w, 0.03, 0, 2.86, '#ddd8cb'); face(k * w, 0.12, (k + 1) * w, 0.12, 2.86, 3.02, '#cfc9bb'); if (floors > 2) face(k * w, 0.16, (k + 1) * w, 0.16, top - 0.5, top - 0.22, '#d8d2c4');
+      h.of('plain'); if (floors > 2) { const [a, b] = span(0.45, w - 0.4); h.quad(at(b, 0.55, 3.04), at(a, 0.55, 3.04), at(a, 0, 3.04), at(b, 0, 3.04), '#8f8a80'); for (const y of [3.1, 3.8]) face(a, 0.56, b, 0.56, y, y + 0.05, '#1d1f21'); for (let q = a; q < b; q += 0.24) face(q, 0.56, q + 0.035, 0.56, 3.05, 3.84, '#1d1f21'); }
+    }
     // The door, under a small porch roof.
     const [d0, d1] = span(0.55, 1.6); const door = look.doors[(mix >>> 7) % look.doors.length]!; face(d0 - 0.14, 0.05, d1 + 0.14, 0.05, 0, 2.45, trim); face(d0, 0.09, d1, 0.09, 0, 2.05, door); h.of('glass'); face(d0 + 0.2, 0.11, d1 - 0.2, 0.11, 1.35, 1.85, '#3a4a50'); face(d0, 0.09, d1, 0.09, 2.12, 2.36, '#3a4a50'); h.of('plain');
-    h.quad(at(d1 + 0.3, 0.75, 2.5), at(d0 - 0.3, 0.75, 2.5), at(d0 - 0.3, 0.02, 2.85), at(d1 + 0.3, 0.02, 2.85), '#5b463c'); face(d0 - 0.3, 0.75, d1 + 0.3, 0.75, 2.4, 2.5, trim);
+    if (!flat) h.quad(at(d1 + 0.3, 0.75, 2.5), at(d0 - 0.3, 0.75, 2.5), at(d0 - 0.3, 0.02, 2.85), at(d1 + 0.3, 0.02, 2.85), '#5b463c'); if (flat) { h.quad(at(d1 + 0.25, 0.7, 2.62), at(d0 - 0.25, 0.7, 2.62), at(d0 - 0.25, 0.03, 2.62), at(d1 + 0.25, 0.03, 2.62), '#e2ddd0'); for (const q of [d0 - 0.22, d1 + 0.08]) face(q, 0.62, q + 0.14, 0.62, 0, 2.5, '#e2ddd0'); } face(d0 - 0.3, 0.75, d1 + 0.3, 0.75, 2.4, 2.5, trim);
     const [b0, b1] = span(w * 0.42, w - 0.45); const out = bays ? 0.75 : 0;
     for (let y = 0; y < floors; y++) {
       const y0 = y * 2.9; const deep = y < 2 ? out : 0;
-      if (deep) { const e = 0.6; h.of(y ? 'render' : 'brick'); const c = y ? upper : wall; for (const [a, ao, b, bo] of [[b0, 0, b0 + e, deep], [b0 + e, deep, b1 - e, deep], [b1 - e, deep, b1, 0]] as const) { face(a, ao, b, bo, y0, y0 + 2.9, c); h.of('plain'); pane(a, ao, b, bo, y0 + 0.85, lit(y), 1.55); h.of(y ? 'render' : 'brick'); } h.of('plain'); if (y === Math.min(1, floors - 1)) { h.of('tiles'); const r = (y + 1) * 2.9; h.quad(at(b1 - e, deep + 0.12, r), at(b0 + e, deep + 0.12, r), at(b0 + e, 0, r + 0.45), at(b1 - e, 0, r + 0.45), '#5f463b'); h.tri(at(b0 + e, deep + 0.12, r), at(b0 - 0.1, 0, r), at(b0 + e, 0, r + 0.45), '#5f463b'); h.tri(at(b1 + 0.1, 0, r), at(b1 - e, deep + 0.12, r), at(b1 - e, 0, r + 0.45), '#5f463b'); h.of('plain'); } } else pane(b0 + 0.2, 0, b1 - 0.2, 0, y0 + 0.85, lit(y));
+      if (deep) { const e = 0.6; h.of(y ? 'render' : fabric); const c = y ? upper : wall; for (const [a, ao, b, bo] of [[b0, 0, b0 + e, deep], [b0 + e, deep, b1 - e, deep], [b1 - e, deep, b1, 0]] as const) { face(a, ao, b, bo, y0, y0 + 2.9, c); h.of('plain'); pane(a, ao, b, bo, y0 + 0.85, lit(y), 1.55); h.of(y ? 'render' : fabric); } h.of('plain'); if (y === Math.min(1, floors - 1)) { h.of('tiles'); const r = (y + 1) * 2.9; h.quad(at(b1 - e, deep + 0.12, r), at(b0 + e, deep + 0.12, r), at(b0 + e, 0, r + 0.45), at(b1 - e, 0, r + 0.45), '#5f463b'); h.tri(at(b0 + e, deep + 0.12, r), at(b0 - 0.1, 0, r), at(b0 + e, 0, r + 0.45), '#5f463b'); h.tri(at(b1 + 0.1, 0, r), at(b1 - e, deep + 0.12, r), at(b1 - e, 0, r + 0.45), '#5f463b'); h.of('plain'); } } else if (flat) { const mid = (b0 + b1) / 2; const tall = y === 1 ? 2 : y === 0 ? 1.7 : 1.3; for (const q of b1 - b0 > 2.6 ? [mid - 0.85, mid + 0.85] : [mid]) pane(q - 0.52, 0.02, q + 0.52, 0.02, y0 + (y === 1 ? 0.35 : 0.8), lit(y), tall); } else pane(b0 + 0.2, 0, b1 - 0.2, 0, y0 + 0.85, lit(y));
       if (y) { const [a, b] = span(0.6, 1.55); pane(a, 0, b, 0, y0 + 0.95, lit(y + 2), 1.2); }
     }
     // A downpipe between neighbours, and the wall, the hedge or the parked-on concrete in front.
     face(k * w + 0.03, 0.12, k * w + 0.14, 0.12, 0, top, '#26282a');
-    if (yard > 1.6 && mix % 5) { const hedge = mix % 5 === 1; const high = hedge ? 1.25 : 0.75; const [g0, g1] = span(0.5, 1.55); h.of(hedge ? 'grass' : 'brick'); const c = hedge ? '#3f5229' : blend(wall, '#5c4a40', 0.25); for (const [a, b] of [[k * w, g0], [g1, (k + 1) * w]] as const) if (b - a > 0.2) { face(a, yard, b, yard, 0, high, c); face(b, yard - 0.24, a, yard - 0.24, 0, high, c); h.quad(at(b, yard, high), at(a, yard, high), at(a, yard - 0.24, high), at(b, yard - 0.24, high), blend(c, '#cfc8b8', 0.25)); } h.of('slabs'); h.quad(at(g1, yard, 0.07), at(g0, yard, 0.07), at(g0, 0, 0.07), at(g1, 0, 0.07), '#8d877c'); h.of('plain'); }
+    if (flat && yard > 0.9) { const o = Math.min(yard, 1.6); const [g0, g1] = span(0.5, 1.65); for (const [a, b] of [[k * w, g0], [g1, (k + 1) * w]] as const) if (b - a > 0.3) { face(a, o, b, o, 0.95, 1, '#1d1f21'); face(a, o, b, o, 0, 0.14, '#b8b2a4'); for (let q = a; q < b; q += 0.2) face(q, o, q + 0.03, o, 0.1, 1.12, '#1d1f21'); } }
+    else if (yard > 1.6 && mix % 5) { const hedge = mix % 5 === 1; const high = hedge ? 1.25 : 0.75; const [g0, g1] = span(0.5, 1.55); h.of(hedge ? 'grass' : 'brick'); const c = hedge ? '#3f5229' : blend(wall, '#5c4a40', 0.25); for (const [a, b] of [[k * w, g0], [g1, (k + 1) * w]] as const) if (b - a > 0.2) { face(a, yard, b, yard, 0, high, c); face(b, yard - 0.24, a, yard - 0.24, 0, high, c); h.quad(at(b, yard, high), at(a, yard, high), at(a, yard - 0.24, high), at(b, yard - 0.24, high), blend(c, '#cfc8b8', 0.25)); } h.of('slabs'); h.quad(at(g1, yard, 0.07), at(g0, yard, 0.07), at(g0, 0, 0.07), at(g1, 0, 0.07), '#8d877c'); h.of('plain'); }
   }
 }
 
-/** Buildings nobody had put up yet leave their ground open. */
-export const standing = (b: MapBuilding, year: number): boolean => !b.from || b.from <= year;
 
 export interface Stood { x: number; z: number; turn: number }
 /** `lamps` and `cars` are only places to put one; the streamer draws them all with one shape each. */
-export interface SquareParts { near: BufferGeometry; far: BufferGeometry; lamps: Stood[]; cars: Stood[] }
-export function squareMeshes(sq: MapSquare, look: Look, year: number, keep: 1 | -1 = -1): SquareParts {
+export interface SquareParts { near: BufferGeometry; far: BufferGeometry; lamps: Stood[]; cars: Stood[]; props: Partial<Record<PropKind, Stood[]>> }
+export function squareMeshes(sq: MapSquare, look: Look, year: number, keep: 1 | -1 = -1): SquareParts { const work = squareWork(sq, look, year, keep); for (;;) { const s = work.next(); if (s.done) return s.value; } }
+/** The same, a little at a time: each `next()` is under a millisecond or so, so it can be spread over frames. */
+export function* squareWork(sq: MapSquare, look: Look, year: number, keep: 1 | -1 = -1): Generator<undefined, SquareParts> {
   const near = new Heap(); const far = new Heap(); const S = 250;
   const both = (go: (h: Heap) => void): void => { go(near); go(far); };
   both((h) => h.of('slabs').flat([[0, 0], [S, 0], [S, S], [0, S]], 0, '#b7b09f'));
   const colour = { garden: blend(look.grass, '#b7b09f', 0.35), grass: look.grass, water: '#6f9fb5', rail: '#8a8378', paved: '#8f8f8d' } as const;
   for (const k of ['garden', 'paved', 'rail', 'grass', 'water'] as const) for (const g of sq.ground) if (g.k === k) both((h) => h.of(k === 'paved' || k === 'rail' ? 'tarmac' : k === 'water' ? 'glass' : 'grass').flat(pairs(g.p), { garden: 0.02, paved: 0.03, rail: 0.04, grass: 0.05, water: 0.06 }[k], colour[k]));
-  const roads = sq.roads.map((r) => ({ r, p: pairs(r.p), w: r.w / 10 }));
+  const boxOf = (p: readonly P[]): { x0: number; x1: number; z0: number; z1: number } => ({ x0: Math.min(...p.map((q) => q[0])), x1: Math.max(...p.map((q) => q[0])), z0: Math.min(...p.map((q) => q[1])), z1: Math.max(...p.map((q) => q[1])) });
+  const roads = sq.roads.map((r) => { const p = pairs(r.p); return { r, p, w: r.w / 10, box: boxOf(p) }; });
+  const by = (b: { x0: number; x1: number; z0: number; z1: number }, x: number, z: number, r: number): boolean => x > b.x0 - r && x < b.x1 + r && z > b.z0 - r && z < b.z1 + r;
   for (const { r, p, w } of roads) if (r.c === 'path') ribbon(near.of('slabs'), p, w, 0.08, look.pavement);
   for (const { r, p, w } of roads) if (r.c === 'main' || r.c === 'street') { ribbon(near.of('slabs'), p, w + 5, 0.09, look.pavement); for (const e of [p[0]!, p.at(-1)!]) round(near, e, w / 2 + 2.5, 0.09, look.pavement); }
   for (const { r, p, w } of roads) if (r.c !== 'path') both((h) => { ribbon(h.of('tarmac'), p, w, 0.13, look.road); for (const e of [p[0]!, p.at(-1)!]) round(h, e, w / 2, 0.13, look.road); });
-  near.of('plain');
+  yield; near.of('plain');
   // Kerb stones, and on the main roads two yellow lines: nowhere to stop.
   const along = (p: readonly P[], off: number): P[] => p.map((q, i) => { const [a, b] = [p[Math.max(0, i - 1)]!, p[Math.min(p.length - 1, i + 1)]!]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [q[0] - ((b[1] - a[1]) / l) * off, q[1] + ((b[0] - a[0]) / l) * off]; });
-  const meets = (me: number, x: number, z: number): boolean => roads.some((r, i) => i !== me && r.r.c !== 'path' && offLine(r.p, x, z) < r.w / 2 + 0.6);
-  roads.forEach(({ r, p, w }, me) => { if (r.c !== 'main' && r.c !== 'street') return; for (const s of [-1, 1]) for (const [off, wide, y, c] of r.c === 'main' && year >= 1960 ? ([[w / 2 + 0.07, 0.16, 0.15, look.kerb], [w / 2 - 0.35, 0.09, 0.145, '#e2b93b'], [w / 2 - 0.55, 0.09, 0.145, '#e2b93b']] as const) : ([[w / 2 + 0.07, 0.16, 0.15, look.kerb]] as const)) { const e = along(p, s * off); for (let i = 0; i + 1 < e.length; i++) { const [a, b] = [e[i]!, e[i + 1]!]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]); const n = Math.max(1, Math.round(l / 5)); for (let k = 0; k < n; k++) { const at = (q: number): P => [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q]; const m = at((k + 0.5) / n); if (!meets(me, m[0], m[1])) ribbon(near, [at(k / n), at((k + 1) / n)], wide, y, c); } } } });
+  const meets = (me: number, x: number, z: number): boolean => roads.some((r, i) => i !== me && r.r.c !== 'path' && by(r.box, x, z, r.w / 2 + 0.6) && offLine(r.p, x, z) < r.w / 2 + 0.6);
+  for (const [me, { r, p, w }] of roads.entries()) { yield; if (r.c !== 'main' && r.c !== 'street') continue; for (const s of [-1, 1]) for (const [off, wide, y, c] of r.c === 'main' && year >= 1960 ? ([[w / 2 + 0.07, 0.16, 0.15, look.kerb], [w / 2 - 0.35, 0.09, 0.145, '#e2b93b'], [w / 2 - 0.55, 0.09, 0.145, '#e2b93b']] as const) : ([[w / 2 + 0.07, 0.16, 0.15, look.kerb]] as const)) { const e = along(p, s * off); for (let i = 0; i + 1 < e.length; i++) { const [a, b] = [e[i]!, e[i + 1]!]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]); const n = Math.max(1, Math.round(l / 5)); for (let k = 0; k < n; k++) { const at = (q: number): P => [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q]; const m = at((k + 0.5) / n); if (!meets(me, m[0], m[1])) ribbon(near, [at(k / n), at((k + 1) / n)], wide, y, c); } } } }
   // White lines: down the middle where traffic comes both ways, between lanes where it does not.
   for (const { r, p, w } of roads) if (r.c === 'trunk' || r.c === 'main' || (r.c === 'street' && w >= 6)) {
     if (r.one && w < 6) continue;
@@ -190,27 +206,40 @@ export function squareMeshes(sq: MapSquare, look: Look, year: number, keep: 1 | 
   }
   const road = (x: number, z: number): number => { let d = Infinity; for (const r of roads) if (r.r.c !== 'path' && r.r.c !== 'lane') d = Math.min(d, offLine(r.p, x, z)); return d; };
   // Trees in the parks, and here and there in gardens; never in a road or a house.
-  const roll = steady(Math.imul(sq.x, 73856093) ^ Math.imul(sq.z, 19349663)); const homes = sq.buildings.map((b) => pairs(b.p));
+  const roll = steady(Math.imul(sq.x, 73856093) ^ Math.imul(sq.z, 19349663)); const homes = sq.buildings.map((b) => { const p = pairs(b.p); return { p, ring: [...p, p[0]!], box: boxOf(p) }; });
+  const room = (x: number, z: number, r: number): boolean => !homes.some((h) => by(h.box, x, z, r) && (inside(h.p, x, z) || offLine(h.ring, x, z) < r));
   for (const g of sq.ground) if (g.k === 'grass' || g.k === 'garden') {
+    yield;
     const p = pairs(g.p); const xs = p.map((q) => q[0]); const zs = p.map((q) => q[1]); const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
     for (let n = Math.min(70, Math.round(((x1 - x0) * (z1 - z0)) / (g.k === 'grass' ? 420 : 700))); n > 0; n--) {
       const [x, z, size, leaf] = [x0 + roll() * (x1 - x0), z0 + roll() * (z1 - z0), 0.8 + roll() * 0.7, look.leaves[Math.floor(roll() * look.leaves.length)]!];
-      if (!inside(p, x, z) || homes.some((h) => inside(h, x, z) || offLine([...h, h[0]!], x, z) < 1.6) || roads.some((r) => offLine(r.p, x, z) < r.w / 2 + 2)) continue;
+      if (!inside(p, x, z) || !room(x, z, 1.6) || roads.some((r) => by(r.box, x, z, r.w / 2 + 2) && offLine(r.p, x, z) < r.w / 2 + 2)) continue;
       tree(far, x, z, size, leaf, look.trunk); bigTree(near, x, z, size, leaf, look.trunk, roll);
     }
   }
-  sq.buildings.forEach((b, i) => { if (standing(b, year)) building(near, far, b, pairs(b.p), look, Math.imul(i + 1, 2654435761) ^ Math.imul(sq.x * 92821 + sq.z, 40503) >>> 0, road); });
+  const town = characterOf(sq.x, sq.z);
+  for (const [i, b] of sq.buildings.entries()) { if (i % 3 === 0) yield; if (standing(b, year)) building(near, far, b, pairs(b.p), look, Math.imul(i + 1, 2654435761) ^ Math.imul(sq.x * 92821 + sq.z, 40503) >>> 0, road, town); }
   // Lamps every thirty metres, on alternate sides; parked cars where people live, facing the way they would have pulled in.
-  const lamps: Stood[] = []; const cars: Stood[] = [];
-  roads.forEach(({ r, p, w }, me) => {
-    if (r.c === 'path' || r.c === 'lane') return; let gone = 0;
+  const lamps: Stood[] = []; const cars: Stood[] = []; const props: Partial<Record<PropKind, Stood[]>> = {};
+  const shops = sq.buildings.filter((b) => b.k === 'shop').map((b) => pairs(b.p)[0]!); const busy = (x: number, z: number): boolean => shops.some((s) => Math.hypot(s[0] - x, s[1] - z) < 45);
+  for (const [me, { r, p, w }] of roads.entries()) {
+    yield; if (r.c === 'path' || r.c === 'lane') continue; let gone = 0;
     for (let i = 0; i + 1 < p.length; i++) {
       const [a, b] = [p[i]!, p[i + 1]!]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 0.1) continue; const [dx, dz] = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; const angle = Math.atan2(dz, dx);
-      const put = (d: number, off: number, list: Stood[], turn: number): void => { const [x, z] = [a[0] + dx * d - dz * off, a[1] + dz * d + dx * off]; if (x > 0 && z > 0 && x < S && z < S && !meets(me, x, z) && !homes.some((h) => inside(h, x, z))) list.push({ x, z, turn }); };
+      const put = (d: number, off: number, list: Stood[], turn: number): void => { const [x, z] = [a[0] + dx * d - dz * off, a[1] + dz * d + dx * off]; if (x > 0 && z > 0 && x < S && z < S && !meets(me, x, z) && room(x, z, 0.01)) list.push({ x, z, turn }); };
       for (let d = Math.ceil(gone / 30) * 30 - gone; d < l; d += 30) { const s = Math.round((gone + d) / 30) % 2 ? 1 : -1; put(d, s * (w / 2 + 0.6), lamps, Math.atan2(-dz * s, dx * s) + (s > 0 ? Math.PI : Math.PI)); }
-      if (r.c === 'street' && !r.one) for (let d = Math.ceil(gone / 6.4) * 6.4 - gone; d < l; d += 6.4) for (const s of [-1, 1] as const) if (roll() < (year < 1960 ? 0.05 : year < 1985 ? 0.16 : 0.34)) put(d, s * (w / 2 - 0.95), cars, s === keep ? angle : angle + Math.PI);
+      if (r.c === 'street' && !r.one) for (let d = Math.ceil(gone / 6.4) * 6.4 - gone; d < l; d += 6.4) for (const s of [-1, 1] as const) if (roll() < (year < 1960 ? 0.05 : year < 1985 ? 0.16 : 0.34)) put(d, s * (w / 2 - 0.2), cars, s === keep ? angle : angle + Math.PI);
+      // Street trees where the pavement has room for one, and the furniture: more of it where there are shops.
+      if (r.c !== 'trunk') for (let d = Math.ceil((gone - 11) / 23) * 23 + 11 - gone; d < l; d += 23) for (const s of [-1, 1]) {
+        const off = s * (w / 2 + 1.25); const [x, z] = [a[0] + dx * d - dz * off, a[1] + dz * d + dx * off]; const k = roll();
+        if (d < 0 || x < 0 || z < 0 || x > S || z > S || meets(me, x, z) || roads.some((q, i) => i !== me && q.r.c !== 'path' && by(q.box, x, z, q.w / 2 + 5) && offLine(q.p, x, z) < q.w / 2 + 5)) continue;
+        const shop = busy(x, z); const turn = Math.atan2(-dz * s, dx * s) + Math.PI;
+        if (k < (shop ? 0.3 : 0.42) && room(x, z, 2.6)) { const leaf = look.leaves[Math.floor(roll() * look.leaves.length)]!; const size = 0.85 + roll() * 0.45; tree(far, x, z, size, leaf, look.trunk); bigTree(near, x, z, size, leaf, look.trunk, roll, 1.7); continue; }
+        const kind: PropKind | undefined = k < 0.42 ? undefined : shop || r.c === 'main' ? (k < 0.56 ? 'bin' : k < 0.66 ? 'bench' : k < 0.72 ? 'postbox' : k < 0.77 ? 'phone' : k < 0.86 && r.c === 'main' ? 'busstop' : k < 0.9 && year > 1995 ? 'bikerack' : undefined) : k < 0.46 ? 'postbox' : k < 0.5 ? 'bin' : undefined;
+        if (kind && room(x, z, 0.9)) (props[kind] ??= []).push({ x, z, turn });
+      }
       gone += l;
     }
-  });
-  return { near: near.mesh(), far: far.mesh(), lamps, cars };
+  }
+  yield; return { near: near.mesh(), far: far.mesh(), lamps, cars, props };
 }

@@ -1,5 +1,5 @@
 /** Cars by decade. Drawn nose towards +x, wheels on the ground, body white so each one can be sprayed its own colour. */
-import type { BufferGeometry } from 'three';
+import { MeshLambertMaterial, MeshStandardMaterial, type BufferGeometry } from 'three';
 import { ball, box, melt, slab, tube, turned } from './shapes';
 
 type Side = readonly (readonly [number, number])[];
@@ -46,4 +46,11 @@ export function bicycleShape(): BufferGeometry {
   const parts = [box(0.9, 0.05, 0.05, 0, 0.62, 0, '#ffffff'), box(0.05, 0.42, 0.05, -0.28, 0.72, 0, '#ffffff'), box(0.05, 0.6, 0.05, 0.46, 0.76, 0, '#ffffff'), box(0.05, 0.05, 0.5, 0.42, 1.06, 0, '#222428'), box(0.26, 0.06, 0.16, -0.3, 0.95, 0, '#222428')];
   for (const x of [-0.52, 0.52]) parts.push(turned(tube(0.33, 0.33, 0.045, 0, 0, 0, '#26282c', 16).rotateX(Math.PI / 2), 0, x, 0).translate(0, 0.33, 0));
   return melt(parts);
+}
+
+/** Bodywork takes each car's own colour; the glass, tyres and lamps keep theirs. Polished where there is a sky to show in it. */
+export function coatPaint(polished: boolean): MeshLambertMaterial | MeshStandardMaterial {
+  const m = polished ? new MeshStandardMaterial({ vertexColors: true, roughness: 0.34, metalness: 0.12, envMapIntensity: 0.9 }) : new MeshLambertMaterial({ vertexColors: true });
+  m.onBeforeCompile = (shader) => { shader.vertexShader = shader.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n#if defined( USE_COLOR ) && defined( USE_INSTANCING_COLOR )\n\tif ( min( color.r, min( color.g, color.b ) ) < 0.97 ) vColor.rgb = color.rgb;\n#endif'); };
+  return m;
 }

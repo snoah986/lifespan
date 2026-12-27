@@ -31,7 +31,7 @@ export function surfaces(wet: boolean): Surfaces {
       .replace('#include <common>', '#include <common>\nprecision highp sampler2DArray; uniform sampler2DArray skins; uniform vec2 wetness; varying vec3 vSkin;')
       // A second, slower reading of the same photograph breaks up the repeat.
       .replace('#include <color_fragment>', '#include <color_fragment>\nfloat kind = floor(vSkin.z + 0.5); if (kind < 7.5) { vec3 grain = texture(skins, vec3(vSkin.xy, kind)).rgb * 2.0; float slow = dot(texture(skins, vec3(vSkin.xy * 0.137, kind), 4.5).rgb, vec3(0.667)); diffuseColor.rgb *= grain * mix(1.0, slow, 0.45); }')
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif (kind > 8.5 && kind < 9.5) roughnessFactor = 0.12; else if (wetness.x > 0.5 && (kind == 3.0 || kind == 4.0)) { roughnessFactor = 0.22; diffuseColor.rgb *= 0.62; }')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif (kind > 8.5 && kind < 9.5) roughnessFactor = 0.12; else if (wetness.x > 0.5 && (kind == 3.0 || kind == 4.0)) { roughnessFactor = 0.42; diffuseColor.rgb *= 0.62; }')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (kind > 9.5) totalEmissiveRadiance += diffuseColor.rgb * 0.9;');
   };
   return { material, dispose: () => { tex.dispose(); material.dispose(); } };
