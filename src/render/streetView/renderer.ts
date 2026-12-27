@@ -247,6 +247,9 @@ export class StreetView implements StreetViewHandle {
     app.renderer.resize(finalSize.width, finalSize.height);
     // The constructor already planned the street from the injected stream; keep that plan.
     this.rebuild(false);
+    // Pixi's ticker may have rendered once while its stage was still empty during init().
+    // Draw the populated stage now so a fresh Play mount never depends on a later UI frame.
+    app.render();
 
     if (typeof ResizeObserver !== 'undefined') {
       this.observer = new ResizeObserver(() => this.resizeFromHost());

@@ -67,7 +67,7 @@
         }
       ],
       "title": "A Bag from the Sweet Jar",
-      "body": "{{role.parent.firstName}} hands over a small twist of paper from the corner shop — {{two ounces of pear drops|a square of barley sugar|a bright tangerine saved for Sunday}}, counted carefully against the ration.",
+      "body": "{{role.parent.firstName}} hands over a small twist of paper from the corner shop — {{two ounces of pear drops|a square of barley sugar|a bright tangerine saved for Sunday}}, counted carefully against the ration. Supper is {{@era_food_home}}.",
       "choices": [
         {
           "id": "offer_one_back",
@@ -1234,14 +1234,14 @@
         }
       ],
       "title": "An Unbeaten Sixer",
-      "body": "Your chestnut — baked gently on the mantelpiece, though nobody can prove it — splits {{role.classmate.firstName}}'s prize conker clean off its lace. Immediately {{role.classmate.firstName}} yells that you cheated with vinegar.",
+      "body": "Your chestnut — baked gently on the mantelpiece, though nobody can prove it — splits {{role.classmate.firstName}}'s prize conker clean off its lace. Immediately {{role.classmate.firstName}} yells that you cheated with vinegar. The whole contest is {{@era_slang_good}}.",
       "choices": [
         {
           "id": "offer_rematch",
           "label": "Offer a rematch with a fresh conker",
           "outcomes": [
             {
-              "text": "The second round draws a ring of spectators and ends in a fair draw when the bell rings for double geography.",
+              "text": "The second round draws a ring of spectators and ends in a fair draw when the bell rings for double geography. {{role.classmate.firstName}} says, \"Well played, {{@era_slang_person}}.\"",
               "effects": [
                 {
                   "type": "relationship",
@@ -1636,7 +1636,7 @@
         "min": 13,
         "max": 16
       },
-      "cooldownYears": 3,
+      "cooldownYears": 6,
       "roles": [
         {
           "id": "teacher",
@@ -1723,7 +1723,7 @@
         }
       ],
       "title": "Fingers on Pause and Record",
-      "body": "Sunday evening chart countdown on the radio. You have a C90 cassette primed in the deck, waiting for the single at number three, praying the DJ shuts up before the guitars kick in — while {{role.sibling.firstName}} walks in singing loudly. {{@era_radio_tv}}",
+      "body": "Sunday evening chart countdown on the radio. You have a C90 cassette primed in the deck, waiting for the single at number three, praying the DJ shuts up before the guitars kick in — while {{role.sibling.firstName}} walks in singing loudly. {{@era_radio_tv}} From the next room, {{@era_broadcast_background}}.",
       "choices": [
         {
           "id": "shush_sibling_nail_recording",
@@ -1774,7 +1774,7 @@
         "min": 15,
         "max": 17
       },
-      "cooldownYears": 3,
+      "cooldownYears": 6,
       "roles": [
         {
           "id": "friend",
@@ -1930,7 +1930,7 @@
         "min": 14,
         "max": 17
       },
-      "cooldownYears": 5,
+      "cooldownYears": 6,
       "interrupt": "people",
       "roles": [
         {
@@ -2017,7 +2017,7 @@
         "from": 1960,
         "to": 1998
       },
-      "cooldownYears": 5,
+      "cooldownYears": 6,
       "roles": [
         {
           "id": "friend",
@@ -2089,7 +2089,7 @@
         "min": 14,
         "max": 17
       },
-      "cooldownYears": 3,
+      "cooldownYears": 6,
       "roles": [
         {
           "id": "parent",
@@ -2102,7 +2102,7 @@
         }
       ],
       "title": "Night Before the Paper",
-      "body": "Midnight before mock exams, three chapters of {{history dates|chemistry equations|French irregular verbs}} still blur together on the page, and {{role.parent.firstName}} knocks softly telling you to turn the lamp off.",
+      "body": "Midnight before mock exams, three chapters of {{history dates|chemistry equations|French irregular verbs}} still blur together on the page, and {{role.parent.firstName}} knocks softly telling you to turn the lamp off. You whisper that the whole thing is {{@era_slang_bad}}.",
       "choices": [
         {
           "id": "cram_till_two",
@@ -2162,7 +2162,7 @@
         "from": 1996,
         "to": 2006
       },
-      "cooldownYears": 4,
+      "cooldownYears": 6,
       "roles": [
         {
           "id": "parent",
@@ -2226,7 +2226,7 @@
         "min": 13,
         "max": 16
       },
-      "cooldownYears": 4,
+      "cooldownYears": 6,
       "roles": [
         {
           "id": "friend",
@@ -2291,7 +2291,7 @@
         "min": 15,
         "max": 17
       },
-      "cooldownYears": 4,
+      "cooldownYears": 6,
       "roles": [
         {
           "id": "boss",
@@ -2362,7 +2362,7 @@
         "from": 2008,
         "to": 2026
       },
-      "cooldownYears": 4,
+      "cooldownYears": 6,
       "interrupt": "people",
       "roles": [
         {
@@ -2446,7 +2446,7 @@
         "min": 15,
         "max": 17
       },
-      "cooldownYears": 4,
+      "cooldownYears": 6,
       "roles": [
         {
           "id": "parent",
@@ -2459,7 +2459,7 @@
         }
       ],
       "title": "Chain on the Door",
-      "body": "You misread the last bus timetable, trudge two miles back to {{neighbourhood.name}} at quarter to one in the morning, and find the brass chain hooked across the inside of the front door.",
+      "body": "You misread the last bus timetable, trudge two miles back to {{neighbourhood.name}} at quarter to one in the morning, and find the brass chain hooked across the inside of the front door. In the dim hall, your eyes pick out {{@era_domestic_detail}}.",
       "choices": [
         {
           "id": "tap_bedroom_window",
@@ -2515,7 +2515,7 @@
         "min": 14,
         "max": 17
       },
-      "cooldownYears": 5,
+      "cooldownYears": 6,
       "roles": [
         {
           "id": "father",
@@ -2584,7 +2584,7 @@
         "min": 13,
         "max": 17
       },
-      "cooldownYears": 5,
+      "cooldownYears": 6,
       "roles": [
         {
           "id": "friend",

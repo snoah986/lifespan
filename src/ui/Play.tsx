@@ -13,7 +13,7 @@ import { LifestylePanel } from './LifestylePanel';
 import { VICE_DEFS, activeInjuries, addictionLabel, computeParanoia, recoveryOptions, seekRecovery, useVice } from '../systems/vices';
 import { MEMOIR_KINDS, groomHeir, heirPreview, heirSummary, legacyTitleFor, memoirEligible, releaseWork, worksOf } from '../systems/memoir';
 import { arcLabel, arcOf, innerCircle, investInNpc, loyaltyOf, snitchRiskOf } from '../systems/npcMemory';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { VISIBLE_ATTRIBUTE_IDS, attributeLabel } from '../engine/attributes';
 import { formatDate, yearOfDay } from '../engine/calendar';
 import { categoryLabel, lifeEventTitle, reputationTagLabel } from '../engine/lifeEvents';
@@ -214,7 +214,16 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
     if (wasDeath) onDeath();
   };
 
-  useEffect(() => focusFirst(priorityCard ? '.transmission [data-nav]' : card ? '.card [data-nav]' : '[data-nav][data-autofocus], .time [data-nav]'), [card?.id, card?.outcome, priorityCard?.id]);
+  // Focusing a first card may scroll the stage past its street scene before Pixi has finished
+  // mounting. Keep the scene in view on entry; subsequent cards still bring their choices into view.
+  const firstFocus = useRef(true);
+  useEffect(() => {
+    const keepSceneVisible = firstFocus.current;
+    focusFirst(priorityCard ? '.transmission [data-nav]' : card ? '.card [data-nav]' : '[data-nav][data-autofocus], .time [data-nav]', keepSceneVisible);
+    // Defer the flip until after focusFirst's own animation-frame callback. This also preserves
+    // the no-scroll behaviour when React StrictMode replays the mount effect in development.
+    if (keepSceneVisible) requestAnimationFrame(() => { firstFocus.current = false; });
+  }, [card?.id, card?.outcome, priorityCard?.id]);
   useNav(
     {
       back: () => (wideBusiness ? setWideBusiness(false) : onQuit()),

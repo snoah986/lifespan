@@ -27,7 +27,7 @@
         }
       ],
       "title": "Five Past Five on Friday",
-      "body": "You already have your coat on when {{role.boss.firstName}} leans against the doorframe. {{A big order has come in late|Someone has gone sick on the morning shift|Head office wants the figures by Monday}} and {{role.boss:he}} needs a pair of hands tomorrow morning. {{@era_weather}}",
+      "body": "You already have your coat on when {{role.boss.firstName}} leans against the doorframe. {{A big order has come in late|Someone has gone sick on the morning shift|Head office wants the figures by Monday}} and {{role.boss:he}} needs a pair of hands tomorrow morning. {{@local_detail}}",
       "choices": [
         {
           "id": "come_in_saturday",
@@ -909,7 +909,7 @@
         }
       ],
       "title": "A Small Surprise",
-      "body": "{{A forgotten Premium Bond letter|An overpaid utility rebate|Notes folded into the lining of an old winter coat|A lucky draw at the local club}} puts unexpected money in your hand. All in all, {{@era_slang_good}}.",
+      "body": "{{A forgotten Premium Bond letter|An overpaid utility rebate|Notes folded into the lining of an old winter coat|A lucky draw at the local club}} puts unexpected money in your hand. All in all, {{@era_slang_good}}. The news reaches you through {{@era_news_medium}}.",
       "choices": [
         {
           "id": "put_it_away",
@@ -1116,7 +1116,7 @@
       "cooldownYears": 5,
       "interrupt": "money",
       "title": "Notice of Increase",
-      "body": "A crisp notice on the doormat announces that {{your landlord is putting the rent up|the service charge has jumped again|your mortgage lender has raised the rate}} from next month. In {{neighbourhood.name}}, nothing stays cheap for long.",
+      "body": "A crisp notice on the doormat announces that {{your landlord is putting the rent up|the service charge has jumped again|your mortgage lender has raised the rate}} from next month. In {{neighbourhood.name}}, nothing stays cheap for long. The whole arrangement is {{@era_slang_bad}}.",
       "choices": [
         {
           "id": "pay_and_tighten_belt",
@@ -1387,7 +1387,7 @@
       "cooldownYears": 7,
       "interrupt": "money",
       "title": "Cold Pipes in January",
-      "body": "On the coldest morning of the winter, the {{boiler|water heater|immersion tank}} gives one rattling sigh and dies. You can see your breath in the kitchen before the kettle boils. {{@era_weather}} The hall has {{@era_domestic_detail}}.",
+      "body": "On the coldest morning of the winter, the {{boiler|water heater|immersion tank}} gives one rattling sigh and dies. You can see your breath in the kitchen before the kettle boils. {{@era_weather}} The hall has {{@era_domestic_detail}}. Outside, the air smells of {{@era_street_smell}}.",
       "choices": [
         {
           "id": "proper_repair",

@@ -90,6 +90,25 @@ describe('character creation', () => {
     expect(act?.text).toContain('Robert F. Wagner Jr. (Democratic) is Mayor of New York City');
   });
 
+  it('shows the date-correct UK Prime Minister and party on political history cards', () => {
+    const state = createLifeState('uk-office', { year: 1978 }, content);
+    state.player.birthDay = dayFromIso('1945-01-01');
+    const game = Game.start(state, content);
+    game.state.queue = [];
+    game.state.day = dayFromIso('1979-01-01');
+    game.state.settings.interrupts.history = false;
+    const end = dayFromIso('1980-01-01');
+    for (let steps = 0; steps < 40 && game.state.day < end; steps++) {
+      const card = game.currentCard;
+      if (card) {
+        if (card.choices.length > 0 && !card.outcome) game.choose(card.choices[0]!.id);
+        game.acknowledge();
+      } else game.advance('step');
+    }
+    const election = game.state.log.find((entry) => entry.eventId === 'thatcher_elected_1979');
+    expect(election?.text).toContain('Margaret Thatcher (Conservative) is Prime Minister');
+  });
+
   it('enacts a law through event effects and records its housing-policy impact', () => {
     const game = Game.start(createLifeState('law-effect', { year: 1977 }, content), content);
     applyEffects(game.sim, [{ type: 'law', law: 'uk_rent_act_1977', action: 'enact' }], {});

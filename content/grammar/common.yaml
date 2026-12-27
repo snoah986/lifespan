@@ -10,6 +10,22 @@ rules:
     - "It is the kind of grey afternoon that never quite decides to rain."
     - { text: "Coal smoke hangs low over the rooftops.", years: { to: 1962 }, region: uk }
     - { text: "Somewhere a car radio is playing too loudly.", years: { from: 1960 } }
+  local_detail:
+    - "{{@era_weather}}"
+    - "{{@era_street_scene}}"
+    - "The air carries {{@era_street_smell}}."
+    - "Supper at home is {{@era_food_home}}."
+    - "You pick up {{@era_food_out}} on the way back."
+    - "Someone has set out {{@era_drink_cup}}."
+    - "{{@era_radio_tv}}"
+    - "You can hear {{@era_broadcast_background}} next door."
+    - "The whole thing is {{@era_slang_good}}."
+    - "The whole arrangement is {{@era_slang_bad}}."
+    - "A {{@era_slang_person}} nods from the far side of the road."
+    - "You get there on {{@era_transport}}."
+    - "The news comes from {{@era_news_medium}}."
+    - "The walk takes you past {{@era_high_street}}."
+    - "The room still has {{@era_domestic_detail}}."
   parent_reaction:
     - "{{role.parent.firstName}} says nothing for a long moment."
     - "{{role.parent.firstName}} {{sighs|puts the kettle on|looks at the ceiling}}."

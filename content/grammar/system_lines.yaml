@@ -6,6 +6,7 @@ description: Grammar rules referenced by engine code (school, work, family, deat
 rules:
   birth_line:
     - { text: "The room smells of boiled milk and {{@era_street_smell}}." }
+    - "{{@era_weather}}"
     - "Seven pounds and some ounces, and a voice to match."
     - "The midwife says you have a good pair of lungs. Nobody in the house sleeps for a month."
     - { text: "Rationing is still on, but somebody finds a tin of peaches for the occasion.", years: { to: 1954 } }
@@ -21,6 +22,7 @@ rules:
   parent_pride:
     - "There is talk of nothing else at tea."
     - "Your {{uk:mum|us:mom}} tells the woman in the corner shop before she tells you."
+    - "A {{@era_slang_person}} at the corner shop hears before you do."
     - "Someone buys a satchel you are not allowed to scuff."
 
   eleven_plus_fail_reaction:
@@ -43,6 +45,7 @@ rules:
 
   first_day_at_work:
     - "You get there on {{@era_transport}}."
+    - "The room smells of {{@era_street_smell}} before anyone says a word."
     - "Someone shows you where the kettle is. Everything else, you will have to work out."
     - "The first day is mostly being told where not to stand."
     - "By lunchtime you know everybody's name and nobody's job."
@@ -67,12 +70,14 @@ rules:
 
   retirement_line:
     - "There is {{@era_drink_cup}} and a plate of sandwiches."
+    - "At home, supper is {{@era_food_home}}."
     - "There is a cake, a card signed by people you hardly know, and a speech that gets your years slightly wrong."
     - "They give you a clock, which seems pointed."
     - "On the last day you leave a little early, because you can."
 
   grief_line:
     - "You can hear {{@era_broadcast_background}} through the wall."
+    - "{{@era_radio_tv}}"
     - "The funeral is on a Thursday. It rains, which feels about right."
     - "For weeks you keep picking up the phone to tell {{role.deceased:him}} something."
     - "The house smells of {{role.deceased:his}} coat for a long time afterwards."
