@@ -21,10 +21,10 @@ import { createHeirloom } from '../systems/heirlooms';
 
 /**
  * A new life can start in any of the era-decades the core already simulates: the fifties, the seventies, the nineties,
- * the mid-noughties, the pandemic year or the present. Everything else — money, schooling, the street — follows the
+ * the millennium, the mid-noughties, the twenty-tens, the pandemic year or the present. Everything else — money, schooling, the street — follows the
  * year, so the same rules run in every start.
  */
-export const START_YEARS = [1950, 1970, 1990, 2005, 2020, 2026] as const;
+export const START_YEARS = [1950, 1970, 1990, 2000, 2005, 2010, 2020, 2026] as const;
 export type StartYear = (typeof START_YEARS)[number];
 
 /** Family preset from the Origin Configurator: a normal roll, a tighter start, a comfortable one, or a royal birth. */
@@ -36,7 +36,7 @@ export const MIN_BIRTH_YEAR = START_YEARS[0];
 export const MAX_BIRTH_YEAR = START_YEARS[START_YEARS.length - 1]!;
 
 export interface StartOrigin {
-  id: 'fifties' | 'seventies' | 'nineties' | 'noughties' | 'pandemic' | 'present';
+  id: 'fifties' | 'seventies' | 'nineties' | 'millennium' | 'noughties' | 'tens' | 'pandemic' | 'present';
   year: StartYear;
   label: string;
   tagline: string;
@@ -72,12 +72,28 @@ export const START_ORIGINS: readonly StartOrigin[] = [
     tags: ['GCSEs', 'Recession', 'Right to buy'],
   },
   {
+    id: 'millennium',
+    year: 2000,
+    label: '2000',
+    tagline: 'The turn of the millennium',
+    blurb: 'Born into the first year of the new century, with the early web at home and a school life that will change again before you leave it.',
+    tags: ['New century', 'GCSEs', 'Early web'],
+  },
+  {
     id: 'noughties',
     year: 2005,
     label: '2005',
     tagline: 'The credit boom',
     blurb: 'Born into cheap money and a housing ladder that still had rungs. You grow up into the crash.',
     tags: ['Credit boom', 'UCAS', 'ASBOs'],
+  },
+  {
+    id: 'tens',
+    year: 2010,
+    label: '2010',
+    tagline: 'The smartphone decade',
+    blurb: 'Born into a world of smartphones, streaming and group chats, with a housing market that has other ideas for your twenties.',
+    tags: ['Smartphones', 'Streaming', 'Housing squeeze'],
   },
   {
     id: 'pandemic',
