@@ -49,4 +49,23 @@ describe('era-sensitive transatlantic migration rules', () => {
     recordCredentialExam(game.sim, 'nurse', true);
     expect(credentialCareerAccess(game.sim, 'nurse')).toMatchObject({ allowed: true });
   });
+
+  it('recognises a degree the game itself recorded (generic id) through the UK→US nursing equivalence', () => {
+    const game = candidate();
+    game.state.immigration = { routeId: 'us_destination_1990_2026', visaRoute: 'work', destination: 'US', enteredDay: game.state.day, status: 'permanent', permanentResidentDay: game.state.day, dualCitizenship: true, homeCountry: 'UK' };
+    game.state.player.schooling = {
+      grades: 50, conduct: 70, social: 40, dissertation: 0, internships: 0, sports: {}, clubs: {},
+      record: { detentions: 0, suspensions: 0, truancies: 0, expulsions: 0 }, track: 'academic',
+      qualifications: [
+        { id: 'level1', label: 'GCSEs', day: dayFromIso('1996-07-01'), grade: 'good' },
+        { id: 'level2', label: 'A-levels', day: dayFromIso('1998-07-01'), grade: 'good' },
+        { id: 'degree', label: 'BA/BSc, Sciences and computing', day: dayFromIso('2001-07-01'), grade: 'Upper second (2:1)' },
+      ],
+      term: { index: -1, taken: [] },
+    };
+    // Before credential resolution the generic ids never matched a pack credential, so this said a credential was required.
+    expect(credentialCareerAccess(game.sim, 'nurse')).toEqual({ allowed: false, reason: expect.stringMatching(/licensing exam/) });
+    recordCredentialExam(game.sim, 'nurse', true);
+    expect(credentialCareerAccess(game.sim, 'nurse')).toEqual({ allowed: true });
+  });
 });
