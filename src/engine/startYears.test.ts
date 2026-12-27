@@ -14,8 +14,8 @@ const lifecycle = (seed: string, year: number): Game =>
   playToEnd(Game.start(createLifeState(seed, { year }, content), content), hashPolicy(seed));
 
 describe('selectable start years', () => {
-  it('offers the fifties, seventies, nineties, noughties, pandemic and present, in order', () => {
-    expect([...START_YEARS]).toEqual([1950, 1970, 1990, 2005, 2020, 2026]);
+  it('offers the fifties, seventies, nineties, millennium, noughties, tens, pandemic and present, in order', () => {
+    expect([...START_YEARS]).toEqual([1950, 1970, 1990, 2000, 2005, 2010, 2020, 2026]);
     expect(START_ORIGINS.map((o) => o.year)).toEqual([...START_YEARS]);
     expect(START_ORIGINS.every((o) => o.label.length > 0 && o.tagline.length > 0 && o.tags.length > 0)).toBe(true);
   });
@@ -23,6 +23,35 @@ describe('selectable start years', () => {
   it('refuses a year it cannot start in', () => {
     expect(() => rollBabies('old', { year: 1935 }, content)).toThrow(/a new life starts in/);
     expect(() => rollBabies('old', { year: 2035 }, content)).toThrow(/a new life starts in/);
+  });
+
+  it('keeps every earlier start year and adds 2000 and 2010 with unique ids', () => {
+    for (const year of [1950, 1970, 1990, 2005, 2020, 2026]) expect(START_YEARS).toContain(year);
+    expect(START_YEARS).toContain(2000);
+    expect(START_YEARS).toContain(2010);
+    expect(new Set(START_ORIGINS.map((o) => o.id)).size).toBe(START_ORIGINS.length);
+    expect(new Set(START_ORIGINS.map((o) => o.year)).size).toBe(START_ORIGINS.length);
+  });
+
+  it('labels Present clearly as a birth in 2026', () => {
+    const present = START_ORIGINS.find((o) => o.year === 2026);
+    expect(present?.label).toBe('Present');
+    expect(present?.tagline).toContain('born today');
+    expect(present?.blurb).not.toMatch(/adult|continue from today|fast-forward/i);
+  });
+
+  it.each([2000, 2010])('creates a deterministic newborn in %i', (year) => {
+    const first = createLifeState(`modern-${year}`, { year, city: 'london' }, content);
+    const second = createLifeState(`modern-${year}`, { year, city: 'london' }, content);
+    expect(yearOfDay(first.day)).toBe(year);
+    expect(yearOfDay(first.player.birthDay)).toBe(year);
+    expect(first.day - first.player.birthDay).toBeLessThan(366);
+    expect(second.day).toBe(first.day);
+    expect(second.player).toEqual(first.player);
+    expect(second.rng).toEqual(first.rng);
+    const babies = rollBabies(`modern-${year}`, { year, city: 'new_york' }, content, 2);
+    expect(babies).toHaveLength(2);
+    expect(babies.every((b) => yearOfDay(b.birthDay) === year)).toBe(true);
   });
 
   it('shows money in pounds, shillings and pence before Decimal Day and decimal pounds after', () => {

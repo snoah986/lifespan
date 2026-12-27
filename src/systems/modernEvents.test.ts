@@ -19,8 +19,8 @@ function adult(seed: string): Game {
 
 describe('modern-only new lives', () => {
   it('offers 1950 to the present in era decades, and refuses a year outside them', () => {
-    expect([...START_YEARS]).toEqual([1950, 1970, 1990, 2005, 2020, 2026]);
-    expect(START_ORIGINS.map((o) => o.year)).toEqual([1950, 1970, 1990, 2005, 2020, 2026]);
+    expect([...START_YEARS]).toEqual([1950, 1970, 1990, 2000, 2005, 2010, 2020, 2026]);
+    expect(START_ORIGINS.map((o) => o.year)).toEqual([1950, 1970, 1990, 2000, 2005, 2010, 2020, 2026]);
     expect(LEGACY_EARLIEST_YEAR).toBe(1945);
     expect(() => rollBabies('old', { year: 1935 }, content)).toThrow(/a new life starts in/);
     expect(() => rollBabies('older', { year: 2030 }, content)).toThrow();
