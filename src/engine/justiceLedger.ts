@@ -6,11 +6,44 @@ import type { Sim } from './sim';
 import { justiceRulesAt } from '../world/historicalRuntime';
 import { isoFromDay } from './calendar';
 
-export function recordCrimeCase(sim: Sim, input: { crimeType: string; perpetratorIds?: string[]; stolenAmount?: bigint; forensicClues?: string[]; witnessIds?: string[] }): JusticeCase {
+export interface IncidentInput {
+  crimeType: string;
+  incidentId?: string;
+  perpetratorIds?: string[];
+  victimIds?: string[];
+  stolenAmount?: bigint;
+  forensicClues?: string[];
+  witnessIds?: string[];
+}
+
+function mergeIds(existing: string[] | undefined, incoming: string[] | undefined): string[] | undefined {
+  if (!existing && !incoming) return undefined;
+  return [...new Set([...(existing ?? []), ...(incoming ?? [])])];
+}
+
+/** One incident can be enriched by crime, witness, victim and case systems without making duplicate files. */
+export function recordIncident(sim: Sim, input: IncidentInput): JusticeCase {
   const list = (sim.state.justiceLedger ??= []);
-  const c: JusticeCase = { caseId: `case_${sim.state.nextId++}`, crimeType: input.crimeType, city: sim.state.city, year: yearOfDay(sim.state.day), perpetratorIds: input.perpetratorIds ?? [sim.state.player.id], stolenAmount: money(sim.state.player.money.currency, input.stolenAmount ?? 0n), forensicClues: input.forensicClues ?? [], witnessIds: input.witnessIds ?? [], status: 'unsolved' };
+  const caseId = input.incidentId ? undefined : `case_${sim.state.nextId}`;
+  const incidentId = input.incidentId ?? caseId!;
+  const prior = list.find((item) => item.incidentId === incidentId || item.caseId === incidentId);
+  if (prior) {
+    prior.perpetratorIds = mergeIds(prior.perpetratorIds, input.perpetratorIds) ?? prior.perpetratorIds;
+    prior.victimIds = mergeIds(prior.victimIds, input.victimIds);
+    prior.witnessIds = mergeIds(prior.witnessIds, input.witnessIds) ?? prior.witnessIds;
+    prior.forensicClues = [...new Set([...prior.forensicClues, ...(input.forensicClues ?? [])])];
+    if (input.stolenAmount !== undefined) {
+      const amount = money(sim.state.player.money.currency, input.stolenAmount);
+      if (amount.units > prior.stolenAmount.units) prior.stolenAmount = amount;
+    }
+    return prior;
+  }
+  const c: JusticeCase = { caseId: `case_${sim.state.nextId++}`, incidentId, crimeType: input.crimeType, city: sim.state.city, year: yearOfDay(sim.state.day), perpetratorIds: input.perpetratorIds ?? [sim.state.player.id], ...(input.victimIds?.length ? { victimIds: [...new Set(input.victimIds)] } : {}), stolenAmount: money(sim.state.player.money.currency, input.stolenAmount ?? 0n), forensicClues: [...new Set(input.forensicClues ?? [])], witnessIds: [...new Set(input.witnessIds ?? [])], status: 'unsolved' };
   list.push(c); return c;
 }
+
+/** Backwards-compatible name used by existing path systems. */
+export const recordCrimeCase = recordIncident;
 export function setCaseStatus(sim: Sim, id: string, status: JusticeCase['status'], outcome?: { sentenceYears?: number; recordIds?: string[] }): JusticeCase {
   const c = (sim.state.justiceLedger ?? []).find((x) => x.caseId === id);
   if (!c) throw new Error(`Unknown case ${id}`);

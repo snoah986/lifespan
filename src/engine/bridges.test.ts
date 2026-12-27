@@ -16,6 +16,7 @@ import { foundBusiness } from '../world/business';
 import { draftBill, startCampaign } from '../paths/politics';
 import { imprison, runPathAction } from '../paths/paths';
 import { arrestCard } from '../paths/crime';
+import { recordInjury } from '../systems/medical';
 
 const content = loadContentDir('content');
 
@@ -85,11 +86,13 @@ describe('justice bridge', () => {
   it('sends an open case to heist_ops as a detective file, with the case-file context', () => {
     const g = adult('case-ctx');
     const suspect = npcId(g);
-    const c = recordCrimeCase(g.sim, { crimeType: 'burglary', perpetratorIds: [suspect], forensicClues: ['glove print'], witnessIds: [], stolenAmount: 48000n });
+    const victim = Object.keys(g.state.npcs).find((id) => id !== suspect)!;
+    const c = recordCrimeCase(g.sim, { crimeType: 'burglary', perpetratorIds: [suspect], victimIds: [victim], forensicClues: ['glove print'], witnessIds: [], stolenAmount: 48000n });
+    recordInjury(g.sim, victim, 'Hurt during the break-in', 2, 60, c.caseId);
     const input = bridgeSessionInput(g.sim, { kind: 'case', caseId: c.caseId, mode: 'investigate' }, 's1');
     expect(input.archetype).toBe('heist_ops');
     expect(resolveHeistSkin(input).id).toBe('detective_case');
-    expect(input.context).toMatchObject({ caseId: c.caseId, suspectId: suspect, forensicClues: ['glove print'], stolenAmount: 10, city: 'london', year: c.year });
+    expect(input.context).toMatchObject({ caseId: c.caseId, incidentId: c.caseId, suspectId: suspect, victimIds: [victim], victimMedical: [{ personId: victim, label: 'Hurt during the break-in', status: 'recovering' }], forensicClues: ['glove print'], stolenAmount: 10, city: 'london', year: c.year });
     expect(input.targetDurationSec).toBe(ROUTINE_SECONDS);
     // Hidden traits never reach a module.
     expect(JSON.stringify(input)).not.toMatch(/karma|ambition|manipulation|addictive/);

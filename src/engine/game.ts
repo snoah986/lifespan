@@ -56,6 +56,7 @@ import { tickDailyPulse } from './dailyPulse';
 import { portfolioNetWorth, tickProperties } from '../world/property';
 import { settleEstate as settleEstateOf } from '../systems/estate';
 import { tickVices } from '../systems/vices';
+import { tickMedical } from '../systems/medical';
 import { auditStash } from '../systems/lifestyle';
 import { tickNpcMemory } from '../systems/npcMemory';
 import { finishYouth } from '../systems/youth';
@@ -719,6 +720,7 @@ export class Game {
     this.push(...tickDelayedCallbacks(sim));
     this.push(...tickProperties(sim));
     tickVices(sim);
+    tickMedical(sim);
     tickNpcMemory(sim);
     auditStash(sim);
     finishYouth(sim);

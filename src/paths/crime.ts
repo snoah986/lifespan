@@ -18,8 +18,9 @@ import { log } from '../engine/events';
 import { add, multiply, money, sub, zero } from '../engine/money';
 import { birthDayForAge, clamp, createNpc, write, type Sim } from '../engine/sim';
 import { openCases, recordCrimeCase } from '../engine/justiceLedger';
+import { attachCaseVictimCare, recordInjury } from '../systems/medical';
 import type { AttributeId } from '../engine/attributes';
-import type { Card } from '../engine/state';
+import type { Card, MedicalEpisode } from '../engine/state';
 import { leavePath, nudge } from './effects';
 import { addToStash, awe, card, cash, crimeHeat, heatOf, imprison, letter, paths, pay, progress, roll, skill, yieldOf, type ActionDef, type PathPerformance } from './paths';
 import type { ContactKind, CrewMember, CrewRole, PathState } from './types';
@@ -111,16 +112,21 @@ function runOperation(sim: Sim, op: OpDef, perf?: PathPerformance): Card[] {
   const degreeBonus = op.id === 'fraud' && sim.state.player.education.level >= 3 ? 0.08 : 0;
   const odds = op.odds + skill(sim, op.attrs) * 0.2 + degreeBonus + Math.min(0.1, done * 0.01) + crewBonus - c.heat / 300 - (c.solo && op.rank >= 3 ? 0.1 : 0);
   const name = op.label(sim);
+  let injury: MedicalEpisode | undefined;
   if (op.danger && sim.rng.events.chance(op.danger)) {
-    const p = sim.state.player;
-    p.health = clamp(p.health - 12, 0, 100);
+    injury = recordInjury(sim, sim.state.player.id, `Hurt during ${name.toLowerCase()}`, op.rank >= 3 ? 2 : 1, op.rank >= 3 ? 60 : 30);
     log(sim, { kind: 'system', title: 'Hurt on a job', text: `${name}: somebody had more fight in them than expected.`, significance: 3, eventId: 'crime_injury' });
   }
   if (roll(sim, odds, perf)) {
     const weeks = op.take[0] + sim.rng.events.next() * (op.take[1] - op.take[0]);
     const take = multiply(awe(sim), weeks * yieldOf(perf) * (c.solo ? 1.3 : 1));
     addToStash(sim, c, take);
-    recordCrimeCase(sim, { crimeType: op.id, stolenAmount: take.units, perpetratorIds: [sim.state.player.id, ...crewOf(c).map((m) => m.npcId)], forensicClues: sim.rng.events.chance(0.55) ? ['trace evidence', `${sim.state.city}_scene`] : [], witnessIds: [] });
+    const victim = op.id === 'armed_robbery'
+      ? createNpc(sim, sim.rng.npc, { birthDay: birthDayForAge(sim, sim.rng.npc, sim.rng.npc.int(18, 65)), context: 'other' })
+      : undefined;
+    const caseFile = recordCrimeCase(sim, { crimeType: op.id, stolenAmount: take.units, perpetratorIds: [sim.state.player.id, ...crewOf(c).map((m) => m.npcId)], ...(victim ? { victimIds: [victim.id], witnessIds: [victim.id] } : { witnessIds: [] }), forensicClues: sim.rng.events.chance(0.55) ? ['trace evidence', `${sim.state.city}_scene`] : [] });
+    if (injury) injury.sourceCaseId = caseFile.caseId;
+    if (victim && sim.rng.health.chance(0.3)) attachCaseVictimCare(sim, caseFile.caseId, [victim.id], 'Hurt during an armed robbery', 2);
     c.successes++;
           nudge(c, { standing: progress(c, op.standing), heat: crimeHeat(sim, op.heat, perf) });
     if (op.id === 'protection') c.racket = { weekly: multiply(awe(sim), 0.3 + c.rank * 0.1), until: addYears(sim.state.day, 1) };
@@ -1489,10 +1495,13 @@ export function tickCrimeDepth(sim: Sim): Card | undefined {
       nudge(c, { heat: 8, standing: -2 });
       s.player.stress = clamp(s.player.stress + 5, 0, 100);
       for (const member of crewOf(c)) member.loyalty = clamp(member.loyalty - 4, 0, 100);
-      if (sim.rng.health.chance(0.12)) s.player.health = clamp(s.player.health - 6, 0, 100);
+      const playerInjury = sim.rng.health.chance(0.12)
+        ? recordInjury(sim, s.player.id, 'Hurt in a street feud', 1, 30)
+        : undefined;
       const witness = [...crewOf(c)].sort((a, b) => a.loyalty - b.loyalty)[0];
       if (sim.rng.events.chance(0.22) && !openCases(sim).some((caseFile) => caseFile.crimeType === 'gang_conflict' && caseFile.perpetratorIds.includes(s.player.id))) {
-        recordCrimeCase(sim, { crimeType: 'gang_conflict', perpetratorIds: [s.player.id, ...crewOf(c).map((member) => member.npcId)], forensicClues: ['A public feud drew attention', 'Witness accounts place the crews together'], witnessIds: witness && witness.loyalty < 45 ? [witness.npcId] : [] });
+        const caseFile = recordCrimeCase(sim, { crimeType: 'gang_conflict', perpetratorIds: [s.player.id, ...crewOf(c).map((member) => member.npcId)], ...(playerInjury ? { victimIds: [s.player.id] } : {}), forensicClues: ['A public feud drew attention', 'Witness accounts place the crews together'], witnessIds: witness && witness.loyalty < 45 ? [witness.npcId] : [] });
+        if (playerInjury) playerInjury.sourceCaseId = caseFile.caseId;
         return card(sim, 'path_crime', 'The feud reaches the case file', `${rival.name} strike back. Someone is hurt, police heat jumps and a new case links the crews. A witness may talk.`, { significance: 5, interrupt: 'danger' });
       }
       return card(sim, 'path_crime', 'A rough week on the street', `${rival.name} hit back. Your crew lose trust, stress climbs and the police take a closer look.`, { significance: 4, interrupt: 'danger' });

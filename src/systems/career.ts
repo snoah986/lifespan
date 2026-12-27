@@ -14,6 +14,7 @@ import { CAREERS, careerById, type CareerDef } from '../data/careers';
 import { careerDoor } from '../engine/pipelines';
 import type { VisibleAttributeId } from '../engine/attributes';
 import { credentialCareerAccess } from '../world/migration';
+import { disablingInjuryDays } from './medical';
 import {
   INTENSITY_RULES,
   MinigameInputSchema,
@@ -179,7 +180,7 @@ export function routineShiftScore(sim: Sim, roll: number): number {
 /** Start a shift the player will play: returns the input for the minigame module. */
 export function beginShift(sim: Sim): MinigameInput | undefined {
   const job = sim.state.player.job;
-  if (!job) return undefined;
+  if (!job || disablingInjuryDays(sim) > 0) return undefined;
   // Its own id (not from the shared id counter), so starting or cancelling a shift changes nothing else in the save.
   const input = workInput(sim, `shift-${sim.state.day}`);
   job.openSession = input.sessionId;
@@ -190,6 +191,7 @@ export function beginShift(sim: Sim): MinigameInput | undefined {
 export function recordShift(sim: Sim, raw: unknown): string {
   const job = sim.state.player.job;
   if (!job) throw new Error('no job to record a shift for');
+  if (disablingInjuryDays(sim) > 0) throw new Error('cannot record a work shift while recovering from a disabling injury');
   const result = MinigameResultSchema.parse(raw);
   if (!job.openSession || result.sessionId !== job.openSession) throw new Error('result is not for the open shift');
   if (result.autoResolved) throw new Error('auto-resolved results are not played shifts');
@@ -221,6 +223,12 @@ export function monthlyWork(sim: Sim, runner?: MinigameRunner): Card[] {
   const p = s.player;
   const job = p.job;
   if (!job) return [];
+  // Severe injuries are treated as sick leave: routine work and promotion progress stop until recovery.
+  if (disablingInjuryDays(sim) > 0) {
+    job.openSession = undefined;
+    job.playedShifts = [];
+    return [];
+  }
   const c = careerById(job.careerId)!;
   const rules = INTENSITY_RULES[job.intensity];
   // Saves from before experience was tracked: count the months already served in this job.

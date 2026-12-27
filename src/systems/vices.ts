@@ -8,6 +8,7 @@ import { addMoney, clamp, playerAge, type Sim } from '../engine/sim';
 import { multiply, neg, type Money } from '../engine/money';
 import type { ViceId, ViceState } from '../engine/state';
 import { paths } from '../paths/paths';
+import { recordInjury, resolveMedicalEpisode } from './medical';
 
 const awe = (sim: Sim): Money => sim.economy.convert(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), sim.state.player.money.currency, sim.state.day);
 
@@ -143,6 +144,7 @@ export function seekRecovery(sim: Sim, kind: keyof typeof RECOVERY): string {
     s.player.health = clamp(s.player.health + 20, 0, 100);
     s.player.stress = clamp(s.player.stress - 15, 0, 100);
     vice.paranoia = clamp(vice.paranoia - 10, 0, 100);
+    for (const injury of vice.injuries) resolveMedicalEpisode(sim, injury.medicalId);
     vice.injuries = [];
     if (playerAge(sim) < 40) s.player.attributes.fitness = clamp(s.player.attributes.fitness + 1, 1, 20);
     s.player.flags.push('prime_extended');
@@ -151,6 +153,7 @@ export function seekRecovery(sim: Sim, kind: keyof typeof RECOVERY): string {
     const worst = [...vice.injuries].sort((a, b) => b.severity - a.severity)[0];
     if (!worst) return 'Nothing to treat. Save the money.';
     vice.injuries = vice.injuries.filter((injury) => injury !== worst);
+    resolveMedicalEpisode(sim, worst.medicalId);
     s.player.health = clamp(s.player.health + 8, 0, 100);
     s.player.attributes.fitness = clamp(s.player.attributes.fitness + 1, 1, 20);
     text = `The physio gets you moving again. ${worst.label} is behind you.`;
@@ -160,10 +163,8 @@ export function seekRecovery(sim: Sim, kind: keyof typeof RECOVERY): string {
   return text;
 }
 
-export function addInjury(sim: Sim, label: string, severity: 1 | 2 | 3, days = 30 * severity): void {
-  const vice = viceState(sim);
-  vice.injuries.push({ id: `injury-${sim.state.nextId++}`, label, untilDay: sim.state.day + days, severity });
-  sim.state.player.health = clamp(sim.state.player.health - severity * 8, 0, 100);
+export function addInjury(sim: Sim, label: string, severity: 1 | 2 | 3, days = 30 * severity, sourceCaseId?: string): void {
+  recordInjury(sim, sim.state.player.id, label, severity, days, sourceCaseId);
 }
 
 export function activeInjuries(sim: Sim): ViceState['injuries'] {

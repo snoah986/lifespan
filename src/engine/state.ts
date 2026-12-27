@@ -51,6 +51,25 @@ export interface Injury {
   label: string;
   untilDay: Day;
   severity: 1 | 2 | 3;
+  /** Optional link to the persistent treatment record. Missing on old saves. */
+  medicalId?: string;
+}
+
+export interface MedicalEpisode {
+  id: string;
+  personId: string;
+  label: string;
+  severity: 1 | 2 | 3;
+  openedDay: Day;
+  untilDay: Day;
+  status: 'admitted' | 'recovering' | 'resolved';
+  care?: 'local' | 'private';
+  dischargeDay?: Day;
+  sourceCaseId?: string;
+}
+
+export interface MedicalState {
+  episodes: MedicalEpisode[];
 }
 
 export interface ViceState {
@@ -652,6 +671,8 @@ export interface GameState {
   ventures?: VenturesState;
   /** Shared cases involving the player, crew, and named NPCs. */
   justiceLedger?: JusticeCase[];
+  /** Persistent hospital and recovery history (optional in older saves). */
+  medical?: MedicalState;
   /** The crown: birth, marriage, coronation and the autocratic path (systems/royalty.ts). */
   royalty?: RoyaltyState;
   /** Legal career and the case on the desk (systems/law.ts). */
@@ -851,6 +872,8 @@ export type LegalLeverage = 'legal' | 'aggressive' | 'bribe';
 export interface LegalEvidence { id: string; label: string; strength: number; found: boolean; }
 export interface LegalCase {
   id: string;
+  /** Links a legal-career brief to the same case used by police and the court. */
+  justiceCaseId?: string;
   title: string;
   client: string;
   clientNpcId?: string;
@@ -1019,7 +1042,7 @@ export interface VenturesState {
   last: Record<string, Day>;
   seq: number;
 }
-export interface JusticeCase { caseId: string; crimeType: string; city: City; year: number; perpetratorIds: string[]; stolenAmount: Money; forensicClues: string[]; witnessIds: string[]; status: 'unsolved' | 'investigating' | 'charged' | 'acquitted' | 'convicted' | 'settled' | 'paroled'; sentenceYears?: number; /** Fine or settlement paid (engine/bridges.ts). */ settlement?: Money; recordIds?: string[]; }
+export interface JusticeCase { caseId: string; /** Stable incident identity used when several systems add evidence to one event. */ incidentId?: string; crimeType: string; city: City; year: number; perpetratorIds: string[]; /** People harmed by the incident; kept separate from suspects and witnesses. */ victimIds?: string[]; stolenAmount: Money; forensicClues: string[]; witnessIds: string[]; status: 'unsolved' | 'investigating' | 'charged' | 'acquitted' | 'convicted' | 'settled' | 'paroled'; sentenceYears?: number; /** Fine or settlement paid (engine/bridges.ts). */ settlement?: Money; recordIds?: string[]; }
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Serialisation (bigint-safe)

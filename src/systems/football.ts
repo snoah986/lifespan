@@ -21,6 +21,7 @@ import { log, systemCard } from '../engine/events';
 import { formatMoney, multiply, type Money } from '../engine/money';
 import { yearOfDay } from '../engine/calendar';
 import { addMoney, clamp, playerAge, type Sim } from '../engine/sim';
+import { disablingInjuryDays } from './medical';
 import type { Card, CardChoice, FixtureStakes, FootballLife } from '../engine/state';
 import { schooling } from '../engine/schooling';
 import { startJob } from './career';
@@ -285,6 +286,8 @@ export function tickFootball(sim: Sim, days: number): Card[] {
   }
   // Professionals are paid by the athlete career; the football life still runs their matchdays and career beats.
   const paidByCareer = f.tier === 4 && s.player.job?.careerId === 'athlete';
+  // A serious injury from another part of life also rules the player out of football.
+  f.outDays = Math.max(f.outDays, disablingInjuryDays(sim));
   if (f.doubleUp && !schoolFixturesOpen(sim)) f.doubleUp = false;
 
   const weeks = days / 7;

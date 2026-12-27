@@ -11,6 +11,7 @@ import { PropertyPanel } from './PropertyPanel';
 import { FamilyPanel } from './FamilyPanel';
 import { LifestylePanel } from './LifestylePanel';
 import { VICE_DEFS, activeInjuries, addictionLabel, computeParanoia, recoveryOptions, seekRecovery, useVice } from '../systems/vices';
+import { activeMedicalEpisodes, injuryCareCost, seekInjuryCare } from '../systems/medical';
 import { MEMOIR_KINDS, groomHeir, heirPreview, heirSummary, legacyTitleFor, memoirEligible, releaseWork, worksOf } from '../systems/memoir';
 import { arcLabel, arcOf, innerCircle, investInNpc, loyaltyOf, snitchRiskOf } from '../systems/npcMemory';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
@@ -758,6 +759,7 @@ function Vitals({ game, onChange }: { game: Game; onChange: () => void }) {
   const vice = s.vice;
   const paranoia = computeParanoia(game.sim);
   const injuries = activeInjuries(game.sim);
+  const episodes = activeMedicalEpisodes(game.sim);
   const act = (text: string) => {
     setNote(text);
     onChange();
@@ -771,7 +773,18 @@ function Vitals({ game, onChange }: { game: Game; onChange: () => void }) {
         <Pill label="Addiction" value={String(vice?.addiction ?? 0)} tone={(vice?.addiction ?? 0) > 50 ? 'bad' : undefined} />
       </Pills>
       {paranoia >= 55 && <p className="meta bad">High paranoia: snapped answers, ruined interviews and people deciding you have changed.</p>}
-      {injuries.map((injury) => <p className="meta" key={injury.id}>{injury.label} · out until {formatDate(injury.untilDay, s.region)}</p>)}
+      {injuries.map((injury) => {
+        const episode = episodes.find((item) => item.id === injury.medicalId);
+        return (
+          <div key={injury.id} className="injury-care">
+            <p className="meta">{injury.label} · out until {formatDate(injury.untilDay, s.region)}{episode?.status === 'admitted' ? ' · in hospital' : episode?.care ? ` · ${episode.care} care` : ''}</p>
+            {episode && episode.status !== 'admitted' && !episode.care && <div className="parenting-actions">
+              <Action label="Get local care" hint="A clinic checks the injury and gives you a recovery plan." onClick={() => { const result = seekInjuryCare(game.sim, injury.id, 'local'); setNote(result.text); onChange(); }} />
+              <Action label="See a private specialist" hint={`Quicker recovery · ${injuryCareCost(game.sim, episode)}.`} onClick={() => { const result = seekInjuryCare(game.sim, injury.id, 'private'); setNote(result.text); onChange(); }} />
+            </div>}
+          </div>
+        );
+      })}
       {note && <p className="shift-note">{note}</p>}
       <p className="meta">A vice buys a few good hours and sends the bill later. PEDs raise fitness; a failed test can take the career.</p>
       {Object.entries(VICE_DEFS).map(([id, def]) => (

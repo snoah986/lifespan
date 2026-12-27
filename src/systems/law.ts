@@ -10,6 +10,7 @@ import { addMoney, clamp, newId, playerAge, type Sim } from '../engine/sim';
 import { money, neg, type Money } from '../engine/money';
 import type { GameState, LawState, LegalCase, LegalCaseKind, LegalTactic } from '../engine/state';
 import { givenName, surname as randomSurname } from '../data/names';
+import { openCases, setCaseStatus } from '../engine/justiceLedger';
 
 export const LAW_RANKS: Record<'uk' | 'us', readonly string[]> = {
   uk: ['Trainee solicitor', 'Associate', 'KC', 'Judge'],
@@ -107,28 +108,57 @@ export function takeLawCase(sim: Sim, kind: LegalCaseKind): { ok: boolean; text:
   const law = lawOf(sim);
   if (!law) return { ok: false, text: 'You are not in practice.' };
   if (law.activeCase) return { ok: false, text: 'Finish the case on your desk first.' };
-  const client = clientFor(sim, kind);
-  const charge = sim.rng.legal.pick(CHARGE_BY_KIND[kind]);
-  const stake = kind === 'cartel' || kind === 'political' ? 'high' : law.rank >= 2 ? 'major' : sim.rng.legal.chance(0.45) ? 'major' : 'small';
+  // Criminal and organised-crime briefs can now be the same named case police are investigating.
+  // The lawyer cannot take their own prosecution, so only an NPC-only defendant file is eligible.
+  const linkedJusticeCase = (kind === 'criminal' || kind === 'cartel')
+    ? openCases(sim).find((file) => !file.perpetratorIds.includes(s.player.id) && file.perpetratorIds.some((id) => {
+      const npc = s.npcs[id];
+      return npc && npc.deathDay === undefined;
+    }))
+    : undefined;
+  const linkedClientId = linkedJusticeCase?.perpetratorIds.find((id) => {
+    const npc = s.npcs[id];
+    return npc && npc.deathDay === undefined;
+  });
+  const linkedClient = linkedClientId ? s.npcs[linkedClientId] : undefined;
+  const client = linkedClient
+    ? { name: `${linkedClient.firstName} ${linkedClient.surname}`, npcId: linkedClient.id }
+    : clientFor(sim, kind);
+  const charge = linkedJusticeCase?.crimeType ?? sim.rng.legal.pick(CHARGE_BY_KIND[kind]);
+  const evidenceCount = (linkedJusticeCase?.forensicClues.length ?? 0) + (linkedJusticeCase?.witnessIds.length ?? 0);
+  const stake = linkedJusticeCase
+    ? evidenceCount >= 4 ? 'high' : evidenceCount >= 2 ? 'major' : 'small'
+    : kind === 'cartel' || kind === 'political' ? 'high' : law.rank >= 2 ? 'major' : sim.rng.legal.chance(0.45) ? 'major' : 'small';
   const feeWeeks = stake === 'high' ? 16 : stake === 'major' ? 7 : 2.5;
-  const evidence = EVIDENCE_POOL.map((label) => ({ label, key: sim.rng.legal.next(), strength: sim.rng.legal.int(1, 3) }))
-    .sort((a, b) => a.key - b.key)
-    .slice(0, 4)
-    .map(({ label, strength }) => ({ id: label, label, strength, found: false }));
+  const linkedEvidence = linkedJusticeCase ? [
+    ...linkedJusticeCase.forensicClues.map((label) => ({ label: `Forensics: ${label}`, strength: 2 })),
+    ...linkedJusticeCase.witnessIds.map((id) => {
+      const witness = s.npcs[id];
+      return { label: `Witness statement${witness ? `: ${witness.firstName} ${witness.surname}` : ''}`, strength: 1 };
+    }),
+  ].slice(0, 4) : undefined;
+  const caseEvidence = linkedEvidence
+    ? linkedEvidence.map(({ label, strength }) => ({ id: label, label, strength, found: false }))
+    : EVIDENCE_POOL.map((label) => ({ label, key: sim.rng.legal.next(), strength: sim.rng.legal.int(1, 3) }))
+      .sort((a, b) => a.key - b.key)
+      .slice(0, 4)
+      .map(({ label, strength }) => ({ id: label, label, strength, found: false }));
   const legalCase: LegalCase = {
     id: newId(sim, 'casefile'),
-    title: kind === 'political' ? 'The minister and the memo' : kind === 'cartel' ? 'The client who pays in cash' : `${charge.replace(/^./, (x) => x.toUpperCase())}: the file`,
+    ...(linkedJusticeCase ? { justiceCaseId: linkedJusticeCase.caseId } : {}),
+    title: linkedJusticeCase ? `${charge.replace(/^./, (x) => x.toUpperCase())}: ${linkedJusticeCase.city.replace(/_/g, ' ')} case` : kind === 'political' ? 'The minister and the memo' : kind === 'cartel' ? 'The client who pays in cash' : `${charge.replace(/^./, (x) => x.toUpperCase())}: the file`,
     client: client.name,
     ...(client.npcId ? { clientNpcId: client.npcId } : {}),
     kind,
     charge,
     stake,
-    evidence,
+    evidence: caseEvidence,
     reviewed: [],
     fee: weeksMoney(sim, feeWeeks),
     stage: 'review',
     openedDay: s.day,
   };
+  if (linkedJusticeCase && linkedJusticeCase.status !== 'charged') setCaseStatus(sim, linkedJusticeCase.caseId, 'charged');
   law.activeCase = legalCase;
   log(sim, { kind: 'milestone', title: 'A new brief', text: `${legalCase.title}. The client is ${client.name}; the charge is ${charge}.`, significance: 3, eventId: 'law_case' });
   return { ok: true, text: `${legalCase.title} lands on your desk. ${stake === 'high' ? 'The press already has the charge sheet.' : 'The papers are thin, for now.'}` };
@@ -224,7 +254,9 @@ export function resolveLawCase(sim: Sim): { ok: boolean; text: string; tags: str
   score = clamp(score, 0.05, 0.95);
   const stakeBp = c.stake === 'high' ? 12 : c.stake === 'major' ? 8 : 5;
   const roll = sim.rng.legal.next();
-  const won = c.tactic === 'settle' ? roll < score + 0.08 : roll < score;
+  // A plea closes the brief with a conviction on reduced terms. It must not
+  // count as a defence win in the lawyer's record or contradict the case file.
+  const won = c.tactic === 'settle' ? roll < score + 0.08 : c.tactic === 'plea' ? false : roll < score;
   let result: NonNullable<LegalCase['result']> = won ? 'won' : 'lost';
   if (c.tactic === 'settle') result = 'settled';
   if (c.tactic === 'plea') result = 'plea';
@@ -269,6 +301,15 @@ export function resolveLawCase(sim: Sim): { ok: boolean; text: string; tags: str
   c.stage = 'closed';
   c.result = result;
   c.outcome = outcome;
+  if (c.justiceCaseId) {
+    const linked = (s.justiceLedger ?? []).find((item) => item.caseId === c.justiceCaseId);
+    if (linked && ['unsolved', 'investigating', 'charged'].includes(linked.status)) {
+      const legalStatus = result === 'won' ? 'acquitted' : result === 'settled' ? 'settled' : 'convicted';
+      setCaseStatus(sim, linked.caseId, legalStatus, legalStatus === 'convicted'
+        ? { sentenceYears: c.stake === 'high' ? 3 : c.stake === 'major' ? 2 : 1, recordIds: [`record_${linked.caseId}`] }
+        : undefined);
+    }
+  }
   law.lastCaseDay = s.day;
   headline(sim, law.disbarred ? 'A career ends' : `${c.title}: ${result}`, outcome);
   log(sim, { kind: 'milestone', title: `${c.title}: ${result}`, text: outcome, significance: c.stake === 'high' ? 5 : 3, eventId: 'law_verdict' });

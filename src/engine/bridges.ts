@@ -291,12 +291,18 @@ export function bridgeSessionInput(sim: Sim, spec: BridgeSpec, sessionId: string
       const crime = s.player.paths.crime;
       const context = {
         caseId: c.caseId,
+        incidentId: c.incidentId ?? c.caseId,
         caseLabel: `${c.crimeType.replace(/_/g, ' ')}, ${c.city === 'london' ? 'London' : 'New York'} ${c.year}`,
         crimeType: c.crimeType,
         suspectId: c.perpetratorIds[0] ?? 'unknown',
         suspectName: personName(sim, c.perpetratorIds[0] ?? ''),
         witnessIds: c.witnessIds,
         witnesses: c.witnessIds.map((id) => personName(sim, id)),
+        victimIds: c.victimIds ?? [],
+        victims: (c.victimIds ?? []).map((id) => personName(sim, id)),
+        victimMedical: (s.medical?.episodes ?? [])
+          .filter((episode) => episode.sourceCaseId === c.caseId)
+          .map((episode) => ({ personId: episode.personId, label: episode.label, severity: episode.severity, status: episode.status })),
         forensicClues: c.forensicClues,
         stolenAmount: majorUnits(c.stolenAmount),
         currency: c.stolenAmount.currency,

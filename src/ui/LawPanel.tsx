@@ -4,6 +4,7 @@
  */
 import { useState } from 'react';
 import type { Game } from '../engine/game';
+import { formatMoney } from '../engine/money';
 import {
   CASE_KINDS,
   LAW_RANK_HINTS,
@@ -59,6 +60,13 @@ export function LawPanel({ game, onChange }: { game: Game; onChange: () => void 
   }
 
   const c = law.activeCase;
+  const linkedCase = c?.justiceCaseId ? (s.justiceLedger ?? []).find((item) => item.caseId === c.justiceCaseId) : undefined;
+  const victimMedical = linkedCase ? (s.medical?.episodes ?? []).filter((episode) => episode.sourceCaseId === linkedCase.caseId) : [];
+  const names = (ids: readonly string[]) => ids.map((id) => {
+    if (id === s.player.id) return `${s.player.firstName} ${s.player.surname}`;
+    const npc = s.npcs[id];
+    return npc ? `${npc.firstName} ${npc.surname}` : 'Unknown';
+  });
   const ready = promotionReady(s);
   return (
     <div>
@@ -95,8 +103,9 @@ export function LawPanel({ game, onChange }: { game: Game; onChange: () => void 
         <>
           <Group title={c.title} meta={`${c.kind} · ${c.stake} stake`} collapsible open>
             <p className="meta">
-              {c.client} is charged with {c.charge}. Fee {c.fee.units.toString()} in your currency. Review up to three pieces of evidence.
+              {c.client} is charged with {c.charge}. Fee {formatMoney(c.fee, { date: s.day })}. Review up to three pieces of evidence.
             </p>
+            {linkedCase && <p className="meta">Shared police file {linkedCase.caseId} · victims: {names(linkedCase.victimIds ?? []).join(', ') || 'none listed'} · witnesses: {names(linkedCase.witnessIds).join(', ') || 'none listed'}{victimMedical.length ? ` · care: ${victimMedical.map((episode) => `${episode.label} (${episode.status === 'admitted' ? 'hospital' : episode.status})`).join(', ')}` : ''}</p>}
             <div className="acts">
               {c.evidence.map((item) => (
                 <Action
