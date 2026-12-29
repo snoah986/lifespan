@@ -54,6 +54,8 @@ export class LiveMap {
   open(x: number, z: number): boolean { const p = this.up(x, z); return this.ground.has(p.x, p.z); }
   roads(): RoadLine[] { return this.ground.roads.map((r) => ({ ...r, points: r.points.map((p) => this.down(p)) })); }
   fuelStations(): LiveFuelStation[] { return [...this.stations.values()]; }
+  /** Set or clear where they are heading. Any route already worked out is dropped and found again from here. */
+  setTarget(target: Pt | undefined): void { this.target = target; this.path = []; }
   /** By road from here to where they are going: metres, and the line to follow. */
   way(x: number, z: number): { metres: number; line: Pt[] } | undefined {
     if (!this.target) return undefined;

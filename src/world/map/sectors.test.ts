@@ -69,7 +69,17 @@ describe('London in six sectors', () => {
     for (const a of all) for (const b of all) { const w = wayThrough(a, b); expect(w, `${a} to ${b}`).toBeDefined(); if (sectorOf(a) === sectorOf(b)) expect(w).toHaveLength(0); }
     for (const b of BARRIERS) for (const [i, d] of b.leads.entries()) expect(sectorOf(d), b.id).toBe(b.between[i]);
   });
-  it('joins Wembley to Finchley by real roads, over the one barrier that is open', () => {
+  it('opens every sector crossing on its named road', () => {
+    const net = netOf(squares);
+    expect(BARRIERS.filter(isOpen)).toHaveLength(BARRIERS.length);
+    for (const b of BARRIERS) {
+      const at = toMetres('london', b.at[0], b.at[1]);
+      const road = net.nearest(at.x, at.z);
+      expect(road?.off, b.id).toBeLessThan(1);
+      expect(road?.edge.name, b.id).toContain(b.road);
+    }
+  });
+  it('joins Wembley to Finchley by real roads, over the North Circular barrier', () => {
     const net = netOf(squares); const line = route(net, middleOf('Wembley')!, middleOf('Finchley')!);
     const metres = line.reduce((n, p, i) => (i ? n + Math.hypot(p.x - line[i - 1]!.x, p.z - line[i - 1]!.z) : 0), 0);
     expect(metres).toBeGreaterThan(8_000); expect(metres).toBeLessThan(15_000);

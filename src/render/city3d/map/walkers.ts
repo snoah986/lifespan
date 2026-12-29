@@ -43,7 +43,7 @@ export class Walkers {
   }
   private send(w: Walker, here: Pt, near: number, far: number): boolean {
     // Where there is a wide walk close by, most people are on it.
-    this.strolls.delete(w); if (this.roll() < 0.7 && this.live.ground.walks.length && this.stroll(w, here, near, far)) return true;
+    this.strolls.delete(w); this.minds.delete(w); if (this.roll() < 0.7 && this.live.ground.walks.length && this.stroll(w, here, near, far)) return true;
     const list = this.starts.filter((s) => { const r = Math.hypot(s.m.x - here.x, s.m.z - here.z); return r > near && r < far; });
     for (let k = 0; k < 10 && list.length; k++) {
       const s = list[Math.floor(this.roll() * list.length)]!; if (this.roll() > s.len / 25) continue;

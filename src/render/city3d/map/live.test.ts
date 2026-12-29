@@ -53,6 +53,27 @@ describe('playable London street patches', () => {
     const door = map.doors.find((d) => d.kind === 'home')!; expect(Math.hypot(map.people[0]!.x - door.x, map.people[0]!.z - door.z)).toBeLessThan(4); expect(map.isOnRoad(map.people[0]!.x, map.people[0]!.z)).toBe(false);
   });
 
+  it('keeps the same district lighting and layout for Wembley on every visit', async () => {
+    const map = (await london('Wembley'))!;
+    expect({ x: map.start.x, z: map.start.z, angle: map.start.angle, doors: map.doors.map((d) => d.id).sort(), roads: map.roads().length }).toEqual(await (async () => {
+      const again = (await london('Wembley'))!;
+      return { x: again.start.x, z: again.start.z, angle: again.start.angle, doors: again.doors.map((d) => d.id).sort(), roads: again.roads().length };
+    })());
+  });
+
+  it('keeps walkers safe when the ground under them streams to a new patch', async () => {
+    const map = (await london('Wembley'))!;
+    const start = toMetres('london', 51.552, -0.28); const here = { x: start.x - map.center.x, z: start.z - map.center.z };
+    await map.follow(here.x, here.z);
+    const folk = new Walkers(map, steady(7), 24, here);
+    const far = toMetres('london', NORTH_LONDON_STOPS[2].lat, NORTH_LONDON_STOPS[2].lon);
+    const there = { x: far.x - map.center.x, z: far.z - map.center.z };
+    await map.follow(there.x, there.z);
+    expect(() => { for (let i = 0; i < 120; i++) folk.step(1 / 30, { ...there, vx: 0, vz: 0, car: false }); }).not.toThrow();
+    expect(folk.people.length).toBeGreaterThan(0);
+    expect(folk.people.every((w) => Number.isFinite(w.x) && Number.isFinite(w.z))).toBe(true);
+  });
+
   it('can be driven from Wembley to Finchley without running out of road, and finds the pumps on the way', async () => {
     const map = (await london('Wembley'))!; const end = toMetres('london', NORTH_LONDON_STOPS[4].lat, NORTH_LONDON_STOPS[4].lon);
     const seen = new Set(map.fuelStations().map((s) => s.id)); let versions = 0;

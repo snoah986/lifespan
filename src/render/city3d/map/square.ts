@@ -111,7 +111,7 @@ const MODERN = ['#b7b2a6', '#8b8f92', '#9c6f55', '#cfcabd', '#6b7175', '#a58f76'
 function building(h: Heap, plain: Heap, b: MapBuilding, p: readonly P[], look: Look, seed: number, road: (x: number, z: number) => number, town: Character, /** Does somebody trade from the ground floor of a wall here, facing this way? */ trades: (x: number, z: number, nx: number, nz: number) => boolean, boards: Board[], names: number): void {
   if (b.k === 'stadium') { stadium(h, plain, p, b.h / 10); return; }
   const top = b.h / 10; const pick = (l: readonly string[], n: number): string => l[(seed >>> n) % l.length]!;
-  const modern = b.k === 'big' && (top > 17 || (b.from ?? 0) >= 1995); const [skin, tint] = wallOf(town, seed); const wall = modern ? pick(MODERN, 3) : look.snow ? blend(tint, '#e9eef0', 0.08) : tint; const fabric: Surface = modern ? 'concrete' : skin; const cover: Surface = b.k === 'big' ? 'concrete' : 'tiles'; const trim = pick(look.trims, 7); const roof = pick(look.roofs, 9); const shop = pick(look.signs, 11);
+  const modern = b.k === 'big' && (top > 17 || (b.from ?? 0) >= 1995); const [skin, tint] = wallOf(town, seed); const wall = modern ? pick(MODERN, 3) : look.snow ? blend(tint, '#e9eef0', 0.08) : tint; const fabric: Surface = modern ? 'concrete' : skin; const cover: Surface = b.k === 'big' ? 'concrete' : 'tiles'; const trim = pick(town.trims, 7); const roof = pick(town.roofs, 9); const shop = pick(look.signs, 11);
   const floors = Math.max(1, Math.floor((top + 0.3) / 2.9)); const f = fit(p); const pitched = b.k !== 'big' && top > 3.5 && top < 13 && f.fills > 0.72 && f.b < 9;
   // The front door is in the wall nearest a road.
   let front = -1; let nearest = Infinity;
@@ -125,12 +125,12 @@ function building(h: Heap, plain: Heap, b: MapBuilding, p: readonly P[], look: L
     put(h.of(fabric), 0, 1, 0, top, 0, wall, 0.72); put(plain.of(fabric), 0, 1, 0, top, 0, wall, 0.72); h.of('plain');
     if (l < 2.2 || top < 3.5) return;
     if (l > 3.4 && top >= 4.4 && trades((s[0] + e[0]) / 2, (s[1] + e[1]) / 2, dz / l, -dx / l)) {
-      shopfronts(h, s, [dx / l, dz / l], l, look, seed, boards, names);
+      shopfronts(h, s, [dx / l, dz / l], l, look, seed, boards, names, town.blinds);
       const floor = 3.45; const up = Math.max(top > 5.2 ? 1 : 0, Math.floor((top + 0.3 - floor) / 2.9)); const tall = Math.min(1.7, top - floor - 0.75); const n = Math.max(1, Math.round(l / 3.1));
       for (let y = 0; y < up; y++) for (let k = 0; k < n; k++) { const c = (k + 0.5) / n; const half = 0.55 / l; const y0 = floor + y * 2.9; const on = look.lamps && ((seed >>> (k % 9)) + y * 7 + i) % 5 < 2; put(h, c - half - 0.1 / l, c + half + 0.1 / l, y0 + 0.4, y0 + 0.4 + tall, 0.03, trim); put(h.of(on ? 'lit' : 'glass'), c - half, c + half, y0 + 0.5, y0 + 0.3 + tall, 0.06, on ? look.lit : '#2b3a42'); h.of('plain'); put(h, c - half, c + half, y0 + 0.4 + tall * 0.52, y0 + 0.47 + tall * 0.52, 0.08, trim); }
       if (top < 14) put(h, 0, 1, top - 0.3, top, 0.14, trim); return;
     }
-    if (i === front) { row(h, s, [dx / l, dz / l], l, nearest, top, look, seed, wall, trim, fabric, (seed >>> 14) % 10 < town.terrace); return; }
+    if (i === front) { row(h, s, [dx / l, dz / l], l, nearest, top, look, seed, wall, trim, fabric, (seed >>> 14) % 10 < town.terrace, town.bays, town.facade === 'stucco' ? '#e2ddd1' : (seed % 3 ? '#cfc8b8' : wall)); return; }
     if (modern && l > 5) {
       if (top > 12) for (let y = 0; y < Math.floor(top / 3.05); y++) put(plain, 0.02, 0.98, y * 3.05 + 0.5, y * 3.05 + 2.6, 0.06, '#56646c');
       const m = Math.max(1, Math.round(l / 3.3)); const lit = (y: number, k: number): boolean => look.lamps && (Math.imul(seed ^ (y * 31 + k * 7 + i), 2654435761) >>> 28) < 6;
@@ -160,8 +160,8 @@ function building(h: Heap, plain: Heap, b: MapBuilding, p: readonly P[], look: L
  * The front of a house, or of a whole row of them: each has its own door, a bay window up both floors, a low wall and a
  * gate. Between the wars London built these by the hundred thousand, and they are most of what its suburbs look like.
  */
-function row(h: Heap, s: P, u: P, l: number, away: number, top: number, look: Look, seed: number, wall: string, trim: string, fabric: Surface, flat: boolean): void {
-  const n = Math.max(1, Math.round(l / PLOT)); const w = l / n; const floors = Math.max(1, Math.min(4, Math.floor((top + 0.3) / 2.9))); const bays = !flat && seed % 4 !== 0 && w > 4.4; const upper = seed % 3 ? '#cfc8b8' : wall;
+function row(h: Heap, s: P, u: P, l: number, away: number, top: number, look: Look, seed: number, wall: string, trim: string, fabric: Surface, flat: boolean, baysShare: number, upper: string): void {
+  const n = Math.max(1, Math.round(l / PLOT)); const w = l / n; const floors = Math.max(1, Math.min(4, Math.floor((top + 0.3) / 2.9))); const bays = !flat && w > 4.4 && ((seed >>> 4) % 100) / 100 < baysShare;
   const yard = Math.min(9, away - 7); const at = (d: number, out: number, y: number): number[] => [s[0] + u[0] * d + u[1] * out, y, s[1] + u[1] * d - u[0] * out];
   const face = (a: number, ao: number, b: number, bo: number, y0: number, y1: number, c: string): void => h.quad(at(b, bo, y0), at(a, ao, y0), at(a, ao, y1), at(b, bo, y1), c);
   for (let k = 0; k < n; k++) {
@@ -194,7 +194,7 @@ function row(h: Heap, s: P, u: P, l: number, away: number, top: number, look: Lo
  * A run of shops along a wall: each has its own window, door, colours and name. The glass is set in a frame over a low
  * wall, and some have a blind out over the pavement.
  */
-function shopfronts(h: Heap, s: P, u: P, l: number, look: Look, seed: number, boards: Board[], names: number): void {
+function shopfronts(h: Heap, s: P, u: P, l: number, look: Look, seed: number, boards: Board[], names: number, blindShare: number): void {
   const n = Math.max(1, Math.round(l / 6.2)); const w = l / n; const at = (d: number, out: number, y: number): number[] => [s[0] + u[0] * d + u[1] * out, y, s[1] + u[1] * d - u[0] * out];
   const face = (a: number, b: number, out: number, y0: number, y1: number, c: string): void => h.quad(at(b, out, y0), at(a, out, y0), at(a, out, y1), at(b, out, y1), c);
   for (let k = 0; k < n; k++) {
@@ -210,7 +210,7 @@ function shopfronts(h: Heap, s: P, u: P, l: number, look: Look, seed: number, bo
     // The board, and the name on it.
     face(a + 0.06, b - 0.06, 0.2, 2.62, 3.28, c); h.quad(at(b - 0.06, 0.2, 3.28), at(a + 0.06, 0.2, 3.28), at(a + 0.06, 0, 3.4), at(b - 0.06, 0, 3.4), '#6a675f');
     const long = Math.min(w - 0.3, 4.9); const p = at((a + b) / 2 - long / 2 + long, 0.22, 2.65); boards.push({ x: p[0]!, y: p[1]!, z: p[2]!, ux: -u[0], uz: -u[1], wide: long, high: 0.6, name });
-    if (!shut && mix % 4 === 1) for (let q = a + 0.3, z = 0; q < b - 0.4; q += 0.5, z++) { const e = Math.min(b - 0.3, q + 0.5); const col = z % 2 ? '#e9e3d3' : c === '#e6dfcd' ? '#7a2a26' : c; h.quad(at(e, 1.45, 2.3), at(q, 1.45, 2.3), at(q, 0.2, 2.68), at(e, 0.2, 2.68), col); face(q, e, 1.45, 2.12, 2.3, col); }
+    if (!shut && ((mix >>> 21) % 100) / 100 < blindShare) for (let q = a + 0.3, z = 0; q < b - 0.4; q += 0.5, z++) { const e = Math.min(b - 0.3, q + 0.5); const col = z % 2 ? '#e9e3d3' : c === '#e6dfcd' ? '#7a2a26' : c; h.quad(at(e, 1.45, 2.3), at(q, 1.45, 2.3), at(q, 0.2, 2.68), at(e, 0.2, 2.68), col); face(q, e, 1.45, 2.12, 2.3, col); }
   }
 }
 
@@ -244,18 +244,17 @@ export function* squareWork(sq: MapSquare, look: Look, year: number, keep: 1 | -
   }
   const road = (x: number, z: number): number => { let d = Infinity; for (const r of roads) if (r.r.c !== 'path' && r.r.c !== 'lane') d = Math.min(d, offLine(r.p, x, z)); return d; };
   // Trees in the parks, and here and there in gardens; never in a road or a house.
-  const roll = steady(Math.imul(sq.x, 73856093) ^ Math.imul(sq.z, 19349663)); const homes = sq.buildings.map((b) => { const p = pairs(b.p); return { p, ring: [...p, p[0]!], box: boxOf(p) }; });
+  const roll = steady(Math.imul(sq.x, 73856093) ^ Math.imul(sq.z, 19349663)); const town = characterOf(sq.x, sq.z); const homes = sq.buildings.map((b) => { const p = pairs(b.p); return { p, ring: [...p, p[0]!], box: boxOf(p) }; });
   const room = (x: number, z: number, r: number): boolean => !homes.some((h) => by(h.box, x, z, r) && (inside(h.p, x, z) || offLine(h.ring, x, z) < r));
   for (const g of sq.ground) if (g.k === 'grass' || g.k === 'garden') {
     yield;
     const p = pairs(g.p); const xs = p.map((q) => q[0]); const zs = p.map((q) => q[1]); const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
-    for (let n = Math.min(70, Math.round(((x1 - x0) * (z1 - z0)) / (g.k === 'grass' ? 420 : 700))); n > 0; n--) {
+    for (let n = Math.min(84, Math.round((((x1 - x0) * (z1 - z0)) / (g.k === 'grass' ? 420 : 700)) * town.green)); n > 0; n--) {
       const [x, z, size, leaf] = [x0 + roll() * (x1 - x0), z0 + roll() * (z1 - z0), 0.8 + roll() * 0.7, look.leaves[Math.floor(roll() * look.leaves.length)]!];
       if (!inside(p, x, z) || !room(x, z, 1.6) || roads.some((r) => by(r.box, x, z, r.w / 2 + 2) && offLine(r.p, x, z) < r.w / 2 + 2)) continue;
       tree(far, x, z, size, leaf, look.trunk); bigTree(near, x, z, size, leaf, look.trunk, roll);
     }
   }
-  const town = characterOf(sq.x, sq.z);
   // Shops go where shops are: on anything the map calls one, and all along a high road.
   const high = roads.filter((r) => (r.r.c === 'main' || r.r.c === 'street') && /\b(High (Road|Street)|Broadway|Parade|Market)\b/.test(r.r.n ?? ''));
   const faces = (list: typeof roads, reach: number) => (x: number, z: number, nx: number, nz: number): boolean => list.some((r) => { const edge = r.w / 2; return by(r.box, x, z, edge + reach) && offLine(r.p, x, z) < edge + reach && offLine(r.p, x + nx * 2, z + nz * 2) < offLine(r.p, x, z) - 1.2; });
@@ -278,8 +277,9 @@ export function* squareWork(sq: MapSquare, look: Look, year: number, keep: 1 | -
         const off = s * (w / 2 + 1.25); const [x, z] = [a[0] + dx * d - dz * off, a[1] + dz * d + dx * off]; const k = roll();
         if (d < 0 || x < 0 || z < 0 || x > S || z > S || meets(me, x, z) || roads.some((q, i) => i !== me && q.r.c !== 'path' && by(q.box, x, z, q.w / 2 + 5) && offLine(q.p, x, z) < q.w / 2 + 5)) continue;
         const shop = busy(x, z); const turn = Math.atan2(-dz * s, dx * s) + Math.PI;
-        if (k < (shop ? 0.3 : 0.42) && room(x, z, 2.6)) { const leaf = look.leaves[Math.floor(roll() * look.leaves.length)]!; const size = 0.85 + roll() * 0.45; tree(far, x, z, size, leaf, look.trunk); bigTree(near, x, z, size, leaf, look.trunk, roll, 1.7); continue; }
-        const kind: PropKind | undefined = k < 0.42 ? undefined : shop || r.c === 'main' ? (k < 0.56 ? 'bin' : k < 0.66 ? 'bench' : k < 0.72 ? 'postbox' : k < 0.77 ? 'phone' : k < 0.86 && r.c === 'main' ? 'busstop' : k < 0.9 && year > 1995 ? 'bikerack' : undefined) : k < 0.46 ? 'postbox' : k < 0.5 ? 'bin' : undefined;
+        if (k < Math.min(0.62, (shop ? 0.3 : 0.42) * town.green) && room(x, z, 2.6)) { const leaf = look.leaves[Math.floor(roll() * look.leaves.length)]!; const size = 0.85 + roll() * 0.45; tree(far, x, z, size, leaf, look.trunk); bigTree(near, x, z, size, leaf, look.trunk, roll, 1.7); continue; }
+        const kp = k < 0.42 ? k : Math.min(1, 0.42 + (k - 0.42) * town.props);
+        const kind: PropKind | undefined = kp < 0.42 ? undefined : shop || r.c === 'main' ? (kp < 0.56 ? 'bin' : kp < 0.66 ? 'bench' : kp < 0.72 ? 'postbox' : kp < 0.77 ? 'phone' : kp < 0.86 && r.c === 'main' ? 'busstop' : kp < 0.9 && year > 1995 ? 'bikerack' : undefined) : kp < 0.46 ? 'postbox' : kp < 0.5 ? 'bin' : undefined;
         if (kind && room(x, z, 0.9)) (props[kind] ??= []).push({ x, z, turn });
       }
       gone += l;
@@ -335,7 +335,7 @@ export function distantMesh(sq: MapSquare, look: Look, year: number): BufferGeom
   for (const [i, b] of sq.buildings.entries()) {
     const p = pairs(b.p); if (b.h < 45 || !standing(b, year) || (b.k === 'stadium' && isLandmark(sq, p))) continue;
     const seed = (Math.imul(i + 1, 2654435761) ^ (Math.imul(sq.x * 92821 + sq.z, 40503) >>> 0)) >>> 0; const top = b.h / 10; const modern = b.k === 'big' && (top > 17 || (b.from ?? 0) >= 1995); const wall = modern ? MODERN[(seed >>> 3) % MODERN.length]! : wallOf(town, seed)[1];
-    const f = b.k === 'big' ? undefined : fit(p); const roof = look.roofs[(seed >>> 9) % look.roofs.length]!; const up = f && f.b < 9 ? Math.min(3, f.b * 0.7) : 0;
+    const f = b.k === 'big' ? undefined : fit(p); const roof = town.roofs[(seed >>> 9) % town.roofs.length]!; const up = f && f.b < 9 ? Math.min(3, f.b * 0.7) : 0;
     p.forEach((s, k) => { const e = p[(k + 1) % p.length]!; if (Math.hypot(e[0] - s[0], e[1] - s[1]) < 1.5) return; h.quad([e[0], 0, e[1]], [s[0], 0, s[1]], [s[0], top, s[1]], [e[0], top, e[1]], blend(wall, '#4f5a60', modern ? 0.35 : 0.12)); if (up && f) h.tri([s[0], top, s[1]], [f.m[0], top + up, f.m[1]], [e[0], top, e[1]], roof); });
     if (!up) h.flat(p, top, roof);
   }

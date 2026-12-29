@@ -27,6 +27,7 @@ import { setMood, streetLook } from './map/mood';
 import { RoadTraffic, type RoadDriver } from './map/roadTraffic';
 import { Walkers } from './map/walkers';
 import { addLandmarks } from './map/landmarks';
+import { patchAt } from '../../world/map/sectors';
 
 export interface SceneTick {
   seconds: number;
@@ -36,6 +37,8 @@ export interface SceneTick {
   /** Metres to the target, and the way to it from where the camera looks (radians, 0 = straight on). */
   toGo?: number; bearing?: number;
   road: string;
+  /** The London district the player is standing in right now; changes as they cross a boundary. */
+  district?: string;
   nearPlace?: string;
   nearPerson?: SceneNeighbour;
   nearFuelStation?: string;
@@ -73,6 +76,8 @@ export interface CityScene {
   ready: () => boolean;
   /** Moves everything on without drawing it, for checks that drive the whole way. */
   run: (seconds: number) => { x: number; z: number; angle: number; v: number; ended: boolean };
+  /** Sets or clears a street waypoint: the beacon, the road line and the arrow follow it. */
+  setGoal: (goal?: { x: number; z: number }) => void;
 }
 
 const clamp = (n: number, a: number, b: number): number => Math.max(a, Math.min(b, n));
@@ -346,8 +351,10 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
   };
 
   // ---- Where to go
-  const goal = liveMap ? liveMap.target : brief.to?.spot;
-  const beacon = brief.to ? new Mesh(new CylinderGeometry(2.2, 2.2, 26, 24, 1, true), new MeshBasicMaterial({ color: '#ffcf5c', transparent: true, opacity: 0.34, side: DoubleSide, depthWrite: false, fog: false })) : undefined;
+  let goal = liveMap ? liveMap.target : brief.to?.spot;
+  // Only the brief's own destination ends a journey. A map waypoint is just a guide.
+  const destination = brief.to && goal ? { ...goal } : undefined;
+  let beacon: Mesh | undefined = brief.to ? new Mesh(new CylinderGeometry(2.2, 2.2, 26, 24, 1, true), new MeshBasicMaterial({ color: '#ffcf5c', transparent: true, opacity: 0.34, side: DoubleSide, depthWrite: false, fog: false })) : undefined;
   if (beacon && goal) { beacon.position.set(goal.x, 13, goal.z); scene.add(beacon); owned.push(beacon.geometry, beacon.material as Material); }
 
   // ---- Weather
@@ -557,7 +564,7 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
     }
 
     const reach = drives ? 9 : rides ? 6 : 4.5;
-    if (goal && !ended && Math.hypot(goal.x - p.x, goal.z - p.z) < reach + (liveMap && wheels ? 5 : 0)) { ended = true; events.onArrive?.({ seconds: clock, bumps }); }
+    if (destination && !ended && Math.hypot(destination.x - p.x, destination.z - p.z) < reach + (liveMap && wheels ? 5 : 0)) { ended = true; events.onArrive?.({ seconds: clock, bumps }); }
   };
 
   const nearest = (): { placeId?: string; person?: SceneNeighbour } => {
@@ -651,7 +658,8 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
       // At the pump, with the car there too, and stopped. A works van is filled by whoever owns it.
       const filling = drives ? !brief.vehicle && Math.abs(p.v) < 1 : own;
       const fuel = filling && liveMap?.fuelStations().find((s) => Math.hypot(s.x - p.x, s.z - p.z) <= 9 && (drives || Math.hypot(s.x - own!.x, s.z - own!.z) <= 14));
-      events.onTick({ seconds: clock, speed: Math.abs(p.v), x: p.x, z: p.z, angle: p.angle, road: road.name, driving: drives, ...(drives ? { engine: { gear: p.gear, gears: spec.gears, revs: p.revs, redline: spec.redline, stalled: p.stalled, handbrake: hand, clutch: box3 === 'clutch' && clutchDown(), crunch: clock - crunched < 1.6, electric: spec.electric === true } } : {}), ...(own ? { car: { x: own.x, z: own.z, near: byCar() } } : {}), ...(fuel ? { nearFuelStation: fuel.id } : {}), bumps, frameMs: frame, ...(to ? { toGo: way?.metres ?? Math.hypot(to.x - p.x, to.z - p.z), bearing: wrap(Math.atan2(next!.z - p.z, next!.x - p.x) - cam.angle - orbit), ...(way ? { way: way.line } : {}) } : {}), ...(near.placeId ? { nearPlace: near.placeId } : {}), ...(near.person ? { nearPerson: near.person } : {}) });
+      const district = liveMap ? patchAt(liveMap.center.x + p.x, liveMap.center.z + p.z)?.district : brief.plan.district;
+      events.onTick({ seconds: clock, speed: Math.abs(p.v), x: p.x, z: p.z, angle: p.angle, road: road.name, ...(district ? { district } : {}), driving: drives, ...(drives ? { engine: { gear: p.gear, gears: spec.gears, revs: p.revs, redline: spec.redline, stalled: p.stalled, handbrake: hand, clutch: box3 === 'clutch' && clutchDown(), crunch: clock - crunched < 1.6, electric: spec.electric === true } } : {}), ...(own ? { car: { x: own.x, z: own.z, near: byCar() } } : {}), ...(fuel ? { nearFuelStation: fuel.id } : {}), bumps, frameMs: frame, ...(to ? { toGo: way?.metres ?? Math.hypot(to.x - p.x, to.z - p.z), bearing: wrap(Math.atan2(next!.z - p.z, next!.x - p.x) - cam.angle - orbit), ...(way ? { way: way.line } : {}) } : {}), ...(near.placeId ? { nearPlace: near.placeId } : {}), ...(near.person ? { nearPerson: near.person } : {}) });
     }
   };
   raf = requestAnimationFrame(loop);
@@ -661,6 +669,16 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
     gearbox: (b) => { box3 = b; if (b !== 'clutch' && p.gear === 0) p.gear = 1; p.stalled = false; },
     use: () => { useNow = true; },
     put: (x, z, angle) => { Object.assign(p, { x, z, angle, v: 0, slide: 0, spin: 0 }); cam.angle = angle; cam.back = 0; },
+    setGoal: (next) => {
+      // Clearing a waypoint on a journey goes back to the brief's own destination.
+      goal = next ?? destination;
+      if (liveMap) liveMap.setTarget(goal);
+      if (goal && !beacon) {
+        beacon = new Mesh(new CylinderGeometry(2.2, 2.2, 26, 24, 1, true), new MeshBasicMaterial({ color: '#ffcf5c', transparent: true, opacity: 0.34, side: DoubleSide, depthWrite: false, fog: false }));
+        scene.add(beacon); owned.push(beacon.geometry, beacon.material as Material);
+      }
+      if (beacon) { beacon.visible = Boolean(goal); if (goal) beacon.position.set(goal.x, 13, goal.z); }
+    },
     bumps: () => bumps,
     seconds: () => clock,
     metres: () => metres,

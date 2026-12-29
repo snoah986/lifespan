@@ -3,7 +3,9 @@ import { bake, type OsmElement } from '../../../../tools/map/osm';
 import { CHUNK, squareKey, squaresNear, toLatLon, toMetres, type MapSquare } from '../../../world/map/chunk';
 import { landmarksIn } from '../../../world/map/landmarks';
 import type { Look } from '../look';
-import { MeshLambertMaterial } from 'three';
+import { Group, Mesh, MeshLambertMaterial } from 'three';
+import { LANDMARKS } from '../../../world/map/landmarks';
+import { addLandmarks } from './landmarks';
 import { distantMesh, squareMeshes } from './square';
 import { Streamer } from './stream';
 import { bowl } from './stadium';
@@ -40,7 +42,30 @@ describe('the real map', () => {
     expect(asked.length).toBeGreaterThan(80); expect(new Set(asked).size).toBe(asked.length); expect(most).toBeLessThan(26); s.dispose(); expect(s.cost().squares).toBe(0); expect(megabytes).toBeGreaterThan(0);
     expect(squaresNear(125, 125, 340)[0]).toMatchObject({ i: 0, j: 0, away: 0 }); expect(squareKey(-42, 3)).toBe('-42_3');
   });
-  it('has the towers in 1966 and the arch in 2012', () => { expect(landmarksIn('london', 1966).map((l) => l.id)).toEqual(['wembley_towers']); expect(landmarksIn('london', 2012).map((l) => l.id)).toEqual(['wembley_arch', 'wembley_stadium']); });
+  it('has the towers in 1966 and the arch in 2012, and adds each landmark in the year it opened', () => {
+    expect(landmarksIn('london', 1966).map((l) => l.id)).toEqual(['wembley_towers', 'big_ben', 'tower_bridge', 'st_pauls', 'bt_tower', 'battersea_power']);
+    expect(landmarksIn('london', 2012).map((l) => l.id)).toEqual(['wembley_arch', 'wembley_stadium', 'big_ben', 'london_eye', 'tower_bridge', 'st_pauls', 'the_shard', 'gherkin', 'bt_tower', 'battersea_power', 'canary_wharf']);
+    expect(landmarksIn('london', 1985).map((l) => l.id)).not.toContain('canary_wharf');
+    expect(landmarksIn('london', 1991).map((l) => l.id)).toContain('canary_wharf');
+  });
+  it('builds every landmark as one solid mesh with a real source and the right height', () => {
+    const built = addLandmarks(new Group(), 'london', 2012);
+    expect(built.map((m) => m.name)).toEqual(landmarksIn('london', 2012).map((l) => l.id));
+    const early = addLandmarks(new Group(), 'london', 1966);
+    for (const mesh of [...built, ...early.filter((m) => m.name === 'wembley_towers')]) {
+      expect(LANDMARKS.some((l) => l.id === mesh.name), mesh.name).toBe(true);
+      expect(mesh).toBeInstanceOf(Mesh); const g = mesh.geometry; g.computeBoundingBox(); const b = g.boundingBox!;
+      expect(g.getAttribute('position').count, mesh.name).toBeGreaterThan(30);
+      const data = LANDMARKS.find((l) => l.id === mesh.name)!;
+      expect(data.source, mesh.name).toMatch(/^https:\/\/|OpenStreetMap/);
+      expect(data.at[0], mesh.name).toBeGreaterThan(51.3); expect(data.at[0], mesh.name).toBeLessThan(51.75);
+      expect(data.at[1], mesh.name).toBeGreaterThan(-0.55); expect(data.at[1], mesh.name).toBeLessThan(0.35);
+      expect(b.min.y, mesh.name).toBeGreaterThan(-2); expect(b.max.y, mesh.name).toBeGreaterThan(15);
+      expect(b.max.y, mesh.name).toBeLessThanOrEqual(data.height * 1.12 + 4); expect(b.max.y, mesh.name).toBeGreaterThanOrEqual(data.height * 0.72);
+      const p = g.getAttribute('position'); for (let i = 0; i < p.count; i++) { expect(Number.isFinite(p.getX(i)) && Number.isFinite(p.getY(i)) && Number.isFinite(p.getZ(i)), mesh.name).toBe(true); }
+      expect(mesh.name === 'wembley_stadium' || mesh.name === 'wembley_arch' || mesh.name === 'wembley_towers' || Math.hypot(b.max.x - b.min.x, b.max.z - b.min.z) > 12, mesh.name).toBe(true);
+    }
+  });
   it('puts named shops on a high road and none on a back street', () => {
     const on = (name: string) => squareMeshes(bake('london', [{ ...ways[0]!, tags: { highway: 'primary', name } }, { type: 'way', id: 9, tags: { building: 'yes', 'building:levels': '2' }, geometry: ring(60, 86, 18, 10) }], { x0: 0, x1: CHUNK, z0: 0, z1: CHUNK }).get('0_0')!, look, 2020).boards;
     expect(on('High Road')?.getAttribute('position').count).toBeGreaterThan(6); expect(on('Test Road')).toBeUndefined();
