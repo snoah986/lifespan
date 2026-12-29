@@ -38,14 +38,18 @@ const tilesInCircle = (cx: number, cz: number, reach: number): { expected: strin
 };
 
 interface Row { district: string; sector: string; status: 'continuous' | 'local-only' | 'partial' | 'not-mapped'; reach: number; tilesPresent: number; tilesExpected: number; missing: string[]; comp: number; partners: string[]; road: string; places: number; profile: string; shot: string }
-const SHOTS: Record<string, string> = {
-  Wembley: '`docs/images/walkable/place-wembley-stadium-1280.png`, `place-wembley-arch-1280.png`, `baseline-wembley-2026-1280.png`, `wembley-1950-1280.png`, `wembley-1980-1280.png` (1280×800, live renderer)',
-  Stepney: '`docs/images/walkable/place-tower-bridge-1280.png`, `place-st-pauls-west-1280.png`, `place-gherkin-1280.png` (1280×800)',
-  Bermondsey: '`docs/images/walkable/place-the-shard-1280.png` (1280×800, Shard seen from Great Dover Street)',
-  Poplar: '`docs/images/walkable/place-canary-wharf-1280.png` (1280×800)',
+const slugOf = (district: string): string => district.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+/** Every district has a real-app street shot; these districts also have landmark shots from the live renderer. */
+const EXTRA_SHOTS: Record<string, string> = {
+  Wembley: ' also `place-wembley-stadium-1280.png`, `place-wembley-arch-1280.png`, `baseline-wembley-2026-1280.png`, `wembley-1950-1280.png`, `wembley-1980-1280.png` (live renderer)',
+  Stepney: ' also `place-tower-bridge-1280.png`, `place-st-pauls-west-1280.png`, `place-gherkin-1280.png` (live renderer)',
+  Bermondsey: ' also `place-the-shard-1280.png` (live renderer, Shard seen from Great Dover Street)',
+  Poplar: ' also `place-canary-wharf-1280.png` (live renderer)',
 };
+const SHOTS: Record<string, string> = Object.fromEntries(districtsOfLondon().map((d) => [d, `\`docs/images/walkable/district-${slugOf(d)}-1280.png\` (1280×800, real app)${EXTRA_SHOTS[d] ?? ''}`]));
 
-const districts = Object.keys(COORDS[CITY]!);
+function districtsOfLondon(): string[] { return Object.keys(COORDS[CITY]!); }
+const districts = districtsOfLondon();
 const rows: Row[] = [];
 for (const district of districts) {
   const street = STREETS.find((s) => s.district === district);
@@ -127,10 +131,14 @@ lines.push('- `docs/images/walkable/app-street-map-1280.png` and `-1920.png`: fu
 lines.push('- `docs/images/walkable/app-street-map-home-1280.png` / `-1920.png`: Home filter (1 walkable in Wood Green; other districts say why they cannot be used).');
 lines.push('- `docs/images/walkable/app-street-waypoint-1280.png` and `-1920.png`: waypoint set to The Rec: HUD distance by road and orange route on the mini-map.');
 lines.push('- `docs/images/walkable/app-street-map-waypoint-1280.png` and `-1920.png`: M reopened, waypoint banner with Clear waypoint.', '');
+lines.push('## District street screenshots (real app, all 30 districts, 1280×800, 2021)', '');
+lines.push('Each shot is the real browser app with the saved life moved to that district: the HUD shows the district name and 2021, the road name comes from the baked tiles, and the street is the real 3D scene with its door prompt, mini-map and compass. Each shot starts at the district plan home door, so the view is a real street, not a chosen landmark.', '');
+for (const r of rows) lines.push(`- **${r.district}**: \`docs/images/walkable/district-${slugOf(r.district)}-1280.png\``);
+lines.push('');
 lines.push('## What is still not done', '');
 lines.push(`- ${patchMissing} missing tiles inside STREETS patches are a data gap, not a renderer bug. They need an approved Overpass bake.`);
 lines.push('- Districts in different road pieces have no road link, so the M map cannot give a walking route across those borders. Even inside a shared road piece, the street scene loads one district plan at a time, so the map sets waypoints only for the current district.');
-lines.push('- Screenshots: only the landmark photo set and the Wood Green map/street set exist (see Screenshot column). The other districts have no capture yet.');
+lines.push('- Screenshots: every district has one real-app street shot (`district-<slug>-1280.png`), plus the Wood Green map/street set and the landmark live-renderer shots. District shots start at the home door, so they show the district name and real road, not a chosen landmark for every district.');
 lines.push('- Visual upgrade items not done in this pass: extra silhouette/bloom/volumetric haze work beyond the district profiles and landmark models. Existing era/weather lighting and lit windows were kept.');
 lines.push('- Legion Go 50 FPS target: not measured. Desktop Chrome here renders in software (SwiftShader) at roughly 350–530 ms per frame at 1280×800, which is not a device measurement.');
 
