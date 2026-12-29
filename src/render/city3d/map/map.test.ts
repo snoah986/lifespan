@@ -70,6 +70,19 @@ describe('the real map', () => {
     const on = (name: string) => squareMeshes(bake('london', [{ ...ways[0]!, tags: { highway: 'primary', name } }, { type: 'way', id: 9, tags: { building: 'yes', 'building:levels': '2' }, geometry: ring(60, 86, 18, 10) }], { x0: 0, x1: CHUNK, z0: 0, z1: CHUNK }).get('0_0')!, look, 2020).boards;
     expect(on('High Road')?.getAttribute('position').count).toBeGreaterThan(6); expect(on('Test Road')).toBeUndefined();
   });
+  it('paints a zebra crossing on a main road at a side turning, and none on a road with no turning', () => {
+    const bounds = { x0: 0, x1: CHUNK * 2, z0: 0, z1: CHUNK };
+    const side: OsmElement = { type: 'way', id: 12, tags: { highway: 'residential', name: 'Side Street' }, geometry: [at(CHUNK - 40, 100), at(CHUNK - 40, 190)] };
+    const white = (squares: Map<string, MapSquare>) => {
+      const g = squareMeshes(squares.get('0_0')!, look, 2020).near; const [p, n, c] = [g.getAttribute('position'), g.getAttribute('normal'), g.getAttribute('color')];
+      let up = 0;
+      for (let i = 0; i < p.count; i += 3) if (n.getY(i) > 0.9 && c.getX(i) > 0.95 && c.getY(i) > 0.95 && c.getZ(i) > 0.95) up++;
+      return up;
+    };
+    const alone = white(bake('london', [ways[0]!], bounds));
+    const joined = white(bake('london', [ways[0]!, side], bounds));
+    expect(joined).toBeGreaterThan(alone + 8);
+  });
   it('draws a square far off for a fraction of what it costs up close, facing the right way', () => {
     const s = baked.get('0_0')!; const g = distantMesh(s, look, 2020); expect(g.getAttribute('position').count).toBeLessThan(squareMeshes(s, look, 2020).near.getAttribute('position').count / 10);
     const only = distantMesh({ ...s, roads: [], ground: [], buildings: [s.buildings[0]!] }, look, 2020); const p = only.getAttribute('position'); const n = only.getAttribute('normal');

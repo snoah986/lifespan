@@ -602,7 +602,9 @@ export function mountCity(host: HTMLElement, brief: SceneBrief, events: SceneEve
     for (const { d, m } of working) { m.position.set(d.x, 0.02 + rise, d.z); m.rotation.y = -d.angle; }
     if (vanMesh) vanMesh.instanceMatrix.needsUpdate = true;
     people.forEach((w, i) => { const a = round(w.r, w.t); const angle = a.angle + (w.v < 0 ? Math.PI : 0); crowd.place(i, { x: a.x + Math.sin(a.angle) * -w.out, z: a.z + Math.cos(a.angle) * w.out, angle, swing: w.swing, height: w.height }); });
-    walkers?.people.forEach((w, i) => crowd.place(i, w));
+    // A passer-by who walks right in front of the lens steps out of the view for a moment, so nobody's head fills the screen.
+    const [lensX, lensZ] = [p.x - Math.cos(cam.angle + orbit) * cam.back, p.z - Math.sin(cam.angle + orbit) * cam.back];
+    walkers?.people.forEach((w, i) => crowd.place(i, { ...w, height: Math.hypot(w.x - lensX, w.z - lensZ) < 1.45 || Math.hypot(w.x - p.x, w.z - p.z) < 0.75 ? 0.0001 : w.height }));
     crowd.done();
     for (const k of known) { const [dx, dz] = [p.x - k.n.at.x, p.z - k.n.at.z]; const close = Math.hypot(dx, dz) < 9; k.f.group.rotation.y += wrap((close ? -Math.atan2(dz, dx) : 0) - k.f.group.rotation.y) * Math.min(1, dt * 4); k.f.swing(clock * 1.4 + k.idle, close ? 0.12 : 0.04); }
     if (beacon) { (beacon.material as MeshBasicMaterial).opacity = opts.calm ? 0.3 : 0.27 + Math.sin(clock * 3) * 0.08; }

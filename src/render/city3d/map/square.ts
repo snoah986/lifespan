@@ -142,6 +142,9 @@ function building(h: Heap, plain: Heap, b: MapBuilding, p: readonly P[], look: L
     for (let y = 0; y < floors; y++) for (let k = 0; k < n; k++) {
       const c = (k + 0.5) / n; const half = Math.min(0.45 / n, w / 2 / n * 1.4); const lit = look.lamps && ((seed >>> (k % 9)) + y * 7 + i) % 5 < 2;
       put(h, c - half - 0.1 / l, c + half + 0.1 / l, y * 2.9 + 0.8, y * 2.9 + 2.35, 0.03, trim); put(h.of(lit ? 'lit' : 'glass'), c - half, c + half, y * 2.9 + 0.9, y * 2.9 + 2.25, 0.06, lit ? look.lit : '#2b3a42'); h.of('plain'); put(h, c - half, c + half, y * 2.9 + 1.72, y * 2.9 + 1.79, 0.08, trim); if (b.k !== 'big') put(h, c - 0.03 / l, c + 0.03 / l, y * 2.9 + 0.9, y * 2.9 + 1.72, 0.08, trim);
+      const stone = blend(trim, '#8d8577', 0.35);
+      put(h, c - half - 0.16 / l, c + half + 0.16 / l, y * 2.9 + 0.72, y * 2.9 + 0.8, 0.11, stone);
+      put(h, c - half - 0.07 / l, c + half + 0.07 / l, y * 2.9 + 2.35, y * 2.9 + 2.44, 0.05, stone);
     }
   });
   h.of(cover).flat(p, top, roof); plain.of(cover).flat(p, top, roof);
@@ -167,15 +170,36 @@ function row(h: Heap, s: P, u: P, l: number, away: number, top: number, look: Lo
   for (let k = 0; k < n; k++) {
     const mix = Math.imul(seed ^ (k + 1) * 7919, 2654435761) >>> 0; const flip = k % 2 === 1; const x = (d: number): number => k * w + (flip ? w - d : d); const span = (a: number, b: number): [number, number] => { const [p, q] = [x(a), x(b)]; return p < q ? [p, q] : [q, p]; };
     const lit = (y: number): boolean => look.lamps && ((mix >>> (4 + y * 3)) & 3) < 2;
-    const pane = (a: number, ao: number, b: number, bo: number, y: number, on: boolean, tall = 1.45): void => { const m = 0.09; face(a, ao + 0.04, b, bo + 0.04, y, y + tall, trim); const [p, q] = [a + (b - a) * (m / Math.max(0.3, b - a)), b - (b - a) * (m / Math.max(0.3, b - a))]; const [po, qo] = [ao + (bo - ao) * 0.12, bo - (bo - ao) * 0.12]; face(p, po + 0.07, q, qo + 0.07, y + 0.09, y + tall - 0.09, trim); h.of(on ? 'lit' : 'glass'); face(p, po + 0.08, q, qo + 0.08, y + 0.09, y + tall * 0.66, on ? look.lit : '#2b3a42'); face(p, po + 0.08, q, qo + 0.08, y + tall * 0.7, y + tall - 0.09, on ? look.lit : '#2b3a42'); h.of('plain'); };
+    const stone = blend(trim, '#8d8577', 0.38);
+    const pane = (a: number, ao: number, b: number, bo: number, y: number, on: boolean, tall = 1.45): void => {
+      const m = 0.09;
+      face(a, ao + 0.04, b, bo + 0.04, y, y + tall, trim);
+      // A stone sill under it and a lintel over it, both a little proud of the wall.
+      face(a - 0.07, ao + 0.16, b + 0.07, bo + 0.16, y - 0.1, y, stone);
+      h.quad(at(b + 0.07, bo + 0.16, y), at(a - 0.07, ao + 0.16, y), at(a - 0.07, ao + 0.04, y), at(b + 0.07, bo + 0.04, y), stone);
+      face(a - 0.06, ao + 0.05, b + 0.06, bo + 0.05, y + tall, y + tall + 0.13, stone);
+      const [p, q] = [a + (b - a) * (m / Math.max(0.3, b - a)), b - (b - a) * (m / Math.max(0.3, b - a))];
+      const [po, qo] = [ao + (bo - ao) * 0.12, bo - (bo - ao) * 0.12];
+      face(p, po + 0.07, q, qo + 0.07, y + 0.09, y + tall - 0.09, trim);
+      h.of(on ? 'lit' : 'glass');
+      face(p, po + 0.08, q, qo + 0.08, y + 0.09, y + tall * 0.66, on ? look.lit : '#2b3a42');
+      face(p, po + 0.08, q, qo + 0.08, y + tall * 0.7, y + tall - 0.09, on ? look.lit : '#2b3a42');
+      h.of('plain');
+      // Glazing bars: a sash split up the middle on both halves, not one flat sheet of glass.
+      const [mid, mo] = [(p + q) / 2, (po + qo) / 2];
+      face(mid - 0.025, mo + 0.09, mid + 0.025, mo + 0.09, y + 0.09, y + tall * 0.66, trim);
+      face(mid - 0.02, mo + 0.09, mid + 0.02, mo + 0.09, y + tall * 0.7, y + tall - 0.09, trim);
+    };
     // A town terrace: stucco to the first floor, a balcony of thin iron over it, and a cornice instead of eaves.
     if (flat) {
       h.of('render'); face(k * w, 0.03, (k + 1) * w, 0.03, 0, 2.86, '#ddd8cb'); face(k * w, 0.12, (k + 1) * w, 0.12, 2.86, 3.02, '#cfc9bb'); if (floors > 2) face(k * w, 0.16, (k + 1) * w, 0.16, top - 0.5, top - 0.22, '#d8d2c4');
       h.of('plain'); if (floors > 2) { const [a, b] = span(0.45, w - 0.4); h.quad(at(b, 0.55, 3.04), at(a, 0.55, 3.04), at(a, 0, 3.04), at(b, 0, 3.04), '#8f8a80'); for (const y of [3.1, 3.8]) face(a, 0.56, b, 0.56, y, y + 0.05, '#1d1f21'); for (let q = a; q < b; q += 0.24) face(q, 0.56, q + 0.035, 0.56, 3.05, 3.84, '#1d1f21'); }
     }
+    // A plinth at the foot of the wall and a band at first-floor level break up the big flat face.
+    if (!flat) { h.of(fabric); face(k * w, 0.045, (k + 1) * w, 0.045, 0, 0.6, blend(wall, '#6a6258', 0.34)); h.of('plain'); face(k * w, 0.045, (k + 1) * w, 0.045, 2.84, 2.94, blend(trim, '#8d8577', 0.3)); }
     // The door, under a small porch roof.
     const [d0, d1] = span(0.55, 1.6); const door = look.doors[(mix >>> 7) % look.doors.length]!; face(d0 - 0.14, 0.05, d1 + 0.14, 0.05, 0, 2.45, trim); face(d0, 0.09, d1, 0.09, 0, 2.05, door); h.of('glass'); face(d0 + 0.2, 0.11, d1 - 0.2, 0.11, 1.35, 1.85, '#3a4a50'); face(d0, 0.09, d1, 0.09, 2.12, 2.36, '#3a4a50'); h.of('plain');
-    if (!flat) h.quad(at(d1 + 0.3, 0.75, 2.5), at(d0 - 0.3, 0.75, 2.5), at(d0 - 0.3, 0.02, 2.85), at(d1 + 0.3, 0.02, 2.85), '#5b463c'); if (flat) { h.quad(at(d1 + 0.25, 0.7, 2.62), at(d0 - 0.25, 0.7, 2.62), at(d0 - 0.25, 0.03, 2.62), at(d1 + 0.25, 0.03, 2.62), '#e2ddd0'); for (const q of [d0 - 0.22, d1 + 0.08]) face(q, 0.62, q + 0.14, 0.62, 0, 2.5, '#e2ddd0'); } face(d0 - 0.3, 0.75, d1 + 0.3, 0.75, 2.4, 2.5, trim);
+    if (!flat) { h.quad(at(d1 + 0.3, 0.75, 2.5), at(d0 - 0.3, 0.75, 2.5), at(d0 - 0.3, 0.02, 2.85), at(d1 + 0.3, 0.02, 2.85), '#5b463c'); face(d0 - 0.3, 0.8, d1 + 0.3, 0.8, 2.38, 2.5, trim); } if (flat) { h.quad(at(d1 + 0.25, 0.7, 2.62), at(d0 - 0.25, 0.7, 2.62), at(d0 - 0.25, 0.03, 2.62), at(d1 + 0.25, 0.03, 2.62), '#e2ddd0'); for (const q of [d0 - 0.22, d1 + 0.08]) face(q, 0.62, q + 0.14, 0.62, 0, 2.5, '#e2ddd0'); } face(d0 - 0.3, 0.75, d1 + 0.3, 0.75, 2.4, 2.5, trim);
     const [b0, b1] = span(w * 0.42, w - 0.45); const out = bays ? 0.75 : 0;
     for (let y = 0; y < floors; y++) {
       const y0 = y * 2.9; const deep = y < 2 ? out : 0;
@@ -253,6 +277,44 @@ export function* squareWork(sq: MapSquare, look: Look, year: number, keep: 1 | -
       const [x, z, size, leaf] = [x0 + roll() * (x1 - x0), z0 + roll() * (z1 - z0), 0.8 + roll() * 0.7, look.leaves[Math.floor(roll() * look.leaves.length)]!];
       if (!inside(p, x, z) || !room(x, z, 1.6) || roads.some((r) => by(r.box, x, z, r.w / 2 + 2) && offLine(r.p, x, z) < r.w / 2 + 2)) continue;
       tree(far, x, z, size, leaf, look.trunk); bigTree(near, x, z, size, leaf, look.trunk, roll);
+    }
+  }
+  // Zebra crossings on the main roads: at each side turning, a few steps back from the mouth, with white bars across the road.
+  const onArc = (line: P[], s: number): { x: number; z: number; ux: number; uz: number } | undefined => {
+    let gone = 0;
+    for (let i = 0; i + 1 < line.length; i++) {
+      const [a, b] = [line[i]!, line[i + 1]!]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 0.05) continue;
+      if (s <= gone + l || i + 2 === line.length) { const k = Math.max(0, Math.min(1, (s - gone) / l)); return { x: a[0] + (b[0] - a[0]) * k, z: a[1] + (b[1] - a[1]) * k, ux: (b[0] - a[0]) / l, uz: (b[1] - a[1]) / l }; }
+      gone += l;
+    }
+    return undefined;
+  };
+  for (const [me, { r, p, w }] of roads.entries()) {
+    if ((r.c !== 'main' && r.c !== 'trunk') || w < 5 || w > 15) continue; yield;
+    const joints: { s: number; mouth: number }[] = []; let gone = 0;
+    for (let i = 0; i + 1 < p.length; i++) {
+      const [a, b] = [p[i]!, p[i + 1]!]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 0.05) continue;
+      for (const o of roads) { if (o === roads[me] || o.r.c === 'path' || o.r.c === 'lane') continue; for (const q of o.p) { const k = Math.max(0, Math.min(1, ((q[0] - a[0]) * (b[0] - a[0]) + (q[1] - a[1]) * (b[1] - a[1])) / (l * l))); if (Math.hypot(a[0] + (b[0] - a[0]) * k - q[0], a[1] + (b[1] - a[1]) * k - q[1]) < w / 2 + o.w / 2) joints.push({ s: gone + k * l, mouth: o.w / 2 }); } }
+      gone += l;
+    }
+    const total = gone; const laid = new Set<number>();
+    for (const j of joints) for (const side of [-1, 1]) {
+      const s = j.s + side * (j.mouth + 3.5);
+      if (s < 4 || s > total - 4) continue;
+      const tag = Math.round(s / 5); if (laid.has(tag)) continue;
+      const [back, ahead] = [onArc(p, s - 1.5), onArc(p, s + 1.5)];
+      if (!back || !ahead || back.ux * ahead.ux + back.uz * ahead.uz < 0.94) continue;
+      if (joints.some((o) => Math.abs(o.s - s) < o.mouth + 3)) continue;
+      const [px, pz] = [-back.uz, back.ux]; const span = w - 1.2; const half = span / 2;
+      const corners: P[] = ([[1, 1], [1, -1], [-1, 1], [-1, -1]] as const).map(([f, c]) => [back.x + back.ux * f * 1.6 + px * c * half, back.z + back.uz * f * 1.6 + pz * c * half] as const);
+      if (corners.some(([x, z]) => roads.some((o, i) => i !== me && o.r.c !== 'path' && by(o.box, x, z, 1.5) && offLine(o.p, x, z) < o.w / 2 + 1.2))) continue;
+      if (corners.some(([x, z]) => !room(x, z, 0.5))) continue;
+      laid.add(tag);
+      const bars = Math.max(4, Math.floor(span)); const pitch = span / bars;
+      for (let b = 0; b < bars; b++) {
+        const o = -half + pitch * (b + 0.5); const c: P = [back.x + px * o, back.z + pz * o];
+        ribbon(near, [[c[0] - back.ux * 1.4, c[1] - back.uz * 1.4], [c[0] + back.ux * 1.4, c[1] + back.uz * 1.4]], pitch * 0.52, 0.154, look.line);
+      }
     }
   }
   // Shops go where shops are: on anything the map calls one, and all along a high road.

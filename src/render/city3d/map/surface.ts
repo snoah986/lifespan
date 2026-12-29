@@ -26,11 +26,11 @@ export function surfaces(wet: boolean): Surfaces {
   const material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.93, metalness: 0, envMapIntensity: 0.55 });
   material.onBeforeCompile = (s) => {
     s.uniforms.skins = { value: tex }; s.uniforms.wetness = { value: new Vector2(wet ? 1 : 0, 0) };
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 skin; varying vec3 vSkin;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSkin = skin;');
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 skin; varying vec3 vSkin; varying float vY;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSkin = skin; vY = position.y;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nprecision highp sampler2DArray; uniform sampler2DArray skins; uniform vec2 wetness; varying vec3 vSkin;')
-      // A second, slower reading of the same photograph breaks up the repeat.
-      .replace('#include <color_fragment>', '#include <color_fragment>\nfloat kind = floor(vSkin.z + 0.5); if (kind < 7.5) { vec3 grain = texture(skins, vec3(vSkin.xy, kind)).rgb * 2.0; float slow = dot(texture(skins, vec3(vSkin.xy * 0.137, kind), 4.5).rgb, vec3(0.667)); diffuseColor.rgb *= grain * mix(1.0, slow, 0.45); }')
+      .replace('#include <common>', '#include <common>\nprecision highp sampler2DArray; uniform sampler2DArray skins; uniform vec2 wetness; varying vec3 vSkin; varying float vY;')
+      // A second, slower reading of the same photograph breaks up the repeat; walls are darker for their bottom metre, where rain and road spray splash.
+      .replace('#include <color_fragment>', '#include <color_fragment>\nfloat kind = floor(vSkin.z + 0.5); if (kind < 7.5) { vec3 grain = texture(skins, vec3(vSkin.xy, kind)).rgb * 2.0; float slow = dot(texture(skins, vec3(vSkin.xy * 0.137, kind), 4.5).rgb, vec3(0.667)); diffuseColor.rgb *= grain * mix(1.0, slow, 0.45); } if (kind < 2.5 || (kind > 5.5 && kind < 7.5)) diffuseColor.rgb *= mix(0.8, 1.0, smoothstep(-0.1, 1.2, vY));')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif (kind > 8.5 && kind < 9.5) roughnessFactor = 0.12; else if (wetness.x > 0.5 && (kind == 3.0 || kind == 4.0)) { roughnessFactor = 0.42; diffuseColor.rgb *= 0.62; }')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (kind > 9.5) totalEmissiveRadiance += diffuseColor.rgb * 0.9;');
   };
