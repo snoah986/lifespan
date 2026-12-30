@@ -19,6 +19,22 @@ export interface WallMix {
   weight: number;
 }
 
+/** One district's own street finish: paving, front gardens, grass verges, tree size and bay fronts. Data only. */
+export interface StreetDetail {
+  /** Colour of the pavement slabs and paths. */
+  paving?: string;
+  /** Colour of the kerb stones; the paving colour when absent. */
+  kerb?: string;
+  /** Share of front gardens bounded by a clipped hedge instead of a low wall, from 0 to 1. */
+  hedges?: number;
+  /** Grass verge between kerb and pavement on residential streets, in metres; 0 for none. */
+  verge?: number;
+  /** Multiplier for street and garden trees: bigger numbers give mature trees. */
+  trees?: number;
+  /** What the bay windows of a house are faced with: 'wall' follows the house wall; 'stucco' is pale render. */
+  bay?: 'wall' | 'stucco';
+}
+
 export interface DistrictProfile {
   /** The district name exactly as the game and the map data spell it. */
   id: string;
@@ -44,4 +60,6 @@ export interface DistrictProfile {
   props: number;
   /** Wall mix in priority order. Weights are relative shares, not probabilities. */
   walls: readonly WallMix[];
+  /** The district's own street finish. Districts without one keep the shared street look. */
+  street?: StreetDetail;
 }

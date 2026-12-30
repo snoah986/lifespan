@@ -46,6 +46,8 @@ export const FACADE_PATTERNS: readonly FacadePattern[] = ['brick', 'stock', 'stu
 export const ROOF_STYLES = Object.keys(ROOF_COLOURS) as RoofStyle[];
 export const SHOPFRONT_STYLES = Object.keys(SHOPFRONT_BLIND_SHARE) as ShopfrontStyle[];
 export const PALETTES = Object.keys(TRIMS) as PaletteName[];
+export const BAY_FINISHES = ['wall', 'stucco'] as const;
+const COLOUR = /^#[0-9a-f]{6}$/i;
 
 /** What is wrong with a profile, as a list of plain sentences. Empty means valid. */
 export function validateProfile(profile: DistrictProfile): string[] {
@@ -70,6 +72,18 @@ export function validateProfile(profile: DistrictProfile): string[] {
     total += wall.weight;
   }
   if (profile.walls.length && total <= 0) wrong.push('wall weights add up to nothing');
+  const street = profile.street;
+  if (street !== undefined) {
+    if (typeof street !== 'object' || street === null) wrong.push('street must be data');
+    else {
+      for (const key of ['paving', 'kerb'] as const) { const v = street[key]; if (v !== undefined && (typeof v !== 'string' || !COLOUR.test(v))) wrong.push(`street ${key} must be a #rrggbb colour`); }
+      if (street.hedges !== undefined && (!Number.isFinite(street.hedges) || street.hedges < 0 || street.hedges > 1)) wrong.push('street hedges must be 0 to 1');
+      if (street.verge !== undefined && (!Number.isFinite(street.verge) || street.verge < 0 || street.verge > 2)) wrong.push('street verge must be 0 to 2 metres');
+      if (street.trees !== undefined && (!Number.isFinite(street.trees) || street.trees < 0.5 || street.trees > 2)) wrong.push('street trees must be 0.5 to 2');
+      if (street.bay !== undefined && !BAY_FINISHES.includes(street.bay)) wrong.push(`unknown street bay "${street.bay}"`);
+      for (const [key, value] of Object.entries(street)) if (typeof value === 'function') wrong.push(`street.${key} is a function, not data`);
+    }
+  }
   for (const [key, value] of Object.entries(profile)) {
     if (typeof value === 'function') wrong.push(`${key} is a function, not data`);
   }

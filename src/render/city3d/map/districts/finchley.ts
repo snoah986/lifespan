@@ -1,10 +1,10 @@
 import type { DistrictProfile } from './types';
 
-/** Low 1930s semis with front gardens and hedge-lined avenues. */
+/** Low 1930s semis with clipped hedges, grass verges and tree-lined avenues. */
 const profile: DistrictProfile = {
   id: "Finchley",
   slug: "finchley",
-  blurb: "Low 1930s semis with front gardens and hedge-lined avenues.",
+  blurb: "Low 1930s semis with clipped hedges, grass verges and tree-lined avenues.",
   palette: 'suburban-warm',
   facade: 'pebbledash',
   roof: 'clay',
@@ -19,6 +19,14 @@ const profile: DistrictProfile = {
     { surface: 'render', shade: 'stucco', weight: 1 },
     { surface: 'stock', shade: 'stock', weight: 1 },
   ],
+  street: {
+    paving: '#b6b2a8',
+    kerb: '#9e9a90',
+    hedges: 0.7,
+    verge: 1.25,
+    trees: 1.08,
+    bay: 'wall',
+  },
 };
 
 export default profile;

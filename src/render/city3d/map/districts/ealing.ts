@@ -1,10 +1,10 @@
 import type { DistrictProfile } from './types';
 
-/** Leafy Edwardian and interwar streets of red brick and pale render, with wide pavements. */
+/** Leafy Edwardian and interwar streets of red brick and pale render, with white stucco bays and wide buff pavements. */
 const profile: DistrictProfile = {
   id: "Ealing",
   slug: "ealing",
-  blurb: "Leafy Edwardian and interwar streets of red brick and pale render, with wide pavements.",
+  blurb: "Leafy Edwardian and interwar streets of red brick and pale render, with white stucco bays and wide buff pavements.",
   palette: 'suburban-green',
   facade: 'mixed',
   roof: 'slate',
@@ -19,6 +19,14 @@ const profile: DistrictProfile = {
     { surface: 'render', shade: 'stucco', weight: 2 },
     { surface: 'render', shade: 'dash', weight: 2 },
   ],
+  street: {
+    paving: '#c2b59b',
+    kerb: '#a99c84',
+    hedges: 0.3,
+    verge: 0,
+    trees: 1.25,
+    bay: 'stucco',
+  },
 };
 
 export default profile;

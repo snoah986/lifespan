@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { bake, type OsmElement } from '../../../../tools/map/osm';
-import { CHUNK, squareKey, squaresNear, toLatLon, toMetres, type MapSquare } from '../../../world/map/chunk';
+import { CHUNK, squareAt, squareKey, squaresNear, toLatLon, toMetres, type MapSquare } from '../../../world/map/chunk';
+import { COORDS } from '../../../world/places';
 import { landmarksIn } from '../../../world/map/landmarks';
 import type { Look } from '../look';
-import { Color, Group, Mesh, MeshLambertMaterial } from 'three';
+import { Color, Group, Mesh, MeshLambertMaterial, type BufferGeometry } from 'three';
 import { LANDMARKS } from '../../../world/map/landmarks';
 import { addLandmarks } from './landmarks';
 import { distantMesh, squareMeshes } from './square';
@@ -141,5 +142,31 @@ describe('the real map', () => {
     }
     expect(redEntry).toBeGreaterThan(0);
     expect(roofRib).toBeGreaterThan(0);
+  });
+  it('gives Ealing and Finchley their own street finishes on the same map', () => {
+    const inDistrict = (district: string, elements: OsmElement[]): MapSquare => {
+      const [lat, lon] = COORDS.london[district]!; const m = toMetres('london', lat, lon); const [i, j] = squareAt(m.x, m.z);
+      return { ...bake('london', elements, { x0: 0, x1: CHUNK, z0: 0, z1: CHUNK }).get('0_0')!, x: i, z: j };
+    };
+    const count = (g: BufferGeometry, colour: string, y?: number): number => {
+      const p = g.getAttribute('position'); const c = g.getAttribute('color'); const want = new Color(colour); let n = 0;
+      for (let i = 0; i < p.count; i++) if ((y === undefined || Math.abs(p.getY(i) - y) < 0.0006) && Math.abs(c.getX(i) - want.r) < 0.004 && Math.abs(c.getY(i) - want.g) < 0.004 && Math.abs(c.getZ(i) - want.b) < 0.004) n++;
+      return n;
+    };
+    const bounds = { x0: 0, x1: CHUNK, z0: 0, z1: CHUNK };
+    const avenue: OsmElement = { type: 'way', id: 24, tags: { highway: 'residential', name: 'Sylvan Avenue' }, geometry: [at(-20, 120), at(CHUNK * 2 + 20, 120)] };
+    const footpath: OsmElement = { type: 'way', id: 22, tags: { highway: 'footway' }, geometry: [at(20, 20), at(200, 20)] };
+    const houses: OsmElement = { type: 'way', id: 23, tags: { building: 'house', 'building:levels': '2' }, geometry: ring(30, 86, 36, 10) };
+    const ealing = squareMeshes(inDistrict('Ealing', [avenue, footpath, houses]), look, 2021).near;
+    const shared = squareMeshes(bake('london', [avenue, footpath, houses], bounds).get('0_0')!, look, 2021).near;
+    expect(count(ealing, '#c2b59b', 0.08)).toBeGreaterThan(2);
+    expect(count(shared, '#aaaaaa', 0.08)).toBeGreaterThan(2);
+    expect(count(ealing, '#e6e1d5', 0)).toBeGreaterThan(0);
+    expect(count(shared, '#e6e1d5', 0)).toBe(0);
+    const finchley = squareMeshes(inDistrict('Finchley', [avenue, houses]), look, 2021).near;
+    const plain = squareMeshes(bake('london', [avenue, houses], bounds).get('0_0')!, look, 2021).near;
+    expect(count(finchley, look.grass, 0.094)).toBeGreaterThan(10);
+    expect(count(plain, look.grass, 0.094)).toBe(0);
+    expect(count(finchley, '#3f5229')).toBeGreaterThan(count(plain, '#3f5229'));
   });
 });

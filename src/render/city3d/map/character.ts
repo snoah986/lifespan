@@ -29,6 +29,18 @@ export interface Character {
   props: number;
   /** Share of shopfronts that put a blind or awning out over the pavement. */
   blinds: number;
+  /** Colour of the pavement slabs and paths, when the district sets its own. */
+  paving?: string;
+  /** Colour of the kerb stones, when the district sets its own. */
+  kerb?: string;
+  /** Share of front gardens bounded by a hedge, when the district sets its own. */
+  hedges?: number;
+  /** Grass verge between kerb and pavement on home streets, in metres. */
+  verge?: number;
+  /** Multiplier for street and garden trees. */
+  trees?: number;
+  /** Finish on the bay windows of a house. */
+  bay?: 'wall' | 'stucco';
 }
 
 const RED = ['#8d6454', '#95695a', '#7f5a4e', '#9d7462']; const STOCK = ['#a8987a', '#9c8d70', '#b3a486', '#8f8168'];
@@ -54,6 +66,12 @@ export function characterFromProfile(profile: DistrictProfile): Character {
     green: profile.green,
     props: profile.props,
     blinds: SHOPFRONT_BLIND_SHARE[profile.shops],
+    ...(profile.street?.paving ? { paving: profile.street.paving } : {}),
+    ...(profile.street?.kerb ? { kerb: profile.street.kerb } : {}),
+    ...(profile.street?.hedges !== undefined ? { hedges: profile.street.hedges } : {}),
+    ...(profile.street?.verge !== undefined ? { verge: profile.street.verge } : {}),
+    ...(profile.street?.trees !== undefined ? { trees: profile.street.trees } : {}),
+    ...(profile.street?.bay ? { bay: profile.street.bay } : {}),
   };
 }
 
