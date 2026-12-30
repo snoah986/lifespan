@@ -279,6 +279,36 @@ export function* squareWork(sq: MapSquare, look: Look, year: number, keep: 1 | -
       tree(far, x, z, size, leaf, look.trunk); bigTree(near, x, z, size, leaf, look.trunk, roll);
     }
   }
+  // Wear on the road: dull wheel tracks in each lane, the odd repair patch, gullies at the kerbs and manhole covers.
+  for (const [me, { r, p, w }] of roads.entries()) {
+    if ((r.c !== 'main' && r.c !== 'trunk' && r.c !== 'street') || w < 5) continue; yield;
+    const track = blend(look.road, '#121314', 0.14); const tar = blend(look.road, '#26272a', 0.24); const pale = blend(look.road, '#8a867d', 0.1);
+    const lanes = r.one ? [-0.75, 0.75] : [-w / 4 - 0.72, -w / 4 + 0.72, w / 4 - 0.72, w / 4 + 0.72];
+    for (let i = 0; i + 1 < p.length; i++) {
+      const [a, b] = [p[i]!, p[i + 1]!]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 0.1) continue;
+      const [dx, dz] = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; const at = (d: number, off: number): P => [a[0] + dx * d - dz * off, a[1] + dz * d + dx * off];
+      const clear = (x: number, z: number): boolean => !meets(me, x, z) && room(x, z, 0.3);
+      const n = Math.max(1, Math.round(l / 5));
+      for (let k = 0; k < n; k++) {
+        const [d0, d1] = [(l * k) / n, (l * (k + 1)) / n]; const m = at((d0 + d1) / 2, 0); if (meets(me, m[0], m[1])) continue;
+        near.of('tarmac'); for (const off of lanes) ribbon(near, [at(d0, off), at(d1, off)], 0.84, 0.135, track);
+      }
+      for (let d = 12 + roll() * 30; d < l - 7; d += 34 + roll() * 40) {
+        const len = 2.2 + roll() * 3.4; const wide = Math.min(w - 2.2, 1.5 + roll() * 1.8); const off = (roll() - 0.5) * (w - wide - 1.8);
+        const [x, z] = at(d + len / 2, off); if (!clear(x, z)) continue;
+        near.of('tarmac'); ribbon(near, [at(d, off), at(d + len, off)], wide, 0.134, roll() < 0.7 ? tar : pale);
+      }
+      for (let d = 9 + roll() * 22; d < l - 4; d += 22 + roll() * 26) {
+        const off = (roll() < 0.5 ? -1 : 1) * Math.min(w / 2 - 1, 0.9 + roll() * Math.max(0.2, w / 2 - 1.9)); const [x, z] = at(d, off);
+        if (!clear(x, z)) continue;
+        near.of('plain'); round(near, [x, z], 0.34, 0.147, '#393732'); round(near, [x, z], 0.26, 0.1485, '#242322');
+      }
+      for (const s of [-1, 1]) for (let d = 5 + roll() * 18; d < l - 3; d += 20 + roll() * 16) {
+        const [x, z] = at(d, s * (w / 2 - 0.155)); if (!clear(x, z)) continue;
+        near.of('plain'); ribbon(near, [at(d - 0.31, s * (w / 2 - 0.155)), at(d + 0.31, s * (w / 2 - 0.155))], 0.24, 0.149, '#232528');
+      }
+    }
+  }
   // Zebra crossings on the main roads: at each side turning, a few steps back from the mouth, with white bars across the road.
   const onArc = (line: P[], s: number): { x: number; z: number; ux: number; uz: number } | undefined => {
     let gone = 0;

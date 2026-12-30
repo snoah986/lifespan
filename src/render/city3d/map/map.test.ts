@@ -94,6 +94,23 @@ describe('the real map', () => {
     const joined = white(bake('london', [ways[0]!, side], bounds));
     expect(joined).toBeGreaterThan(alone + 8);
   });
+  it('wears main roads with wheel tracks and ironwork, and leaves footpaths plain', () => {
+    const bounds = { x0: 0, x1: CHUNK, z0: 0, z1: CHUNK };
+    const flatAt = (square: MapSquare, y: number): number => {
+      const g = squareMeshes(square, look, 2020).near; const [p, n] = [g.getAttribute('position'), g.getAttribute('normal')]; let count = 0;
+      for (let i = 0; i < p.count; i += 3) if (n.getY(i) > 0.9 && Math.abs(p.getY(i) - y) < 0.0004 && Math.abs(p.getY(i + 1) - y) < 0.0004 && Math.abs(p.getY(i + 2) - y) < 0.0004) count++;
+      return count;
+    };
+    const main = bake('london', [ways[0]!], bounds).get('0_0')!;
+    expect(flatAt(main, 0.135)).toBeGreaterThan(10);
+    expect(flatAt(main, 0.147)).toBeGreaterThan(0);
+    expect(flatAt(main, 0.149)).toBeGreaterThan(0);
+    const footpath: OsmElement = { type: 'way', id: 21, tags: { highway: 'footway', name: 'Path' }, geometry: [at(20, 40), at(220, 40)] };
+    const path = bake('london', [footpath], bounds).get('0_0')!;
+    expect(path.roads).toHaveLength(1);
+    expect(flatAt(path, 0.135)).toBe(0);
+    expect(flatAt(path, 0.149)).toBe(0);
+  });
   it('draws a square far off for a fraction of what it costs up close, facing the right way', () => {
     const s = baked.get('0_0')!; const g = distantMesh(s, look, 2020); expect(g.getAttribute('position').count).toBeLessThan(squareMeshes(s, look, 2020).near.getAttribute('position').count / 10);
     const only = distantMesh({ ...s, roads: [], ground: [], buildings: [s.buildings[0]!] }, look, 2020); const p = only.getAttribute('position'); const n = only.getAttribute('normal');
