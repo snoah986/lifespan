@@ -12,11 +12,28 @@ function bar(a: Vector3, b: Vector3, r: number, colour: string, sides = 5): Buff
 const SHAPES: Record<Landmark['id'], (l: Landmark) => BufferGeometry> = {
   // 315 m from foot to foot and leaning north over the stand: an open tube of steel, so the sky shows through.
   wembley_arch: (l) => {
-    const n = 40; const lean = Math.tan((22 * Math.PI) / 180); const out: BufferGeometry[] = [];
-    const spine = Array.from({ length: n + 1 }, (_, i) => { const t = (i / n) * 2 - 1; const y = l.height * (1 - t * t); return new Vector3(t * 157.5, y, -60 - y * lean * 0.4); });
-    const ring = (i: number, k: number): Vector3 => { const taper = 0.35 + 0.65 * Math.sin((i / n) * Math.PI); const a = (k / 4) * Math.PI * 2 + i * 0.5; return spine[i]!.clone().add(new Vector3(Math.cos(a) * 1.2, Math.sin(a) * 3.5, Math.cos(a) * 3.5).multiplyScalar(taper)); };
-    for (let i = 0; i < n; i++) { for (let k = 0; k < 4; k++) out.push(bar(ring(i, k), ring(i + 1, k), 0.62, '#f4f5f3', 4), bar(ring(i, k), ring(i, k + 1), 0.4, '#e6e8e6', 4)); }
-    for (let i = 8; i <= n - 8; i += 3) out.push(bar(spine[i]!, new Vector3(spine[i]!.x * 0.8, 48, -30), 0.16, '#dfe2e2', 3));
+    const n = 64; const lean = Math.tan((22 * Math.PI) / 180); const out: BufferGeometry[] = [];
+    const spine = Array.from({ length: n + 1 }, (_, i) => { const t = (i / n) * 2 - 1; const y = l.height * (1 - t * t); return new Vector3(t * 157.5, y, -60 - y * lean); });
+    // Four main chords form a deep, hollow box truss. Short cross-braces make the arch legible from the street,
+    // instead of reducing it to a thin line against the roof.
+    const chord = (i: number, k: number): Vector3 => {
+      const t = i / n; const taper = 0.12 + 0.88 * Math.sin(t * Math.PI); const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const; const [y, z] = corners[k]!;
+      return spine[i]!.clone().add(new Vector3(0, y * 3.2 * taper, z * 2.4 * taper));
+    };
+    for (let i = 0; i < n; i++) {
+      for (let k = 0; k < 4; k++) {
+        out.push(bar(chord(i, k), chord(i + 1, k), 1.2, '#cbd3d7', 5));
+        const next = (k + 1) % 4;
+        if (i % 4 === 0) out.push(bar(chord(i, k), chord(i, next), 0.5, '#a8b3b9', 4));
+        out.push(bar(chord(i, k), chord(i + 1, (k + (i % 2 ? 1 : 3)) % 4), 0.28, '#7d8b93', 4));
+      }
+    }
+    for (const side of [0, 1]) for (let i = 0; i < n; i += 2) {
+      const low = side === 0 ? 0 : 3; const high = side === 0 ? 1 : 2;
+      out.push(bar(chord(i, low), chord(i + 2, high), 0.28, '#98a5ab', 4));
+    }
+    // Broad pale shoes at the two feet tie the steel into the stadium structure.
+    for (const i of [0, n]) out.push(box(8, 2.2, 8, spine[i]!.x, 1.1, spine[i]!.z, '#dfe2e2', 0.12));
     return melt(out);
   },
   wembley_stadium: (l) => bowl(l.outline!, l.height),

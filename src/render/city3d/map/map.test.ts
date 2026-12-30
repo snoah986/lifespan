@@ -3,7 +3,7 @@ import { bake, type OsmElement } from '../../../../tools/map/osm';
 import { CHUNK, squareKey, squaresNear, toLatLon, toMetres, type MapSquare } from '../../../world/map/chunk';
 import { landmarksIn } from '../../../world/map/landmarks';
 import type { Look } from '../look';
-import { Group, Mesh, MeshLambertMaterial } from 'three';
+import { Color, Group, Mesh, MeshLambertMaterial } from 'three';
 import { LANDMARKS } from '../../../world/map/landmarks';
 import { addLandmarks } from './landmarks';
 import { distantMesh, squareMeshes } from './square';
@@ -66,6 +66,17 @@ describe('the real map', () => {
       expect(mesh.name === 'wembley_stadium' || mesh.name === 'wembley_arch' || mesh.name === 'wembley_towers' || Math.hypot(b.max.x - b.min.x, b.max.z - b.min.z) > 12, mesh.name).toBe(true);
     }
   });
+  it('keeps the 2021 Wembley arch above and wider than the stadium roof', () => {
+    const built = addLandmarks(new Group(), 'london', 2021);
+    const arch = built.find((m) => m.name === 'wembley_arch')!; const stadiumMesh = built.find((m) => m.name === 'wembley_stadium')!;
+    arch.geometry.computeBoundingBox(); stadiumMesh.geometry.computeBoundingBox();
+    const a = arch.geometry.boundingBox!; const s = stadiumMesh.geometry.boundingBox!;
+    expect(a.max.x - a.min.x).toBeGreaterThan(300);
+    expect(a.max.y).toBeGreaterThan(130);
+    expect(a.max.z - a.min.z).toBeGreaterThan(45); // the real arch leans north rather than standing as a flat hoop
+    expect(a.max.y).toBeGreaterThan(s.max.y * 2);
+    expect(built.some((m) => m.name === 'wembley_towers')).toBe(false);
+  });
   it('puts named shops on a high road and none on a back street', () => {
     const on = (name: string) => squareMeshes(bake('london', [{ ...ways[0]!, tags: { highway: 'primary', name } }, { type: 'way', id: 9, tags: { building: 'yes', 'building:levels': '2' }, geometry: ring(60, 86, 18, 10) }], { x0: 0, x1: CHUNK, z0: 0, z1: CHUNK }).get('0_0')!, look, 2020).boards;
     expect(on('High Road')?.getAttribute('position').count).toBeGreaterThan(6); expect(on('Test Road')).toBeUndefined();
@@ -91,5 +102,17 @@ describe('the real map', () => {
   it('gives the stadium walls that face out, all the way round', () => {
     const l = landmarksIn('london', 2012).find((x) => x.outline)!; const g = bowl(l.outline!, l.height); const p = g.getAttribute('position'); const n = g.getAttribute('normal'); let wrong = 0;
     for (let i = 0; i < p.count; i++) { expect(Number.isFinite(p.getX(i))).toBe(true); if (p.getY(i) > 9 && p.getY(i) < 27 && Math.hypot(p.getX(i), p.getZ(i)) > 125 && p.getX(i) * n.getX(i) + p.getZ(i) * n.getZ(i) < 0) wrong++; } expect(wrong).toBe(0);
+  });
+  it('gives the north stadium approach glazed entrance bays and visible roof ribs', () => {
+    const l = landmarksIn('london', 2021).find((x) => x.id === 'wembley_stadium')!; const g = bowl(l.outline!, l.height);
+    const p = g.getAttribute('position'); const c = g.getAttribute('color'); const north = Math.min(...l.outline!.filter((_, i) => i % 2).map((z) => z!)); let redEntry = 0; let roofRib = 0;
+    const fascia = new Color('#b42e36');
+    for (let i = 0; i < p.count; i++) {
+      const y = p.getY(i); const z = p.getZ(i);
+      if (y > 5.8 && y < 6.6 && z < north + 40 && Math.abs(c.getX(i) - fascia.r) < 0.01 && Math.abs(c.getY(i) - fascia.g) < 0.01 && Math.abs(c.getZ(i) - fascia.b) < 0.01) redEntry++;
+      if (y > l.height - 9 && y < l.height - 1 && Math.hypot(p.getX(i), z) > 90) roofRib++;
+    }
+    expect(redEntry).toBeGreaterThan(0);
+    expect(roofRib).toBeGreaterThan(0);
   });
 });
