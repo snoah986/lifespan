@@ -10,7 +10,7 @@ import { bodyShape } from '../bodies';
 import { coatPaint } from '../car';
 import { PROPS, type PropKind } from '../props';
 import { distantMesh, squareWork, type SquareParts, type Stood } from './square';
-import { boardPaint } from './shopSigns';
+import { boardPaint, platePaint } from './shopSigns';
 
 export const NEAR = 130; export const REACH = 340; export const SIGHT = 900;
 /** Go this much further before letting go, so walking to and fro over a line does not load it again and again. */
@@ -19,7 +19,7 @@ const HOLD = 90;
 export type Fetch = (key: string) => Promise<MapSquare | undefined>;
 
 interface Far { i: number; j: number; mesh?: Mesh; asked?: MapSquare | null; done?: boolean }
-interface Held { work?: Generator<undefined, SquareParts>; i: number; j: number; data?: MapSquare | null; near?: Mesh; far?: Mesh; extra?: Mesh[]; lamps?: { x: number; z: number }[]; cars?: { x: number; z: number; turn: number }[] }
+interface Held { work?: Generator<undefined, SquareParts>; i: number; j: number; data?: MapSquare | null; near?: Mesh; far?: Mesh; extra?: Mesh[]; lamps?: { x: number; z: number }[]; cars?: { x: number; z: number; turn: number }[]; plate?: { dispose: () => void } }
 export class Streamer {
   readonly group = new Group();
   private readonly held = new Map<string, Held>();
@@ -78,6 +78,7 @@ export class Streamer {
       this.many(this.lamp, g.lamps, h), ...this.bodies.map((b, k) => this.many(b, cars.filter((_, n) => (n * 7 + h.i + 100) % this.bodies.length === k), h, this.look.cars)),
       ...(Object.entries(g.props) as [PropKind, Stood[]][]).map(([k, spots]) => this.many(this.prop(k), spots, h)),
       this.signs(g.boards, h),
+      this.plateSigns(g.plates, h),
     ].filter((x) => x !== undefined); h.near.visible = false; h.lamps = g.lamps.map((l) => ({ x: l.x + h.i * CHUNK, z: l.z + h.j * CHUNK }));
     for (const m of [h.near, h.far]) { m.position.set(h.i * CHUNK, 0, h.j * CHUNK); m.receiveShadow = true; m.castShadow = m === h.near; this.group.add(m); }
   }
@@ -95,13 +96,18 @@ export class Streamer {
     return undefined;
   }
   private signs(g: BufferGeometry | undefined, h: Held): Mesh | undefined { if (!g || !this.boards) { g?.dispose(); return undefined; } const m = new Mesh(g, this.boards.material); m.position.set(h.i * CHUNK, 0, h.j * CHUNK); m.visible = false; this.group.add(m); return m; }
+  private plateSigns(g: SquareParts['plates'], h: Held): Mesh | undefined {
+    if (!g) return undefined;
+    const paint = platePaint(g.names); if (!paint) { g.geom.dispose(); return undefined; }
+    h.plate = paint; const m = new Mesh(g.geom, paint.material); m.position.set(h.i * CHUNK, 0, h.j * CHUNK); m.visible = false; this.group.add(m); return m;
+  }
   private many(shape: BufferGeometry, spots: readonly Stood[], h: Held, colours?: readonly string[]): InstancedMesh | undefined {
     if (!spots.length) return undefined;
     const mesh = new InstancedMesh(shape, colours ? this.coat : this.paint, spots.length); const m = new Matrix4(); const c = new Color();
     spots.forEach((s, i) => { mesh.setMatrixAt(i, m.makeRotationY(-s.turn).setPosition(s.x, 0.12, s.z)); if (colours) mesh.setColorAt(i, c.set(colours[(Math.imul(Math.round(s.x * 31 + s.z * 17) + h.i * 3 + h.j, 2654435761) >>> 8) % colours.length]!)); });
     mesh.position.set(h.i * CHUNK, 0, h.j * CHUNK); mesh.castShadow = true; mesh.visible = false; mesh.computeBoundingSphere(); this.group.add(mesh); return mesh;
   }
-  private drop(h: Held): void { for (const m of h.extra ?? []) { this.group.remove(m); if (m instanceof InstancedMesh) m.dispose(); else m.geometry.dispose(); } for (const m of [h.near, h.far]) if (m) { this.group.remove(m); m.geometry.dispose(); } }
+  private drop(h: Held): void { for (const m of h.extra ?? []) { this.group.remove(m); if (m instanceof InstancedMesh) m.dispose(); else m.geometry.dispose(); } h.plate?.dispose(); for (const m of [h.near, h.far]) if (m) { this.group.remove(m); m.geometry.dispose(); } }
   /** Squares held, and megabytes of shapes in them. */
   cost(): { squares: number; megabytes: number; triangles: number } {
     let [bytes, tris] = [0, 0];

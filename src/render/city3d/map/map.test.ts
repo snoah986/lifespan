@@ -81,6 +81,16 @@ describe('the real map', () => {
     const on = (name: string) => squareMeshes(bake('london', [{ ...ways[0]!, tags: { highway: 'primary', name } }, { type: 'way', id: 9, tags: { building: 'yes', 'building:levels': '2' }, geometry: ring(60, 86, 18, 10) }], { x0: 0, x1: CHUNK, z0: 0, z1: CHUNK }).get('0_0')!, look, 2020).boards;
     expect(on('High Road')?.getAttribute('position').count).toBeGreaterThan(6); expect(on('Test Road')).toBeUndefined();
   });
+  it('puts a street name plate on a wall beside the road, without the route number', () => {
+    const bounds = { x0: 0, x1: CHUNK, z0: 0, z1: CHUNK };
+    const road: OsmElement = { ...ways[0]!, tags: { highway: 'primary', name: 'High Street (B455)' } };
+    const house: OsmElement = { type: 'way', id: 9, tags: { building: 'yes', 'building:levels': '2' }, geometry: ring(60, 82, 18, 10) };
+    const parts = squareMeshes(bake('london', [road, house], bounds).get('0_0')!, look, 2020);
+    expect(parts.plates).toBeDefined(); expect(parts.plates!.names).toContain('High Street'); expect(parts.plates!.names.join(' ')).not.toContain('B455');
+    expect(parts.plates!.geom.getAttribute('position').count).toBeGreaterThan(5);
+    const bare = squareMeshes(bake('london', [{ ...road, tags: { highway: 'primary' } }, house], bounds).get('0_0')!, look, 2020);
+    expect(bare.plates).toBeUndefined();
+  });
   it('paints a zebra crossing on a main road at a side turning, and none on a road with no turning', () => {
     const bounds = { x0: 0, x1: CHUNK * 2, z0: 0, z1: CHUNK };
     const side: OsmElement = { type: 'way', id: 12, tags: { highway: 'residential', name: 'Side Street' }, geometry: [at(CHUNK - 40, 100), at(CHUNK - 40, 190)] };

@@ -6,7 +6,7 @@ import { blend, steady } from '../shapes';
 import { characterOf, wallOf, type Character } from './character';
 import type { PropKind } from '../props';
 import { PLOT, PROMENADE, standing } from './standing';
-import { boardColour, boardMesh, namesIn, type Board } from './shopSigns';
+import { boardColour, boardMesh, namesIn, plateMesh, plateName, type Board, type Plate } from './shopSigns';
 import { LANDMARKS } from '../../../world/map/landmarks';
 import { CHUNK, toMetres } from '../../../world/map/chunk';
 import { COVERS, SURFACE, type Surface } from './surface';
@@ -240,7 +240,7 @@ function shopfronts(h: Heap, s: P, u: P, l: number, look: Look, seed: number, bo
 
 export interface Stood { x: number; z: number; turn: number }
 /** `lamps` and `cars` are only places to put one; the streamer draws them all with one shape each. */
-export interface SquareParts { boards?: BufferGeometry; near: BufferGeometry; far: BufferGeometry; lamps: Stood[]; cars: Stood[]; props: Partial<Record<PropKind, Stood[]>> }
+export interface SquareParts { boards?: BufferGeometry; plates?: { geom: BufferGeometry; names: string[] }; near: BufferGeometry; far: BufferGeometry; lamps: Stood[]; cars: Stood[]; props: Partial<Record<PropKind, Stood[]>> }
 export function squareMeshes(sq: MapSquare, look: Look, year: number, keep: 1 | -1 = -1): SquareParts { const work = squareWork(sq, look, year, keep); for (;;) { const s = work.next(); if (s.done) return s.value; } }
 /** The same, a little at a time: each `next()` is under a millisecond or so, so it can be spread over frames. */
 export function* squareWork(sq: MapSquare, look: Look, year: number, keep: 1 | -1 = -1): Generator<undefined, SquareParts> {
@@ -268,7 +268,7 @@ export function* squareWork(sq: MapSquare, look: Look, year: number, keep: 1 | -
   }
   const road = (x: number, z: number): number => { let d = Infinity; for (const r of roads) if (r.r.c !== 'path' && r.r.c !== 'lane') d = Math.min(d, offLine(r.p, x, z)); return d; };
   // Trees in the parks, and here and there in gardens; never in a road or a house.
-  const roll = steady(Math.imul(sq.x, 73856093) ^ Math.imul(sq.z, 19349663)); const town = characterOf(sq.x, sq.z); const homes = sq.buildings.map((b) => { const p = pairs(b.p); return { p, ring: [...p, p[0]!], box: boxOf(p) }; });
+  const roll = steady(Math.imul(sq.x, 73856093) ^ Math.imul(sq.z, 19349663)); const town = characterOf(sq.x, sq.z); const homes = sq.buildings.map((b) => { const p = pairs(b.p); return { k: b.k, p, ring: [...p, p[0]!], box: boxOf(p) }; });
   const room = (x: number, z: number, r: number): boolean => !homes.some((h) => by(h.box, x, z, r) && (inside(h.p, x, z) || offLine(h.ring, x, z) < r));
   for (const g of sq.ground) if (g.k === 'grass' || g.k === 'garden') {
     yield;
@@ -354,6 +354,40 @@ export function* squareWork(sq: MapSquare, look: Look, year: number, keep: 1 | -
   // Nobody wrote down how tall most of them are, so the map guesses "a shed" for a small one. On a high road it is a shop with a flat over it.
   const fronts = (p: readonly P[]): boolean => p.some((s, k) => { const e = p[(k + 1) % p.length]!; const l = Math.hypot(e[0] - s[0], e[1] - s[1]); return l > 3.4 && onHigh((s[0] + e[0]) / 2, (s[1] + e[1]) / 2, (e[1] - s[1]) / l, -(e[0] - s[0]) / l); });
   for (const [i, was] of sq.buildings.entries()) { if (i % 3 === 0) yield; const p = pairs(was.p); const b = was.h < 44 && fronts(p) ? { ...was, h: 62 + (i % 4) * 3 } : was; if (standing(b, year) && !(b.k === 'stadium' && isLandmark(sq, p))) building(near, far, b, p, look, Math.imul(i + 1, 2654435761) ^ Math.imul(sq.x * 92821 + sq.z, 40503) >>> 0, road, town, b.k === 'stadium' ? () => false : b.k === 'shop' ? onAny : onHigh, boards, names); }
+  // Street name plates: enamel boards on the walls beside a road, at the band between the ground and first floors.
+  const plateCandidates: { x: number; z: number; y: number; ux: number; uz: number; wide: number; high: number; name: string; pick: number }[] = [];
+  for (const [bi, was] of sq.buildings.entries()) {
+    if (bi % 4 === 0) yield;
+    if (was.k === 'stadium' || !standing(was, year)) continue;
+    const top = was.h / 10; if (top < 4.2 || (was.k === 'big' && (top > 17 || (was.from ?? 0) >= 1995))) continue;
+    const p = pairs(was.p);
+    for (let i = 0; i < p.length; i++) {
+      const s = p[i]!, e = p[(i + 1) % p.length]!; const [dx, dz] = [e[0] - s[0], e[1] - s[1]]; const l = Math.hypot(dx, dz); if (l < 4) continue;
+      const [nx, nz] = [dz / l, -dx / l]; const wide = Math.min(l - 0.7, 1.7); if (wide < 0.9) continue;
+      for (const along of l > 16 ? [0.25, 0.75] : [0.5]) {
+        const [mx, mz] = [s[0] + dx * along, s[1] + dz * along]; let found: string | undefined;
+        for (const r of roads) {
+          if (r.r.c === 'path' || r.r.c === 'lane' || !r.r.n) continue;
+          const out = offLine(r.p, mx + nx * 1.2, mz + nz * 1.2), back = offLine(r.p, mx - nx * 1.2, mz - nz * 1.2); if (out > back - 0.6) continue;
+          const off = offLine(r.p, mx + nx * 0.25, mz + nz * 0.25); if (off < r.w / 2 + 0.45 || off > r.w / 2 + 5) continue;
+          // The wall runs along the road, not across it.
+          let near = Infinity; let square = 1;
+          for (let k = 0; k + 1 < r.p.length; k++) { const [a, b] = [r.p[k]!, r.p[k + 1]!]; const [rx, rz] = [b[0] - a[0], b[1] - a[1]]; const rl = Math.hypot(rx, rz); if (rl < 0.05) continue; const u = Math.max(0, Math.min(1, ((mx - a[0]) * rx + (mz - a[1]) * rz) / (rl * rl))); const d = Math.hypot(a[0] + rx * u - mx, a[1] + rz * u - mz); if (d < near) { near = d; square = Math.abs(rx * nx + rz * nz) / rl; } }
+          if (square > 0.45) continue;
+          const name = plateName(r.r.n); if (name && name.length <= 28) { found = name; break; }
+        }
+        if (found) plateCandidates.push({ x: mx + nx * 0.07, z: mz + nz * 0.07, y: 3.55, ux: -dx / l, uz: -dz / l, wide, high: 0.3, name: found, pick: roll() });
+      }
+    }
+  }
+  const plateList: Plate[] = []; const plateNames: string[] = []; const plateAt: { x: number; z: number }[] = [];
+  for (const c of plateCandidates.sort((a, b) => a.pick - b.pick)) {
+    if (plateList.length >= 8 || plateAt.some((q) => Math.hypot(q.x - c.x, q.z - c.z) < 32)) continue;
+    plateAt.push({ x: c.x, z: c.z });
+    let name = plateNames.indexOf(c.name); if (name < 0) { name = plateNames.length; plateNames.push(c.name); }
+    plateList.push({ x: c.x, y: c.y, z: c.z, ux: c.ux, uz: c.uz, wide: c.wide, high: c.high, name });
+  }
+  yield;
   // Lamps every thirty metres, on alternate sides; parked cars where people live, facing the way they would have pulled in.
   const lamps: Stood[] = []; const cars: Stood[] = []; const props: Partial<Record<PropKind, Stood[]>> = {};
   const shops = sq.buildings.filter((b) => b.k === 'shop').map((b) => pairs(b.p)[0]!); const busy = (x: number, z: number): boolean => shops.some((s) => Math.hypot(s[0] - x, s[1] - z) < 45);
@@ -372,7 +406,16 @@ export function* squareWork(sq: MapSquare, look: Look, year: number, keep: 1 | -
         if (k < Math.min(0.62, (shop ? 0.3 : 0.42) * town.green) && room(x, z, 2.6)) { const leaf = look.leaves[Math.floor(roll() * look.leaves.length)]!; const size = 0.85 + roll() * 0.45; tree(far, x, z, size, leaf, look.trunk); bigTree(near, x, z, size, leaf, look.trunk, roll, 1.7); continue; }
         const kp = k < 0.42 ? k : Math.min(1, 0.42 + (k - 0.42) * town.props);
         const kind: PropKind | undefined = kp < 0.42 ? undefined : shop || r.c === 'main' ? (kp < 0.56 ? 'bin' : kp < 0.66 ? 'bench' : kp < 0.72 ? 'postbox' : kp < 0.77 ? 'phone' : kp < 0.86 && r.c === 'main' ? 'busstop' : kp < 0.9 && year > 1995 ? 'bikerack' : undefined) : kp < 0.46 ? 'postbox' : kp < 0.5 ? 'bin' : undefined;
-        if (kind && room(x, z, 0.9)) (props[kind] ??= []).push({ x, z, turn });
+        // A shelter belongs at the kerb, not across a house front or a garden wall.
+        if (kind) {
+          const [px, pz] = kind === 'busstop' ? [a[0] + dx * d - dz * s * (w / 2 + 0.72), a[1] + dz * d + dx * s * (w / 2 + 0.72)] : [x, z];
+          let ok = !meets(me, px, pz) && room(px, pz, kind === 'busstop' ? 1.15 : 0.9);
+          if (ok && kind === 'busstop') {
+            const [bx, bz] = [px - dz * s * 1.35, pz + dx * s * 1.35];
+            ok = room(bx, bz, 0.4) && !homes.some((h) => h.k === 'home' && by(h.box, bx, bz, 1.3) && (inside(h.p, bx, bz) || offLine(h.ring, bx, bz) < 1.3));
+          }
+          if (ok) (props[kind] ??= []).push({ x: px, z: pz, turn });
+        }
       }
       gone += l;
     }
@@ -415,7 +458,7 @@ export function* squareWork(sq: MapSquare, look: Look, year: number, keep: 1 | -
       ribbon(near.of('plain'), [at(s, t0 - 2.4), at(s, t0 + 2.4)], 0.1, 0.045, '#cfcabb'); if (cars.length < 150 && roll() < (year < 1960 ? 0.08 : 0.42)) cars.push({ x: mid[0], z: mid[1], turn: Math.atan2(f.u[0], -f.u[1]) + (way > 0 ? 0 : Math.PI) });
     }
   }
-  return { near: near.mesh(), far: far.mesh(), lamps, cars, props, ...(boards.length ? { boards: boardMesh(boards, names) } : {}) };
+  return { near: near.mesh(), far: far.mesh(), lamps, cars, props, ...(boards.length ? { boards: boardMesh(boards, names) } : {}), ...(plateList.length ? { plates: { geom: plateMesh(plateList, plateNames.length), names: plateNames } } : {}) };
 }
 
 /** From far off: walls, roofs and streets only, so a district a kilometre away costs less than one near house. */
